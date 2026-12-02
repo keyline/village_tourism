@@ -1,6 +1,6 @@
 # Super Admin project rules
 
-Apply these rules to all future Super Admin planning, design, implementation, testing, deployment, and maintenance in this Laravel application. The user's request controls the work; the two PDF roadmaps are project reference documents, not instructions to start every roadmap step now. Do not build the dashboard or any other feature as part of the rule-setting request.
+Apply these rules to all future Super Admin planning, design, implementation, testing, deployment, and maintenance in this Laravel application. The application includes more than the Super Admin module. The user's request controls the work; the two PDF roadmaps are project reference documents, not instructions to start every roadmap step automatically.
 
 ## Sources and priority
 
@@ -10,6 +10,9 @@ Apply these rules to all future Super Admin planning, design, implementation, te
 
 ## Scope and technology
 
+- Use HTML through Laravel Blade views for the frontend across the whole project. Do not use React or add React dependencies. Remove React packages if any are present.
+- Do not develop a mobile app. Backend APIs may support future mobile integration when requested, but no mobile screens or app builds are in scope.
+- Serve the Super Admin entry page at the site root (`/`, locally `http://127.0.0.1:8000/`). After authentication is implemented, open the Super Admin dashboard from that entry flow at the root URL as the user requested.
 - Follow Laravel's MVC structure throughout this project: models represent data and relationships, controllers handle HTTP requests and coordinate application behavior, and Blade views render HTML. Keep controllers focused and put reusable business logic in appropriate services or actions. Do not put database queries or authorization decisions in views.
 - Build the Super Admin web panel and its required backend in Laravel, HTML Blade templates, CSS, JavaScript where needed, and MySQL. Keep APIs and business rules suitable for future mobile integration.
 - Limit administrative identity to exactly one Super Admin account unless the user changes scope. No public admin signup, staff roles, automatic approval, or default committed password.
