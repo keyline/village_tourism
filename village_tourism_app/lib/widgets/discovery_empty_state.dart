@@ -1,0 +1,44 @@
+import 'package:flutter/material.dart';
+
+import '../theme/app_theme.dart';
+
+class DiscoveryEmptyState extends StatelessWidget {
+  const DiscoveryEmptyState({
+    required this.stateLabel,
+    required this.onReset,
+    super.key,
+  });
+
+  final String stateLabel;
+  final VoidCallback onReset;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 40),
+      child: Column(
+        children: [
+          const Icon(Icons.travel_explore, size: 38, color: AppColors.forest),
+          const SizedBox(height: 16),
+          Text(
+            'A different path, perhaps?',
+            style: text.titleMedium,
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 8),
+          Text(
+            'Try another village, search, category or listing type in $stateLabel.',
+            style: text.bodySmall,
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 16),
+          FilledButton(
+            onPressed: onReset,
+            child: const Text('Explore all listings'),
+          ),
+        ],
+      ),
+    );
+  }
+}
