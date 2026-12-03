@@ -4,9 +4,9 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-import 'data/demo_locations.dart';
-import 'models/tourism_state.dart';
-import 'models/village.dart';
+import '../data/demo_locations.dart';
+import '../models/tourism_state.dart';
+import '../models/village.dart';
 
 class LocationProvider extends ChangeNotifier {
   LocationProvider([this._preferences]) {

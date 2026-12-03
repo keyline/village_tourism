@@ -4,7 +4,7 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:setu/app.dart';
 import 'package:setu/data/demo_locations.dart';
-import 'package:setu/location_provider.dart';
+import 'package:setu/providers/location_provider.dart';
 import 'package:setu/widgets/location_bar.dart';
 import 'package:setu/widgets/location_picker.dart';
 import 'package:setu/screens/explore/widgets/nearby_attractions_section.dart';

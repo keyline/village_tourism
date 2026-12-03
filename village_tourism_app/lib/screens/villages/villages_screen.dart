@@ -3,7 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../data/demo_locations.dart';
-import '../../location_provider.dart';
+import '../../providers/location_provider.dart';
 import '../../navigator/app_routes.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/experience_search_field.dart';

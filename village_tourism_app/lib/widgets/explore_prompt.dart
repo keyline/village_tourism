@@ -10,6 +10,8 @@ class ExplorePrompt extends StatelessWidget {
     required this.heading,
     required this.description,
     required this.onExplore,
+    this.actionLabel = 'Explore villages',
+    this.actionIcon = Icons.explore_outlined,
   });
 
   final String title;
@@ -17,6 +19,8 @@ class ExplorePrompt extends StatelessWidget {
   final String heading;
   final String description;
   final VoidCallback onExplore;
+  final String actionLabel;
+  final IconData actionIcon;
 
   @override
   Widget build(BuildContext context) {
@@ -65,8 +69,8 @@ class ExplorePrompt extends StatelessWidget {
                     const SizedBox(height: 24),
                     FilledButton.icon(
                       onPressed: onExplore,
-                      icon: const Icon(Icons.explore_outlined, size: 17),
-                      label: const Text('Explore villages'),
+                      icon: Icon(actionIcon, size: 17),
+                      label: Text(actionLabel),
                     ),
                   ],
                 ),

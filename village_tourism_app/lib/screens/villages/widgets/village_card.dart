@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../../../providers/villager_workspace_provider.dart';
 
 import '../../../data/demo_listings.dart';
 import '../../../models/village.dart';
@@ -20,7 +23,11 @@ class VillageCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    final count = filterListings(state: village.state, village: village).length;
+    final count = filterListings(
+      state: village.state,
+      village: village,
+      source: context.watch<VillagerWorkspaceProvider>().publicListings,
+    ).length;
     return Semantics(
       selected: selected,
       button: true,

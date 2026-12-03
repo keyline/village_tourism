@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'accessible_page_transitions.dart';
+
 abstract final class AppColors {
   static const background = Color(0xFFF8F7F2);
   static const forest = Color(0xFF244D3B);
@@ -11,6 +13,8 @@ abstract final class AppColors {
 }
 
 abstract final class AppTheme {
+  static const fontFamily = 'Manrope';
+
   static ThemeData get light {
     final scheme = ColorScheme.fromSeed(
       seedColor: AppColors.forest,
@@ -21,6 +25,13 @@ abstract final class AppTheme {
 
     return ThemeData(
       useMaterial3: true,
+      fontFamily: fontFamily,
+      pageTransitionsTheme: PageTransitionsTheme(
+        builders: {
+          for (final platform in TargetPlatform.values)
+            platform: const AccessiblePageTransitions(),
+        },
+      ),
       colorScheme: scheme,
       scaffoldBackgroundColor: AppColors.background,
       textTheme: const TextTheme(

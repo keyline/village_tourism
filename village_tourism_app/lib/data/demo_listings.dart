@@ -114,14 +114,15 @@ final demoListings = List<Listing>.unmodifiable([
   ),
 ]);
 
-Listing? listingById(String? id) {
-  for (final listing in demoListings) {
+Listing? listingById(String? id, {Iterable<Listing>? source}) {
+  for (final listing in source ?? demoListings) {
     if (listing.id == id) return listing;
   }
   return null;
 }
 
 List<Listing> filterListings({
+  Iterable<Listing>? source,
   String query = '',
   TourismState? state,
   Village? village,
@@ -130,7 +131,7 @@ List<Listing> filterListings({
   bool nearestFirst = false,
 }) {
   final keywords = query.toLowerCase().trim().split(RegExp(r'\s+'));
-  final results = demoListings
+  final results = (source ?? demoListings)
       .where((listing) {
         final searchableText =
             '${listing.title} ${listing.village.name} ${listing.state.label} ${listing.category} ${listing.type.label} ${listing.host} ${listing.description}'
@@ -151,10 +152,11 @@ List<Listing> filterListings({
 }
 
 List<String> listingCategories({
+  Iterable<Listing>? source,
   required TourismState state,
   ListingType? type,
 }) {
-  return (demoListings
+  return ((source ?? demoListings)
       .where(
         (listing) =>
             listing.state.id == state.id &&

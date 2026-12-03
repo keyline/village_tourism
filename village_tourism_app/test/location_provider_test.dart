@@ -3,7 +3,7 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:setu/data/demo_locations.dart';
-import 'package:setu/location_provider.dart';
+import 'package:setu/providers/location_provider.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();

@@ -8,6 +8,7 @@ import 'widgets/listing_event_schedule.dart';
 import 'widgets/listing_host_card.dart';
 import 'widgets/listing_photo_gallery.dart';
 import 'widgets/listing_summary.dart';
+import 'widgets/listing_action_bar.dart';
 
 class ListingDetailsScreen extends StatelessWidget {
   const ListingDetailsScreen({required this.listing, super.key});
@@ -18,6 +19,7 @@ class ListingDetailsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     return Scaffold(
+      bottomNavigationBar: ListingActionBar(listing: listing),
       appBar: AppBar(
         backgroundColor: AppColors.background,
         surfaceTintColor: Colors.transparent,

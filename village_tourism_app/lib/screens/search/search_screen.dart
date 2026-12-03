@@ -3,7 +3,8 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../data/demo_listings.dart';
-import '../../location_provider.dart';
+import '../../providers/location_provider.dart';
+import '../../providers/villager_workspace_provider.dart';
 import '../../models/listing.dart';
 import '../../navigator/app_routes.dart';
 import '../../theme/app_theme.dart';
@@ -64,7 +65,11 @@ class _SearchScreenState extends State<SearchScreen> {
       useSafeArea: true,
       constraints: const BoxConstraints(maxWidth: 600),
       builder: (context) => CategoryFilterSheet(
-        categories: listingCategories(state: state, type: _type),
+        categories: listingCategories(
+          state: state,
+          type: _type,
+          source: context.watch<VillagerWorkspaceProvider>().publicListings,
+        ),
         selectedCategory: _category,
       ),
     );
@@ -99,6 +104,7 @@ class _SearchScreenState extends State<SearchScreen> {
   Widget build(BuildContext context) {
     final location = context.watch<LocationProvider>();
     final listings = filterListings(
+      source: context.watch<VillagerWorkspaceProvider>().publicListings,
       query: _searchController.text,
       state: location.state,
       village: location.village,

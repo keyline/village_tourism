@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../data/demo_locations.dart';
-import '../location_provider.dart';
+import '../providers/location_provider.dart';
 import 'location_picker.dart';
 
 Future<void> chooseTourismState(BuildContext context) async {

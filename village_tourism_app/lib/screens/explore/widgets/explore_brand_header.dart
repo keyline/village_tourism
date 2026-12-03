@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../app_branding.dart';
 import '../../../theme/app_theme.dart';
+import '../../../widgets/notifications_button.dart';
 
 class ExploreBrandHeader extends StatelessWidget {
   const ExploreBrandHeader({super.key});
@@ -43,14 +44,7 @@ class ExploreBrandHeader extends StatelessWidget {
             ],
           ),
         ),
-        const Padding(
-          padding: EdgeInsets.only(left: 12, top: 8),
-          child: Icon(
-            Icons.wb_sunny_outlined,
-            color: AppColors.terracotta,
-            size: 22,
-          ),
-        ),
+        const NotificationsButton(),
       ],
     );
   }

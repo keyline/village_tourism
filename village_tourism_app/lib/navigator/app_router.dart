@@ -1,4 +1,8 @@
 import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
+
+import '../providers/villager_workspace_provider.dart';
+import '../providers/app_session_provider.dart';
 
 import '../data/demo_attractions.dart';
 import '../data/demo_listings.dart';
@@ -13,10 +17,18 @@ import '../screens/profile/profile_screen.dart';
 import '../screens/search/search_screen.dart';
 import '../screens/villages/villages_screen.dart';
 import 'app_routes.dart';
+import 'tourist_routes.dart';
+import 'tourist_action_routes.dart';
+import 'villager_routes.dart';
+import 'villager_workspace_routes.dart';
+import 'role_redirect.dart';
+import 'shared_routes.dart';
 
-GoRouter createAppRouter() {
+GoRouter createAppRouter(AppSessionProvider session) {
   return GoRouter(
     initialLocation: AppRoutes.explorePath,
+    refreshListenable: session,
+    redirect: (context, state) => roleRedirect(session, state),
     routes: [
       GoRoute(
         path: AppRoutes.rootPath,
@@ -40,6 +52,7 @@ GoRouter createAppRouter() {
         builder: (context, state) {
           final listing = listingById(
             state.pathParameters[AppRoutes.listingIdParameter],
+            source: context.watch<VillagerWorkspaceProvider>().publicListings,
           );
           return listing == null
               ? const NotFoundScreen()
@@ -70,6 +83,11 @@ GoRouter createAppRouter() {
         name: AppRoutes.villages,
         builder: (context, state) => const VillagesScreen(),
       ),
+      ...sharedRoutes(),
+      ...touristRoutes(),
+      ...touristActionRoutes(),
+      ...villagerRoutes(),
+      ...villagerWorkspaceRoutes(),
       StatefulShellRoute.indexedStack(
         builder: (context, state, navigationShell) =>
             MainLayout(navigationShell: navigationShell),
@@ -88,7 +106,10 @@ GoRouter createAppRouter() {
               GoRoute(
                 path: AppRoutes.activityPath,
                 name: AppRoutes.activity,
-                builder: (context, state) => const ActivityScreen(),
+                builder: (context, state) => ActivityScreen(
+                  requestId:
+                      state.uri.queryParameters[AppRoutes.activityIdParameter],
+                ),
               ),
             ],
           ),

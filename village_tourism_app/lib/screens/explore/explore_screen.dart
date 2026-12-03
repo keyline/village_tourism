@@ -3,7 +3,8 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../data/demo_listings.dart';
-import '../../location_provider.dart';
+import '../../providers/location_provider.dart';
+import '../../providers/villager_workspace_provider.dart';
 import '../../models/listing.dart';
 import '../../navigator/app_routes.dart';
 import '../../widgets/discovery_empty_state.dart';
@@ -82,6 +83,7 @@ class _ExploreScreenState extends State<ExploreScreen> {
     final state = location.state;
     final village = location.village;
     final listings = filterListings(
+      source: context.watch<VillagerWorkspaceProvider>().publicListings,
       query: _searchController.text,
       state: state,
       village: village,

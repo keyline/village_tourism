@@ -1,7 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
 
-import '../../data/demo_listings.dart';
+import '../../providers/villager_workspace_provider.dart';
+
 import '../../models/attraction.dart';
 import '../../models/listing.dart';
 import '../../navigator/app_routes.dart';
@@ -18,13 +20,16 @@ class AttractionDetailsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    final experiences = demoListings.where(
-      (listing) =>
-          listing.state.id == attraction.state.id &&
-          attraction.villages.any(
-            (village) => village.id == listing.village.id,
-          ),
-    );
+    final experiences = context
+        .watch<VillagerWorkspaceProvider>()
+        .publicListings
+        .where(
+          (listing) =>
+              listing.state.id == attraction.state.id &&
+              attraction.villages.any(
+                (village) => village.id == listing.village.id,
+              ),
+        );
 
     return Scaffold(
       appBar: AppBar(

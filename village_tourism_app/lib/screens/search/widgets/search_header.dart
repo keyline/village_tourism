@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
-import '../../../location_provider.dart';
+import '../../../providers/location_provider.dart';
 import '../../../models/listing.dart';
 import '../../../widgets/experience_search_field.dart';
 import '../../../widgets/listing_sort_button.dart';
