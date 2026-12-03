@@ -1,9 +1,12 @@
 <?php
 
+use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\LoginController;
 use App\Http\Controllers\Admin\OtpController;
+use App\Http\Controllers\Admin\PendingVillagerController;
 use App\Http\Controllers\Admin\RefreshController;
+use App\Http\Controllers\Admin\VillageController;
 use App\Http\Middleware\AuthenticateSuperAdmin;
 use App\Services\AdminToken;
 use Illuminate\Http\Request;
@@ -29,4 +32,20 @@ Route::post('/admin/logout', [DashboardController::class, 'destroy'])->name('adm
 
 Route::middleware(AuthenticateSuperAdmin::class)->group(function (): void {
     Route::get('/admin/dashboard', [DashboardController::class, 'show'])->name('admin.dashboard');
+    Route::get('/admin/villages', [VillageController::class, 'index'])->name('admin.villages.index');
+    Route::get('/admin/villages/create', [VillageController::class, 'create'])->name('admin.villages.create');
+    Route::post('/admin/villages', [VillageController::class, 'store'])->name('admin.villages.store');
+    Route::get('/admin/villages/{village}/edit', [VillageController::class, 'edit'])->name('admin.villages.edit');
+    Route::put('/admin/villages/{village}', [VillageController::class, 'update'])->name('admin.villages.update');
+    Route::post('/admin/villages/{village}/retire', [VillageController::class, 'retire'])->name('admin.villages.retire');
+    Route::get('/admin/categories', [CategoryController::class, 'index'])->name('admin.categories.index');
+    Route::get('/admin/categories/create', [CategoryController::class, 'create'])->name('admin.categories.create');
+    Route::post('/admin/categories', [CategoryController::class, 'store'])->name('admin.categories.store');
+    Route::get('/admin/categories/{category}/edit', [CategoryController::class, 'edit'])->name('admin.categories.edit');
+    Route::put('/admin/categories/{category}', [CategoryController::class, 'update'])->name('admin.categories.update');
+    Route::post('/admin/categories/{category}/retire', [CategoryController::class, 'retire'])->name('admin.categories.retire');
+    Route::get('/admin/villagers/pending', [PendingVillagerController::class, 'index'])->name('admin.villagers.pending');
+    Route::get('/admin/villagers/{villagerProfile}', [PendingVillagerController::class, 'show'])->name('admin.villagers.show');
+    Route::post('/admin/villagers/{villagerProfile}/approve', [PendingVillagerController::class, 'approve'])->name('admin.villagers.approve');
+    Route::post('/admin/villagers/{villagerProfile}/reject', [PendingVillagerController::class, 'reject'])->name('admin.villagers.reject');
 });

@@ -14,6 +14,8 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
+        $this->call(CategorySeeder::class);
+
         if (config('admin.initial_password')) {
             $this->call(SuperAdminSeeder::class);
         }
