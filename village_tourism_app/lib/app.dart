@@ -1,0 +1,109 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:image_picker/image_picker.dart';
+
+import 'app_branding.dart';
+import 'data/demo_villager_accounts.dart';
+import 'data/demo_villager_workspace.dart';
+import 'providers/villager_workspace_provider.dart';
+import 'providers/app_session_provider.dart';
+import 'providers/location_provider.dart';
+import 'navigator/app_router.dart';
+import 'theme/app_theme.dart';
+import 'providers/tourist_session_provider.dart';
+import 'providers/tourist_activity_provider.dart';
+import 'providers/villager_onboarding_provider.dart';
+import 'providers/app_preferences_provider.dart';
+import 'providers/listing_photo_provider.dart';
+import 'providers/notifications_provider.dart';
+import 'widgets/app_display_settings.dart';
+
+class TourismApp extends StatelessWidget {
+  const TourismApp({this.preferences, this.imagePicker, super.key});
+
+  final SharedPreferences? preferences;
+  final ImagePicker? imagePicker;
+
+  @override
+  Widget build(BuildContext context) {
+    return MultiProvider(
+      providers: [
+        ChangeNotifierProvider(
+          create: (_) => AppPreferencesProvider(preferences),
+        ),
+        ChangeNotifierProvider(create: (_) => LocationProvider(preferences)),
+        ChangeNotifierProvider(create: (_) => TouristSessionProvider()),
+        ChangeNotifierProvider(
+          create: (_) => VillagerOnboardingProvider(
+            initialApplications: demoVillagerApplications,
+          ),
+        ),
+        ChangeNotifierProvider(
+          create: (context) => AppSessionProvider(
+            context.read<TouristSessionProvider>(),
+            context.read<VillagerOnboardingProvider>(),
+          ),
+        ),
+        ChangeNotifierProvider(
+          create: (context) => TouristActivityProvider(
+            context.read<TouristSessionProvider>(),
+            initialActivities: demoHostRequests(),
+          ),
+        ),
+        ChangeNotifierProvider(
+          create: (context) => VillagerWorkspaceProvider(
+            context.read<VillagerOnboardingProvider>(),
+            context.read<TouristActivityProvider>(),
+            initialListings: demoVillagerListings,
+          ),
+        ),
+        ChangeNotifierProvider(
+          lazy: false,
+          create: (context) => ListingPhotoProvider(
+            context.read<VillagerOnboardingProvider>(),
+            picker: imagePicker,
+            preferences: preferences,
+          )..recover(),
+        ),
+        ChangeNotifierProvider(
+          create: (context) => NotificationsProvider(
+            context.read<AppSessionProvider>(),
+            context.read<TouristActivityProvider>(),
+            context.read<VillagerWorkspaceProvider>(),
+          ),
+        ),
+      ],
+      child: const _RoutedTourismApp(),
+    );
+  }
+}
+
+class _RoutedTourismApp extends StatefulWidget {
+  const _RoutedTourismApp();
+
+  @override
+  State<_RoutedTourismApp> createState() => _RoutedTourismAppState();
+}
+
+class _RoutedTourismAppState extends State<_RoutedTourismApp> {
+  late final _router = createAppRouter(context.read<AppSessionProvider>());
+
+  @override
+  void dispose() {
+    _router.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => MaterialApp.router(
+    title: AppBranding.name,
+    debugShowCheckedModeBanner: false,
+    theme: AppTheme.light,
+    routerConfig: _router,
+    themeAnimationDuration: context.watch<AppPreferencesProvider>().reduceMotion
+        ? Duration.zero
+        : kThemeAnimationDuration,
+    builder: (context, child) => AppDisplaySettings(child: child!),
+  );
+}

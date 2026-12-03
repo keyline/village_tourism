@@ -1,0 +1,60 @@
+import 'package:flutter/material.dart';
+
+import '../../../models/listing.dart';
+import '../../../theme/app_theme.dart';
+
+class ListingHostCard extends StatelessWidget {
+  const ListingHostCard({required this.listing, super.key});
+
+  final Listing listing;
+
+  @override
+  Widget build(BuildContext context) {
+    final text = Theme.of(context).textTheme;
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppColors.line),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const CircleAvatar(
+                radius: 18,
+                backgroundColor: AppColors.sage,
+                child: Icon(
+                  Icons.person_outline_rounded,
+                  size: 20,
+                  color: AppColors.forest,
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(listing.host, style: text.titleSmall),
+                    const SizedBox(height: 3),
+                    Text(
+                      'Local host in ${listing.village.name}',
+                      style: text.bodySmall,
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+          if (listing.hostDescription.isNotEmpty) ...[
+            const SizedBox(height: 10),
+            Text(listing.hostDescription, style: text.bodySmall),
+          ],
+        ],
+      ),
+    );
+  }
+}

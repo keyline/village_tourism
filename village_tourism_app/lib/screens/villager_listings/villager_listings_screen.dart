@@ -1,0 +1,69 @@
+import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
+
+import '../../models/villager_listing.dart';
+import '../../navigator/app_routes.dart';
+import '../../providers/villager_workspace_provider.dart';
+import '../../widgets/workspace_body.dart';
+import '../villager_workspace/widgets/workspace_listing_card.dart';
+
+class VillagerListingsScreen extends StatefulWidget {
+  const VillagerListingsScreen({super.key});
+  @override
+  State<VillagerListingsScreen> createState() => _VillagerListingsScreenState();
+}
+
+class _VillagerListingsScreenState extends State<VillagerListingsScreen> {
+  ListingApprovalStatus? _status;
+  @override
+  Widget build(BuildContext context) {
+    final provider = context.watch<VillagerWorkspaceProvider>();
+    final items = provider.listings.where(
+      (item) => _status == null || item.status == _status,
+    );
+    return WorkspaceBody(
+      children: [
+        FilledButton.icon(
+          onPressed: () => context.pushNamed(AppRoutes.villagerCreateListing),
+          icon: const Icon(Icons.add_rounded, size: 18),
+          label: const Text('Create listing'),
+        ),
+        const SizedBox(height: 10),
+        Text(
+          'Every new listing and edit is reviewed before travellers can see it.',
+          style: Theme.of(context).textTheme.bodySmall,
+        ),
+        const SizedBox(height: 8),
+        Wrap(
+          spacing: 6,
+          runSpacing: 4,
+          children: [
+            ChoiceChip(
+              label: const Text('All'),
+              selected: _status == null,
+              onSelected: (_) => setState(() => _status = null),
+            ),
+            for (final status in ListingApprovalStatus.values)
+              ChoiceChip(
+                label: Text(status.label),
+                selected: _status == status,
+                onSelected: (_) => setState(() => _status = status),
+              ),
+          ],
+        ),
+        const SizedBox(height: 12),
+        if (items.isEmpty)
+          Padding(
+            padding: const EdgeInsets.symmetric(vertical: 24),
+            child: Text(
+              'No listings here yet.',
+              textAlign: TextAlign.center,
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+          ),
+        for (final item in items) WorkspaceListingCard(item: item),
+      ],
+    );
+  }
+}
