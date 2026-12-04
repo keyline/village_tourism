@@ -1,3 +1,6 @@
+import 'helpers/fake_listing_repository.dart';
+import 'helpers/fake_villager_repository.dart';
+
 import 'dart:async';
 
 import 'package:flutter/material.dart';
@@ -10,7 +13,6 @@ import 'package:setu/models/listing_photo.dart';
 import 'package:setu/models/villager_listing.dart';
 import 'package:setu/providers/tourist_activity_provider.dart';
 import 'package:setu/providers/tourist_session_provider.dart';
-import 'package:setu/providers/villager_workspace_provider.dart';
 import 'package:setu/screens/villager_listing_editor/listing_editor_values.dart';
 import 'package:setu/providers/listing_photo_provider.dart';
 import 'package:setu/providers/villager_onboarding_provider.dart';
@@ -20,22 +22,22 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import 'helpers/fake_image_picker.dart';
 
-void main() {
+void main() async {
   TestWidgetsFlutterBinding.ensureInitialized();
   late FakeImagePicker picker;
   late VillagerOnboardingProvider session;
   late ListingPhotoProvider photos;
 
-  setUp(() {
+  setUp(() async {
     picker = FakeImagePicker();
-    session = VillagerOnboardingProvider(
+    session = testVillagerProvider(
       initialApplications: demoVillagerApplications,
     );
-    session.requestCode('9000000003');
-    session.verifyCode('123456');
+    await session.requestCode('9000000003');
+    await session.verifyCode('123456');
     photos = ListingPhotoProvider(session, picker: picker);
   });
-  tearDown(() {
+  tearDown(() async {
     photos.dispose();
     session.dispose();
   });
@@ -94,8 +96,8 @@ void main() {
     final selected = photos.pick(ImageSource.gallery, 4);
     await Future<void>.delayed(Duration.zero);
     session.signOut();
-    session.requestCode('9000000001');
-    session.verifyCode('123456');
+    await session.requestCode('9000000001');
+    await session.verifyCode('123456');
     picker.pending!.complete([FakeImagePicker.image()]);
     expect(await selected, isEmpty);
   });
@@ -118,52 +120,60 @@ void main() {
       session.signOut();
       expect(recovered.hasRecovered, isFalse);
       expect(recovered.takeRecovered(), isEmpty);
-      session.requestCode('9000000003');
-      session.verifyCode('123456');
+      await session.requestCode('9000000003');
+      await session.verifyCode('123456');
       expect(recovered.takeRecovered(), hasLength(1));
       expect(recovered.hasRecovered, isFalse);
       recovered.dispose();
     },
   );
 
-  test(
-    'device photos survive listing validation, submission and later editing',
-    () async {
-      picker.files = [FakeImagePicker.image()];
-      final values = ListingEditorValues(null);
-      values.title.text = 'Hand-painted village gift';
-      values.description.text =
-          'Made by our village artists using traditional colours.';
-      values.price.text = '250';
-      values.category = 'Handicrafts';
-      values.photos = await photos.pick(ImageSource.gallery, 4);
-      final tourists = TouristSessionProvider();
-      final activity = TouristActivityProvider(tourists);
-      final workspace = VillagerWorkspaceProvider(session, activity);
-      final result = workspace.submit(
-        values.toListing(session.application!.registration),
-      );
-      expect(result.error, isNull);
-      expect(result.item!.status, ListingApprovalStatus.pending);
-      expect(
-        ListingPhoto.bytes(result.item!.listing.photos.single),
-        isNotEmpty,
-      );
-      final edit = ListingEditorValues(result.item!.listing);
-      expect(edit.photos, values.photos);
-      expect(
-        workspace.publicListings.any(
-          (item) => item.id == result.item!.listing.id,
-        ),
-        isFalse,
-      );
-      edit.dispose();
-      values.dispose();
-      workspace.dispose();
-      activity.dispose();
-      tourists.dispose();
-    },
-  );
+  test('device photos remain editable but cannot be submitted until uploads are connected', () async {
+    picker.files = [FakeImagePicker.image()];
+    final values = ListingEditorValues(null, fakeListingCategories);
+    values.title.text = 'Hand-painted village gift';
+    values.description.text =
+        'Made by our village artists using traditional colours.';
+    values.price.text = '250';
+    values.category = fakeListingCategories
+        .firstWhere((item) => item.name == 'Handicrafts')
+        .id
+        .toString();
+    values.photos = await photos.pick(ImageSource.gallery, 4);
+    final tourists = TouristSessionProvider();
+    final activity = TouristActivityProvider(tourists);
+    final workspace = testWorkspaceProvider(session, activity);
+    await workspace.refresh();
+    final details = values.toListing(
+      session.application!.registration,
+      fakeListingCategories,
+    );
+    final edit = ListingEditorValues(details, fakeListingCategories);
+    expect(edit.photos, values.photos);
+    final blocked = await workspace.submit(details);
+    expect(blocked.error, contains('sample photos'));
+    values.photos = ['assets/images/craft.jpg'];
+    final result = await workspace.submit(
+      values.toListing(
+        session.application!.registration,
+        fakeListingCategories,
+      ),
+    );
+    expect(result.error, isNull);
+    expect(result.item!.status, ListingApprovalStatus.pending);
+    expect(result.item!.listing.photos.single, 'assets/images/craft.jpg');
+    expect(
+      workspace.publicListings.any(
+        (item) => item.id == result.item!.listing.id,
+      ),
+      isFalse,
+    );
+    edit.dispose();
+    values.dispose();
+    workspace.dispose();
+    activity.dispose();
+    tourists.dispose();
+  });
 
   testWidgets(
     'previews can change cover and remove photos; cancellation keeps existing selections',

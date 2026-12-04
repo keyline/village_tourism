@@ -31,9 +31,10 @@ class VillagerListingActions extends StatelessWidget {
       ),
     );
     if (confirmed != true || !context.mounted) return;
-    final error = context.read<VillagerWorkspaceProvider>().retire(
+    final error = await context.read<VillagerWorkspaceProvider>().retire(
       item.listing.id,
     );
+    if (!context.mounted) return;
     if (error == null) context.goNamed(AppRoutes.villagerListings);
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
@@ -64,7 +65,9 @@ class VillagerListingActions extends StatelessWidget {
         ),
         const SizedBox(height: 6),
         TextButton.icon(
-          onPressed: () => _retire(context),
+          onPressed: context.watch<VillagerWorkspaceProvider>().isSaving
+              ? null
+              : () => _retire(context),
           icon: const Icon(Icons.archive_outlined, size: 17),
           label: const Text('Retire listing'),
         ),

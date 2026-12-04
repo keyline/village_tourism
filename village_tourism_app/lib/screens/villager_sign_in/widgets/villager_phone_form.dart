@@ -5,7 +5,6 @@ import 'package:provider/provider.dart';
 import '../../../models/villager_registration.dart';
 import '../../../navigator/app_routes.dart';
 import '../../../providers/villager_onboarding_provider.dart';
-import 'demo_villager_accounts.dart';
 
 class VillagerPhoneForm extends StatefulWidget {
   const VillagerPhoneForm({super.key});
@@ -29,10 +28,15 @@ class _VillagerPhoneFormState extends State<VillagerPhoneForm> {
 
   Future<void> _continue() async {
     if (_opening || !_formKey.currentState!.validate()) return;
-    final error = context.read<VillagerOnboardingProvider>().requestCode(
+    setState(() => _opening = true);
+    final error = await context.read<VillagerOnboardingProvider>().requestCode(
       _phone.text,
     );
-    setState(() => _error = error);
+    if (!mounted) return;
+    setState(() {
+      _error = error;
+      _opening = false;
+    });
     if (error != null) return;
     FocusManager.instance.primaryFocus?.unfocus();
     setState(() => _opening = true);
@@ -71,13 +75,6 @@ class _VillagerPhoneFormState extends State<VillagerPhoneForm> {
         FilledButton(
           onPressed: _opening ? null : _continue,
           child: const Text('Continue with mobile'),
-        ),
-        const SizedBox(height: 12),
-        DemoVillagerAccounts(
-          onSelected: (phone) => setState(() {
-            _phone.text = phone;
-            _error = null;
-          }),
         ),
       ],
     ),

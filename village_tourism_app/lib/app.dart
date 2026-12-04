@@ -4,7 +4,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:image_picker/image_picker.dart';
 
 import 'app_branding.dart';
-import 'data/demo_villager_accounts.dart';
+import 'data/villager_repository.dart';
+import 'data/villager_listing_repository.dart';
+import 'data/location_repository.dart';
+import 'providers/village_directory_provider.dart';
 import 'data/demo_villager_workspace.dart';
 import 'providers/villager_workspace_provider.dart';
 import 'providers/app_session_provider.dart';
@@ -18,25 +21,50 @@ import 'providers/app_preferences_provider.dart';
 import 'providers/listing_photo_provider.dart';
 import 'providers/notifications_provider.dart';
 import 'widgets/app_display_settings.dart';
+import 'widgets/villager_session_monitor.dart';
 
 class TourismApp extends StatelessWidget {
-  const TourismApp({this.preferences, this.imagePicker, super.key});
+  const TourismApp({
+    this.preferences,
+    this.imagePicker,
+    this.locationRepository,
+    this.villagerRepository,
+    this.listingRepository,
+    super.key,
+  });
 
   final SharedPreferences? preferences;
   final ImagePicker? imagePicker;
+  final LocationRepository? locationRepository;
+  final VillagerRepository? villagerRepository;
+  final VillagerListingRepository? listingRepository;
 
   @override
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
+        Provider<LocationRepository>(
+          create: (_) => locationRepository ?? LocationRepository(),
+          dispose: (_, repository) => repository.close(),
+        ),
+        ChangeNotifierProvider(
+          create: (context) =>
+              VillageDirectoryProvider(context.read<LocationRepository>()),
+        ),
         ChangeNotifierProvider(
           create: (_) => AppPreferencesProvider(preferences),
         ),
         ChangeNotifierProvider(create: (_) => LocationProvider(preferences)),
         ChangeNotifierProvider(create: (_) => TouristSessionProvider()),
+        Provider<VillagerRepository>(
+          create: (_) => villagerRepository ?? VillagerRepository(),
+          dispose: (_, repository) => repository.close(),
+        ),
         ChangeNotifierProvider(
-          create: (_) => VillagerOnboardingProvider(
-            initialApplications: demoVillagerApplications,
+          create: (context) => VillagerOnboardingProvider(
+            repository: context.read<VillagerRepository>(),
+            availableVillages: () =>
+                context.read<VillageDirectoryProvider>().villages,
           ),
         ),
         ChangeNotifierProvider(
@@ -51,11 +79,15 @@ class TourismApp extends StatelessWidget {
             initialActivities: demoHostRequests(),
           ),
         ),
+        Provider<VillagerListingRepository>(
+          create: (_) => listingRepository ?? VillagerListingRepository(),
+          dispose: (_, repository) => repository.close(),
+        ),
         ChangeNotifierProvider(
           create: (context) => VillagerWorkspaceProvider(
             context.read<VillagerOnboardingProvider>(),
             context.read<TouristActivityProvider>(),
-            initialListings: demoVillagerListings,
+            repository: context.read<VillagerListingRepository>(),
           ),
         ),
         ChangeNotifierProvider(
@@ -104,6 +136,7 @@ class _RoutedTourismAppState extends State<_RoutedTourismApp> {
     themeAnimationDuration: context.watch<AppPreferencesProvider>().reduceMotion
         ? Duration.zero
         : kThemeAnimationDuration,
-    builder: (context, child) => AppDisplaySettings(child: child!),
+    builder: (context, child) =>
+        VillagerSessionMonitor(child: AppDisplaySettings(child: child!)),
   );
 }

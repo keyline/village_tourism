@@ -67,10 +67,6 @@ List<GoRoute> villagerRoutes() => [
           ? villagerDestination(provider)
           : null;
     },
-    builder: (context, state) => VillagerApprovalScreen(
-      previewRejection:
-          state.uri.queryParameters[AppRoutes.villagerPreviewQueryParameter] ==
-          AppRoutes.rejectionPreview,
-    ),
+    builder: (context, state) => const VillagerApprovalScreen(),
   ),
 ];

@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Models\Village;
 use App\Services\AdminToken;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Log;
 use Tests\TestCase;
 
 class VillageManagementTest extends TestCase
@@ -34,6 +35,7 @@ class VillageManagementTest extends TestCase
         $this->post(route('admin.villages.store'), ['name' => 'A'])->assertRedirect(route('admin.login'));
         $this->put(route('admin.villages.update', $village), ['name' => 'A'])->assertRedirect(route('admin.login'));
         $this->post(route('admin.villages.retire', $village))->assertRedirect(route('admin.login'));
+        $this->post(route('admin.villages.enable', $village))->assertRedirect(route('admin.login'));
         $this->assertSame('active', $village->fresh()->status);
     }
 
@@ -55,6 +57,72 @@ class VillageManagementTest extends TestCase
         $this->assertNotNull($village->fresh()->retired_at);
         $this->post(route('admin.villages.retire', $village))->assertStatus(409);
         $this->put(route('admin.villages.update', $village), ['name' => 'Changed', 'district' => 'Angul', 'state' => 'Odisha'])->assertStatus(409);
+    }
+
+    public function test_admin_can_enable_an_inactive_village_without_losing_its_details_or_disable_history(): void
+    {
+        Log::spy();
+        $admin = $this->signIn();
+        $village = Village::factory()->create([
+            'name' => 'Lake Village', 'district' => 'Angul', 'state' => 'Odisha',
+            'status' => 'retired', 'retired_at' => '2026-12-01 09:00:00', 'retired_by' => $admin->id,
+        ]);
+        $this->get(route('admin.villages.index'))->assertOk()->assertSee('Inactive')->assertSee('Enable village?')->assertDontSee('Retire village?');
+        $this->get(route('admin.villages.edit', $village))->assertStatus(409);
+
+        $this->post(route('admin.villages.enable', $village))
+            ->assertRedirect(route('admin.villages.index'))->assertSessionHas('status', 'Village enabled.');
+
+        $this->assertDatabaseHas('villages', [
+            'id' => $village->id, 'status' => 'active', 'name' => 'Lake Village',
+            'district' => 'Angul', 'state' => 'Odisha',
+            'retired_at' => '2026-12-01 09:00:00', 'retired_by' => $admin->id,
+        ]);
+        Log::shouldHaveReceived('info')->once()->with('Village enabled.', ['village_id' => $village->id, 'admin_id' => $admin->id]);
+        $this->get(route('admin.villages.index'))->assertOk()->assertSee('Disable village?')->assertSee('Edit Lake Village');
+        $this->get(route('admin.villages.edit', $village))->assertOk();
+        $this->post(route('admin.villages.enable', $village))->assertStatus(409);
+    }
+
+    public function test_disabling_hides_a_village_and_enabling_restores_it_to_the_public_directory(): void
+    {
+        $this->signIn();
+        $village = Village::factory()->create(['name' => 'Lake Village']);
+
+        $this->post(route('admin.villages.retire', $village))
+            ->assertRedirect(route('admin.villages.index'))->assertSessionHas('status', 'Village disabled.');
+        $this->getJson(route('api.v1.villages.index'))->assertOk()->assertJsonCount(0, 'data');
+
+        $this->post(route('admin.villages.enable', $village))->assertRedirect(route('admin.villages.index'));
+        $this->getJson(route('api.v1.villages.index'))
+            ->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.id', $village->id)->assertJsonPath('data.0.name', 'Lake Village');
+
+        $this->post(route('admin.villages.retire', $village))->assertRedirect(route('admin.villages.index'));
+        $this->assertDatabaseHas('villages', ['id' => $village->id, 'status' => 'retired', 'name' => 'Lake Village']);
+    }
+
+    public function test_non_admin_cannot_enable_a_village(): void
+    {
+        $user = User::factory()->create(['role' => 'user', 'is_active' => true]);
+        $village = Village::factory()->create(['status' => 'retired']);
+        $this->withCookie('admin_token', app(AdminToken::class)->issue($user));
+
+        $this->post(route('admin.villages.enable', $village))->assertRedirect(route('admin.login'));
+
+        $this->assertDatabaseHas('villages', ['id' => $village->id, 'status' => 'retired']);
+    }
+
+    public function test_status_actions_reject_unexpected_fields_without_changing_the_record(): void
+    {
+        $this->signIn();
+        $village = Village::factory()->create(['status' => 'retired', 'name' => 'Lake Village']);
+
+        $this->post(route('admin.villages.enable', $village), ['name' => 'Changed'])->assertStatus(422);
+
+        $this->assertDatabaseHas('villages', ['id' => $village->id, 'status' => 'retired', 'name' => 'Lake Village']);
+        $village->forceFill(['status' => 'active'])->save();
+        $this->post(route('admin.villages.retire', $village), ['status' => 'active'])->assertStatus(422);
+        $this->assertSame('active', $village->fresh()->status);
     }
 
     public function test_village_validation_and_duplicate_area_are_enforced(): void

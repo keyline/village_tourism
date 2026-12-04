@@ -19,7 +19,11 @@ class ListingEditorForm extends StatefulWidget {
 
 class _ListingEditorFormState extends State<ListingEditorForm> {
   final _form = GlobalKey<FormState>();
-  late final _values = ListingEditorValues(widget.item?.listing);
+  late final _values = ListingEditorValues(
+    widget.item?.listing,
+    context.read<VillagerWorkspaceProvider>().categories,
+  );
+  late final _version = widget.item?.submissionVersion ?? 0;
   bool _dirty = false;
   bool _submitting = false;
   bool _pickingPhotos = false;
@@ -32,6 +36,7 @@ class _ListingEditorFormState extends State<ListingEditorForm> {
   }
 
   Future<void> _leave() async {
+    if (_submitting) return;
     if (_dirty) {
       final discard = await showDialog<bool>(
         context: context,
@@ -61,7 +66,7 @@ class _ListingEditorFormState extends State<ListingEditorForm> {
     _error = null;
   });
 
-  void _submit() {
+  Future<void> _submit() async {
     if (_submitting || _pickingPhotos || !_form.currentState!.validate()) {
       return;
     }
@@ -70,11 +75,14 @@ class _ListingEditorFormState extends State<ListingEditorForm> {
         .read<VillagerOnboardingProvider>()
         .application!
         .registration;
-    final details = _values.toListing(registration);
-    final result = context.read<VillagerWorkspaceProvider>().submit(
+    final provider = context.read<VillagerWorkspaceProvider>();
+    final details = _values.toListing(registration, provider.categories);
+    final result = await provider.submit(
       details,
       id: widget.item?.listing.id,
+      version: _version,
     );
+    if (!mounted) return;
     if (result.error != null) {
       setState(() {
         _error = result.error;
@@ -100,7 +108,7 @@ class _ListingEditorFormState extends State<ListingEditorForm> {
         ?.registration;
     if (registration == null) return const SizedBox.shrink();
     return PopScope(
-      canPop: !_dirty,
+      canPop: !_dirty && !_submitting,
       onPopInvokedWithResult: (didPop, result) {
         if (!didPop) _leave();
       },
@@ -112,15 +120,20 @@ class _ListingEditorFormState extends State<ListingEditorForm> {
           onChanged: () {
             if (!_dirty) setState(() => _dirty = true);
           },
-          child: ListingEditorFields(
-            values: _values,
-            registration: registration,
-            item: widget.item,
-            onChanged: _change,
-            onPhotoBusyChanged: (value) =>
-                setState(() => _pickingPhotos = value),
-            onSubmit: _submitting || _pickingPhotos ? null : _submit,
-            error: _error,
+          child: AbsorbPointer(
+            absorbing: _submitting,
+            child: ListingEditorFields(
+              categories: context.watch<VillagerWorkspaceProvider>().categories,
+              isSubmitting: _submitting,
+              values: _values,
+              registration: registration,
+              item: widget.item,
+              onChanged: _change,
+              onPhotoBusyChanged: (value) =>
+                  setState(() => _pickingPhotos = value),
+              onSubmit: _submitting || _pickingPhotos ? null : _submit,
+              error: _error,
+            ),
           ),
         ),
       ),

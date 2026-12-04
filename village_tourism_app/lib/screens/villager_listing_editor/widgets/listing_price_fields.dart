@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../../../data/listing_editor_options.dart';
 import '../../../models/listing.dart';
+import '../../../widgets/app_dropdown_field.dart';
 import '../../../models/villager_listing.dart';
 
 class ListingPriceFields extends StatelessWidget {
@@ -37,16 +38,11 @@ class ListingPriceFields extends StatelessWidget {
         ),
       ),
       const SizedBox(height: 12),
-      DropdownButtonFormField<String>(
-        style: Theme.of(context).textTheme.bodyMedium,
+      AppDropdownField<String>(
         key: ValueKey('listing-unit-${type.name}'),
         initialValue: unit,
-        isExpanded: true,
-        decoration: const InputDecoration(labelText: 'Price per'),
-        items: [
-          for (final value in listingPriceUnits[type]!)
-            DropdownMenuItem(value: value, child: Text(value)),
-        ],
+        label: 'Price per',
+        options: {for (final value in listingPriceUnits[type]!) value: value},
         onChanged: (value) {
           if (value != null) onUnitChanged(value);
         },

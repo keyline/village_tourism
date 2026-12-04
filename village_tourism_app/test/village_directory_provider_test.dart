@@ -1,0 +1,138 @@
+import 'helpers/fake_villager_repository.dart';
+
+import 'dart:async';
+
+import 'package:flutter_test/flutter_test.dart';
+import 'package:setu/data/demo_locations.dart';
+import 'package:setu/models/village.dart';
+import 'package:setu/models/villager_registration.dart';
+import 'package:setu/providers/village_directory_provider.dart';
+
+import 'helpers/fake_location_repository.dart';
+
+void main() {
+  late FakeLocationRepository repository;
+  late VillageDirectoryProvider directory;
+  setUp(() {
+    repository = FakeLocationRepository();
+    directory = VillageDirectoryProvider(repository);
+  });
+  tearDown(() {
+    directory.dispose();
+    repository.close();
+  });
+
+  test(
+    'restores an available village and clears it when the state changes',
+    () async {
+      await directory.load(stateId: 'odisha', villageId: pipiliVillage.id);
+      expect(directory.village, pipiliVillage);
+      await directory.selectState('jharkhand');
+      expect(directory.state, jharkhandState);
+      expect(directory.village, isNull);
+      expect(
+        directory.villages.every((v) => v.state.id == 'jharkhand'),
+        isTrue,
+      );
+      directory.selectVillage(pipiliVillage.id);
+      expect(directory.village, isNull);
+    },
+  );
+
+  test('late responses cannot overwrite a newer state selection', () async {
+    await directory.load();
+    final odisha = Completer<List<Village>>();
+    final jharkhand = Completer<List<Village>>();
+    repository.villagesLoader = (state) =>
+        state.id == 'odisha' ? odisha.future : jharkhand.future;
+    final older = directory.selectState('odisha');
+    final newer = directory.selectState('jharkhand');
+    jharkhand.complete([amadubiVillage]);
+    await newer;
+    odisha.complete([pipiliVillage]);
+    await older;
+    expect(directory.state, jharkhandState);
+    expect(directory.villages, [amadubiVillage]);
+    expect(directory.isLoading, isFalse);
+  });
+
+  test(
+    'failed requests clear stale village choices and can be retried',
+    () async {
+      await directory.load(villageId: pipiliVillage.id);
+      repository.villagesLoader = (_) => Future.error(StateError('Offline'));
+      await directory.selectState('jharkhand');
+      expect(directory.village, isNull);
+      expect(directory.villages, isEmpty);
+      expect(directory.canSelectVillage, isFalse);
+      expect(directory.error, isNotNull);
+      repository.villagesLoader = null;
+      await directory.retry();
+      expect(directory.error, isNull);
+      expect(directory.villages, contains(amadubiVillage));
+    },
+  );
+
+  test(
+    'refresh removes inactive selections and handles an empty directory',
+    () async {
+      await directory.load(stateId: 'odisha', villageId: pipiliVillage.id);
+      repository.villages = [raghurajpurVillage];
+      await directory.refresh();
+      expect(directory.village, isNull);
+      expect(directory.villages, [raghurajpurVillage]);
+      repository.states = [];
+      await directory.refresh();
+      expect(directory.states, isEmpty);
+      expect(directory.state, isNull);
+      expect(directory.canSelectVillage, isFalse);
+      expect(directory.error, isNull);
+    },
+  );
+
+  test(
+    'registration accepts a loaded database village without demo membership',
+    () async {
+      const village = Village(
+        id: '41',
+        name: 'Adhapara',
+        district: 'Jharsuguda',
+        state: odishaState,
+        image: '',
+        description: '',
+      );
+      repository.villages = [village];
+      await directory.load();
+      final session = testVillagerProvider(
+        availableVillages: () => directory.villages,
+      );
+      addTearDown(session.dispose);
+      await session.requestCode('9876543210');
+      await session.verifyCode('123456');
+      expect(
+        await session.submitRegistration(
+          const VillagerRegistration(
+            name: 'Sita',
+            address: 'Village lane beside the school',
+            phone: '9876543210',
+            village: village,
+          ),
+        ),
+        isNull,
+      );
+      expect(session.application!.registration.village.id, '41');
+    },
+  );
+
+  test('completion after disposal does not notify listeners', () async {
+    final pending = Completer<List<Village>>();
+    await directory.load();
+    repository.villagesLoader = (_) => pending.future;
+    final disposable = VillageDirectoryProvider(repository);
+    final loading = disposable.load();
+    await Future<void>.delayed(Duration.zero);
+    disposable.dispose();
+    pending.complete([pipiliVillage]);
+    await loading;
+  });
+}

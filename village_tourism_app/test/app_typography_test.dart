@@ -1,3 +1,6 @@
+import 'helpers/fake_listing_repository.dart';
+import 'helpers/fake_villager_repository.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -11,7 +14,7 @@ import 'package:setu/screens/settings/settings_screen.dart';
 import 'package:setu/theme/app_theme.dart';
 import 'package:setu/widgets/app_display_settings.dart';
 
-void main() {
+void main() async {
   TestWidgetsFlutterBinding.ensureInitialized();
 
   setUpAll(() async {
@@ -34,7 +37,12 @@ void main() {
     addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
     addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-    await tester.pumpWidget(const TourismApp());
+    await tester.pumpWidget(
+      TourismApp(
+        villagerRepository: FakeVillagerRepository(),
+        listingRepository: FakeListingRepository(),
+      ),
+    );
     await tester.pumpAndSettle();
 
     for (final deviceScale in [0.7, 1.0, 2.5]) {
@@ -116,7 +124,12 @@ void main() {
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
       addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
-      await tester.pumpWidget(const TourismApp());
+      await tester.pumpWidget(
+        TourismApp(
+          villagerRepository: FakeVillagerRepository(),
+          listingRepository: FakeListingRepository(),
+        ),
+      );
       await tester.pumpAndSettle();
       final context = tester.element(find.byType(SettingsScreen));
       final router = GoRouter.of(context);
@@ -133,8 +146,8 @@ void main() {
         await tester.pumpAndSettle();
         expect(tester.takeException(), isNull, reason: path);
       }
-      villager.requestCode('9000000003');
-      villager.verifyCode('123456');
+      await villager.requestCode('9000000003');
+      await villager.verifyCode('123456');
       for (final path in [
         '/villager/workspace',
         '/villager/workspace/listings/new',

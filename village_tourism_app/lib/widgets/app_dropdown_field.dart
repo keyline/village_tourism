@@ -1,0 +1,81 @@
+import 'package:flutter/material.dart';
+
+import '../theme/app_theme.dart';
+
+class AppDropdownField<T> extends StatelessWidget {
+  const AppDropdownField({
+    required this.label,
+    required this.options,
+    required this.onChanged,
+    this.initialValue,
+    this.hint,
+    this.validator,
+    super.key,
+  });
+
+  final String label;
+  final Map<T?, String> options;
+  final T? initialValue;
+  final String? hint;
+  final ValueChanged<T?>? onChanged;
+  final FormFieldValidator<T>? validator;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Theme(
+      data: theme.copyWith(focusColor: AppColors.sage),
+      child: ButtonTheme(
+        alignedDropdown: true,
+        child: DropdownButtonFormField<T>(
+          initialValue: initialValue,
+          isExpanded: true,
+          style: theme.textTheme.bodyMedium,
+          padding: EdgeInsets.zero,
+          elevation: 3,
+          dropdownColor: Colors.white,
+          borderRadius: BorderRadius.circular(12),
+          menuMaxHeight: 280,
+          icon: const Icon(Icons.keyboard_arrow_down_rounded, size: 18),
+          iconEnabledColor: AppColors.forest,
+          decoration: InputDecoration(labelText: label, errorMaxLines: 3),
+          hint: hint == null ? null : Text(hint!),
+          validator: validator,
+          selectedItemBuilder: (_) => [
+            for (final text in options.values)
+              Align(
+                alignment: AlignmentDirectional.centerStart,
+                child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis),
+              ),
+          ],
+          items: [
+            for (final option in options.entries)
+              DropdownMenuItem<T>(
+                value: option.key,
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        option.value,
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                    if (option.key == initialValue) ...[
+                      const SizedBox(width: 8),
+                      const Icon(
+                        Icons.check_rounded,
+                        size: 17,
+                        color: AppColors.forest,
+                      ),
+                    ],
+                  ],
+                ),
+              ),
+          ],
+          onChanged: onChanged,
+        ),
+      ),
+    );
+  }
+}

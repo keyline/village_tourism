@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 
 import '../../../models/listing.dart';
+import '../../../widgets/app_dropdown_field.dart';
 import '../../../models/villager_listing.dart';
-import '../../../data/listing_editor_options.dart';
+import '../../../models/listing_category.dart';
 
 class ListingTextFields extends StatelessWidget {
   const ListingTextFields({
@@ -13,6 +14,7 @@ class ListingTextFields extends StatelessWidget {
     required this.onTypeChanged,
     required this.onCategoryChanged,
     required this.isEditing,
+    required this.categories,
     super.key,
   });
   final TextEditingController title;
@@ -22,21 +24,17 @@ class ListingTextFields extends StatelessWidget {
   final ValueChanged<ListingType> onTypeChanged;
   final ValueChanged<String> onCategoryChanged;
   final bool isEditing;
+  final List<ListingCategory> categories;
 
   @override
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      DropdownButtonFormField<ListingType>(
-        style: Theme.of(context).textTheme.bodyMedium,
+      AppDropdownField<ListingType>(
         key: const Key('listing-type'),
         initialValue: type,
-        isExpanded: true,
-        decoration: const InputDecoration(labelText: 'Listing type'),
-        items: [
-          for (final item in ListingType.values)
-            DropdownMenuItem(value: item, child: Text(item.label)),
-        ],
+        label: 'Listing type',
+        options: {for (final item in ListingType.values) item: item.label},
         onChanged: isEditing
             ? null
             : (value) {
@@ -44,19 +42,11 @@ class ListingTextFields extends StatelessWidget {
               },
       ),
       const SizedBox(height: 12),
-      DropdownButtonFormField<String>(
-        style: Theme.of(context).textTheme.bodyMedium,
+      AppDropdownField<String>(
         key: ValueKey('listing-category-${type.name}'),
         initialValue: category,
-        isExpanded: true,
-        decoration: const InputDecoration(
-          labelText: 'Category',
-          errorMaxLines: 3,
-        ),
-        items: [
-          for (final item in listingCategoryOptions[type]!)
-            DropdownMenuItem(value: item, child: Text(item)),
-        ],
+        label: 'Category',
+        options: {for (final item in categories) '${item.id}': item.name},
         validator: (value) => value == null ? 'Select a category.' : null,
         onChanged: (value) {
           if (value != null) onCategoryChanged(value);

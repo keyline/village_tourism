@@ -1,3 +1,7 @@
+import 'helpers/fake_listing_repository.dart';
+import 'helpers/fake_villager_repository.dart';
+import 'helpers/fake_location_repository.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -12,11 +16,17 @@ import 'package:setu/providers/villager_onboarding_provider.dart';
 import 'helpers/tourist_action_helpers.dart';
 import 'helpers/villager_onboarding_helpers.dart';
 
-void main() {
+void main() async {
   Future<void> start(WidgetTester tester) async {
     tester.platformDispatcher.defaultRouteNameTestValue = '/villager/sign-in';
     addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
-    await tester.pumpWidget(const TourismApp());
+    await tester.pumpWidget(
+      TourismApp(
+        villagerRepository: FakeVillagerRepository(),
+        listingRepository: FakeListingRepository(),
+        locationRepository: FakeLocationRepository(),
+      ),
+    );
     await tester.pumpAndSettle();
   }
 

@@ -7,12 +7,13 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 #[Fillable(['user_id', 'village_id', 'address', 'phone'])]
 class VillagerProfile extends Model
 {
     /** @use HasFactory<VillagerProfileFactory> */
-    use HasFactory;
+    use HasFactory, SoftDeletes;
 
     /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo
@@ -35,6 +36,6 @@ class VillagerProfile extends Model
     /** @return array<string, string> */
     protected function casts(): array
     {
-        return ['reviewed_at' => 'datetime'];
+        return ['submitted_at' => 'datetime', 'reviewed_at' => 'datetime', 'submission_version' => 'integer'];
     }
 }

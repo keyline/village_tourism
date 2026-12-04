@@ -4,10 +4,10 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="color-scheme" content="light">
-    <title>Super Admin Login | SETU</title>
+    <title>Super Admin Login | {{ config('app.name') }}</title>
+    <x-brand-head />
     <style>
-        @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap');
-        :root{font-family:'DM Sans',Arial,sans-serif;color:#21352b;background:#e7e5de}
+        :root{color:#21352b;background:#e7e5de}
         *{box-sizing:border-box}
         body{margin:0;min-height:100vh}
         button,input{font:inherit}
@@ -15,56 +15,49 @@
         .story{position:relative;display:flex;flex-direction:column;justify-content:space-between;min-height:100vh;overflow:hidden;background:#193e34;color:#f8f1dd;padding:clamp(28px,3.5vw,60px)}
         .story:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 74% 28%,#e6bb7e24,transparent 36%),linear-gradient(135deg,#082c2640,transparent 58%);pointer-events:none}
         .story>*{position:relative;z-index:1}
-        .brand{display:flex;align-items:center;gap:13px;width:max-content;text-decoration:none;color:inherit}
-        .brand-mark{display:grid;place-items:center;width:39px;height:39px;border:1px solid #d2c9a85e;border-radius:50%;color:#dfb87c;font-size:25px;line-height:1}
-        .brand-name{font-family:Manrope,Arial,sans-serif;font-size:16px;font-weight:800;letter-spacing:-.055em}.brand-name span{font-weight:500;color:#d3bd91}
-        .brand-caption{display:block;margin-top:3px;color:#c5d0c4;font-size:9px;font-weight:700;letter-spacing:.23em;text-transform:uppercase}
-        .story-copy{max-width:600px;padding:56px 0 190px}
-        .eyebrow{display:flex;align-items:center;gap:14px;margin-bottom:25px;color:#e6c99a;font-size:11px;font-weight:700;letter-spacing:.23em;text-transform:uppercase}
+        .story-copy{max-width:640px;padding:56px 0 180px}
+        .eyebrow{display:flex;align-items:center;gap:14px;margin-bottom:18px;color:#e6c99a;font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase}
         .eyebrow:before{content:"";width:35px;height:1px;background:#d6b57d}
-        .story h1{max-width:630px;margin:0;font-family:Georgia,'Times New Roman',serif;font-size:clamp(42px,4.3vw,68px);font-weight:400;line-height:1.03;letter-spacing:-.055em}
-        .story h1 em{color:#e0b981;font-weight:400}
-        .story-copy p{max-width:385px;margin:24px 0 0;color:#d0dbce;font-size:14px;line-height:1.8}
+        .story h1{max-width:630px;margin:0;font-size:clamp(28px,3.1vw,44px);font-weight:700;line-height:1.18;letter-spacing:-.8px}
+        .story h1 em{color:#e0b981;font-style:normal;font-weight:inherit}
+        .story-copy p{max-width:385px;margin:16px 0 0;color:#d0dbce;font-size:12px;line-height:1.5}
         .story-foot{display:flex;align-items:center;justify-content:space-between;gap:16px;border-top:1px solid #e8e9d433;padding-top:20px;color:#d1d9cf;font-size:11px;letter-spacing:.04em}
         .story-foot strong{font-weight:600;color:#e8c593}
         .art{position:absolute;z-index:0;left:0;right:0;bottom:72px;width:100%;height:min(42vh,400px)}
         .workspace{display:flex;flex-direction:column;min-width:0;padding:clamp(28px,3.5vw,60px) clamp(28px,5.8vw,100px)}
-        .topline{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#68786e;font-size:11px;font-weight:700;letter-spacing:.16em;text-transform:uppercase}
+        .topline{display:flex;align-items:center;justify-content:space-between;gap:10px;color:#68786e;font-size:10px;font-weight:600;letter-spacing:.1em;text-transform:uppercase}
         .topline .status{display:flex;align-items:center;gap:9px;color:#365d45;letter-spacing:.08em}
         .status:before{content:"";width:7px;height:7px;border-radius:50%;background:#7bb87b;box-shadow:0 0 0 4px #7bb87b20}
         .login{width:min(100%,420px);margin:auto}
-        .access-label{display:inline-flex;align-items:center;gap:10px;margin-bottom:23px;color:#806135;font-size:11px;font-weight:800;letter-spacing:.18em;text-transform:uppercase}
+        .access-label{display:inline-flex;align-items:center;gap:10px;margin-bottom:16px;color:#806135;font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase}
         .access-label:before{content:"";width:28px;height:1px;background:#b99a63}
-        .login h2{margin:0;font-family:Georgia,'Times New Roman',serif;font-size:clamp(32px,2.8vw,42px);font-weight:400;letter-spacing:-.055em;line-height:1.1;color:#1d392d}
-        .login-intro{margin:12px 0 26px;color:#738077;font-size:14px;line-height:1.7}
-        .login form{display:grid;gap:16px}
+        .login h2{margin:0;font-size:26px;font-weight:700;letter-spacing:-.8px;line-height:1.18;color:#1d392d}
+        .login-intro{margin:10px 0 24px;color:#738077;font-size:12px;line-height:1.5}
+        .login form{display:grid;gap:14px}
         .login .admin-form-field{gap:6px}
-        .login .admin-form-field label{color:#2c4537;font-size:12px;font-weight:700;letter-spacing:.02em}
-        .login .admin-form-field input{height:44px;border:1px solid #d7ddd2;border-radius:6px;background:#fff;padding:0 13px;color:#1c3628;font-size:13px;box-shadow:0 2px 6px #20392805}
+        .login .admin-form-field label{color:#2c4537;font-size:11px;font-weight:600;letter-spacing:0}
+        .login .admin-form-field input{height:42px;border:1px solid #d7ddd2;border-radius:6px;background:#fff;padding:0 16px;color:#1c3628;font-size:12px;box-shadow:0 2px 6px #20392805}
         .login .admin-form-field input:focus{outline:2px solid #a5bda7;outline-offset:1px;border-color:#497359}
         .login .admin-form-field input::placeholder{color:#9da89f}
         .login .admin-form-field input[aria-invalid=true]{border-color:#a9463b}
         .login .admin-form-field p{font-size:12px}
-        .login form>button{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:44px;margin-top:4px;padding:0 15px;border:1px solid #204a36;border-radius:6px;background:#204a36;color:#fff;font-size:13px;font-weight:700;letter-spacing:.02em;cursor:pointer;transition:background .2s,transform .2s}
+        .login form>button{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:44px;margin-top:6px;padding:0 18px;border:1px solid #204a36;border-radius:6px;background:#204a36;color:#fff;font-size:12px;font-weight:600;letter-spacing:0;cursor:pointer;transition:background .2s,transform .2s}
         .login form>button:hover{background:#143c29;transform:translateY(-1px)}
         .login form>button:focus-visible{outline:3px solid #b4935e;outline-offset:3px}
         .arrow{font-size:21px;font-weight:400;line-height:1}
-        .after{display:flex;gap:11px;margin:22px 0 0;padding-top:18px;border-top:1px solid #dfe4d9;color:#748178;font-size:12px;line-height:1.6}
+        .after{display:flex;gap:11px;margin:20px 0 0;padding-top:16px;border-top:1px solid #dfe4d9;color:#748178;font-size:11px;line-height:1.45}
         .after svg{flex:none;margin-top:2px;color:#66826c}
-        .workspace-foot{display:flex;justify-content:space-between;gap:14px;color:#9aa49b;font-size:11px}
+        .workspace-foot{display:flex;justify-content:space-between;gap:14px;color:#9aa49b;font-size:10px}
         .workspace-foot span:last-child{color:#738578}
-        @media(max-width:900px){.shell{grid-template-columns:1fr}.story{min-height:340px;padding:30px}.story-copy{padding:40px 0 90px}.story h1{font-size:clamp(40px,7vw,64px);max-width:500px}.story-copy p{margin-top:14px}.art{left:auto;width:70%;height:260px;bottom:30px;opacity:.7}.story-foot{display:none}.workspace{min-height:640px;padding:30px clamp(24px,7vw,80px)}}
-        @media(max-width:550px){.story{min-height:255px;padding:24px}.brand-caption{font-size:8px}.story-copy{padding:35px 0 20px}.story h1{font-size:40px;max-width:330px}.story-copy p{display:none}.eyebrow{margin-bottom:15px}.art{width:67%;height:160px;bottom:0;opacity:.47}.workspace{min-height:calc(100vh - 255px);padding:24px}.topline{font-size:9px}.login{margin:36px auto}.login h2{font-size:34px}.login-intro{margin-bottom:26px}.workspace-foot{flex-wrap:wrap}}
+        @media(max-width:900px){.shell{grid-template-columns:minmax(0,1fr)}.story{min-height:340px;padding:30px}.story-copy{padding:40px 0 90px}.story h1{font-size:clamp(28px,4vw,36px);max-width:500px}.story-copy p{margin-top:14px}.art{left:auto;width:70%;height:260px;bottom:30px;opacity:.7}.story-foot{display:none}.workspace{min-height:560px;padding:30px clamp(24px,7vw,80px)}}
+        @media(max-width:550px){.story{min-height:220px;padding:24px}.story-copy{padding:28px 0 12px}.story h1{font-size:28px;max-width:330px}.story-copy p{display:none}.eyebrow{margin-bottom:15px}.art{width:67%;height:160px;bottom:0;opacity:.47}.workspace{min-height:calc(100vh - 220px);padding:24px}.topline{font-size:9px}.login{margin:36px auto}.login h2{font-size:26px}.login-intro{margin-bottom:22px}.workspace-foot{flex-wrap:wrap}}
         @media(prefers-reduced-motion:reduce){.login form>button{transition:none}}
     </style>
 </head>
 <body>
     <main class="shell">
-        <section class="story" aria-label="SETU">
-            <div class="brand" aria-label="SETU">
-                <span class="brand-mark" aria-hidden="true">✳</span>
-                <span><span class="brand-name">SETU</span><span class="brand-caption">SETU · Administration</span></span>
-            </div>
+        <section class="story" aria-label="SETU introduction">
+            <x-brand />
             <div class="story-copy">
                 <div class="eyebrow">A living landscape</div>
                 <h1>Every village has <em>a story</em> worth sharing.</h1>
@@ -84,14 +77,14 @@
                 <path d="M0 380Q160 363 276 390T570 382T900 370V400H0Z" fill="#255841"/>
                 <rect width="900" height="400" fill="url(#grain)"/>
             </svg>
-            <div class="story-foot"><span>ROOTED IN PLACE. OPEN TO THE WORLD.</span><strong>SETU / 01</strong></div>
+            <div class="story-foot"><span>ROOTED IN PLACE. OPEN TO THE WORLD.</span><strong>{{ config('app.name') }} / 01</strong></div>
         </section>
         <section class="workspace" aria-labelledby="login-title">
             <div class="topline"><span>Administration portal</span><span class="status">Secure access</span></div>
             <div class="login">
                 <div class="access-label">Super Admin</div>
                 <h2 id="login-title">Welcome back.</h2>
-                <p class="login-intro">Sign in to oversee your SETU network.</p>
+                <p class="login-intro">Sign in to manage your SETU community network.</p>
                 <x-admin.flash />
                 <form method="post" action="{{ route('admin.login.store') }}">
                     @csrf
@@ -101,7 +94,7 @@
                 </form>
                 <p class="after"><svg width="17" height="19" viewBox="0 0 17 19" fill="none" aria-hidden="true"><path d="M8.5 1.5 15 4v4.7c0 4.1-2.5 6.7-6.5 8.8C4.5 15.4 2 12.8 2 8.7V4l6.5-2.5Z" stroke="currentColor" stroke-width="1.5"/><path d="m5.8 9.1 1.8 1.8 3.6-4" stroke="currentColor" stroke-width="1.5"/></svg><span>Authorized access only. A verification code follows password confirmation.</span></p>
             </div>
-            <div class="workspace-foot"><span>© {{ date('Y') }} SETU</span><span>Designed for meaningful journeys</span></div>
+            <div class="workspace-foot"><span>© {{ date('Y') }} {{ config('app.name') }}</span><span>{{ config('app.tagline') }}</span></div>
         </section>
     </main>
 </body>

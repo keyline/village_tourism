@@ -7,7 +7,7 @@ import 'package:provider/provider.dart';
 import '../../navigator/app_routes.dart';
 import '../../providers/villager_onboarding_provider.dart';
 import '../../widgets/account_page_layout.dart';
-import '../../widgets/villager_demo_notice.dart';
+import '../../widgets/villager_verification_notice.dart';
 import 'widgets/villager_otp_form.dart';
 
 class VillagerPhoneOtpScreen extends StatefulWidget {
@@ -61,7 +61,7 @@ class _VillagerPhoneOtpScreenState extends State<VillagerPhoneOtpScreen> {
               child: const Text('Change mobile number'),
             ),
           ),
-          const VillagerDemoNotice(showCode: true),
+          const VillagerVerificationNotice(),
           const SizedBox(height: 16),
           VillagerOtpForm(
             expired: provider.codeExpired,

@@ -1,3 +1,6 @@
+import 'helpers/fake_listing_repository.dart';
+import 'helpers/fake_villager_repository.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -9,22 +12,21 @@ import 'package:setu/providers/app_session_provider.dart';
 import 'package:setu/providers/notifications_provider.dart';
 import 'package:setu/providers/tourist_session_provider.dart';
 import 'package:setu/providers/tourist_activity_provider.dart';
-import 'package:setu/providers/villager_workspace_provider.dart';
 import 'package:setu/providers/villager_onboarding_provider.dart';
 import 'package:setu/screens/settings/settings_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'helpers/tourist_action_helpers.dart';
 
-void main() {
+void main() async {
   test(
     'new demo requests stay unread when session IDs repeat after restarting',
-    () {
+    () async {
       final preferences = AppPreferencesProvider(null);
       final ids = <String>[];
       for (final day in [1, 2]) {
         final tourist = TouristSessionProvider();
-        final villager = VillagerOnboardingProvider();
+        final villager = testVillagerProvider();
         final session = AppSessionProvider(tourist, villager);
         tourist.requestCode('mira@example.com');
         tourist.verifyCode('123456');
@@ -32,7 +34,7 @@ void main() {
           tourist,
           now: () => DateTime(2026, 12, day),
         );
-        final workspace = VillagerWorkspaceProvider(villager, activities);
+        final workspace = testWorkspaceProvider(villager, activities);
         final feed = NotificationsProvider(session, activities, workspace);
         activities.submit(
           listing: demoListings.first,
@@ -60,7 +62,13 @@ void main() {
     (tester) async {
       SharedPreferences.setMockInitialValues({});
       final preferences = await SharedPreferences.getInstance();
-      await tester.pumpWidget(TourismApp(preferences: preferences));
+      await tester.pumpWidget(
+        TourismApp(
+          villagerRepository: FakeVillagerRepository(),
+          listingRepository: FakeListingRepository(),
+          preferences: preferences,
+        ),
+      );
       await tester.pumpAndSettle();
       final context = tester.element(find.byType(Scaffold).first);
       final session = context.read<AppSessionProvider>();
@@ -87,8 +95,8 @@ void main() {
       await tapVisible(tester, find.text('Your host replied'));
       expect(find.text('Host reply'), findsOneWidget);
       session.signOut();
-      villager.requestCode('9000000003');
-      villager.verifyCode('123456');
+      await villager.requestCode('9000000003');
+      await villager.verifyCode('123456');
       router.go('/notifications');
       await tester.pumpAndSettle();
       expect(feed.items.any((item) => item.id.startsWith('listing:')), isTrue);
@@ -102,8 +110,8 @@ void main() {
       expect(restored.isRead(touristAccount, touristId), isTrue);
       restored.dispose();
       session.signOut();
-      villager.requestCode('9000000001');
-      villager.verifyCode('123456');
+      await villager.requestCode('9000000001');
+      await villager.verifyCode('123456');
       router.go('/notifications');
       await tester.pumpAndSettle();
       expect(feed.items, hasLength(1));
@@ -134,7 +142,13 @@ void main() {
         addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
         SharedPreferences.setMockInitialValues({});
         final preferences = await SharedPreferences.getInstance();
-        await tester.pumpWidget(TourismApp(preferences: preferences));
+        await tester.pumpWidget(
+          TourismApp(
+            villagerRepository: FakeVillagerRepository(),
+            listingRepository: FakeListingRepository(),
+            preferences: preferences,
+          ),
+        );
         await tester.pumpAndSettle();
         final context = tester.element(find.byType(SettingsScreen));
         final router = GoRouter.of(context);
@@ -158,8 +172,8 @@ void main() {
         expect(find.text('Accounts & privacy'), findsOneWidget);
         expect(tester.takeException(), isNull);
         final session = context.read<VillagerOnboardingProvider>();
-        session.requestCode('9000000003');
-        session.verifyCode('123456');
+        await session.requestCode('9000000003');
+        await session.verifyCode('123456');
         router.go('/notifications');
         await tester.pumpAndSettle();
         expect(find.text('New enquiry'), findsWidgets);

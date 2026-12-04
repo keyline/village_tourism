@@ -1,8 +1,30 @@
 <?php
 
 use App\Http\Controllers\Api\V1\CategoryController;
+use App\Http\Controllers\Api\V1\StateController;
 use App\Http\Controllers\Api\V1\VillageController;
+use App\Http\Controllers\Api\V1\VillagerApplicationController;
+use App\Http\Controllers\Api\V1\VillagerListingController;
+use App\Http\Controllers\Api\V1\VillagerOtpController;
+use App\Http\Middleware\AuthenticateVillager;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/v1/villages', [VillageController::class, 'index'])->name('api.v1.villages.index');
 Route::get('/v1/categories', [CategoryController::class, 'index'])->name('api.v1.categories.index');
+
+Route::get('/v1/states', [StateController::class, 'index'])->name('api.v1.states.index');
+
+Route::prefix('v1/villager')->name('api.v1.villager.')->group(function (): void {
+    Route::post('/otp', [VillagerOtpController::class, 'store'])->middleware('throttle:10,1')->name('otp');
+    Route::post('/otp/verify', [VillagerOtpController::class, 'verify'])->middleware('throttle:20,1')->name('otp.verify');
+    Route::middleware(AuthenticateVillager::class)->group(function (): void {
+        Route::get('/me', [VillagerApplicationController::class, 'show'])->name('me');
+        Route::post('/application', [VillagerApplicationController::class, 'store'])->middleware('throttle:10,1')->name('application');
+        Route::delete('/session', [VillagerApplicationController::class, 'destroy'])->name('logout');
+        Route::get('/listings', [VillagerListingController::class, 'index'])->name('listings.index');
+        Route::get('/listings/{listing}', [VillagerListingController::class, 'show'])->whereNumber('listing')->name('listings.show');
+        Route::post('/listings', [VillagerListingController::class, 'store'])->middleware('throttle:30,1')->name('listings.store');
+        Route::put('/listings/{listing}', [VillagerListingController::class, 'update'])->whereNumber('listing')->middleware('throttle:30,1')->name('listings.update');
+        Route::post('/listings/{listing}/retire', [VillagerListingController::class, 'retire'])->whereNumber('listing')->middleware('throttle:30,1')->name('listings.retire');
+    });
+});

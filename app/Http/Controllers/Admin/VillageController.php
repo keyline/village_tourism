@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Village;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -42,6 +43,8 @@ class VillageController extends Controller
 
     public function edit(Request $request, Village $village): View
     {
+        abort_if($village->status !== 'active', 409);
+
         return view('admin.villages.form', ['village' => $village, 'admin' => $request->attributes->get('admin_identity')['user'], 'geography' => config('india_geography')]);
     }
 
@@ -55,6 +58,8 @@ class VillageController extends Controller
 
     public function retire(Request $request, Village $village): RedirectResponse
     {
+        abort_if($request->except(['_token', '_method']) !== [], 422);
+
         $updated = Village::query()->whereKey($village->id)->where('status', 'active')->update([
             'status' => 'retired',
             'retired_at' => now(),
@@ -63,7 +68,30 @@ class VillageController extends Controller
 
         abort_if($updated === 0, 409);
 
-        return redirect()->route('admin.villages.index')->with('status', 'Village retired.');
+        Log::info('Village disabled.', [
+            'village_id' => $village->id,
+            'admin_id' => $request->attributes->get('admin_identity')['user']->id,
+        ]);
+
+        return redirect()->route('admin.villages.index')->with('status', 'Village disabled.');
+    }
+
+    public function enable(Request $request, Village $village): RedirectResponse
+    {
+        abort_if($request->except(['_token', '_method']) !== [], 422);
+
+        $updated = Village::query()->whereKey($village->id)->where('status', 'retired')->update([
+            'status' => 'active',
+        ]);
+
+        abort_if($updated === 0, 409);
+
+        Log::info('Village enabled.', [
+            'village_id' => $village->id,
+            'admin_id' => $request->attributes->get('admin_identity')['user']->id,
+        ]);
+
+        return redirect()->route('admin.villages.index')->with('status', 'Village enabled.');
     }
 
     /** @return array{name: string, district: string, state: string} */

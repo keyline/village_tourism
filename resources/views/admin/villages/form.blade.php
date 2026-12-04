@@ -3,8 +3,8 @@
 @section('section-key', 'villages')
 @section('section-title', 'Villages')
 @section('content')
-<div class="admin-heading"><div><h1>{{ isset($village) ? 'Edit village' : 'Add village' }}</h1><p class="muted">Enter the village and its geographic area.</p></div><a href="{{ route('admin.villages.index') }}">Back to villages</a></div>
-<div class="admin-card"><form class="form" method="post" action="{{ isset($village) ? route('admin.villages.update', $village) : route('admin.villages.store') }}">
+<div class="admin-heading admin-heading--form"><div><h1>{{ isset($village) ? 'Edit village' : 'Add village' }}</h1><p class="muted">Enter the village and its geographic area.</p></div><a href="{{ route('admin.villages.index') }}">Back to villages</a></div>
+<div class="admin-card admin-card--form"><form class="form" method="post" action="{{ isset($village) ? route('admin.villages.update', $village) : route('admin.villages.store') }}">
     @csrf
     @if (isset($village)) @method('PUT') @endif
     @php($selectedState = old('state', $village->state ?? ''))
@@ -30,7 +30,6 @@
     <x-admin.form-field name="name" label="Village name" :value="$village->name ?? null" maxlength="255" required />
     <div class="actions"><button class="button" type="submit">{{ isset($village) ? 'Save changes' : 'Add village' }}</button><a class="button secondary" href="{{ route('admin.villages.index') }}">Cancel</a></div>
 </form></div>
-<style>.admin-form-field select{width:100%;padding:10px 12px;border:1px solid #bbcbbb;border-radius:8px;background:#fff;color:#24382f;font:inherit}.admin-form-field select[aria-invalid=true]{border-color:#a53d35}.admin-form-field p{margin:0;color:#a53d35;font-size:.85rem}</style>
 <script>
     const districtsByState = {{ Js::from($geography) }};
     const stateSelect = document.getElementById('village-state');

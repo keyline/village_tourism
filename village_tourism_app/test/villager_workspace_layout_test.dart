@@ -1,3 +1,6 @@
+import 'helpers/fake_listing_repository.dart';
+import 'helpers/fake_villager_repository.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -27,7 +30,12 @@ void main() {
         addTearDown(tester.view.resetViewInsets);
         addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
         addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
-        await tester.pumpWidget(const TourismApp());
+        await tester.pumpWidget(
+          TourismApp(
+            villagerRepository: FakeVillagerRepository(),
+            listingRepository: FakeListingRepository(),
+          ),
+        );
         await tester.pumpAndSettle();
         await signInVillager(tester, '9000000003');
         expect(tester.takeException(), isNull);

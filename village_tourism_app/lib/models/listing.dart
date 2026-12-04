@@ -29,6 +29,7 @@ class Listing {
     required this.host,
     required this.description,
     required this.distanceKm,
+    this.categoryId,
     this.additionalImages = const [],
     this.hostDescription = '',
     this.eventDate,
@@ -40,6 +41,7 @@ class Listing {
   final String title;
   final ListingType type;
   final String category;
+  final int? categoryId;
   final Village village;
   TourismState get state => village.state;
   final String image;

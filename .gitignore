@@ -29,3 +29,4 @@ Thumbs.db
 /.env.*
 *.md
 
+/village_tourism.sql

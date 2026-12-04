@@ -58,8 +58,8 @@ class ListingSubmissionEligibilityTest extends TestCase
         $rejected = VillagerProfile::factory()->create();
 
         $this->assertFalse(Gate::forUser($approved->user)->allows('submit-listing'));
-        $this->post(route('admin.villagers.approve', $approved))->assertRedirect();
-        $this->post(route('admin.villagers.reject', $rejected))->assertRedirect();
+        $this->post(route('admin.villagers.approve', $approved), ['submission_version' => $approved->fresh()->submission_version])->assertRedirect();
+        $this->post(route('admin.villagers.reject', $rejected), ['submission_version' => $rejected->fresh()->submission_version])->assertRedirect();
 
         $this->assertTrue(Gate::forUser($approved->user)->allows('submit-listing'));
         $this->assertFalse(Gate::forUser($rejected->user)->allows('submit-listing'));

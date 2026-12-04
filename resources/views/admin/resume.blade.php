@@ -1,18 +1,11 @@
-<!doctype html>
-<html lang="en">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Continuing sign in | SETU</title>
-</head>
-<body>
-    <main>
-        <p>Continuing your secure session…</p>
-        <form id="refresh-form" method="post" action="{{ route('admin.refresh') }}">
-            @csrf
-            <button type="submit">Continue</button>
-        </form>
-    </main>
+<x-auth-layout title="Continuing sign in">
+    <div class="auth-heading">
+        <h1>Continuing sign in</h1>
+        <p>Continuing your secure session&hellip;</p>
+    </div>
+    <form class="auth-form" id="refresh-form" method="post" action="{{ route('admin.refresh') }}">
+        @csrf
+        <button class="auth-button" type="submit">Continue</button>
+    </form>
     <script>document.getElementById('refresh-form').submit();</script>
-</body>
-</html>
+</x-auth-layout>

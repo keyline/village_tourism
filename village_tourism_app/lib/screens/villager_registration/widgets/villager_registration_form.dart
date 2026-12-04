@@ -3,7 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../../providers/location_provider.dart';
-import '../../../models/village.dart';
+import '../../../providers/village_directory_provider.dart';
 import '../../../models/villager_registration.dart';
 import '../../../navigator/app_routes.dart';
 import '../../../providers/villager_onboarding_provider.dart';
@@ -26,9 +26,20 @@ class _VillagerRegistrationFormState extends State<VillagerRegistrationForm> {
     text: context.read<VillagerOnboardingProvider>().formattedPhone,
   );
   late final _address = TextEditingController(text: _draft?.address);
-  late String _stateId =
-      _draft?.village.state.id ?? context.read<LocationProvider>().state.id;
-  late Village? _village = _draft?.village;
+  late final _directory = context.read<VillageDirectoryProvider>();
+
+  @override
+  void initState() {
+    super.initState();
+    final stateId =
+        _draft?.village.state.id ?? context.read<LocationProvider>().state.id;
+    Future.microtask(() {
+      if (mounted) {
+        _directory.load(stateId: stateId, villageId: _draft?.village.id);
+      }
+    });
+  }
+
   String? _error;
   bool _opening = false;
 
@@ -40,17 +51,28 @@ class _VillagerRegistrationFormState extends State<VillagerRegistrationForm> {
     super.dispose();
   }
 
-  void _continue() {
-    if (_opening || !_formKey.currentState!.validate()) return;
-    final error = context.read<VillagerOnboardingProvider>().submitRegistration(
-      VillagerRegistration(
-        name: _name.text,
-        address: _address.text,
-        phone: _phone.text,
-        village: _village!,
-      ),
-    );
-    setState(() => _error = error);
+  Future<void> _continue() async {
+    if (_opening ||
+        !_directory.canSelectVillage ||
+        !_formKey.currentState!.validate()) {
+      return;
+    }
+    setState(() => _opening = true);
+    final error = await context
+        .read<VillagerOnboardingProvider>()
+        .submitRegistration(
+          VillagerRegistration(
+            name: _name.text,
+            address: _address.text,
+            phone: _phone.text,
+            village: _directory.village!,
+          ),
+        );
+    if (!mounted) return;
+    setState(() {
+      _error = error;
+      _opening = false;
+    });
     if (error != null) return;
     FocusManager.instance.primaryFocus?.unfocus();
     setState(() => _opening = true);
@@ -58,48 +80,53 @@ class _VillagerRegistrationFormState extends State<VillagerRegistrationForm> {
   }
 
   @override
-  Widget build(BuildContext context) => Form(
-    key: _formKey,
-    child: AutofillGroup(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          VillagerContactFields(name: _name, phone: _phone, address: _address),
-          const SizedBox(height: 12),
-          VillagerLocationFields(
-            stateId: _stateId,
-            village: _village,
-            onStateChanged: (value) => setState(() {
-              _stateId = value;
-              _village = null;
-            }),
-            onVillageChanged: (value) => setState(() => _village = value),
-          ),
-          const SizedBox(height: 12),
-          Text(
-            'Your phone is used for verification and is not shown publicly. Your profile and each listing need separate manual approval.',
-            style: Theme.of(context).textTheme.bodySmall,
-          ),
-          if (_error != null) ...[
-            const SizedBox(height: 8),
+  Widget build(BuildContext context) {
+    final directory = context.watch<VillageDirectoryProvider>();
+    return Form(
+      key: _formKey,
+      child: AutofillGroup(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            VillagerContactFields(
+              name: _name,
+              phone: _phone,
+              address: _address,
+            ),
+            const SizedBox(height: 12),
+            const VillagerLocationFields(),
+            const SizedBox(height: 12),
             Text(
-              _error!,
-              style: Theme.of(context).textTheme.bodySmall
-                  ?.copyWith(color: Theme.of(context).colorScheme.error),
+              'Your phone is used for verification and is not shown publicly. Your profile and each listing need separate manual approval.',
+              style: Theme.of(context).textTheme.bodySmall,
             ),
+            if (_error != null) ...[
+              const SizedBox(height: 8),
+              Text(
+                _error!,
+                style: Theme.of(context).textTheme.bodySmall
+                    ?.copyWith(color: Theme.of(context).colorScheme.error),
+              ),
+            ],
+            const SizedBox(height: 16),
+            FilledButton(
+              key: const Key('villager-continue'),
+              onPressed: _opening || !directory.canSelectVillage
+                  ? null
+                  : _continue,
+              child: Text(
+                _opening
+                    ? 'Submitting?'
+                    : _draft == null
+                    ? 'Submit for review'
+                    : 'Resubmit for review',
+              ),
+            ),
+            const SizedBox(height: 6),
+            const VillagerAccountSwitch(),
           ],
-          const SizedBox(height: 16),
-          FilledButton(
-            key: const Key('villager-continue'),
-            onPressed: _opening ? null : _continue,
-            child: Text(
-              _draft == null ? 'Submit for review' : 'Resubmit for review',
-            ),
-          ),
-          const SizedBox(height: 6),
-          const VillagerAccountSwitch(),
-        ],
+        ),
       ),
-    ),
-  );
+    );
+  }
 }

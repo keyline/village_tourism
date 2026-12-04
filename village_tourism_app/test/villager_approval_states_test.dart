@@ -1,3 +1,7 @@
+import 'helpers/fake_villager_repository.dart';
+import 'helpers/fake_location_repository.dart';
+
+import 'package:setu/providers/village_directory_provider.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -10,7 +14,6 @@ import 'package:setu/navigator/app_routes.dart';
 import 'package:setu/navigator/villager_routes.dart';
 import 'package:setu/screens/villager_phone_otp/villager_phone_otp_screen.dart';
 import 'package:setu/theme/app_theme.dart';
-import 'package:setu/providers/villager_onboarding_provider.dart';
 
 import 'helpers/tourist_action_helpers.dart';
 import 'helpers/villager_onboarding_helpers.dart';
@@ -22,12 +25,15 @@ const registration = VillagerRegistration(
   village: pipiliVillage,
 );
 
-void main() {
+void main() async {
   for (final reason in ['', 'Please clarify your address.']) {
     testWidgets('rejected account resubmits with optional reason "$reason"', (
       tester,
     ) async {
-      final provider = VillagerOnboardingProvider(
+      final directory = VillageDirectoryProvider(FakeLocationRepository());
+      addTearDown(directory.dispose);
+      final provider = testVillagerProvider(
+        availableVillages: () => directory.villages,
         initialApplications: [
           VillagerApplication(
             registration: registration,
@@ -37,8 +43,8 @@ void main() {
           ),
         ],
       );
-      provider.requestCode(registration.phone);
-      provider.verifyCode('123456');
+      await provider.requestCode(registration.phone);
+      await provider.verifyCode('123456');
       final router = GoRouter(
         initialLocation: AppRoutes.villagerApprovalPath,
         routes: villagerRoutes(),
@@ -49,6 +55,7 @@ void main() {
         MultiProvider(
           providers: [
             ChangeNotifierProvider.value(value: provider),
+            ChangeNotifierProvider.value(value: directory),
             ChangeNotifierProvider(create: (_) => LocationProvider()),
           ],
           child: MaterialApp.router(
@@ -91,9 +98,9 @@ void main() {
     'expired OTP disables continuation and resending clears incorrect input',
     (tester) async {
       var now = DateTime(2026, 12, 3, 10);
-      final provider = VillagerOnboardingProvider(now: () => now);
+      final provider = testVillagerProvider(now: () => now);
       addTearDown(provider.dispose);
-      provider.requestCode(registration.phone);
+      await provider.requestCode(registration.phone);
       await tester.pumpWidget(
         ChangeNotifierProvider.value(
           value: provider,
@@ -106,7 +113,7 @@ void main() {
       await tester.pumpAndSettle();
       await submitVillagerCode(tester, '000000');
       expect(find.text('Incorrect code. Please try again.'), findsOneWidget);
-      now = now.add(VillagerOnboardingProvider.codeLifetime);
+      now = now.add(const Duration(minutes: 5));
       await tester.pump(const Duration(seconds: 1));
       await tester.pumpAndSettle();
       expect(

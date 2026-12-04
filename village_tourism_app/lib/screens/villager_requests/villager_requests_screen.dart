@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../providers/villager_workspace_provider.dart';
 import '../../widgets/workspace_body.dart';
+import '../../widgets/app_dropdown_field.dart';
 import 'widgets/received_request_card.dart';
 
 class VillagerRequestsScreen extends StatefulWidget {
@@ -43,30 +44,12 @@ class _VillagerRequestsScreenState extends State<VillagerRequestsScreen> {
         ),
         const SizedBox(height: 12),
         if (options.isNotEmpty)
-          DropdownButtonFormField<String>(
-            style: Theme.of(context).textTheme.bodyMedium,
+          AppDropdownField<String>(
             initialValue: _listingId,
-            isExpanded: true,
-            decoration: InputDecoration(
-              labelText: widget.registrations
-                  ? 'Filter by event'
-                  : 'Filter by listing',
-            ),
-            items: [
-              const DropdownMenuItem<String>(
-                value: null,
-                child: Text('All listings'),
-              ),
-              for (final entry in options.entries)
-                DropdownMenuItem(
-                  value: entry.key,
-                  child: Text(
-                    entry.value,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ),
-            ],
+            label: widget.registrations
+                ? 'Filter by event'
+                : 'Filter by listing',
+            options: {null: 'All listings', ...options},
             onChanged: (value) => setState(() => _listingId = value),
           ),
         if (!widget.registrations) ...[

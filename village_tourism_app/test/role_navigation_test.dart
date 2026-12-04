@@ -1,3 +1,7 @@
+import 'helpers/fake_listing_repository.dart';
+import 'helpers/fake_villager_repository.dart';
+import 'helpers/fake_location_repository.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -50,7 +54,13 @@ void main() {
         tester.platformDispatcher.defaultRouteNameTestValue =
             '/villager/sign-in';
         addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
-        await tester.pumpWidget(const TourismApp());
+        await tester.pumpWidget(
+          TourismApp(
+            villagerRepository: FakeVillagerRepository(),
+            listingRepository: FakeListingRepository(),
+            locationRepository: FakeLocationRepository(),
+          ),
+        );
         await tester.pumpAndSettle();
         final router = GoRouter.of(
           tester.element(find.byType(VillagerSignInScreen)),
@@ -107,7 +117,13 @@ void main() {
     (tester) async {
       tester.platformDispatcher.defaultRouteNameTestValue = '/sign-in';
       addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
-      await tester.pumpWidget(const TourismApp());
+      await tester.pumpWidget(
+        TourismApp(
+          villagerRepository: FakeVillagerRepository(),
+          listingRepository: FakeListingRepository(),
+          locationRepository: FakeLocationRepository(),
+        ),
+      );
       await tester.pumpAndSettle();
       await enterEmail(tester);
       await verifyEmail(tester);
@@ -147,7 +163,13 @@ void main() {
     (tester) async {
       tester.platformDispatcher.defaultRouteNameTestValue = '/villager/sign-in';
       addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
-      await tester.pumpWidget(const TourismApp());
+      await tester.pumpWidget(
+        TourismApp(
+          villagerRepository: FakeVillagerRepository(),
+          listingRepository: FakeListingRepository(),
+          locationRepository: FakeLocationRepository(),
+        ),
+      );
       await tester.pumpAndSettle();
       await signInVillager(tester, '9000000003');
       final router = GoRouter.of(

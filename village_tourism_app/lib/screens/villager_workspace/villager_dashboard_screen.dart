@@ -8,6 +8,7 @@ import '../../providers/villager_onboarding_provider.dart';
 import '../../providers/villager_workspace_provider.dart';
 import '../../widgets/account_option_card.dart';
 import '../../widgets/workspace_body.dart';
+import '../villager_workspace/widgets/workspace_load_status.dart';
 import 'widgets/workspace_listing_card.dart';
 import 'widgets/workspace_stats.dart';
 
@@ -26,7 +27,9 @@ class VillagerDashboardScreen extends StatelessWidget {
     }
     final text = Theme.of(context).textTheme;
     return WorkspaceBody(
+      onRefresh: provider.refresh,
       children: [
+        const WorkspaceLoadStatus(),
         Text('Hello, ${registration.name}', style: text.titleLarge),
         const SizedBox(height: 4),
         Text(
@@ -57,7 +60,9 @@ class VillagerDashboardScreen extends StatelessWidget {
         ),
         const SizedBox(height: 14),
         FilledButton.icon(
-          onPressed: () => context.pushNamed(AppRoutes.villagerCreateListing),
+          onPressed: !provider.hasLoaded || provider.categories.isEmpty
+              ? null
+              : () => context.pushNamed(AppRoutes.villagerCreateListing),
           icon: const Icon(Icons.add_rounded, size: 18),
           label: const Text('Create listing'),
         ),
@@ -78,7 +83,7 @@ class VillagerDashboardScreen extends StatelessWidget {
         const SizedBox(height: 20),
         Text('Recent listings', style: text.titleMedium),
         const SizedBox(height: 8),
-        if (provider.listings.isEmpty)
+        if (provider.hasLoaded && provider.listings.isEmpty)
           Text(
             'Your listings will appear here after you submit one.',
             style: text.bodySmall,

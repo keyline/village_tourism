@@ -6,6 +6,7 @@ import '../../models/villager_listing.dart';
 import '../../navigator/app_routes.dart';
 import '../../providers/villager_workspace_provider.dart';
 import '../../widgets/workspace_body.dart';
+import '../villager_workspace/widgets/workspace_load_status.dart';
 import '../villager_workspace/widgets/workspace_listing_card.dart';
 
 class VillagerListingsScreen extends StatefulWidget {
@@ -23,9 +24,13 @@ class _VillagerListingsScreenState extends State<VillagerListingsScreen> {
       (item) => _status == null || item.status == _status,
     );
     return WorkspaceBody(
+      onRefresh: provider.refresh,
       children: [
+        const WorkspaceLoadStatus(),
         FilledButton.icon(
-          onPressed: () => context.pushNamed(AppRoutes.villagerCreateListing),
+          onPressed: !provider.hasLoaded || provider.categories.isEmpty
+              ? null
+              : () => context.pushNamed(AppRoutes.villagerCreateListing),
           icon: const Icon(Icons.add_rounded, size: 18),
           label: const Text('Create listing'),
         ),
@@ -53,7 +58,7 @@ class _VillagerListingsScreenState extends State<VillagerListingsScreen> {
           ],
         ),
         const SizedBox(height: 12),
-        if (items.isEmpty)
+        if (provider.hasLoaded && items.isEmpty)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 24),
             child: Text(

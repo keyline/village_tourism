@@ -1,3 +1,6 @@
+import 'fake_listing_repository.dart';
+import 'fake_villager_repository.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -26,7 +29,12 @@ Future<void> enterRequestField(
 }
 
 Future<void> openSignedInRequest(WidgetTester tester, String listingId) async {
-  await tester.pumpWidget(const TourismApp());
+  await tester.pumpWidget(
+    TourismApp(
+      villagerRepository: FakeVillagerRepository(),
+      listingRepository: FakeListingRepository(),
+    ),
+  );
   await tester.pumpAndSettle();
   final context = tester.element(find.byType(Scaffold).first);
   final session = context.read<TouristSessionProvider>();
