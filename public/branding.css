@@ -1,0 +1,14 @@
+.setu-brand{display:inline-flex;align-items:flex-start;gap:10px;max-width:100%;color:#244d3b;text-decoration:none;}
+.setu-brand__icon{display:block;flex:none;width:40px;height:40px}
+.setu-brand__copy{display:grid;gap:2px;min-width:0;padding-top:2px}
+.setu-brand__name{font-size:16px;font-weight:700;line-height:1.25;letter-spacing:2px}
+.setu-brand__subtitle,.setu-brand__tagline{font-size:9.5px;font-weight:400;line-height:1.35;letter-spacing:0;overflow-wrap:break-word}
+.setu-brand:focus-visible{outline:2px solid #87aa94;outline-offset:5px;border-radius:4px}
+.story .setu-brand,.intro .setu-brand,.sidebar .setu-brand,.setu-brand--inverse{color:#f8faf7}
+.story .setu-brand__subtitle,.story .setu-brand__tagline,.intro .setu-brand__subtitle,.intro .setu-brand__tagline,.sidebar .setu-brand__subtitle,.sidebar .setu-brand__tagline{color:#d0dbce}
+.sidebar .setu-brand{padding:0 10px}
+.sidebar .setu-brand+.nav-label{margin-top:28px}
+.mobile-brand .setu-brand{align-items:center}
+.mobile-brand .setu-brand__icon{width:32px;height:32px}
+.mobile-brand .setu-brand__copy{padding-top:0}
+.mobile-brand .setu-brand__name{font-size:14px}

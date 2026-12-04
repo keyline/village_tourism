@@ -7,6 +7,7 @@ import '../../widgets/listing_approval_badge.dart';
 import '../../widgets/listing_price.dart';
 import '../../widgets/workspace_body.dart';
 import '../../widgets/workspace_page.dart';
+import '../villager_workspace/widgets/workspace_load_status.dart';
 import '../listing_details/widgets/listing_event_schedule.dart';
 import '../listing_details/widgets/listing_photo_gallery.dart';
 import '../not_found/not_found_screen.dart';
@@ -20,6 +21,12 @@ class VillagerListingDetailsScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final provider = context.watch<VillagerWorkspaceProvider>();
     if (!provider.canManage) return const SizedBox.shrink();
+    if (!provider.hasLoaded) {
+      return const WorkspacePage(
+        title: 'My listings',
+        child: WorkspaceLoadStatus(),
+      );
+    }
     final item = provider.listingById(listingId);
     if (item == null) return const NotFoundScreen();
     final listing = item.listing;

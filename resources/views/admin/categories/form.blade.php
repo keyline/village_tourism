@@ -3,8 +3,8 @@
 @section('section-key', 'categories')
 @section('section-title', 'Categories')
 @section('content')
-<div class="admin-heading"><div><h1>{{ isset($category) ? 'Edit category' : 'Add category' }}</h1><p class="muted">Enter a category name for village experiences.</p></div><a href="{{ route('admin.categories.index') }}">Back to categories</a></div>
-<div class="admin-card"><form class="form" method="post" action="{{ isset($category) ? route('admin.categories.update', $category) : route('admin.categories.store') }}">
+<div class="admin-heading admin-heading--form"><div><h1>{{ isset($category) ? 'Edit category' : 'Add category' }}</h1><p class="muted">Enter a category name for village experiences.</p></div><a href="{{ route('admin.categories.index') }}">Back to categories</a></div>
+<div class="admin-card admin-card--form"><form class="form" method="post" action="{{ isset($category) ? route('admin.categories.update', $category) : route('admin.categories.store') }}">
     @csrf
     @if (isset($category)) @method('PUT') @endif
     <x-admin.form-field name="name" label="Category name" :value="$category->name ?? null" maxlength="100" required />

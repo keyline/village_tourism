@@ -1,6 +1,3 @@
-<div>
-    <!-- He who is contented is rich. - Laozi -->
-</div>
 @extends('errors.layout')
 
 @section('code', '500')

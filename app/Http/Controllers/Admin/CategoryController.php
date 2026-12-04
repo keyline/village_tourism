@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\Category;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
 
@@ -50,6 +51,8 @@ class CategoryController extends Controller
 
     public function retire(Request $request, Category $category): RedirectResponse
     {
+        abort_if($request->except(['_token', '_method']) !== [], 422);
+
         $updated = Category::query()->whereKey($category->id)->where('status', 'active')->update([
             'status' => 'retired',
             'retired_at' => now(),
@@ -57,6 +60,11 @@ class CategoryController extends Controller
         ]);
 
         abort_if($updated === 0, 409);
+
+        Log::info('Category retired.', [
+            'category_id' => $category->id,
+            'admin_id' => $request->attributes->get('admin_identity')['user']->id,
+        ]);
 
         return redirect()->route('admin.categories.index')->with('status', 'Category retired.');
     }

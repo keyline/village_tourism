@@ -10,8 +10,37 @@ class Village {
     required this.state,
     required this.image,
     required this.description,
+    this.district = '',
   });
 
+  factory Village.fromJson(
+    Map<String, dynamic> json, {
+    required TourismState state,
+  }) {
+    if (json
+        case {
+          'id': final int id,
+          'name': final String name,
+          'district': final String district,
+          'state': final String stateName,
+        }
+        when id > 0 &&
+            name.isNotEmpty &&
+            district.isNotEmpty &&
+            stateName == state.label) {
+      return Village(
+        id: '$id',
+        name: name,
+        state: state,
+        district: district,
+        image: state.image,
+        description: '',
+      );
+    }
+    throw const FormatException('Invalid village.');
+  }
+
+  final String district;
   final String id;
   final String name;
   final TourismState state;

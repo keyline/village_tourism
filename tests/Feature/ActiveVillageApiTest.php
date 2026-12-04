@@ -41,6 +41,17 @@ class ActiveVillageApiTest extends TestCase
         $this->getJson(route('api.v1.villages.index', ['state' => ['Odisha']]))->assertUnprocessable();
     }
 
+    public function test_all_villages_in_a_state_are_available_across_pages(): void
+    {
+        Village::factory()->count(101)->create(['state' => 'Odisha']);
+        Village::factory()->create(['state' => 'Jharkhand']);
+
+        $this->getJson(route('api.v1.villages.index', ['state' => 'Odisha']))
+            ->assertOk()->assertJsonCount(100, 'data')->assertJsonPath('meta.last_page', 2)->assertJsonPath('meta.total', 101);
+        $this->getJson(route('api.v1.villages.index', ['state' => 'Odisha', 'page' => 2]))
+            ->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.state', 'Odisha');
+    }
+
     public function test_retired_village_id_and_details_remain_available_to_existing_references(): void
     {
         $village = Village::factory()->create(['name' => 'Lake', 'district' => 'Angul', 'state' => 'Odisha']);

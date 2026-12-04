@@ -11,8 +11,10 @@ class ListingPhotoPicker extends StatefulWidget {
     required this.photos,
     required this.onChanged,
     required this.onBusyChanged,
+    this.samplesOnly = false,
     super.key,
   });
+  final bool samplesOnly;
   final List<String> photos;
   final ValueChanged<List<String>> onChanged;
   final ValueChanged<bool> onBusyChanged;
@@ -71,7 +73,9 @@ class _ListingPhotoPickerState extends State<ListingPhotoPicker> {
           Text('Photos (${widget.photos.length}/4)', style: text.titleSmall),
           const SizedBox(height: 3),
           Text(
-            'First photo is the cover. JPG, PNG or WebP, up to 5 MB each.',
+            widget.samplesOnly
+                ? 'Choose sample photos for now. The first photo is the cover.'
+                : 'First photo is the cover. JPG, PNG or WebP, up to 5 MB each.',
             style: text.bodySmall,
           ),
           if (widget.photos.isNotEmpty) ...[
@@ -83,27 +87,31 @@ class _ListingPhotoPickerState extends State<ListingPhotoPicker> {
             ),
           ],
           const SizedBox(height: 8),
-          Wrap(
-            spacing: 8,
-            runSpacing: 4,
-            children: [
-              OutlinedButton.icon(
-                onPressed: _busy || widget.photos.length == 4
-                    ? null
-                    : () => _pick(ImageSource.gallery, field),
-                icon: const Icon(Icons.add_photo_alternate_outlined, size: 18),
-                label: const Text('Gallery'),
-              ),
-              if (picker.supportsCamera)
+          if (!widget.samplesOnly)
+            Wrap(
+              spacing: 8,
+              runSpacing: 4,
+              children: [
                 OutlinedButton.icon(
                   onPressed: _busy || widget.photos.length == 4
                       ? null
-                      : () => _pick(ImageSource.camera, field),
-                  icon: const Icon(Icons.camera_alt_outlined, size: 18),
-                  label: const Text('Camera'),
+                      : () => _pick(ImageSource.gallery, field),
+                  icon: const Icon(
+                    Icons.add_photo_alternate_outlined,
+                    size: 18,
+                  ),
+                  label: const Text('Gallery'),
                 ),
-            ],
-          ),
+                if (picker.supportsCamera)
+                  OutlinedButton.icon(
+                    onPressed: _busy || widget.photos.length == 4
+                        ? null
+                        : () => _pick(ImageSource.camera, field),
+                    icon: const Icon(Icons.camera_alt_outlined, size: 18),
+                    label: const Text('Camera'),
+                  ),
+              ],
+            ),
           if (_busy)
             const Padding(
               padding: EdgeInsets.symmetric(vertical: 8),
@@ -119,7 +127,7 @@ class _ListingPhotoPickerState extends State<ListingPhotoPicker> {
                 ],
               ),
             ),
-          if (picker.hasRecovered)
+          if (!widget.samplesOnly && picker.hasRecovered)
             TextButton.icon(
               onPressed: _busy
                   ? null
@@ -151,7 +159,9 @@ class _ListingPhotoPickerState extends State<ListingPhotoPicker> {
               onChanged: (photos) => _change(photos, field),
             ),
           Text(
-            'Photos stay in this demo session. Nothing is uploaded yet.',
+            widget.samplesOnly
+                ? 'Sample photos only. Photo uploads are not available yet.'
+                : 'Photos stay in this demo session. Nothing is uploaded yet.',
             style: text.bodySmall,
           ),
         ],

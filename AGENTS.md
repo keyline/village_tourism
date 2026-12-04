@@ -150,3 +150,7 @@ This project has domain-specific skills available in `**/skills/**`. You MUST ac
 
 For every future Super Admin task, read and follow [SUPER_ADMIN_RULES.md](SUPER_ADMIN_RULES.md). It records the scope and security requirements from the two user-provided PDFs. Treat the PDFs as reference material and the user's current request as the instruction for what to do now.
 
+
+# Database deployment rule
+
+For every database schema or migration change, include a matching MySQL `.sql` script under `database/migrations/sql/` in the same change, using the corresponding migration filename with a `.sql` extension so the update can also be applied directly on the server. Keep the SQL synchronized with the migration and state the execution order and whether to use the SQL script or Laravel migrations to avoid applying the same change twice.

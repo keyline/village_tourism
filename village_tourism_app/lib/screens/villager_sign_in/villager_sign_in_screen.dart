@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../../widgets/account_page_layout.dart';
-import '../../widgets/villager_demo_notice.dart';
 import 'widgets/villager_phone_form.dart';
 
 class VillagerSignInScreen extends StatelessWidget {
@@ -14,11 +13,7 @@ class VillagerSignInScreen extends StatelessWidget {
     icon: Icons.phone_android_rounded,
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        VillagerDemoNotice(),
-        SizedBox(height: 16),
-        VillagerPhoneForm(),
-      ],
+      children: [VillagerPhoneForm()],
     ),
   );
 }

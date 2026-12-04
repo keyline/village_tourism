@@ -53,8 +53,6 @@ abstract final class AppRoutes {
   static const villagerApprovalPath = '/villager/approval';
   static const villagerProfile = 'villager-profile';
   static const villagerProfilePath = '/villager/profile';
-  static const villagerPreviewQueryParameter = 'preview';
-  static const rejectionPreview = 'rejected';
   static const villagerWorkspace = 'villager-workspace';
   static const villagerWorkspacePath = '/villager/workspace';
   static const villagerListings = 'villager-listings';

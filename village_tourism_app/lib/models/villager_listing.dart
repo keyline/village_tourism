@@ -2,6 +2,8 @@ import 'package:flutter/foundation.dart';
 
 import 'listing.dart';
 import 'listing_photo.dart';
+import 'tourism_state.dart';
+import 'village.dart';
 import 'villager_registration.dart';
 import '../data/listing_editor_options.dart';
 
@@ -32,9 +34,54 @@ class VillagerListing {
     required this.listing,
     required this.status,
     required this.updatedAt,
+    this.submissionVersion = 1,
     this.rejectionReason = '',
   });
 
+  factory VillagerListing.fromJson(
+    Map<String, dynamic> json, {
+    required String ownerPhone,
+  }) {
+    final village = json['village'] as Map<String, dynamic>;
+    final name = village['state'] as String;
+    final category = json['category'] as Map<String, dynamic>;
+    final photos = (json['photos'] as List).cast<String>();
+    final state = TourismState.fromJson({
+      'id': name.toLowerCase().replaceAll(' ', '-'),
+      'name': name,
+    });
+    return VillagerListing(
+      ownerPhone: ownerPhone,
+      status: ListingApprovalStatus.values.byName(json['status'] as String),
+      updatedAt: DateTime.parse(json['updated_at'] as String).toLocal(),
+      submissionVersion: json['submission_version'] as int,
+      rejectionReason: json['rejection_reason'] as String? ?? '',
+      listing: Listing(
+        id: '${json['id']}',
+        title: json['title'] as String,
+        type: ListingType.values.byName(json['type'] as String),
+        category: category['name'] as String,
+        categoryId: category['id'] as int,
+        village: Village.fromJson(village, state: state),
+        image: photos.first,
+        additionalImages: photos.skip(1).toList(),
+        price: json['price'] as int,
+        priceUnit: json['price_unit'] as String,
+        host: json['host'] as String,
+        description: json['description'] as String,
+        distanceKm: 0,
+        eventDate: json['event_date'] == null
+            ? null
+            : DateTime.parse(json['event_date'] as String).toLocal(),
+        eventEndDate: json['event_end_date'] == null
+            ? null
+            : DateTime.parse(json['event_end_date'] as String).toLocal(),
+        eventVenue: json['event_venue'] as String? ?? '',
+      ),
+    );
+  }
+
+  final int submissionVersion;
   final String ownerPhone;
   final Listing listing;
   final ListingApprovalStatus status;
@@ -51,7 +98,7 @@ class VillagerListing {
         validateDescription(details.description) ??
         validatePrice(details.price.toString());
     if (error != null) return error;
-    if (!listingCategoryOptions[details.type]!.contains(details.category) ||
+    if (details.category.trim().isEmpty ||
         !listingPriceUnits[details.type]!.contains(details.priceUnit)) {
       return 'Select a valid category and price unit.';
     }
@@ -59,7 +106,8 @@ class VillagerListing {
         details.village.state.id != registration.village.state.id) {
       return 'Use the village from your approved profile.';
     }
-    if (details.photos.length > 4 ||
+    if (details.photos.isEmpty ||
+        details.photos.length > 4 ||
         details.photos.toSet().length != details.photos.length ||
         details.photos.any((image) => !ListingPhoto.isValid(image))) {
       return 'Select 1 to 4 different photos.';

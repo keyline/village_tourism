@@ -1,3 +1,6 @@
+import 'helpers/fake_listing_repository.dart';
+import 'helpers/fake_villager_repository.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -21,12 +24,17 @@ import 'helpers/villager_onboarding_helpers.dart';
 Future<void> openWorkspace(WidgetTester tester) async {
   tester.platformDispatcher.defaultRouteNameTestValue = '/villager/sign-in';
   addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
-  await tester.pumpWidget(const TourismApp());
+  await tester.pumpWidget(
+    TourismApp(
+      villagerRepository: FakeVillagerRepository(),
+      listingRepository: FakeListingRepository(),
+    ),
+  );
   await tester.pumpAndSettle();
   await signInVillager(tester, '9000000003');
 }
 
-void main() {
+void main() async {
   testWidgets(
     'event form validates dates and supports changing the new listing type',
     (tester) async {
@@ -270,15 +278,20 @@ void main() {
   ) async {
     tester.platformDispatcher.defaultRouteNameTestValue = '/villager/workspace';
     addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
-    await tester.pumpWidget(const TourismApp());
+    await tester.pumpWidget(
+      TourismApp(
+        villagerRepository: FakeVillagerRepository(),
+        listingRepository: FakeListingRepository(),
+      ),
+    );
     await tester.pumpAndSettle();
     final context = tester.element(find.byType(VillagerSignInScreen));
     final router = GoRouter.of(context);
     final session = context.read<VillagerOnboardingProvider>();
     for (final phone in [null, '9000000001', '9000000002']) {
       if (phone != null) {
-        session.requestCode(phone);
-        session.verifyCode('123456');
+        await session.requestCode(phone);
+        await session.verifyCode('123456');
       }
       for (final path in [
         '/villager/workspace',

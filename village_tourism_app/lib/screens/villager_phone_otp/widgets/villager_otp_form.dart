@@ -29,10 +29,12 @@ class _VillagerOtpFormState extends State<VillagerOtpForm> {
     super.dispose();
   }
 
-  void _verify() {
+  Future<void> _verify() async {
     if (!_formKey.currentState!.validate()) return;
     final provider = context.read<VillagerOnboardingProvider>();
-    final error = provider.verifyCode(_code.text);
+    if (provider.isBusy) return;
+    final error = await provider.verifyCode(_code.text);
+    if (!mounted) return;
     if (error != null) {
       setState(() => _error = error);
       return;
@@ -41,16 +43,22 @@ class _VillagerOtpFormState extends State<VillagerOtpForm> {
     context.go(villagerDestination(provider));
   }
 
-  void _resend() {
-    if (!context.read<VillagerOnboardingProvider>().resendCode()) return;
+  Future<void> _resend() async {
+    final provider = context.read<VillagerOnboardingProvider>();
+    final resent = await provider.resendCode();
+    if (!mounted) return;
+    if (!resent) {
+      setState(() => _error = provider.error);
+      return;
+    }
     _formKey.currentState!.reset();
     setState(() {
       _code.clear();
       _error = null;
     });
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(const SnackBar(content: Text('Demo SMS code refreshed.')));
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Verification code refreshed.')),
+    );
   }
 
   @override
@@ -92,12 +100,20 @@ class _VillagerOtpFormState extends State<VillagerOtpForm> {
         ),
         const SizedBox(height: 16),
         FilledButton(
-          onPressed: widget.expired ? null : _verify,
+          onPressed:
+              widget.expired ||
+                  context.watch<VillagerOnboardingProvider>().isBusy
+              ? null
+              : _verify,
           child: const Text('Verify & continue'),
         ),
         const SizedBox(height: 6),
         TextButton(
-          onPressed: widget.resendSeconds == 0 ? _resend : null,
+          onPressed:
+              widget.resendSeconds == 0 &&
+                  !context.watch<VillagerOnboardingProvider>().isBusy
+              ? _resend
+              : null,
           style: TextButton.styleFrom(minimumSize: const Size(48, 48)),
           child: Text(
             widget.resendSeconds == 0

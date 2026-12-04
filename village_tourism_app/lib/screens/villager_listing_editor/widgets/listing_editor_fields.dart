@@ -5,6 +5,7 @@ import '../../../models/listing.dart';
 import '../../../models/villager_listing.dart';
 import '../../../models/villager_registration.dart';
 import '../../../widgets/workspace_body.dart';
+import '../../../models/listing_category.dart';
 import '../listing_editor_values.dart';
 import 'listing_event_fields.dart';
 import 'listing_photo_picker.dart';
@@ -18,17 +19,21 @@ class ListingEditorFields extends StatelessWidget {
     required this.onChanged,
     required this.onSubmit,
     required this.onPhotoBusyChanged,
+    required this.categories,
+    required this.isSubmitting,
     this.item,
     this.error,
     super.key,
   });
   final ListingEditorValues values;
+  final List<ListingCategory> categories;
   final VillagerRegistration registration;
   final VillagerListing? item;
   final void Function(VoidCallback) onChanged;
   final VoidCallback? onSubmit;
   final ValueChanged<bool> onPhotoBusyChanged;
   final String? error;
+  final bool isSubmitting;
 
   @override
   Widget build(BuildContext context) {
@@ -45,6 +50,7 @@ class ListingEditorFields extends StatelessWidget {
         ),
         const SizedBox(height: 16),
         ListingTextFields(
+          categories: categories,
           title: values.title,
           description: values.description,
           type: values.type,
@@ -80,6 +86,7 @@ class ListingEditorFields extends StatelessWidget {
           ),
         const SizedBox(height: 16),
         ListingPhotoPicker(
+          samplesOnly: true,
           onBusyChanged: onPhotoBusyChanged,
           photos: values.photos,
           onChanged: (value) => onChanged(() => values.photos = value),
@@ -98,7 +105,9 @@ class ListingEditorFields extends StatelessWidget {
           key: const Key('submit-listing'),
           onPressed: onSubmit,
           child: Text(
-            item?.status == ListingApprovalStatus.rejected
+            isSubmitting
+                ? 'Submitting...'
+                : item?.status == ListingApprovalStatus.rejected
                 ? 'Resubmit for review'
                 : 'Submit for review',
           ),

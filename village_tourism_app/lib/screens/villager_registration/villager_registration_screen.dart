@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../../widgets/account_page_layout.dart';
-import '../../widgets/villager_demo_notice.dart';
 import 'widgets/villager_registration_form.dart';
 
 class VillagerRegistrationScreen extends StatelessWidget {
@@ -15,11 +14,7 @@ class VillagerRegistrationScreen extends StatelessWidget {
     icon: Icons.cottage_outlined,
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        VillagerDemoNotice(),
-        SizedBox(height: 16),
-        VillagerRegistrationForm(),
-      ],
+      children: [VillagerRegistrationForm()],
     ),
   );
 }

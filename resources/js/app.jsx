@@ -9,7 +9,7 @@ const places = [
 function App() {
     return <div className="page">
         <header className="hero">
-            <div className="top"><div className="brand">village<span>trails.</span></div><div className="menu" aria-label="Menu">☰</div></div>
+            <div className="top"><div className="setu-brand setu-brand--inverse"><img className="setu-brand__icon" src="/setu-icon.svg" width="40" height="40" alt=""/><span className="setu-brand__copy"><span className="setu-brand__name">SETU</span><span className="setu-brand__subtitle">Sustainable Experiences and Tourism Uniting Communities</span><span className="setu-brand__tagline">Connecting travellers, heritage and local enterprises.</span></span></div><div className="menu" aria-label="Menu">☰</div></div>
             <div className="hero-bottom"><div><div className="eyebrow">Find your quiet escape</div><h1>Discover the<br/>beauty of<br/>village life.</h1><p>Slow down, breathe deeper, and explore places with stories worth sharing.</p></div><div className="badge">↗ Explore</div></div>
         </header>
         <main>

@@ -1,113 +1,92 @@
+import 'dart:async';
+
+import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 
-import '../data/demo_locations.dart';
+import '../data/villager_repository.dart';
+import '../models/village.dart';
 import '../models/villager_application.dart';
+import '../models/villager_auth.dart';
 import '../models/villager_registration.dart';
+import '../service/api_error.dart';
 
 class VillagerOnboardingProvider extends ChangeNotifier {
   VillagerOnboardingProvider({
+    VillagerRepository? repository,
     DateTime Function()? now,
-    Iterable<VillagerApplication> initialApplications = const [],
-  }) : _now = now ?? DateTime.now {
-    for (final application in initialApplications) {
-      final phone = VillagerRegistration.normalizePhone(
-        application.registration.phone,
-      );
-      _applications[phone] = application;
-    }
-  }
+    Iterable<Village> Function()? availableVillages,
+  }) : _repository = repository ?? VillagerRepository(),
+       _now = now ?? DateTime.now,
+       _availableVillages = availableVillages ?? (() => const []);
 
-  // shortcut: Demo phone verification and applications stay in memory; connect SMS and API before release.
-  static const demoCode = '123456';
-  static const resendDelay = Duration(seconds: 30);
-  static const codeLifetime = Duration(minutes: 5);
+  final VillagerRepository _repository;
   final DateTime Function() _now;
-  final Map<String, VillagerApplication> _applications = {};
-  final Map<String, DateTime> _issuedCodes = {};
-  String? _verifiedPhone;
+  final Iterable<Village> Function() _availableVillages;
+  final Map<String, ({VillagerOtpChallenge challenge, DateTime issuedAt})>
+  _challenges = {};
+  String? _token;
+  VillagerSession? _session;
   String? _pendingPhone;
+  bool _busy = false;
+  bool _disposed = false;
+  int _revision = 0;
+  String? _error;
 
-  String? get verifiedPhone => _verifiedPhone;
+  String? get accessToken => _token;
+  String? get verifiedPhone => _session?.phone;
   String? get pendingPhone => _pendingPhone;
-  bool get hasVerifiedPhone => _verifiedPhone != null;
+  bool get hasVerifiedPhone => _session != null;
   bool get isApproved => application?.status == VillagerApprovalStatus.approved;
-  bool isProfileApproved(String phone) =>
-      _applications[VillagerRegistration.normalizePhone(phone)]?.status ==
-      VillagerApprovalStatus.approved;
-  String get formattedPhone => '+91 ${_verifiedPhone ?? _pendingPhone ?? ''}';
-  VillagerApplication? get application => _applications[_verifiedPhone];
+  String get formattedPhone => '+91 ${verifiedPhone ?? _pendingPhone ?? ''}';
+  VillagerApplication? get application => _session?.application;
   VillagerRegistration? get draft => application?.registration;
-  DateTime? get _issuedAt => _issuedCodes[_pendingPhone];
-  bool get hasPendingVerification => _pendingPhone != null && _issuedAt != null;
   bool get awaitingApproval =>
       application?.status == VillagerApprovalStatus.pending;
+  bool get isBusy => _busy;
+  String? get error => _error;
+  ({VillagerOtpChallenge challenge, DateTime issuedAt})? get _pending =>
+      _challenges[_pendingPhone];
+  bool get hasPendingVerification => _pending != null;
+  String? get localCode => _pending?.challenge.localCode;
   bool get codeExpired =>
-      _issuedAt == null || !_now().isBefore(_issuedAt!.add(codeLifetime));
-  int get resendSeconds => _issuedAt == null
+      _pending == null ||
+      !_now().isBefore(_pending!.issuedAt.add(_pending!.challenge.expiresIn));
+  int get resendSeconds => _pending == null
       ? 0
-      : (_issuedAt!.add(resendDelay).difference(_now()).inMilliseconds / 1000)
+      : (_pending!.issuedAt
+                    .add(_pending!.challenge.resendAfter)
+                    .difference(_now())
+                    .inMilliseconds /
+                1000)
             .ceil()
-            .clamp(0, resendDelay.inSeconds);
+            .clamp(0, _pending!.challenge.resendAfter.inSeconds);
 
-  String? requestCode(String phone) {
-    if (hasVerifiedPhone) {
-      return 'Switch villager accounts to use another number.';
+  Future<String?> requestCode(String phone) async {
+    if (hasVerifiedPhone) return 'Sign out to use another mobile number.';
+    final validation = VillagerRegistration.validatePhone(phone);
+    if (validation != null) return validation;
+    final normalized = VillagerRegistration.normalizePhone(phone);
+    final cached = _challenges[normalized];
+    if (cached != null &&
+        _now().isBefore(cached.issuedAt.add(cached.challenge.resendAfter))) {
+      _pendingPhone = normalized;
+      _notify();
+      return null;
     }
-    final error = VillagerRegistration.validatePhone(phone);
-    if (error != null) return error;
-    _pendingPhone = VillagerRegistration.normalizePhone(phone);
-    if (resendSeconds == 0 || codeExpired) {
-      _issuedCodes[_pendingPhone!] = _now();
-    }
-    notifyListeners();
-    return null;
+    return _run((isCurrent) async {
+      final challenge = await _repository.requestCode(normalized);
+      if (!isCurrent()) return;
+      _pendingPhone = normalized;
+      _challenges[normalized] = (challenge: challenge, issuedAt: _now());
+    });
   }
 
-  String? submitRegistration(VillagerRegistration registration) {
-    if (!hasVerifiedPhone) return 'Verify your mobile number first.';
-    if (isApproved) return 'Your profile is already approved.';
-    if (awaitingApproval) return 'Your application is already awaiting review.';
-    final village = tourismVillages
-        .where(
-          (item) =>
-              item.id == registration.village.id &&
-              item.state.id == registration.village.state.id,
-        )
-        .firstOrNull;
-    final error =
-        VillagerRegistration.validateName(registration.name) ??
-        VillagerRegistration.validateAddress(registration.address) ??
-        VillagerRegistration.validatePhone(registration.phone) ??
-        (village == null ? 'Select a village from the available list.' : null);
-    if (error != null) return error;
-    final phone = VillagerRegistration.normalizePhone(registration.phone);
-    if (phone != _verifiedPhone) {
-      return 'Use the verified mobile number or switch villager accounts.';
-    }
-    final details = VillagerRegistration(
-      name: registration.name.trim(),
-      address: registration.address.trim(),
-      phone: phone,
-      village: village!,
-    );
-    _applications[phone] = VillagerApplication(
-      registration: details,
-      submittedAt: _now(),
-    );
-    notifyListeners();
-    return null;
+  Future<bool> resendCode() async {
+    if (!hasPendingVerification || resendSeconds > 0 || _busy) return false;
+    return await requestCode(_pendingPhone!) == null;
   }
 
-  bool resendCode() {
-    if (!hasPendingVerification || resendSeconds > 0) {
-      return false;
-    }
-    _issuedCodes[_pendingPhone!] = _now();
-    notifyListeners();
-    return true;
-  }
-
-  String? verifyCode(String code) {
+  Future<String?> verifyCode(String code) async {
     if (!hasPendingVerification || hasVerifiedPhone) {
       return 'Enter your mobile number first.';
     }
@@ -115,17 +94,116 @@ class VillagerOnboardingProvider extends ChangeNotifier {
     if (!RegExp(r'^\d{6}$').hasMatch(code.trim())) {
       return 'Enter the 6-digit code.';
     }
-    if (code.trim() != demoCode) return 'Incorrect code. Please try again.';
-    _verifiedPhone = _pendingPhone;
-    _issuedCodes.remove(_pendingPhone);
-    _pendingPhone = null;
-    notifyListeners();
-    return null;
+    return _run((isCurrent) async {
+      final result = await _repository.verifyCode(
+        _pending!.challenge.id,
+        code.trim(),
+      );
+      if (!isCurrent()) {
+        unawaited(_repository.signOut(result.token).catchError((Object _) {}));
+        return;
+      }
+      _token = result.token;
+      _setSession(result.session);
+      _challenges.remove(_pendingPhone);
+      _pendingPhone = null;
+    });
+  }
+
+  Future<String?> submitRegistration(VillagerRegistration registration) async {
+    if (!hasVerifiedPhone) return 'Verify your mobile number first.';
+    if (isApproved) return 'Your profile is already approved.';
+    if (awaitingApproval) return 'Your application is already awaiting review.';
+    final village = _availableVillages()
+        .where(
+          (item) =>
+              item.id == registration.village.id &&
+              item.state.id == registration.village.state.id,
+        )
+        .firstOrNull;
+    final validation =
+        VillagerRegistration.validateName(registration.name) ??
+        VillagerRegistration.validateAddress(registration.address) ??
+        VillagerRegistration.validatePhone(registration.phone) ??
+        (village == null ? 'Select a village from the available list.' : null);
+    if (validation != null) return validation;
+    if (VillagerRegistration.normalizePhone(registration.phone) !=
+        verifiedPhone) {
+      return 'Use the verified mobile number or sign out to use another number.';
+    }
+    return _run((isCurrent) async {
+      final result = await _repository.submitRegistration(
+        _token!,
+        registration,
+        application?.submissionVersion ?? 0,
+      );
+      if (!isCurrent()) return;
+      _setSession(VillagerSession(phone: verifiedPhone!, application: result));
+    });
+  }
+
+  Future<String?> refreshStatus() async {
+    if (_token == null) return 'Please sign in again.';
+    return _run((isCurrent) async {
+      final session = await _repository.fetchSession(_token!);
+      if (isCurrent()) _setSession(session);
+    });
+  }
+
+  void _setSession(VillagerSession value) {
+    if (_disposed) return;
+    _session = value;
+  }
+
+  Future<String?> _run(
+    Future<void> Function(bool Function() isCurrent) action,
+  ) async {
+    if (_busy) return 'Please wait for the current request.';
+    _busy = true;
+    _error = null;
+    final revision = _revision;
+    _notify();
+    try {
+      await action(() => !_disposed && _revision == revision);
+      if (_revision != revision || _disposed) {
+        return 'This session has ended. Please sign in again.';
+      }
+      return null;
+    } catch (error) {
+      if (_revision != revision || _disposed) return 'This session has ended.';
+      _error = apiErrorMessage(error);
+      if (error is DioException &&
+          [401, 403].contains(error.response?.statusCode)) {
+        signOut();
+      }
+      return _error;
+    } finally {
+      if (_revision == revision) _busy = false;
+      _notify();
+    }
   }
 
   void signOut() {
-    _verifiedPhone = null;
+    final token = _token;
+    _revision++;
+    _token = null;
+    _session = null;
     _pendingPhone = null;
-    notifyListeners();
+    _busy = false;
+    if (token != null) {
+      unawaited(_repository.signOut(token).catchError((Object _) {}));
+    }
+    _notify();
+  }
+
+  void _notify() {
+    if (!_disposed) notifyListeners();
+  }
+
+  @override
+  void dispose() {
+    _disposed = true;
+    _revision++;
+    super.dispose();
   }
 }

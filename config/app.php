@@ -13,7 +13,11 @@ return [
     |
     */
 
-    'name' => env('APP_NAME', 'Laravel'),
+    'name' => env('APP_NAME', 'SETU'),
+
+    'subtitle' => 'Sustainable Experiences and Tourism Uniting Communities',
+
+    'tagline' => 'Connecting travellers, heritage and local enterprises.',
 
     /*
     |--------------------------------------------------------------------------

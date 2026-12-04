@@ -2,16 +2,25 @@ import 'package:flutter/material.dart';
 
 import '../../data/listing_editor_options.dart';
 import '../../models/listing.dart';
+import '../../models/listing_category.dart';
 import '../../models/villager_registration.dart';
 
 class ListingEditorValues {
-  ListingEditorValues(Listing? listing)
+  ListingEditorValues(Listing? listing, List<ListingCategory> categories)
     : title = TextEditingController(text: listing?.title),
       description = TextEditingController(text: listing?.description),
       price = TextEditingController(text: listing?.price.toString()),
       venue = TextEditingController(text: listing?.eventVenue),
       type = listing?.type ?? ListingType.product,
-      category = listing?.category,
+      category = categories
+          .where(
+            (item) =>
+                item.id == listing?.categoryId ||
+                item.name == listing?.category,
+          )
+          .firstOrNull
+          ?.id
+          .toString(),
       unit = listing?.priceUnit.isNotEmpty == true
           ? listing!.priceUnit
           : listingPriceUnits[listing?.type ?? ListingType.product]!.first,
@@ -30,11 +39,15 @@ class ListingEditorValues {
   DateTime? start;
   DateTime? end;
 
-  Listing toListing(VillagerRegistration registration) => Listing(
+  Listing toListing(
+    VillagerRegistration registration,
+    List<ListingCategory> categories,
+  ) => Listing(
     id: '',
     title: title.text,
     type: type,
-    category: category!,
+    category: categories.firstWhere((item) => '${item.id}' == category).name,
+    categoryId: int.parse(category!),
     village: registration.village,
     image: photos.isEmpty ? '' : photos.first,
     additionalImages: photos.skip(1).toList(),

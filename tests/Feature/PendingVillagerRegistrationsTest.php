@@ -29,7 +29,7 @@ class PendingVillagerRegistrationsTest extends TestCase
     {
         VillagerProfile::factory()->create(['phone' => '9876543210', 'address' => 'Private Lane']);
 
-        $this->get(route('admin.villagers.pending'))
+        $this->get(route('admin.villagers.pending', ['status' => 'pending']))
             ->assertRedirect(route('admin.login'))
             ->assertDontSee('9876543210')
             ->assertDontSee('Private Lane');
@@ -50,7 +50,7 @@ class PendingVillagerRegistrationsTest extends TestCase
         $reviewed->forceFill(['approval_status' => 'approved'])->save();
         VillagerProfile::factory()->create(['user_id' => User::factory()->create(['role' => 'user'])->id, 'address' => 'Other Role Address']);
 
-        $this->get(route('admin.villagers.pending'))
+        $this->get(route('admin.villagers.pending', ['status' => 'pending']))
             ->assertOk()
             ->assertSee('Meera Das')
             ->assertSee('12 River Road')
@@ -69,7 +69,7 @@ class PendingVillagerRegistrationsTest extends TestCase
         $user = User::factory()->create(['name' => '<script>alert(1)</script>', 'role' => 'villager']);
         VillagerProfile::factory()->create(['user_id' => $user->id, 'village_id' => $village->id, 'address' => '<Private>']);
 
-        $this->get(route('admin.villagers.pending'))
+        $this->get(route('admin.villagers.pending', ['status' => 'pending']))
             ->assertOk()
             ->assertSee('&lt;script&gt;', false)
             ->assertSee('&lt;Village&gt;', false)

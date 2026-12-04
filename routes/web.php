@@ -7,20 +7,11 @@ use App\Http\Controllers\Admin\OtpController;
 use App\Http\Controllers\Admin\PendingVillagerController;
 use App\Http\Controllers\Admin\RefreshController;
 use App\Http\Controllers\Admin\VillageController;
+use App\Http\Controllers\Admin\VillagerManagementController;
 use App\Http\Middleware\AuthenticateSuperAdmin;
-use App\Services\AdminToken;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/', function (Request $request, AdminToken $tokens) {
-    $identity = $tokens->verify($request->cookie('admin_token'));
-
-    if ($identity) {
-        return view('admin.dashboard', ['admin' => $identity['user']]);
-    }
-
-    return $request->cookie('admin_refresh') ? view('admin.resume') : view('admin.login-scenic');
-})->name('home');
+Route::get('/', [DashboardController::class, 'home'])->name('home');
 
 Route::get('/admin/login', [LoginController::class, 'show'])->name('admin.login');
 Route::post('/admin/login', [LoginController::class, 'store'])->middleware('throttle:8,1')->name('admin.login.store');
@@ -38,6 +29,7 @@ Route::middleware(AuthenticateSuperAdmin::class)->group(function (): void {
     Route::get('/admin/villages/{village}/edit', [VillageController::class, 'edit'])->name('admin.villages.edit');
     Route::put('/admin/villages/{village}', [VillageController::class, 'update'])->name('admin.villages.update');
     Route::post('/admin/villages/{village}/retire', [VillageController::class, 'retire'])->name('admin.villages.retire');
+    Route::post('/admin/villages/{village}/enable', [VillageController::class, 'enable'])->name('admin.villages.enable');
     Route::get('/admin/categories', [CategoryController::class, 'index'])->name('admin.categories.index');
     Route::get('/admin/categories/create', [CategoryController::class, 'create'])->name('admin.categories.create');
     Route::post('/admin/categories', [CategoryController::class, 'store'])->name('admin.categories.store');
@@ -45,6 +37,11 @@ Route::middleware(AuthenticateSuperAdmin::class)->group(function (): void {
     Route::put('/admin/categories/{category}', [CategoryController::class, 'update'])->name('admin.categories.update');
     Route::post('/admin/categories/{category}/retire', [CategoryController::class, 'retire'])->name('admin.categories.retire');
     Route::get('/admin/villagers/pending', [PendingVillagerController::class, 'index'])->name('admin.villagers.pending');
+    Route::get('/admin/villagers/{villagerProfile}/edit', [VillagerManagementController::class, 'edit'])->name('admin.villagers.edit');
+    Route::put('/admin/villagers/{villagerProfile}', [VillagerManagementController::class, 'update'])->name('admin.villagers.update');
+    Route::post('/admin/villagers/{villagerProfile}/disable', [VillagerManagementController::class, 'disable'])->name('admin.villagers.disable');
+    Route::post('/admin/villagers/{villagerProfile}/enable', [VillagerManagementController::class, 'enable'])->name('admin.villagers.enable');
+    Route::delete('/admin/villagers/{villagerProfile}', [VillagerManagementController::class, 'destroy'])->name('admin.villagers.destroy');
     Route::get('/admin/villagers/{villagerProfile}', [PendingVillagerController::class, 'show'])->name('admin.villagers.show');
     Route::post('/admin/villagers/{villagerProfile}/approve', [PendingVillagerController::class, 'approve'])->name('admin.villagers.approve');
     Route::post('/admin/villagers/{villagerProfile}/reject', [PendingVillagerController::class, 'reject'])->name('admin.villagers.reject');

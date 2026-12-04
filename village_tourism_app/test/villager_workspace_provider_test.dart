@@ -1,3 +1,6 @@
+import 'helpers/fake_listing_repository.dart';
+import 'helpers/fake_villager_repository.dart';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:setu/data/demo_locations.dart';
 import 'package:setu/data/demo_villager_accounts.dart';
@@ -14,7 +17,7 @@ import 'package:setu/providers/tourist_session_provider.dart';
 import 'package:setu/providers/villager_onboarding_provider.dart';
 import 'package:setu/providers/villager_workspace_provider.dart';
 
-void main() {
+void main() async {
   late TouristSessionProvider tourist;
   late TouristActivityProvider activities;
   late VillagerOnboardingProvider session;
@@ -39,6 +42,13 @@ void main() {
     description: description,
     type: type,
     category: category ?? listingCategoryOptions[type]!.first,
+    categoryId: fakeListingCategories
+        .where(
+          (item) =>
+              item.name == (category ?? listingCategoryOptions[type]!.first),
+        )
+        .firstOrNull
+        ?.id,
     village: village,
     image: image,
     additionalImages: photos,
@@ -51,19 +61,23 @@ void main() {
     eventEndDate: end,
     eventVenue: venue,
   );
-  void signIn([String phone = '9000000003']) {
-    session.requestCode(phone);
-    session.verifyCode('123456');
+  Future<void> signIn([String phone = '9000000003']) async {
+    await session.requestCode(phone);
+    await session.verifyCode('123456');
+    await workspace.refresh();
+    while (workspace.isLoading) {
+      await Future<void>.delayed(Duration.zero);
+    }
   }
 
-  setUp(() {
+  setUp(() async {
     tourist = TouristSessionProvider();
     activities = TouristActivityProvider(
       tourist,
       now: () => now,
       initialActivities: demoHostRequests(),
     );
-    session = VillagerOnboardingProvider(
+    session = testVillagerProvider(
       initialApplications: [
         ...demoVillagerApplications,
         VillagerApplication(
@@ -78,7 +92,7 @@ void main() {
         ),
       ],
     );
-    workspace = VillagerWorkspaceProvider(
+    workspace = testWorkspaceProvider(
       session,
       activities,
       now: () => now,
@@ -93,28 +107,28 @@ void main() {
       ],
     );
   });
-  tearDown(() {
+  tearDown(() async {
     workspace.dispose();
     activities.dispose();
     session.dispose();
     tourist.dispose();
   });
 
-  test('only approved profiles can read or change workspace data', () {
+  test('only approved profiles can read or change workspace data', () async {
     for (final phone in [null, '9000000001', '9000000002']) {
-      if (phone != null) signIn(phone);
+      if (phone != null) await signIn(phone);
       expect(workspace.canManage, isFalse);
       expect(workspace.listings, isEmpty);
       expect(workspace.received, isEmpty);
-      expect(workspace.submit(listing()).error, isNotNull);
-      expect(workspace.retire('pattachitra'), isNotNull);
+      expect((await workspace.submit(listing())).error, isNotNull);
+      expect((await workspace.retire('pattachitra')), isNotNull);
       expect(workspace.reply('HOST-ENQ-1', 'Hello'), isNotNull);
       session.signOut();
     }
-    signIn();
+    await signIn();
     expect(workspace.canManage, isTrue);
     expect(
-      session.submitRegistration(session.application!.registration),
+      await session.submitRegistration(session.application!.registration),
       isNotNull,
     );
     expect(session.isApproved, isTrue);
@@ -122,11 +136,11 @@ void main() {
 
   test(
     'new listings of all four types remain pending and canonicalize ownership',
-    () {
-      signIn();
+    () async {
+      await signIn();
       final ids = <String>{};
       for (final type in ListingType.values) {
-        final result = workspace.submit(listing(type: type));
+        final result = (await workspace.submit(listing(type: type)));
         expect(result.error, isNull);
         expect(result.item!.status, ListingApprovalStatus.pending);
         expect(result.item!.ownerPhone, '9000000003');
@@ -145,8 +159,8 @@ void main() {
     },
   );
 
-  test('submission validates text, price, categories, village, photos and event schedule', () {
-    signIn();
+  test('submission validates text, price, categories, village, photos and event schedule', () async {
+    await signIn();
     for (final invalid in [
       listing(title: 'a'),
       listing(description: 'short'),
@@ -162,22 +176,22 @@ void main() {
       listing(type: ListingType.event, venue: ''),
       listing(type: ListingType.event, end: DateTime(2027, 1, 14)),
     ]) {
-      expect(workspace.submit(invalid).error, isNotNull);
+      expect((await workspace.submit(invalid)).error, isNotNull);
     }
     expect(workspace.listings, hasLength(4));
-    expect(workspace.submit(listing(price: 0)).error, isNull);
+    expect((await workspace.submit(listing(price: 0))).error, isNull);
   });
 
-  test('editing approved or rejected listings requires review again and clears feedback', () {
-    signIn();
+  test('editing approved or rejected listings requires review again and clears feedback', () async {
+    await signIn();
     expect(
       workspace.publicListings.any((item) => item.id == 'pattachitra'),
       isTrue,
     );
-    final edit = workspace.submit(
+    final edit = (await workspace.submit(
       listing(title: 'Updated village painting'),
       id: 'pattachitra',
-    );
+    ));
     expect(edit.error, isNull);
     expect(edit.item!.listing.id, 'pattachitra');
     expect(edit.item!.status, ListingApprovalStatus.pending);
@@ -185,25 +199,26 @@ void main() {
       workspace.publicListings.any((item) => item.id == 'pattachitra'),
       isFalse,
     );
-    final retry = workspace.submit(
+    final retry = (await workspace.submit(
       listing(type: ListingType.accommodation),
       id: 'host-family-stay',
-    );
+    ));
     expect(retry.error, isNull);
     expect(retry.item!.status, ListingApprovalStatus.pending);
     expect(retry.item!.rejectionReason, isEmpty);
     expect(
-      workspace
-          .submit(listing(type: ListingType.event), id: 'pattachitra')
-          .error,
+      (await workspace.submit(
+        listing(type: ListingType.event),
+        id: 'pattachitra',
+      )).error,
       isNotNull,
     );
   });
 
-  test('retiring removes public visibility, keeps request history and prevents editing', () {
-    signIn();
+  test('retiring removes public visibility, keeps request history and prevents editing', () async {
+    await signIn();
     final requests = workspace.received.length;
-    expect(workspace.retire('pattachitra'), isNull);
+    expect((await workspace.retire('pattachitra')), isNull);
     expect(
       workspace.listingById('pattachitra')!.status,
       ListingApprovalStatus.retired,
@@ -213,29 +228,35 @@ void main() {
       isFalse,
     );
     expect(workspace.received, hasLength(requests));
-    expect(workspace.submit(listing(), id: 'pattachitra').error, isNotNull);
-    expect(workspace.retire('pattachitra'), isNotNull);
+    expect(
+      (await workspace.submit(listing(), id: 'pattachitra')).error,
+      isNotNull,
+    );
+    expect((await workspace.retire('pattachitra')), isNotNull);
   });
 
   test(
     'another approved host cannot access or mutate listings and enquiries',
-    () {
-      signIn('9000000004');
+    () async {
+      await signIn('9000000004');
       expect(workspace.listings, hasLength(1));
       expect(workspace.listingById('pattachitra'), isNull);
-      expect(workspace.submit(listing(), id: 'pattachitra').error, isNotNull);
-      expect(workspace.retire('pattachitra'), isNotNull);
+      expect(
+        (await workspace.submit(listing(), id: 'pattachitra')).error,
+        isNotNull,
+      );
+      expect((await workspace.retire('pattachitra')), isNotNull);
       expect(workspace.received, isEmpty);
       expect(workspace.reply('HOST-ENQ-1', 'Hello'), isNotNull);
       session.signOut();
-      signIn();
+      await signIn();
       expect(workspace.listings, hasLength(4));
       expect(workspace.received, hasLength(3));
     },
   );
 
-  test('reply updates the matching tourist record once and stays private across sessions', () {
-    signIn();
+  test('reply updates the matching tourist record once and stays private across sessions', () async {
+    await signIn();
     expect(workspace.reply('HOST-ENQ-1', ' '), isNotNull);
     expect(workspace.reply('HOST-ENQ-1', 'x' * 2001), isNotNull);
     expect(workspace.reply('HOST-RSVP-1', 'Hello'), isNotNull);
@@ -264,14 +285,14 @@ void main() {
     expect(activities.activities, isEmpty);
     session.signOut();
     expect(workspace.received, isEmpty);
-    signIn();
+    await signIn();
     expect(workspace.requestById('HOST-ENQ-1')!.hasReply, isTrue);
   });
 
   test(
     'new tourist enquiries and registrations reach only their listing owner',
-    () {
-      signIn();
+    () async {
+      await signIn();
       tourist.requestCode('new-visitor@example.com');
       tourist.verifyCode('123456');
       final product = workspace.publicListings.firstWhere(
@@ -296,10 +317,10 @@ void main() {
       activities.loadSamples();
       expect(workspace.received, hasLength(5));
       session.signOut();
-      signIn('9000000004');
+      await signIn('9000000004');
       expect(workspace.received, isEmpty);
       session.signOut();
-      signIn();
+      await signIn();
       expect(
         workspace.reply(
           enquiry.id,
@@ -313,8 +334,8 @@ void main() {
 
   test(
     'approved listing still stays hidden if its owner profile is pending',
-    () {
-      final gated = VillagerWorkspaceProvider(
+    () async {
+      final gated = testWorkspaceProvider(
         session,
         activities,
         initialListings: [
