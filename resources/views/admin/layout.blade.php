@@ -1,5 +1,5 @@
-﻿<!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>@yield('title') | Village Tourism</title>
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>@yield('title') | SETU</title>
 @include('admin.partials.styles')
 <style>
     .admin-heading{display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap;margin-bottom:24px}
@@ -17,7 +17,7 @@
 <div class="workspace">
 <header class="topbar">
                 <x-admin.mobile-navigation :active="trim($__env->yieldContent('section-key'))" />
-                <div class="mobile-brand"><span class="brand-mark"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg></span>village tourism</div>
+                <div class="mobile-brand"><span class="brand-mark"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg></span>SETU</div>
                 <div class="breadcrumb"><span>Workspace</span><span aria-hidden="true">/</span><strong>@yield('section-title')</strong></div>
                 <div class="top-actions">
                     <span class="secure-pill"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg>Secure session</span>

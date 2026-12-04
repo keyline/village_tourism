@@ -3,14 +3,15 @@
 @section('section-key', 'villagers')
 @section('section-title', 'Villagers')
 @section('content')
-<div class="admin-heading"><div><h1>Villager registration</h1><p class="muted">Review the submitted details before making a decision.</p></div><a href="{{ route('admin.villagers.pending') }}">Back to pending registrations</a></div>
+<div class="admin-heading"><div><h1>Villager registration</h1><p class="muted">Review the submitted details before making a decision.</p></div><a href="{{ route('admin.villagers.index') }}">Back to villagers</a></div>
 <div class="admin-card">
     <dl class="registration-details">
         <div><dt>Name</dt><dd>{{ $registration->user->name }}</dd></div>
         <div><dt>Address</dt><dd>{{ $registration->address }}</dd></div>
         <div><dt>Phone</dt><dd>{{ $registration->phone }}</dd></div>
         <div><dt>Selected village</dt><dd>{{ $registration->village->name }}<br><span class="muted">{{ $registration->village->district }}, {{ $registration->village->state }}</span></dd></div>
-        <div><dt>Status</dt><dd>{{ ucfirst($registration->approval_status) }}</dd></div>
+        <div><dt>Approval status</dt><dd>{{ ucfirst($registration->approval_status) }}</dd></div>
+        <div><dt>Account status</dt><dd>{{ $registration->user->is_active ? 'Active' : 'Deactivated' }}</dd></div>
         @if ($registration->reviewed_at)
             <div><dt>Reviewed by</dt><dd>{{ $registration->reviewer?->name ?? 'Former admin' }}</dd></div>
             <div><dt>Decision date</dt><dd>{{ $registration->reviewed_at->format('d M Y, H:i') }}</dd></div>

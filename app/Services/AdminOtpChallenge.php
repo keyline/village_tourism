@@ -42,8 +42,8 @@ class AdminOtpChallenge
             return;
         }
 
-        Mail::raw('Your Village Tourism verification code is '.$code.'. It expires in 2 minutes.', function ($message) use ($admin): void {
-            $message->to($admin->email)->subject('Village Tourism verification code');
+        Mail::raw('Your SETU verification code is '.$code.'. It expires in 2 minutes.', function ($message) use ($admin): void {
+            $message->to($admin->email)->subject('SETU verification code');
         });
     }
 

@@ -3,8 +3,8 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Verify login | Village Tourism</title>
-    <style>body{font-family:Arial,sans-serif;background:#e7e9e7;min-height:100vh;display:grid;place-items:center;margin:0;color:#283a30}main{background:white;padding:40px;width:min(90vw,390px);box-shadow:0 15px 50px #27332c16}input,button{box-sizing:border-box;width:100%;padding:12px;margin:10px 0;font:inherit}button{background:#d5ab2f;color:white;border:0;cursor:pointer}.error{color:#9b3028}</style>
+    <title>Verify login | SETU</title>
+    <style>body{font-family:Arial,sans-serif;background:#e7e9e7;min-height:100vh;display:grid;place-items:center;margin:0;color:#283a30}main{background:white;padding:28px;width:min(90vw,370px);border-radius:10px;box-shadow:0 15px 50px #27332c16}h1{margin:0 0 8px;font-size:27px}p{font-size:13px;line-height:1.5}label{display:block;margin:18px 0 6px;font-size:12px;font-weight:700}input,button{box-sizing:border-box;width:100%;min-height:44px;padding:9px 12px;font:inherit;font-size:13px;border-radius:6px}input{border:1px solid #bbcbbb;margin:0 0 14px}button{margin:0 0 10px}button{background:#d5ab2f;color:white;border:0;cursor:pointer}.error{color:#9b3028}</style>
 </head>
 <body>
 <main>

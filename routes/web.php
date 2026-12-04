@@ -1,12 +1,16 @@
 <?php
 
+use App\Http\Controllers\Admin\AnnouncementController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\ListingController;
 use App\Http\Controllers\Admin\LoginController;
 use App\Http\Controllers\Admin\OtpController;
 use App\Http\Controllers\Admin\PendingVillagerController;
 use App\Http\Controllers\Admin\RefreshController;
+use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\VillageController;
+use App\Http\Controllers\Admin\VillagerController;
 use App\Http\Middleware\AuthenticateSuperAdmin;
 use App\Services\AdminToken;
 use Illuminate\Http\Request;
@@ -44,7 +48,12 @@ Route::middleware(AuthenticateSuperAdmin::class)->group(function (): void {
     Route::get('/admin/categories/{category}/edit', [CategoryController::class, 'edit'])->name('admin.categories.edit');
     Route::put('/admin/categories/{category}', [CategoryController::class, 'update'])->name('admin.categories.update');
     Route::post('/admin/categories/{category}/retire', [CategoryController::class, 'retire'])->name('admin.categories.retire');
+    Route::get('/admin/villagers', [VillagerController::class, 'index'])->name('admin.villagers.index');
     Route::get('/admin/villagers/pending', [PendingVillagerController::class, 'index'])->name('admin.villagers.pending');
+    Route::get('/admin/listings', [ListingController::class, 'index'])->name('admin.listings.index');
+    Route::get('/admin/reports', [ReportController::class, 'index'])->name('admin.reports.index');
+    Route::get('/admin/reports/{report}', [ReportController::class, 'show'])->name('admin.reports.show');
+    Route::get('/admin/announcements/create', [AnnouncementController::class, 'create'])->name('admin.announcements.create');
     Route::get('/admin/villagers/{villagerProfile}', [PendingVillagerController::class, 'show'])->name('admin.villagers.show');
     Route::post('/admin/villagers/{villagerProfile}/approve', [PendingVillagerController::class, 'approve'])->name('admin.villagers.approve');
     Route::post('/admin/villagers/{villagerProfile}/reject', [PendingVillagerController::class, 'reject'])->name('admin.villagers.reject');

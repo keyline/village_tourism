@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Continuing sign in | Village Tourism</title>
+    <title>Continuing sign in | SETU</title>
 </head>
 <body>
     <main>

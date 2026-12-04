@@ -4,7 +4,7 @@ Apply these rules to all future Super Admin planning, design, implementation, te
 
 ## Sources and priority
 
-- Super Admin scope: `C:\Users\HP\Downloads\Bangla_Natok_Super_Admin_Development_Roadmap.pdf` (7 pages, 2 December 2026).
+- Super Admin scope: the user-provided Super Admin development roadmap PDF (7 pages, 2 December 2026).
 - Security baseline: `D:\Application_Security_Roadmap.pdf` (19 pages).
 - Follow the user's current request and repository instructions first. Use the Super Admin roadmap for feature scope and acceptance criteria, and the security roadmap as the security baseline. Adapt generic controls to this application's actual architecture and deployment. Flag conflicts and unresolved product decisions before implementing affected behavior.
 

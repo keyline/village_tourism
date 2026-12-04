@@ -1,4 +1,4 @@
-package com.example.village_tourism_app
+package com.example.setu_app
 
 import io.flutter.embedding.android.FlutterActivity
 

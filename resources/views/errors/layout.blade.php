@@ -8,7 +8,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="robots" content="noindex, nofollow">
     <meta name="theme-color" content="#183c31">
-    <title>@yield('code') | Village Tourism</title>
+    <title>@yield('code') | SETU</title>
     <style>
         :root { font-family: Arial, Helvetica, sans-serif; color: #284031; background: #f3f5f0; }
         * { box-sizing: border-box; }
@@ -36,7 +36,7 @@
 </head>
 <body>
     <header class="topbar">
-        <a class="brand" href="/"><span class="mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V10Z"/><path d="M9 21v-7h6v7"/></svg></span>village tourism</a>
+        <a class="brand" href="/"><span class="mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V10Z"/><path d="M9 21v-7h6v7"/></svg></span>SETU</a>
     </header>
     <main class="area">
         <section class="card" aria-labelledby="error-title">
@@ -51,6 +51,6 @@
             </div>
         </section>
     </main>
-    <footer class="footer">Village Tourism · For authorized administration only</footer>
+    <footer class="footer">SETU · For authorized administration only</footer>
 </body>
 </html>

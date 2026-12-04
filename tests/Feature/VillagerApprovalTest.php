@@ -47,10 +47,15 @@ class VillagerApprovalTest extends TestCase
 
         $this->assertDatabaseHas('villager_profiles', ['id' => $registration->id, 'approval_status' => 'approved', 'reviewed_by' => $admin->id, 'rejection_reason' => null]);
         $this->assertNotNull($registration->fresh()->reviewed_at);
+        $reviewedAt = $registration->fresh()->reviewed_at;
         $this->get(route('admin.villagers.show', $registration))->assertOk()->assertSee('Approved')->assertSee($admin->name)->assertDontSee('Reject registration');
         $this->get(route('admin.villagers.pending'))->assertOk()->assertDontSee($registration->user->name);
+        $this->travel(1)->minutes();
+        $this->post(route('admin.villagers.approve', $registration))->assertStatus(409);
         $this->post(route('admin.villagers.reject', $registration), ['rejection_reason' => 'Later'])->assertStatus(409);
         $this->assertSame('approved', $registration->fresh()->approval_status);
+        $this->assertTrue($reviewedAt->equalTo($registration->fresh()->reviewed_at));
+        $this->assertNull($registration->fresh()->rejection_reason);
     }
 
     public function test_admin_can_reject_with_optional_reason_and_cannot_decide_twice(): void
@@ -62,8 +67,13 @@ class VillagerApprovalTest extends TestCase
         $this->post(route('admin.villagers.reject', $registration), ['rejection_reason' => '<Needs clarification>'])
             ->assertRedirect(route('admin.villagers.show', $registration));
         $this->assertDatabaseHas('villager_profiles', ['id' => $registration->id, 'approval_status' => 'rejected', 'reviewed_by' => $admin->id, 'rejection_reason' => '<Needs clarification>']);
+        $reviewedAt = $registration->fresh()->reviewed_at;
         $this->get(route('admin.villagers.show', $registration))->assertOk()->assertSee('&lt;Needs clarification&gt;', false)->assertDontSee('<Needs clarification>', false);
+        $this->travel(1)->minutes();
+        $this->post(route('admin.villagers.reject', $registration), ['rejection_reason' => 'Changed'])->assertStatus(409);
         $this->post(route('admin.villagers.approve', $registration))->assertStatus(409);
+        $this->assertSame('<Needs clarification>', $registration->fresh()->rejection_reason);
+        $this->assertTrue($reviewedAt->equalTo($registration->fresh()->reviewed_at));
 
         $this->post(route('admin.villagers.reject', $second))->assertRedirect(route('admin.villagers.show', $second));
         $this->assertDatabaseHas('villager_profiles', ['id' => $second->id, 'approval_status' => 'rejected', 'rejection_reason' => null]);

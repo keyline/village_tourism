@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#183c31">
-    <title>Dashboard | Village Tourism</title>
+    <title>Dashboard | SETU</title>
     @include('admin.partials.styles')
 </head>
 <body>
@@ -14,7 +14,7 @@
         <div class="workspace">
             <header class="topbar">
                 <x-admin.mobile-navigation active="dashboard" />
-                <div class="mobile-brand"><span class="brand-mark"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg></span>village tourism</div>
+                <div class="mobile-brand"><span class="brand-mark"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg></span>SETU</div>
                 <div class="breadcrumb"><span>Workspace</span><span aria-hidden="true">/</span><strong>Dashboard</strong></div>
                 <div class="top-actions">
                     <span class="secure-pill"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg>Secure session</span>
@@ -25,7 +25,7 @@
             </header>
             <main class="content">
                 <x-admin.flash />
-                <div class="page-heading"><div><p class="eyebrow">Super Admin overview</p><h1>Welcome back, {{ $admin->name }}</h1><p>Manage the people, places and experiences that make village tourism possible.</p></div><span class="date-chip">Village Tourism workspace</span></div>
+                <div class="page-heading"><div><p class="eyebrow">Super Admin overview</p><h1>Welcome back, {{ $admin->name }}</h1><p>Manage the people, places and experiences that make SETU possible.</p></div><span class="date-chip">SETU workspace</span></div>
                 <section class="hero" aria-labelledby="hero-title">
                     <div class="hero-copy"><span class="hero-kicker">Your workspace is ready</span><h2 id="hero-title">Every village story starts here.</h2><p>Your secure dashboard brings approvals, listings and community activity into one place as each module is introduced.</p><a class="hero-link" href="#modules">Explore modules <svg class="icon" aria-hidden="true"><use href="#i-arrow"/></svg></a></div>
                     <svg class="hero-art" viewBox="0 0 320 185" role="img" aria-label="Illustrated village houses and hills"><path fill="#a7be8f" d="M0 128q64-32 126 4t194-14v67H0Z"/><path fill="#799c77" d="M0 147q80-29 162 8t158-12v42H0Z"/><circle cx="257" cy="32" r="23" fill="#e7cf87"/><path d="M28 185V99l42-34 42 34v86" fill="#e2bc84"/><path d="m16 100 54-48 54 48" fill="#a96040"/><path d="M59 185v-52h23v52" fill="#755140"/><path d="M171 185v-65l40-31 41 31v65" fill="#efcc99"/><path d="m159 121 52-44 53 44" fill="#9d5d42"/><path d="M202 185v-39h20v39" fill="#78563f"/><path d="M280 185V93" stroke="#315c3c" stroke-width="9"/><circle cx="279" cy="78" r="30" fill="#4d7950"/><circle cx="299" cy="94" r="22" fill="#588358"/><path d="M0 181q89-20 164 4h156" fill="none" stroke="#d6c59a" stroke-width="8"/></svg>
@@ -47,7 +47,7 @@
                     <article class="module"><span class="module-icon"><svg class="icon" aria-hidden="true"><use href="#i-users"/></svg></span><div><h3>Community approvals</h3><p>Review villagers and their submissions.</p></div></article>
                     <article class="module"><span class="module-icon"><svg class="icon" aria-hidden="true"><use href="#i-chart"/></svg></span><div><h3>Reports & insights</h3><p>Understand activity as records arrive.</p></div></article>
                 </section>
-                <footer class="footer"><span>Village Tourism Â· Super Admin</span><span>For authorized administration only</span></footer>
+                <footer class="footer"><span>SETU Â· Super Admin</span><span>For authorized administration only</span></footer>
             </main>
         </div>
     </div>

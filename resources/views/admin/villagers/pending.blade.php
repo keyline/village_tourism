@@ -3,7 +3,7 @@
 @section('section-key', 'villagers')
 @section('section-title', 'Villagers')
 @section('content')
-<div class="admin-heading"><div><h1>Pending registrations</h1><p class="muted">Villagers waiting for review.</p></div></div>
+<div class="admin-heading"><div><h1>Pending registrations</h1><p class="muted">Villagers waiting for review.</p></div><a href="{{ route('admin.villagers.index') }}">All villagers</a></div>
 <div class="admin-card">
     <x-admin.table :headers="['Name', 'Address', 'Phone', 'Selected village', 'Actions']" empty-message="No pending registrations.">
         @foreach ($registrations as $registration)
