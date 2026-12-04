@@ -83,6 +83,69 @@ class VillagerListingApiTest extends TestCase
         $this->getJson('/api/v1/villager/listings?status=retired')->assertOk()->assertJsonCount(1, 'data');
     }
 
+    public function test_deactivation_and_reactivation_keep_the_same_listing_and_require_review_again(): void
+    {
+        $this->freezeTime();
+        $listing = Listing::factory()->create(['status' => 'approved', 'reviewed_at' => now(), 'rejection_reason' => 'Old feedback']);
+        $this->signIn($listing->owner);
+        $this->postJson('/api/v1/villager/listings/'.$listing->id.'/deactivate', ['submission_version' => 1])->assertOk()
+            ->assertJsonPath('data.status', 'retired')->assertJsonPath('data.submission_version', 2);
+        $data = [...$this->details(version: 2), 'title' => 'Updated village artwork'];
+        $this->postJson('/api/v1/villager/listings/'.$listing->id.'/reactivate', $data)->assertOk()
+            ->assertJsonPath('data.id', $listing->id)->assertJsonPath('data.status', 'pending')
+            ->assertJsonPath('data.submission_version', 3)->assertJsonPath('data.rejection_reason', null);
+        $this->assertDatabaseHas('listings', [
+            'id' => $listing->id, 'villager_profile_id' => $listing->villager_profile_id, 'title' => 'Updated village artwork',
+            'status' => 'pending', 'reviewed_by' => null, 'reviewed_at' => null, 'submission_version' => 3,
+        ]);
+        $this->assertDatabaseCount('listings', 1);
+        $this->postJson('/api/v1/villager/listings/'.$listing->id.'/reactivate', $data)->assertConflict();
+        $this->postJson('/api/v1/villager/listings/'.$listing->id.'/reactivate', [...$data, 'submission_version' => 3])->assertConflict();
+        $this->postJson('/api/v1/villager/listings/'.$listing->id.'/deactivate', ['submission_version' => 2])->assertConflict();
+    }
+
+    public function test_reactivation_revalidates_dates_categories_and_village_before_changing_status(): void
+    {
+        $this->freezeTime();
+        $listing = Listing::factory()->create(['type' => 'event', 'status' => 'retired', 'event_date' => now()->subDay(), 'price_unit' => 'person']);
+        $this->signIn($listing->owner);
+        $path = '/api/v1/villager/listings/'.$listing->id.'/reactivate';
+        $data = $this->details('event', 1);
+        $this->postJson($path, [...$data, 'event_date' => now()->subDay()->toISOString()])->assertUnprocessable()->assertJsonValidationErrors('event_date');
+        Category::findOrFail($data['category_id'])->forceFill(['status' => 'retired'])->save();
+        $this->postJson($path, $data)->assertUnprocessable()->assertJsonValidationErrors('category_id');
+        $data['category_id'] = Category::factory()->create()->id;
+        $this->postJson($path, [...$data, 'status' => 'approved'])->assertUnprocessable();
+        $listing->village->forceFill(['status' => 'retired'])->save();
+        $this->postJson($path, $data)->assertUnprocessable()->assertJsonPath('message', 'Your village is currently unavailable. Contact the SETU team.');
+        $this->assertDatabaseHas('listings', ['id' => $listing->id, 'status' => 'retired', 'submission_version' => 1]);
+        $listing->village->forceFill(['status' => 'active'])->save();
+        $this->postJson($path, $data)->assertOk()->assertJsonPath('data.status', 'pending');
+    }
+
+    public function test_deactivation_and_reactivation_enforce_identity_ownership_and_approval(): void
+    {
+        $listing = Listing::factory()->create(['status' => 'retired']);
+        $data = $this->details(version: 1);
+        $prefix = '/api/v1/villager/listings/'.$listing->id;
+        $this->postJson($prefix.'/deactivate', ['submission_version' => 1])->assertUnauthorized();
+        $this->postJson($prefix.'/reactivate', $data)->assertUnauthorized();
+        $other = VillagerProfile::factory()->create(['approval_status' => 'approved']);
+        $this->signIn($other);
+        foreach ([$listing->id, 99999] as $id) {
+            $this->postJson('/api/v1/villager/listings/'.$id.'/deactivate', ['submission_version' => 1])->assertNotFound();
+            $this->postJson('/api/v1/villager/listings/'.$id.'/reactivate', $data)->assertNotFound();
+        }
+        $this->signIn($listing->owner);
+        $listing->owner->forceFill(['approval_status' => 'pending'])->save();
+        $this->postJson($prefix.'/deactivate', ['submission_version' => 1])->assertForbidden();
+        $this->postJson($prefix.'/reactivate', $data)->assertForbidden();
+        $listing->owner->forceFill(['approval_status' => 'approved'])->save();
+        $listing->owner->user->forceFill(['is_active' => false])->save();
+        $this->postJson($prefix.'/reactivate', $data)->assertForbidden();
+        $this->assertDatabaseHas('listings', ['id' => $listing->id, 'status' => 'retired', 'submission_version' => 1]);
+    }
+
     public function test_other_owners_and_missing_ids_are_not_readable_or_editable(): void
     {
         $foreign = Listing::factory()->create();

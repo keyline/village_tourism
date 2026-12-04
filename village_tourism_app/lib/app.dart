@@ -22,6 +22,8 @@ import 'providers/listing_photo_provider.dart';
 import 'providers/notifications_provider.dart';
 import 'widgets/app_display_settings.dart';
 import 'widgets/villager_session_monitor.dart';
+import 'widgets/villager_session_restore.dart';
+import 'service/villager_session_store.dart';
 
 class TourismApp extends StatelessWidget {
   const TourismApp({
@@ -63,9 +65,10 @@ class TourismApp extends StatelessWidget {
         ChangeNotifierProvider(
           create: (context) => VillagerOnboardingProvider(
             repository: context.read<VillagerRepository>(),
+            sessionStore: VillagerSessionStore(),
             availableVillages: () =>
                 context.read<VillageDirectoryProvider>().villages,
-          ),
+          )..restoreSession(),
         ),
         ChangeNotifierProvider(
           create: (context) => AppSessionProvider(
@@ -136,7 +139,8 @@ class _RoutedTourismAppState extends State<_RoutedTourismApp> {
     themeAnimationDuration: context.watch<AppPreferencesProvider>().reduceMotion
         ? Duration.zero
         : kThemeAnimationDuration,
-    builder: (context, child) =>
-        VillagerSessionMonitor(child: AppDisplaySettings(child: child!)),
+    builder: (context, child) => VillagerSessionMonitor(
+      child: AppDisplaySettings(child: VillagerSessionRestore(child: child!)),
+    ),
   );
 }

@@ -5,6 +5,7 @@ import '../../../models/listing.dart';
 import '../../../models/villager_listing.dart';
 import '../../../models/villager_registration.dart';
 import '../../../widgets/workspace_body.dart';
+import '../../../theme/app_theme.dart';
 import '../../../models/listing_category.dart';
 import '../listing_editor_values.dart';
 import 'listing_event_fields.dart';
@@ -45,7 +46,9 @@ class ListingEditorFields extends StatelessWidget {
         ),
         const SizedBox(height: 4),
         Text(
-          'New listings and edits stay hidden until manually approved.',
+          item?.status == ListingApprovalStatus.retired
+              ? 'Review your saved details and submit for approval again.'
+              : 'New listings and edits stay hidden until manually approved.',
           style: Theme.of(context).textTheme.bodySmall,
         ),
         const SizedBox(height: 16),
@@ -84,12 +87,23 @@ class ListingEditorFields extends StatelessWidget {
             }),
             onEndChanged: (value) => onChanged(() => values.end = value),
           ),
-        const SizedBox(height: 16),
-        ListingPhotoPicker(
-          samplesOnly: true,
-          onBusyChanged: onPhotoBusyChanged,
-          photos: values.photos,
-          onChanged: (value) => onChanged(() => values.photos = value),
+        const SizedBox(height: 12),
+        DecoratedBox(
+          key: const Key('listing-photo-section'),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            border: Border.all(color: AppColors.line),
+            borderRadius: BorderRadius.circular(14),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            child: ListingPhotoPicker(
+              samplesOnly: true,
+              onBusyChanged: onPhotoBusyChanged,
+              photos: values.photos,
+              onChanged: (value) => onChanged(() => values.photos = value),
+            ),
+          ),
         ),
         if (error != null)
           Padding(
@@ -100,13 +114,15 @@ class ListingEditorFields extends StatelessWidget {
                   ?.copyWith(color: Theme.of(context).colorScheme.error),
             ),
           ),
-        const SizedBox(height: 20),
+        const SizedBox(height: 12),
         FilledButton(
           key: const Key('submit-listing'),
           onPressed: onSubmit,
           child: Text(
             isSubmitting
                 ? 'Submitting...'
+                : item?.status == ListingApprovalStatus.retired
+                ? 'Reactivate for review'
                 : item?.status == ListingApprovalStatus.rejected
                 ? 'Resubmit for review'
                 : 'Submit for review',

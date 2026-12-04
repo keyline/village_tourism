@@ -47,11 +47,16 @@ class VillagerListingController extends Controller
         return new VillagerListingResource($listings->save($request, $request->validated(), $listing));
     }
 
-    public function retire(Request $request, int $listing, VillagerListings $listings): VillagerListingResource
+    public function reactivate(SaveVillagerListingRequest $request, int $listing, VillagerListings $listings): VillagerListingResource
+    {
+        return new VillagerListingResource($listings->save($request, $request->validated(), $listing, reactivate: true));
+    }
+
+    public function deactivate(Request $request, int $listing, VillagerListings $listings): VillagerListingResource
     {
         abort_if(array_diff(array_keys($request->all()), ['submission_version']) !== [], 422);
         $request->validate(['submission_version' => ['required', 'integer', 'min:1']]);
 
-        return new VillagerListingResource($listings->retire($request, $listing, $request->integer('submission_version')));
+        return new VillagerListingResource($listings->deactivate($request, $listing, $request->integer('submission_version')));
     }
 }

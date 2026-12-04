@@ -73,9 +73,7 @@ class _ListingPhotoPickerState extends State<ListingPhotoPicker> {
           Text('Photos (${widget.photos.length}/4)', style: text.titleSmall),
           const SizedBox(height: 3),
           Text(
-            widget.samplesOnly
-                ? 'Choose sample photos for now. The first photo is the cover.'
-                : 'First photo is the cover. JPG, PNG or WebP, up to 5 MB each.',
+            widget.samplesOnly ? 'First photo is the cover.' : 'First photo is the cover. JPG, PNG or WebP, up to 5 MB each.',
             style: text.bodySmall,
           ),
           if (widget.photos.isNotEmpty) ...[
@@ -160,7 +158,7 @@ class _ListingPhotoPickerState extends State<ListingPhotoPicker> {
             ),
           Text(
             widget.samplesOnly
-                ? 'Sample photos only. Photo uploads are not available yet.'
+                ? 'Photo uploads are not available yet.'
                 : 'Photos stay in this demo session. Nothing is uploaded yet.',
             style: text.bodySmall,
           ),

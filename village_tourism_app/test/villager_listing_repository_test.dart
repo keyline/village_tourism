@@ -99,7 +99,7 @@ void main() {
           'meta': {'last_page': 1},
         });
       }
-      if (request.uri.path.endsWith('/retire')) {
+      if (request.uri.path.endsWith('/deactivate')) {
         expect(request.data, {'submission_version': 2});
         return response({
           'data': {...row, 'submission_version': 3, 'status': 'retired'},
@@ -136,7 +136,7 @@ void main() {
     );
     expect(updated.submissionVersion, 2);
     expect(
-      (await repository.retire(
+      (await repository.deactivate(
         'token',
         '9876543210',
         updated,
@@ -147,7 +147,48 @@ void main() {
       'GET /api/v1/villager/listings',
       'POST /api/v1/villager/listings',
       'PUT /api/v1/villager/listings/17',
-      'POST /api/v1/villager/listings/17/retire',
+      'POST /api/v1/villager/listings/17/deactivate',
+    ]);
+  });
+
+  test('reactivation posts updated details and the current revision to its dedicated endpoint', () async {
+    final calls = <String>[];
+    client.httpClientAdapter = FakeApiAdapter((request) async {
+      calls.add('${request.method} ${request.uri.path}');
+      if (request.method == 'GET') {
+        return response({
+          'data': [
+            {...row, 'status': 'retired', 'submission_version': 2},
+          ],
+          'meta': {'last_page': 1},
+        });
+      }
+      expect(request.headers['Authorization'], 'Bearer token');
+      expect(request.data['submission_version'], 2);
+      expect(request.data['title'], row['title']);
+      expect(request.data['category_id'], 5);
+      return response({
+        'data': {...row, 'status': 'pending', 'submission_version': 3},
+      });
+    });
+    final inactive = (await repository.fetchListings(
+      'token',
+      '9876543210',
+    )).single;
+    expect(inactive.status.label, 'Inactive');
+    final saved = await repository.save(
+      'token',
+      '9876543210',
+      inactive.listing,
+      id: '17',
+      version: inactive.submissionVersion,
+      reactivate: true,
+    );
+    expect(saved.status.label, 'Pending review');
+    expect(saved.submissionVersion, 3);
+    expect(calls, [
+      'GET /api/v1/villager/listings',
+      'POST /api/v1/villager/listings/17/reactivate',
     ]);
   });
 

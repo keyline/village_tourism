@@ -45,6 +45,28 @@ void main() {
         await tapVisible(tester, find.text('Listings'));
         expect(tester.takeException(), isNull);
         await tapVisible(tester, find.text('Create listing'));
+        final photoSection = tester.getRect(
+          find.byKey(const Key('listing-photo-section')),
+        );
+        final priceUnit = tester.getRect(
+          find.byKey(const ValueKey('listing-unit-product')),
+        );
+        final submitButton = tester.getRect(
+          find.byKey(const Key('submit-listing')),
+        );
+        expect(photoSection.left, priceUnit.left);
+        expect(photoSection.right, priceUnit.right);
+        expect(submitButton.left, photoSection.left);
+        expect(submitButton.right, photoSection.right);
+        expect(
+          tester.getTopLeft(find.text('Photos (0/4)')).dx,
+          photoSection.left + 16,
+        );
+        expect(
+          tester.getTopLeft(find.text('Use sample photos')).dx,
+          photoSection.left + 16,
+        );
+
         tester.view.viewInsets = FakeViewPadding(
           bottom: size.height < 500 ? 140 : 260,
         );
@@ -95,6 +117,24 @@ void main() {
           find.byKey(const ValueKey('received-HOST-RSVP-1')),
         );
         expect(find.text('Event schedule'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+        router.go('/villager/workspace/listings/pattachitra');
+        await tester.pumpAndSettle();
+        await tapVisible(tester, find.text('Deactivate listing'));
+        expect(tester.takeException(), isNull);
+        await tapVisible(
+          tester,
+          find.widgetWithText(FilledButton, 'Deactivate listing'),
+        );
+        await tester.pump(const Duration(seconds: 5));
+        await tester.pumpAndSettle();
+        router.go('/villager/workspace/listings/pattachitra');
+        await tester.pumpAndSettle();
+        expect(find.text('Inactive'), findsOneWidget);
+        await tapVisible(tester, find.text('Reactivate listing'));
+        expect(find.text('Reactivate for review'), findsOneWidget);
+        await tapVisible(tester, find.byKey(const Key('submit-listing')));
+        expect(find.text('Pending review'), findsOneWidget);
         expect(tester.takeException(), isNull);
       },
     );

@@ -25,6 +25,8 @@ Route::prefix('v1/villager')->name('api.v1.villager.')->group(function (): void 
         Route::get('/listings/{listing}', [VillagerListingController::class, 'show'])->whereNumber('listing')->name('listings.show');
         Route::post('/listings', [VillagerListingController::class, 'store'])->middleware('throttle:30,1')->name('listings.store');
         Route::put('/listings/{listing}', [VillagerListingController::class, 'update'])->whereNumber('listing')->middleware('throttle:30,1')->name('listings.update');
-        Route::post('/listings/{listing}/retire', [VillagerListingController::class, 'retire'])->whereNumber('listing')->middleware('throttle:30,1')->name('listings.retire');
+        Route::post('/listings/{listing}/deactivate', [VillagerListingController::class, 'deactivate'])->whereNumber('listing')->middleware('throttle:30,1')->name('listings.deactivate');
+        Route::post('/listings/{listing}/reactivate', [VillagerListingController::class, 'reactivate'])->whereNumber('listing')->middleware('throttle:30,1')->name('listings.reactivate');
+        Route::post('/listings/{listing}/retire', [VillagerListingController::class, 'deactivate'])->whereNumber('listing')->middleware('throttle:30,1')->name('listings.retire');
     });
 });
