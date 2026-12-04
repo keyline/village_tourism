@@ -5,7 +5,6 @@ import '../villager_workspace/widgets/workspace_load_status.dart';
 
 import 'package:provider/provider.dart';
 
-import '../../models/villager_listing.dart';
 import '../../providers/villager_workspace_provider.dart';
 import '../../screens/not_found/not_found_screen.dart';
 import 'widgets/listing_editor_form.dart';
@@ -25,8 +24,7 @@ class VillagerListingEditorScreen extends StatelessWidget {
       );
     }
     final item = provider.listingById(listingId);
-    if (listingId != null &&
-        (item == null || item.status == ListingApprovalStatus.retired)) {
+    if (listingId != null && item == null) {
       return const NotFoundScreen();
     }
     if (provider.categories.isEmpty) {

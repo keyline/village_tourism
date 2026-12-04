@@ -121,7 +121,7 @@ void main() async {
       expect(workspace.listings, isEmpty);
       expect(workspace.received, isEmpty);
       expect((await workspace.submit(listing())).error, isNotNull);
-      expect((await workspace.retire('pattachitra')), isNotNull);
+      expect((await workspace.deactivate('pattachitra')), isNotNull);
       expect(workspace.reply('HOST-ENQ-1', 'Hello'), isNotNull);
       session.signOut();
     }
@@ -215,10 +215,10 @@ void main() async {
     );
   });
 
-  test('retiring removes public visibility, keeps request history and prevents editing', () async {
+  test('deactivating hides a listing and keeps requests until explicit reactivation', () async {
     await signIn();
     final requests = workspace.received.length;
-    expect((await workspace.retire('pattachitra')), isNull);
+    expect((await workspace.deactivate('pattachitra')), isNull);
     expect(
       workspace.listingById('pattachitra')!.status,
       ListingApprovalStatus.retired,
@@ -232,7 +232,19 @@ void main() async {
       (await workspace.submit(listing(), id: 'pattachitra')).error,
       isNotNull,
     );
-    expect((await workspace.retire('pattachitra')), isNotNull);
+    expect((await workspace.deactivate('pattachitra')), isNotNull);
+    final restored = await workspace.submit(
+      listing(),
+      id: 'pattachitra',
+      reactivate: true,
+    );
+    expect(restored.error, isNull);
+    expect(restored.item!.status, ListingApprovalStatus.pending);
+    expect(workspace.received, hasLength(requests));
+    expect(
+      workspace.publicListings.any((item) => item.id == 'pattachitra'),
+      isFalse,
+    );
   });
 
   test(
@@ -245,7 +257,7 @@ void main() async {
         (await workspace.submit(listing(), id: 'pattachitra')).error,
         isNotNull,
       );
-      expect((await workspace.retire('pattachitra')), isNotNull);
+      expect((await workspace.deactivate('pattachitra')), isNotNull);
       expect(workspace.received, isEmpty);
       expect(workspace.reply('HOST-ENQ-1', 'Hello'), isNotNull);
       session.signOut();

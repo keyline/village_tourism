@@ -20,7 +20,10 @@ enum ListingApprovalStatus {
     'Changes required',
     'Update the details and submit for review again.',
   ),
-  retired('Retired', 'Hidden from travellers. Existing requests are kept.');
+  retired(
+    'Inactive',
+    'Hidden from travellers. Existing requests are kept. Reactivation needs review.',
+  );
 
   const ListingApprovalStatus(this.label, this.description);
   final String label;

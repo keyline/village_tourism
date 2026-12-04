@@ -8,7 +8,7 @@ class VillagerSession
 {
     public function issue(string $phone): string
     {
-        $token = bin2hex(random_bytes(32));
+        $token = app(VillagerToken::class)->issue($phone);
         DB::table('villager_sessions')->where('phone', $phone)->delete();
         DB::table('villager_sessions')->insert([
             'token_hash' => hash('sha256', $token),

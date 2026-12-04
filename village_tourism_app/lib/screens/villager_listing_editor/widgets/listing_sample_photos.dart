@@ -14,9 +14,20 @@ class ListingSamplePhotos extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => ExpansionTile(
-    title: const Text('Use sample photos'),
-    subtitle: const Text('For trying the demo only'),
+    title: Text(
+      'Use sample photos',
+      style: Theme.of(context).textTheme.bodyMedium,
+    ),
+    subtitle: Text(
+      'For trying the demo only',
+      style: Theme.of(context).textTheme.bodySmall,
+    ),
     tilePadding: EdgeInsets.zero,
+    dense: true,
+    visualDensity: VisualDensity.compact,
+    shape: const Border(),
+    collapsedShape: const Border(),
+    expandedCrossAxisAlignment: CrossAxisAlignment.stretch,
     childrenPadding: const EdgeInsets.only(bottom: 8),
     children: [
       Wrap(

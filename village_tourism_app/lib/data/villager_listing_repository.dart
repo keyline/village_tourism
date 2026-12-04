@@ -60,6 +60,7 @@ class VillagerListingRepository {
     Listing listing, {
     String? id,
     required int version,
+    bool reactivate = false,
   }) async {
     final data = {
       'title': listing.title.trim(),
@@ -76,7 +77,13 @@ class VillagerListingRepository {
         'event_venue': listing.eventVenue.trim(),
       },
     };
-    final response = id == null
+    final response = reactivate && id != null
+        ? await _dio.post<Map<String, dynamic>>(
+            ApiEndpoints.villagerReactivateListing(id),
+            data: data,
+            options: _authorized(token),
+          )
+        : id == null
         ? await _dio.post<Map<String, dynamic>>(
             ApiEndpoints.villagerListings,
             data: data,
@@ -93,13 +100,13 @@ class VillagerListingRepository {
     );
   }
 
-  Future<VillagerListing> retire(
+  Future<VillagerListing> deactivate(
     String token,
     String phone,
     VillagerListing item,
   ) async {
     final response = await _dio.post<Map<String, dynamic>>(
-      ApiEndpoints.villagerRetireListing(item.listing.id),
+      ApiEndpoints.villagerDeactivateListing(item.listing.id),
       data: {'submission_version': item.submissionVersion},
       options: _authorized(token),
     );

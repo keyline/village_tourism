@@ -26,6 +26,7 @@ class FakeListingRepository extends VillagerListingRepository {
   Future<List<VillagerListing>> Function(String, String)? loader;
   Future<VillagerListing> Function(Listing)? saver;
   int _nextId = 1;
+  int? lastSubmittedVersion;
 
   @override
   Future<List<ListingCategory>> fetchCategories() async =>
@@ -46,7 +47,9 @@ class FakeListingRepository extends VillagerListingRepository {
     Listing listing, {
     String? id,
     required int version,
+    bool reactivate = false,
   }) async {
+    lastSubmittedVersion = version;
     if (saver != null) return saver!(listing);
     final registration = demoVillagerApplications
         .firstWhere((item) => item.registration.phone == phone)
@@ -85,7 +88,7 @@ class FakeListingRepository extends VillagerListingRepository {
   }
 
   @override
-  Future<VillagerListing> retire(
+  Future<VillagerListing> deactivate(
     String token,
     String phone,
     VillagerListing item,

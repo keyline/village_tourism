@@ -9,6 +9,8 @@ abstract final class ApiEndpoints {
   static const villagerSession = 'villager/session';
   static const villagerListings = 'villager/listings';
   static String villagerListing(String id) => '$villagerListings/$id';
-  static String villagerRetireListing(String id) =>
-      '${villagerListing(id)}/retire';
+  static String villagerDeactivateListing(String id) =>
+      '${villagerListing(id)}/deactivate';
+  static String villagerReactivateListing(String id) =>
+      '${villagerListing(id)}/reactivate';
 }

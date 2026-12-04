@@ -9,10 +9,12 @@ import '../models/villager_application.dart';
 import '../models/villager_auth.dart';
 import '../models/villager_registration.dart';
 import '../service/api_error.dart';
+import '../service/villager_session_store.dart';
 
 class VillagerOnboardingProvider extends ChangeNotifier {
   VillagerOnboardingProvider({
     VillagerRepository? repository,
+    this.sessionStore,
     DateTime Function()? now,
     Iterable<Village> Function()? availableVillages,
   }) : _repository = repository ?? VillagerRepository(),
@@ -20,6 +22,12 @@ class VillagerOnboardingProvider extends ChangeNotifier {
        _availableVillages = availableVillages ?? (() => const []);
 
   final VillagerRepository _repository;
+  final VillagerSessionStore? sessionStore;
+  bool _restoring = false;
+  bool _mustClearSavedSession = false;
+  String? _restoreError;
+  bool get isRestoring => _restoring;
+  String? get restoreError => _restoreError;
   final DateTime Function() _now;
   final Iterable<Village> Function() _availableVillages;
   final Map<String, ({VillagerOtpChallenge challenge, DateTime issuedAt})>
@@ -61,6 +69,48 @@ class VillagerOnboardingProvider extends ChangeNotifier {
             .ceil()
             .clamp(0, _pending!.challenge.resendAfter.inSeconds);
 
+  Future<void> restoreSession() async {
+    final store = sessionStore;
+    if (_restoring || _busy || store == null || hasVerifiedPhone) {
+      return;
+    }
+    _restoring = true;
+    _restoreError = null;
+    final revision = _revision;
+    _notify();
+    try {
+      if (_mustClearSavedSession) {
+        await store.clear();
+        if (!_disposed && _revision == revision) _mustClearSavedSession = false;
+        return;
+      }
+      final token = await store.readToken();
+      if (_disposed || _revision != revision || token == null) return;
+      final session = await _repository.fetchSession(token);
+      if (_disposed || _revision != revision) return;
+      _token = token;
+      _setSession(session);
+    } catch (error) {
+      if (_disposed || _revision != revision) return;
+      if (error is DioException &&
+          [401, 403].contains(error.response?.statusCode)) {
+        try {
+          await store.clear();
+        } catch (_) {
+          if (!_disposed && _revision == revision) {
+            _restoreError =
+                'Could not clear the saved login. Please try again.';
+          }
+        }
+      } else {
+        _restoreError = apiErrorMessage(error);
+      }
+    } finally {
+      _restoring = false;
+      _notify();
+    }
+  }
+
   Future<String?> requestCode(String phone) async {
     if (hasVerifiedPhone) return 'Sign out to use another mobile number.';
     final validation = VillagerRegistration.validatePhone(phone);
@@ -101,6 +151,17 @@ class VillagerOnboardingProvider extends ChangeNotifier {
       );
       if (!isCurrent()) {
         unawaited(_repository.signOut(result.token).catchError((Object _) {}));
+        return;
+      }
+      try {
+        await sessionStore?.writeToken(result.token);
+      } catch (_) {
+        unawaited(_repository.signOut(result.token).catchError((Object _) {}));
+        rethrow;
+      }
+      if (!isCurrent()) {
+        unawaited(_repository.signOut(result.token).catchError((Object _) {}));
+        await sessionStore?.clearIfMatches(result.token);
         return;
       }
       _token = result.token;
@@ -158,7 +219,9 @@ class VillagerOnboardingProvider extends ChangeNotifier {
   Future<String?> _run(
     Future<void> Function(bool Function() isCurrent) action,
   ) async {
-    if (_busy) return 'Please wait for the current request.';
+    if (_busy || _restoring || _restoreError != null) {
+      return 'Please wait while your saved login is checked.';
+    }
     _busy = true;
     _error = null;
     final revision = _revision;
@@ -188,6 +251,27 @@ class VillagerOnboardingProvider extends ChangeNotifier {
     _revision++;
     _token = null;
     _session = null;
+    _restoreError = null;
+    final revision = _revision;
+    _mustClearSavedSession = sessionStore != null;
+    final clearing = sessionStore?.clear();
+    if (clearing != null) {
+      unawaited(
+        clearing.then<void>(
+          (_) {
+            if (!_disposed && _revision == revision) {
+              _mustClearSavedSession = false;
+            }
+          },
+          onError: (Object _) {
+            if (_disposed || _revision != revision) return;
+            _restoreError =
+                'Could not clear the saved login. Please try again.';
+            _notify();
+          },
+        ),
+      );
+    }
     _pendingPhone = null;
     _busy = false;
     if (token != null) {

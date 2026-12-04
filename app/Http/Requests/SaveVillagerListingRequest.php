@@ -39,7 +39,7 @@ class SaveVillagerListingRequest extends FormRequest
             'event_date' => ['nullable', 'required_if:type,event', 'prohibited_unless:type,event', 'date', 'after:now'],
             'event_end_date' => ['nullable', 'prohibited_unless:type,event', 'date', 'after:event_date'],
             'event_venue' => ['nullable', 'required_if:type,event', 'prohibited_unless:type,event', 'string', 'min:5', 'max:160'],
-            'submission_version' => ['required', 'integer', $this->isMethod('post') ? 'in:0' : 'min:1'],
+            'submission_version' => ['required', 'integer', $this->route('listing') === null ? 'in:0' : 'min:1'],
         ];
     }
 

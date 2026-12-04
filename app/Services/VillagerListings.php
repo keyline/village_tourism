@@ -35,9 +35,9 @@ class VillagerListings
     }
 
     /** @param array<string, mixed> $data */
-    public function save(Request $request, array $data, ?int $id = null): Listing
+    public function save(Request $request, array $data, ?int $id = null, bool $reactivate = false): Listing
     {
-        return DB::transaction(function () use ($request, $data, $id): Listing {
+        return DB::transaction(function () use ($request, $data, $id, $reactivate): Listing {
             $owner = $this->owner($request, true);
             $village = Village::query()->active()->whereKey($owner->village_id)->lockForUpdate()->first();
             abort_unless($village, 422, 'Your village is currently unavailable. Contact the SETU team.');
@@ -45,7 +45,7 @@ class VillagerListings
             abort_unless($category, 422, 'This category is unavailable. Choose another category.');
             $listing = $id === null ? new Listing : Listing::query()->where('villager_profile_id', $owner->id)->whereKey($id)->lockForUpdate()->firstOrFail();
             if ($listing->exists) {
-                abort_if($listing->status === 'retired', 409, 'Retired listings cannot be edited.');
+                abort_unless(($listing->status === 'retired') === $reactivate, 409, 'Use Reactivate listing for an inactive listing. Reload if its status has changed.');
                 abort_unless($listing->submission_version === (int) $data['submission_version'], 409, 'This listing has changed. Reload it before editing.');
                 abort_unless($listing->type === $data['type'], 409, 'Create a new listing to use another type.');
             }
@@ -61,20 +61,20 @@ class VillagerListings
                 'submission_version' => ($listing->submission_version ?? 0) + 1,
                 'submitted_at' => now(),
             ])->save();
-            Log::info('Listing submitted for review.', ['listing_id' => $listing->id, 'villager_profile_id' => $owner->id, 'version' => $listing->submission_version]);
+            Log::info($reactivate ? 'Listing reactivated for review.' : 'Listing submitted for review.', ['listing_id' => $listing->id, 'villager_profile_id' => $owner->id, 'version' => $listing->submission_version]);
 
             return $listing->refresh()->load(['owner.user', 'village', 'category']);
         }, 3);
     }
 
-    public function retire(Request $request, int $id, int $version): Listing
+    public function deactivate(Request $request, int $id, int $version): Listing
     {
         return DB::transaction(function () use ($request, $id, $version): Listing {
             $owner = $this->owner($request, true);
             $listing = Listing::query()->where('villager_profile_id', $owner->id)->whereKey($id)->lockForUpdate()->firstOrFail();
             abort_unless($listing->submission_version === $version && $listing->status !== 'retired', 409, 'This listing has changed. Reload it before continuing.');
             $listing->forceFill(['status' => 'retired', 'submission_version' => $version + 1])->save();
-            Log::info('Listing retired.', ['listing_id' => $listing->id, 'villager_profile_id' => $owner->id, 'version' => $listing->submission_version]);
+            Log::info('Listing deactivated.', ['listing_id' => $listing->id, 'villager_profile_id' => $owner->id, 'version' => $listing->submission_version]);
 
             return $listing->load(['owner.user', 'village', 'category']);
         }, 3);

@@ -10,13 +10,18 @@ class VillagerListingActions extends StatelessWidget {
   const VillagerListingActions({required this.item, super.key});
   final VillagerListing item;
 
-  Future<void> _retire(BuildContext context) async {
+  void _edit(BuildContext context) => context.pushNamed(
+    AppRoutes.villagerEditListing,
+    pathParameters: {AppRoutes.listingIdParameter: item.listing.id},
+  );
+
+  Future<void> _deactivate(BuildContext context) async {
     final confirmed = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('Retire this listing?'),
+        title: const Text('Deactivate this listing?'),
         content: const Text(
-          'Travellers will no longer see it. Existing enquiries and registrations will remain in your workspace.',
+          'The listing will be hidden from travellers. Existing enquiries and registrations stay saved. You can reactivate it later.',
         ),
         actions: [
           TextButton(
@@ -25,37 +30,41 @@ class VillagerListingActions extends StatelessWidget {
           ),
           FilledButton(
             onPressed: () => context.pop(true),
-            child: const Text('Retire listing'),
+            child: const Text('Deactivate listing'),
           ),
         ],
       ),
     );
     if (confirmed != true || !context.mounted) return;
-    final error = await context.read<VillagerWorkspaceProvider>().retire(
+    final error = await context.read<VillagerWorkspaceProvider>().deactivate(
       item.listing.id,
     );
     if (!context.mounted) return;
     if (error == null) context.goNamed(AppRoutes.villagerListings);
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text(error ?? 'Listing retired. Existing requests are kept.'),
+        content: Text(
+          error ?? 'Listing deactivated. Existing requests are kept.',
+        ),
       ),
     );
   }
 
   @override
   Widget build(BuildContext context) {
+    final busy = context.watch<VillagerWorkspaceProvider>().isSaving;
     if (item.status == ListingApprovalStatus.retired) {
-      return const SizedBox.shrink();
+      return FilledButton.icon(
+        onPressed: busy ? null : () => _edit(context),
+        icon: const Icon(Icons.restore_rounded, size: 17),
+        label: const Text('Reactivate listing'),
+      );
     }
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         FilledButton.icon(
-          onPressed: () => context.pushNamed(
-            AppRoutes.villagerEditListing,
-            pathParameters: {AppRoutes.listingIdParameter: item.listing.id},
-          ),
+          onPressed: busy ? null : () => _edit(context),
           icon: const Icon(Icons.edit_outlined, size: 17),
           label: Text(
             item.status == ListingApprovalStatus.rejected
@@ -65,11 +74,9 @@ class VillagerListingActions extends StatelessWidget {
         ),
         const SizedBox(height: 6),
         TextButton.icon(
-          onPressed: context.watch<VillagerWorkspaceProvider>().isSaving
-              ? null
-              : () => _retire(context),
-          icon: const Icon(Icons.archive_outlined, size: 17),
-          label: const Text('Retire listing'),
+          onPressed: busy ? null : () => _deactivate(context),
+          icon: const Icon(Icons.pause_circle_outline_rounded, size: 17),
+          label: const Text('Deactivate listing'),
         ),
       ],
     );

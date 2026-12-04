@@ -21,13 +21,16 @@ import 'package:setu/screens/villager_workspace/villager_dashboard_screen.dart';
 import 'helpers/tourist_action_helpers.dart';
 import 'helpers/villager_onboarding_helpers.dart';
 
-Future<void> openWorkspace(WidgetTester tester) async {
+Future<void> openWorkspace(
+  WidgetTester tester, {
+  FakeListingRepository? listings,
+}) async {
   tester.platformDispatcher.defaultRouteNameTestValue = '/villager/sign-in';
   addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
   await tester.pumpWidget(
     TourismApp(
       villagerRepository: FakeVillagerRepository(),
-      listingRepository: FakeListingRepository(),
+      listingRepository: listings ?? FakeListingRepository(),
     ),
   );
   await tester.pumpAndSettle();
@@ -185,7 +188,7 @@ void main() async {
   );
 
   testWidgets(
-    'rejected listing shows feedback, resubmits and retires with confirmation',
+    'rejected listing shows feedback, resubmits and deactivates with confirmation',
     (tester) async {
       await openWorkspace(tester);
       await tapVisible(tester, find.text('Listings'));
@@ -200,19 +203,74 @@ void main() async {
       await tapVisible(tester, find.byKey(const Key('submit-listing')));
       expect(find.text('Pending review'), findsOneWidget);
       expect(find.textContaining('Review feedback:'), findsNothing);
-      await tapVisible(tester, find.text('Retire listing'));
+      await tapVisible(tester, find.text('Deactivate listing'));
       await tapVisible(tester, find.text('Cancel'));
       expect(find.text('Pending review'), findsOneWidget);
-      await tapVisible(tester, find.text('Retire listing'));
+      await tapVisible(tester, find.text('Deactivate listing'));
       await tapVisible(
         tester,
-        find.widgetWithText(FilledButton, 'Retire listing'),
+        find.widgetWithText(FilledButton, 'Deactivate listing'),
       );
-      await tapVisible(tester, find.text('Retired').first);
+      await tapVisible(tester, find.text('Inactive').first);
       expect(find.text('A village stay with our family'), findsOneWidget);
       await tapVisible(tester, find.text('A village stay with our family'));
       expect(find.text('Edit listing'), findsNothing);
-      expect(find.text('Retire listing'), findsNothing);
+      expect(find.text('Deactivate listing'), findsNothing);
+      expect(find.text('Reactivate listing'), findsOneWidget);
+      await tapVisible(tester, find.text('Reactivate listing'));
+      expect(find.text('Reactivate for review'), findsOneWidget);
+      expect(
+        find.text(
+          'One room with an attached bathroom. Breakfast and dinner are included in the nightly price.',
+        ),
+        findsOneWidget,
+      );
+      await enterRequestField(tester, 'listing-price', '1450');
+      await tapVisible(tester, find.byKey(const Key('submit-listing')));
+      expect(find.text('Pending review'), findsOneWidget);
+      expect(find.text('Reactivate listing'), findsNothing);
+      final workspace = tester
+          .element(find.text('My listing'))
+          .read<VillagerWorkspaceProvider>();
+      final restored = workspace.listingById('host-family-stay')!;
+      expect(restored.listing.price, 1450);
+      expect(restored.status, ListingApprovalStatus.pending);
+      expect(workspace.listings, hasLength(4));
+      expect(
+        workspace.publicListings.any((item) => item.id == 'host-family-stay'),
+        isFalse,
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'reactivation keeps the revision opened with when listings refresh during editing',
+    (tester) async {
+      final repository = FakeListingRepository();
+      await openWorkspace(tester, listings: repository);
+      final context = tester.element(find.byType(VillagerDashboardScreen));
+      final workspace = context.read<VillagerWorkspaceProvider>();
+      await workspace.deactivate('pattachitra');
+      GoRouter.of(context).go('/villager/workspace/listings/pattachitra/edit');
+      await tester.pumpAndSettle();
+      final original = repository.items.firstWhere(
+        (item) => item.listing.id == 'pattachitra',
+      );
+      repository.items.remove(original);
+      repository.items.add(
+        VillagerListing(
+          ownerPhone: original.ownerPhone,
+          listing: original.listing,
+          status: original.status,
+          updatedAt: original.updatedAt,
+          submissionVersion: original.submissionVersion + 1,
+        ),
+      );
+      await workspace.refresh();
+      await tester.pumpAndSettle();
+      await tapVisible(tester, find.byKey(const Key('submit-listing')));
+      expect(repository.lastSubmittedVersion, original.submissionVersion);
       expect(tester.takeException(), isNull);
     },
   );

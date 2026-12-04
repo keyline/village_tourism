@@ -126,6 +126,7 @@ class VillagerWorkspaceProvider extends ChangeNotifier {
     Listing details, {
     String? id,
     int? version,
+    bool reactivate = false,
   }) async {
     if (!canManage || _identity == null) {
       return (
@@ -142,7 +143,7 @@ class VillagerWorkspaceProvider extends ChangeNotifier {
     final original = listingById(id);
     if (id != null &&
         (original == null ||
-            original.status == ListingApprovalStatus.retired)) {
+            (original.status == ListingApprovalStatus.retired) != reactivate)) {
       return (item: null, error: 'This listing cannot be edited.');
     }
     if (original != null && original.listing.type != details.type) {
@@ -171,6 +172,7 @@ class VillagerWorkspaceProvider extends ChangeNotifier {
         details,
         id: id,
         version: version ?? original?.submissionVersion ?? 0,
+        reactivate: reactivate,
       );
       if (!_current(revision)) {
         return (item: null, error: 'This session has ended.');
@@ -188,20 +190,20 @@ class VillagerWorkspaceProvider extends ChangeNotifier {
     }
   }
 
-  Future<String?> retire(String id) async {
+  Future<String?> deactivate(String id) async {
     final original = listingById(id);
     if (!canManage || _identity == null || original == null) {
       return 'This listing is unavailable.';
     }
     if (_saving || _loading) return 'Please wait for the current request.';
     if (original.status == ListingApprovalStatus.retired) {
-      return 'This listing is already retired.';
+      return 'This listing is already inactive.';
     }
     final revision = _revision;
     _saving = true;
     _notify();
     try {
-      final item = await _repository.retire(
+      final item = await _repository.deactivate(
         _identity!,
         _session.verifiedPhone!,
         original,

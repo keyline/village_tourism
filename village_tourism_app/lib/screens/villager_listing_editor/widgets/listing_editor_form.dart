@@ -19,15 +19,24 @@ class ListingEditorForm extends StatefulWidget {
 
 class _ListingEditorFormState extends State<ListingEditorForm> {
   final _form = GlobalKey<FormState>();
-  late final _values = ListingEditorValues(
-    widget.item?.listing,
-    context.read<VillagerWorkspaceProvider>().categories,
-  );
-  late final _version = widget.item?.submissionVersion ?? 0;
+  late final ListingEditorValues _values;
+  late final int _version;
+  late final bool _reactivating;
   bool _dirty = false;
   bool _submitting = false;
   bool _pickingPhotos = false;
   String? _error;
+
+  @override
+  void initState() {
+    super.initState();
+    _values = ListingEditorValues(
+      widget.item?.listing,
+      context.read<VillagerWorkspaceProvider>().categories,
+    );
+    _version = widget.item?.submissionVersion ?? 0;
+    _reactivating = widget.item?.status == ListingApprovalStatus.retired;
+  }
 
   @override
   void dispose() {
@@ -81,6 +90,7 @@ class _ListingEditorFormState extends State<ListingEditorForm> {
       details,
       id: widget.item?.listing.id,
       version: _version,
+      reactivate: _reactivating,
     );
     if (!mounted) return;
     if (result.error != null) {
@@ -113,7 +123,11 @@ class _ListingEditorFormState extends State<ListingEditorForm> {
         if (!didPop) _leave();
       },
       child: WorkspacePage(
-        title: widget.item == null ? 'Create listing' : 'Edit listing',
+        title: _reactivating
+            ? 'Reactivate listing'
+            : widget.item == null
+            ? 'Create listing'
+            : 'Edit listing',
         onBack: _leave,
         child: Form(
           key: _form,
