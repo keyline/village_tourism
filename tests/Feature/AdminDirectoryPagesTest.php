@@ -21,6 +21,26 @@ class AdminDirectoryPagesTest extends TestCase
         $this->withCookie('admin_token', app(AdminToken::class)->issue($admin));
     }
 
+    public function test_master_navigation_expands_on_master_pages_and_keeps_other_sections_separate(): void
+    {
+        $this->signIn();
+
+        $this->get(route('admin.categories.index'))->assertOk()
+            ->assertSee('class="master-menu"', false)
+            ->assertSee('master-menu-trigger active', false)
+            ->assertSee('Master</span>', false)
+            ->assertSee('Listing Category Master')
+            ->assertSee('aria-current="page"', false);
+
+        $this->get(route('admin.villagers.index'))->assertOk()
+            ->assertSee('class="master-menu"', false)
+            ->assertDontSee('master-menu-trigger active', false)
+            ->assertSee('Villagers')
+            ->assertSee('Listings')
+            ->assertSee('Announcements')
+            ->assertSee('Reports');
+    }
+
     public function test_directory_and_listings_require_super_admin(): void
     {
         VillagerProfile::factory()->create(['phone' => '9876543210']);

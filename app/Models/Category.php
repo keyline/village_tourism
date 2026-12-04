@@ -12,6 +12,8 @@ use Illuminate\Database\Eloquent\Model;
 #[Fillable(['name'])]
 class Category extends Model
 {
+    public const LISTING_NAMES = ['Event', 'Product', 'Service', 'Accommodation'];
+
     /** @use HasFactory<CategoryFactory> */
     use HasFactory;
 

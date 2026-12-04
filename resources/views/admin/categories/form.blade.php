@@ -1,9 +1,9 @@
 @extends('admin.layout')
 @section('title', isset($category) ? 'Edit category' : 'Add category')
 @section('section-key', 'categories')
-@section('section-title', 'Categories')
+@section('section-title', 'Listing Category Master')
 @section('content')
-<div class="admin-heading admin-heading--form"><div><h1>{{ isset($category) ? 'Edit category' : 'Add category' }}</h1><p class="muted">Enter a category name for village experiences.</p></div><a href="{{ route('admin.categories.index') }}">Back to categories</a></div>
+<div class="admin-heading admin-heading--form"><div><h1>{{ isset($category) ? 'Edit category' : 'Add category' }}</h1><p class="muted">Enter a listing category name.</p></div><a href="{{ route('admin.categories.index') }}">Back to categories</a></div>
 <div class="admin-card admin-card--form"><form class="form" method="post" action="{{ isset($category) ? route('admin.categories.update', $category) : route('admin.categories.store') }}">
     @csrf
     @if (isset($category)) @method('PUT') @endif
