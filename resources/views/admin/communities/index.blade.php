@@ -26,3 +26,4 @@
     <x-admin.pagination :paginator="$communities" />
 </div>
 @endsection
+

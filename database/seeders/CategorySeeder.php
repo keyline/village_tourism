@@ -13,8 +13,8 @@ class CategorySeeder extends Seeder
      */
     public function run(): void
     {
-        foreach (Category::LISTING_TYPES as $name => $types) {
-            Category::withTrashed()->firstOrCreate(['name' => $name], ['listing_types' => $types]);
+        foreach (Category::LISTING_NAMES as $name) {
+            Category::query()->firstOrCreate(['name' => $name]);
         }
 
         Category::query()

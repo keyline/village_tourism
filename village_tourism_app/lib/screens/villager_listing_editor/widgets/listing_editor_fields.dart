@@ -98,6 +98,7 @@ class ListingEditorFields extends StatelessWidget {
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             child: ListingPhotoPicker(
+              samplesOnly: true,
               onBusyChanged: onPhotoBusyChanged,
               photos: values.photos,
               onChanged: (value) => onChanged(() => values.photos = value),
@@ -116,9 +117,7 @@ class ListingEditorFields extends StatelessWidget {
         const SizedBox(height: 12),
         FilledButton(
           key: const Key('submit-listing'),
-          onPressed: categories.any((item) => item.supportsType(values.type))
-              ? onSubmit
-              : null,
+          onPressed: onSubmit,
           child: Text(
             isSubmitting
                 ? 'Submitting...'

@@ -11,3 +11,4 @@
     <div class="actions"><button class="button" type="submit">{{ isset($community) ? 'Save changes' : 'Add community' }}</button><a class="button secondary" href="{{ route('admin.communities.index') }}">Cancel</a></div>
 </form></div>
 @endsection
+

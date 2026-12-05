@@ -15,9 +15,8 @@ class ListingEditorValues {
       category = categories
           .where(
             (item) =>
-                (item.id == listing?.categoryId ||
-                    item.name == listing?.category) &&
-                item.supportsType(listing?.type ?? ListingType.product),
+                item.id == listing?.categoryId ||
+                item.name == listing?.category,
           )
           .firstOrNull
           ?.id

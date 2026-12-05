@@ -140,26 +140,4 @@ void main() {
       ),
     );
   });
-  test(
-    'admin-created villagers with no address can restore their app session',
-    () async {
-      client.httpClientAdapter = FakeApiAdapter((request) async {
-        expect(request.headers['Authorization'], 'Bearer token');
-        return response({
-          'data': {
-            'phone': '9876543210',
-            'application': {
-              ...application,
-              'address': null,
-              'status': 'approved',
-            },
-          },
-        });
-      });
-      final session = await repository.fetchSession('token');
-      expect(session.application!.registration.address, isEmpty);
-      expect(session.application!.registration.name, 'Sita');
-      expect(session.application!.status.name, 'approved');
-    },
-  );
 }

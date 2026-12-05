@@ -116,9 +116,7 @@ class CategoryManagementTest extends TestCase
         Category::factory()->create(['name' => 'Dance']);
         $this->seed(CategorySeeder::class);
 
-        $this->assertSame(4, Category::query()->count());
-        $this->assertDatabaseCount('categories', 5);
-        $this->assertSoftDeleted('categories', ['name' => 'Dance']);
+        $this->assertDatabaseCount('categories', 4);
         foreach (['Event', 'Product', 'Service', 'Accommodation'] as $name) {
             $this->assertDatabaseHas('categories', ['name' => $name, 'status' => 'active']);
         }
@@ -127,9 +125,7 @@ class CategoryManagementTest extends TestCase
         $event->forceFill(['status' => 'retired', 'retired_at' => now()])->save();
         $this->seed(CategorySeeder::class);
 
-        $this->assertSame(4, Category::query()->count());
-        $this->assertDatabaseCount('categories', 5);
-        $this->assertSoftDeleted('categories', ['name' => 'Dance']);
+        $this->assertDatabaseCount('categories', 4);
         $this->assertDatabaseHas('categories', ['id' => $event->id, 'status' => 'retired']);
     }
 

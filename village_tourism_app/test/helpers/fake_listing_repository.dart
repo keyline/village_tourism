@@ -12,14 +12,7 @@ import 'package:setu/providers/villager_workspace_provider.dart';
 final fakeListingCategories = [
   for (final entry
       in listingCategoryOptions.values.expand((items) => items).toSet().indexed)
-    ListingCategory(
-      id: entry.$1 + 1,
-      name: entry.$2,
-      listingTypes: [
-        for (final option in listingCategoryOptions.entries)
-          if (option.value.contains(entry.$2)) option.key,
-      ],
-    ),
+    ListingCategory(id: entry.$1 + 1, name: entry.$2),
 ];
 
 class FakeListingRepository extends VillagerListingRepository {
@@ -29,7 +22,6 @@ class FakeListingRepository extends VillagerListingRepository {
   }) : items = List.of(initialListings ?? demoVillagerListings),
        _now = now ?? DateTime.now;
   final List<VillagerListing> items;
-  List<ListingCategory> categories = List.of(fakeListingCategories);
   final DateTime Function() _now;
   Future<List<VillagerListing>> Function(String, String)? loader;
   Future<VillagerListing> Function(Listing)? saver;
@@ -37,7 +29,8 @@ class FakeListingRepository extends VillagerListingRepository {
   int? lastSubmittedVersion;
 
   @override
-  Future<List<ListingCategory>> fetchCategories() async => categories;
+  Future<List<ListingCategory>> fetchCategories() async =>
+      fakeListingCategories;
 
   @override
   Future<List<VillagerListing>> fetchListings(

@@ -112,7 +112,7 @@
 .badge.inactive { background: #f1f2ef; color: #657168; }
 @media (max-width: 700px) { .row-action { min-height: 36px; } }
 
-.category-table .admin-table--wide { min-width: 650px; }
+.category-table .admin-table--wide { min-width: 440px; }
 
 .villager-table .admin-table--wide { min-width: 1080px; }
 .villager-actions { flex-wrap: wrap; }
@@ -125,14 +125,3 @@
 .badge.pending { background: #fcf4dc; color: #805b1e; }
 .badge.rejected { background: #fbe8e3; color: #963d34; }
 @media (max-width: 650px) { .villager-filter__status { flex: 1 1 100%; } }
-
-.category-types { min-width: 0; margin: 0; padding: 0; border: 0; }
-.category-types legend { padding: 0; color: #365342; font-weight: 600; }
-.category-types > p { margin: 5px 0 10px; font-size: 11px; }
-.category-type-options { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.category-type-option { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 10px 12px; border: 1px solid #dce5db; border-radius: 8px; color: #365342; cursor: pointer; }
-.category-type-option:has(input:checked) { border-color: #81a18a; background: #f1f5ef; }
-.category-type-option input { flex: none; width: 16px; height: 16px; margin: 0; accent-color: #285b3c; }
-.category-type-option:focus-within { outline: 2px solid #81a18a; outline-offset: 2px; }
-.category-types > .category-types-error { margin: 8px 0 0; color: #a53d35; }
-.category-type-badges { display: flex; flex-wrap: wrap; gap: 4px; }

@@ -6,7 +6,6 @@ use App\Http\Controllers\Api\V1\VillageController;
 use App\Http\Controllers\Api\V1\VillagerApplicationController;
 use App\Http\Controllers\Api\V1\VillagerListingController;
 use App\Http\Controllers\Api\V1\VillagerOtpController;
-use App\Http\Controllers\Api\V1\VillagerPhotoController;
 use App\Http\Middleware\AuthenticateVillager;
 use Illuminate\Support\Facades\Route;
 
@@ -22,7 +21,6 @@ Route::prefix('v1/villager')->name('api.v1.villager.')->group(function (): void 
         Route::get('/me', [VillagerApplicationController::class, 'show'])->name('me');
         Route::post('/application', [VillagerApplicationController::class, 'store'])->middleware('throttle:10,1')->name('application');
         Route::delete('/session', [VillagerApplicationController::class, 'destroy'])->name('logout');
-        Route::get('/photos/{photo}', [VillagerPhotoController::class, 'show'])->where('photo', '[a-f0-9-]+\.(jpg|png|webp)')->name('photos.show');
         Route::get('/listings', [VillagerListingController::class, 'index'])->name('listings.index');
         Route::get('/listings/{listing}', [VillagerListingController::class, 'show'])->whereNumber('listing')->name('listings.show');
         Route::post('/listings', [VillagerListingController::class, 'store'])->middleware('throttle:30,1')->name('listings.store');

@@ -3,7 +3,6 @@
 namespace Tests\Feature;
 
 use App\Models\Category;
-use App\Models\Listing;
 use App\Models\User;
 use App\Services\AdminToken;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -27,8 +26,8 @@ class ActiveCategoryApiTest extends TestCase
             ->assertDontSee('Guiding');
 
         $this->assertSame([
-            ['id' => $dance->id, 'name' => 'Dance', 'listing_types' => Listing::TYPES],
-            ['id' => $music->id, 'name' => 'Music', 'listing_types' => Listing::TYPES],
+            ['id' => $dance->id, 'name' => 'Dance'],
+            ['id' => $music->id, 'name' => 'Music'],
         ], $response->json('data'));
         $this->assertDatabaseHas('categories', ['id' => $retired->id, 'status' => 'retired']);
     }

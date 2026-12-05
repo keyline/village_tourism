@@ -155,12 +155,11 @@ class VillagerWorkspaceProvider extends ChangeNotifier {
           _session.application!.registration,
           _now(),
         ) ??
-        (!_categories.any(
-              (item) =>
-                  item.id == details.categoryId &&
-                  item.supportsType(details.type),
-            )
-            ? 'Select a category available for this listing type.'
+        (!_categories.any((item) => item.id == details.categoryId)
+            ? 'Select an available category.'
+            : null) ??
+        (details.photos.any((photo) => !photo.startsWith('assets/'))
+            ? 'Choose sample photos for now. Photo uploads are not available yet.'
             : null);
     if (error != null) return (item: null, error: error);
     final revision = _revision;

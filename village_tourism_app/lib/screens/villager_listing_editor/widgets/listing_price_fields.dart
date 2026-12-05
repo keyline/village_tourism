@@ -42,10 +42,7 @@ class ListingPriceFields extends StatelessWidget {
         key: ValueKey('listing-unit-${type.name}'),
         initialValue: unit,
         label: 'Price per',
-        options: {
-          for (final value in listingPriceUnits[type]!)
-            value: '${value[0].toUpperCase()}${value.substring(1)}',
-        },
+        options: {for (final value in listingPriceUnits[type]!) value: value},
         onChanged: (value) {
           if (value != null) onUnitChanged(value);
         },
