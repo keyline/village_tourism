@@ -42,7 +42,7 @@ class PendingVillagerController extends Controller
 
     public function show(Request $request, VillagerProfile $villagerProfile): View
     {
-        $villagerProfile->load(['user', 'village', 'reviewer']);
+        $villagerProfile->load(['user', 'village', 'villages', 'reviewer']);
         abort_unless($villagerProfile->user->role === 'villager', 404);
 
         return view('admin.villagers.show', [

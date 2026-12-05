@@ -7,11 +7,20 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
 #[Fillable(['user_id', 'village_id', 'address', 'phone'])]
 class VillagerProfile extends Model
 {
+    public const GUIDE_TYPES = [
+        'Kotpad handloom guide / artisan contact',
+        'Bhatra folk music and dance guide / practitioner contact',
+        'Paraja',
+        'Kandha',
+        'Durua',
+    ];
+
     /** @use HasFactory<VillagerProfileFactory> */
     use HasFactory, SoftDeletes;
 
@@ -25,6 +34,12 @@ class VillagerProfile extends Model
     public function village(): BelongsTo
     {
         return $this->belongsTo(Village::class);
+    }
+
+    /** @return BelongsToMany<Village, $this> */
+    public function villages(): BelongsToMany
+    {
+        return $this->belongsToMany(Village::class, 'village_villager_profile');
     }
 
     /** @return BelongsTo<User, $this> */

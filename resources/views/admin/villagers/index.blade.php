@@ -3,7 +3,7 @@
 @section('section-key', 'villagers')
 @section('section-title', 'Villagers')
 @section('content')
-<div class="admin-heading"><div><h1>Villagers</h1><p class="muted">Search registrations and review account status.</p></div><a href="{{ route('admin.villagers.pending') }}">Pending registrations</a></div>
+<div class="admin-heading"><div><h1>Villagers</h1><p class="muted">Search registrations and review account status.</p></div><div class="actions"><a class="button" href="{{ route('admin.villagers.create') }}">Add villager</a><a href="{{ route('admin.villagers.pending') }}">Pending registrations</a></div></div>
 <div class="admin-card">
     <form method="get" action="{{ route('admin.villagers.index') }}" class="directory-filters" role="search">
         <label>Search<input type="search" name="search" value="{{ $search }}" maxlength="100" placeholder="Name, address, phone or village"></label>
@@ -17,7 +17,7 @@
                 <td>{{ $registration->user->name }}</td>
                 <td>{{ $registration->address }}</td>
                 <td>{{ $registration->phone }}</td>
-                <td>{{ $registration->village->name }}<br><span class="muted">{{ $registration->village->district }}, {{ $registration->village->state }}</span></td>
+                <td>{{ $registration->villages->isNotEmpty() ? $registration->villages->pluck('name')->join(', ') : $registration->village->name }}<br><span class="muted">Primary: {{ $registration->village->name }}</span></td>
                 <td><span class="badge {{ $registration->user->is_active ? '' : 'retired' }}">{{ $registration->user->is_active ? ucfirst($registration->approval_status) : 'Deactivated' }}</span></td>
                 <td><a href="{{ route('admin.villagers.show', $registration) }}">View details</a></td>
             </tr>

@@ -10,6 +10,10 @@
         <div><dt>Name</dt><dd>{{ $registration->user->name }}</dd></div>
         <div><dt>Address</dt><dd>{{ $registration->address }}</dd></div>
         <div><dt>Phone</dt><dd>{{ $registration->phone }}</dd></div>
+        @if ($registration->villager_type)<div><dt>Villager type</dt><dd>{{ $registration->villager_type }}</dd></div>@endif
+        @if ($registration->guide_type)<div><dt>Guide Type</dt><dd>{{ $registration->guide_type }}</dd></div>@endif
+        @if ($registration->other_type)<div><dt>Type</dt><dd>{{ $registration->other_type }}</dd></div>@endif
+        @if ($registration->villages->isNotEmpty())<div><dt>Locations</dt><dd>{{ $registration->villages->pluck('name')->join(', ') }}</dd></div>@endif
         <div><dt>Selected village</dt><dd>{{ $registration->village->name }}<br><span class="muted">{{ $registration->village->district }}, {{ $registration->village->state }}</span></dd></div>
         <div><dt>Submitted</dt><dd>{{ ($registration->submitted_at ?? $registration->created_at)->format('d M Y, H:i') }}</dd></div>
         <div><dt>Profile version</dt><dd>{{ $registration->submission_version }}</dd></div>

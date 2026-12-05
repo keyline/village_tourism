@@ -110,6 +110,8 @@ Route::middleware(AuthenticateSuperAdmin::class)->group(function (): void {
     Route::post('/admin/categories/{category}/retire', [CategoryController::class, 'retire'])->name('admin.categories.retire');
     Route::post('/admin/categories/{category}/enable', [CategoryController::class, 'enable'])->name('admin.categories.enable');
     Route::get('/admin/villagers', [VillagerController::class, 'index'])->name('admin.villagers.index');
+    Route::get('/admin/villagers/create', [VillagerController::class, 'create'])->name('admin.villagers.create');
+    Route::post('/admin/villagers', [VillagerController::class, 'store'])->name('admin.villagers.store');
     Route::get('/admin/villagers/pending', [PendingVillagerController::class, 'index'])->name('admin.villagers.pending');
     Route::get('/admin/listings', [ListingController::class, 'index'])->name('admin.listings.index');
     Route::get('/admin/reports', [ReportController::class, 'index'])->name('admin.reports.index');

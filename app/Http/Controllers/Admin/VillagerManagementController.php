@@ -15,23 +15,29 @@ class VillagerManagementController extends Controller
 {
     public function edit(Request $request, VillagerProfile $villagerProfile): View
     {
-        $villagerProfile->load(['user', 'village']);
+        $villagerProfile->load(['user', 'village', 'villages']);
         abort_unless($villagerProfile->user->role === 'villager', 404);
 
         return view('admin.villagers.form', [
             'registration' => $villagerProfile,
-            'villages' => Village::query()->where(fn ($query) => $query->active()->orWhere('id', $villagerProfile->village_id))->orderBy('state')->orderBy('name')->get(),
+            'villages' => Village::query()->where(fn ($query) => $query->active()->orWhereIn('id', $villagerProfile->villages->pluck('id')->push($villagerProfile->village_id)))->orderBy('state')->orderBy('name')->get(),
+            'guideTypes' => VillagerProfile::GUIDE_TYPES,
             'admin' => $request->attributes->get('admin_identity')['user'],
         ]);
     }
 
     public function update(Request $request, VillagerProfile $villagerProfile, VillagerAdministration $administration): RedirectResponse
     {
-        $this->validateVersion($request, ['name', 'address', 'village_id']);
+        $this->validateVersion($request, ['name', 'address', 'village_id', 'village_ids', 'villager_type', 'guide_type', 'other_type']);
         $data = $request->validate([
             'name' => ['required', 'string', 'max:80'],
-            'address' => ['required', 'string', 'min:10', 'max:300'],
-            'village_id' => ['required', 'integer', Rule::exists('villages', 'id')],
+            'address' => ['nullable', 'string', 'min:10', 'max:300'],
+            'village_id' => ['required_without:village_ids', 'integer', Rule::exists('villages', 'id')],
+            'village_ids' => ['required_without:village_id', 'array', 'min:1'],
+            'village_ids.*' => ['required', 'integer', 'distinct', Rule::exists('villages', 'id')],
+            'villager_type' => ['sometimes', 'required', Rule::in(['Guide Tour Agency', 'Others'])],
+            'guide_type' => [Rule::requiredIf($request->input('villager_type') === 'Guide Tour Agency'), 'nullable', Rule::in(VillagerProfile::GUIDE_TYPES)],
+            'other_type' => [Rule::requiredIf($request->input('villager_type') === 'Others'), 'nullable', 'string', 'max:100'],
         ]);
         $administration->update($villagerProfile, $request->integer('submission_version'), $data, $request->attributes->get('admin_identity')['user']);
 

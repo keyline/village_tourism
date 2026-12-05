@@ -1,4 +1,4 @@
-@props(['name', 'label', 'options', 'selected' => [], 'placeholder' => 'Select items'])
+@props(['name', 'label', 'options', 'selected' => [], 'placeholder' => 'Select items', 'showInactive' => false])
 @php($selectedIds = array_map('strval', $selected))
 <div class="admin-form-field">
     <span class="admin-multi-select-label">{{ $label }}</span>
@@ -7,7 +7,7 @@
             <span class="admin-multi-select-tags" data-selected-tags>
                 @foreach ($options as $option)
                     @if (in_array((string) $option->id, $selectedIds, true))
-                        <span class="admin-multi-select-tag">{{ $option->name }}</span>
+                        <span class="admin-multi-select-tag">{{ $option->name }}{{ $showInactive && ($option->status ?? null) !== 'active' ? ' (Inactive)' : '' }}</span>
                     @endif
                 @endforeach
             </span>
@@ -21,7 +21,7 @@
                 @forelse ($options as $option)
                     <label class="admin-multi-select-option" data-option>
                         <input type="checkbox" name="{{ $name }}[]" value="{{ $option->id }}" @checked(in_array((string) $option->id, $selectedIds, true))>
-                        <span>{{ $option->name }}</span>
+                        <span>{{ $option->name }}{{ $showInactive && ($option->status ?? null) !== 'active' ? ' (Inactive)' : '' }}</span>
                     </label>
                 @empty
                     <div class="admin-multi-select-empty">No active options available.</div>
