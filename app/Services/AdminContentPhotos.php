@@ -2,7 +2,11 @@
 
 namespace App\Services;
 
+use App\Models\Accommodation;
 use App\Models\Attraction;
+use App\Models\Event;
+use App\Models\LocalBusiness;
+use App\Models\Offering;
 use App\Models\Tour;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
@@ -13,7 +17,7 @@ class AdminContentPhotos
 {
     private array $writtenPaths = [];
 
-    public function validate(Request $request, Tour|Attraction|null $record = null): array
+    public function validate(Request $request, Tour|Attraction|Event|Accommodation|Offering|LocalBusiness|null $record = null): array
     {
         $data = $request->validate([
             'photos' => ['sometimes', 'array', 'list', 'max:10'],
@@ -42,7 +46,7 @@ class AdminContentPhotos
         return $data;
     }
 
-    public function save(Tour|Attraction $record, array $data): void
+    public function save(Tour|Attraction|Event|Accommodation|Offering|LocalBusiness $record, array $data): void
     {
         $disk = Storage::disk('local');
         $newPaths = [];
@@ -73,7 +77,14 @@ class AdminContentPhotos
                 imagejpeg($thumbnail, null, 80);
                 $thumbnailBytes = ob_get_clean();
                 imagedestroy($thumbnail);
-                $folder = ($record instanceof Tour ? 'tour' : 'attraction').'/'.$record->id.'/'.Str::uuid();
+                $folder = match (true) {
+                    $record instanceof Tour => 'tour',
+                    $record instanceof Attraction => 'attraction',
+                    $record instanceof Event => 'event',
+                    $record instanceof Accommodation => 'accommodation',
+                    $record instanceof Offering => 'offering',
+                    $record instanceof LocalBusiness => 'local-business',
+                }.'/'.$record->id.'/'.Str::uuid();
                 $extension = match ($mimeType) {
                     'image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'
                 };
@@ -105,7 +116,7 @@ class AdminContentPhotos
         $this->writtenPaths = [];
     }
 
-    public function updateExisting(Tour|Attraction $record, array $data): array
+    public function updateExisting(Tour|Attraction|Event|Accommodation|Offering|LocalBusiness $record, array $data): array
     {
         $removed = [];
         foreach ($record->photos as $photo) {

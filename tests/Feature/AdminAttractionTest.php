@@ -66,6 +66,7 @@ class AdminAttractionTest extends TestCase
         ]])->assertRedirect();
         $attraction = Attraction::query()->firstOrFail();
         $photo = $attraction->photos()->firstOrFail();
+        $this->assertSame(1, $attraction->photo_collected_status);
         $this->get(route('admin.attractions.photos.show', [$attraction, $photo, 'thumbnail']))->assertOk()->assertHeader('Content-Type', 'image/jpeg');
         $this->get(route('admin.attractions.index'))->assertOk()->assertSee('Show Photos (1)')->assertSee('Cave entrance');
         $this->post(route('admin.attractions.store'), [...$data, 'name' => 'Other attraction'])->assertRedirect();
@@ -73,6 +74,57 @@ class AdminAttractionTest extends TestCase
         $this->get(route('admin.attractions.photos.show', [$other, $photo, 'original']))->assertNotFound();
         $this->put(route('admin.attractions.update', $attraction), [...$data, 'version' => 1, 'existing_photo_descriptions' => [$photo->id => 'Updated caption']])->assertRedirect();
         $this->assertSame('Updated caption', $photo->fresh()->description);
+    }
+
+    public function test_edit_can_remove_selected_attraction_photo_and_keep_other_photos(): void
+    {
+        Storage::fake('local');
+        $this->signIn();
+        [$first, $second] = $this->villages();
+        $data = $this->details($first, $second);
+        $this->post(route('admin.attractions.store'), [...$data, 'photos' => [
+            ['file' => UploadedFile::fake()->image('first.jpg'), 'description' => 'First'],
+            ['file' => UploadedFile::fake()->image('second.jpg'), 'description' => 'Second'],
+        ]])->assertRedirect();
+        $attraction = Attraction::query()->firstOrFail();
+        [$firstPhoto, $secondPhoto] = $attraction->photos()->get()->all();
+        $this->get(route('admin.attractions.edit', $attraction))->assertOk()->assertSee('Selected for removal. Save changes to delete this photo.');
+
+        $this->put(route('admin.attractions.update', $attraction), [
+            ...$data,
+            'version' => $attraction->version,
+            'existing_photo_descriptions' => [$firstPhoto->id => 'First', $secondPhoto->id => 'Second'],
+            'remove_photo_ids' => [(string) $firstPhoto->id],
+        ])->assertRedirect(route('admin.attractions.show', $attraction))->assertSessionHasNoErrors();
+
+        $this->assertDatabaseMissing('attraction_photos', ['id' => $firstPhoto->id]);
+        $this->assertDatabaseHas('attraction_photos', ['id' => $secondPhoto->id]);
+        $this->assertSame(1, $attraction->fresh()->photo_collected_status);
+        Storage::disk('local')->assertMissing([$firstPhoto->path, $firstPhoto->thumbnail_path]);
+        Storage::disk('local')->assertExists([$secondPhoto->path, $secondPhoto->thumbnail_path]);
+    }
+
+    public function test_photo_status_changes_when_first_photo_is_added_and_last_is_removed(): void
+    {
+        Storage::fake('local');
+        $this->signIn();
+        [$first, $second] = $this->villages();
+        $data = $this->details($first, $second);
+        $this->post(route('admin.attractions.store'), $data)->assertRedirect();
+        $attraction = Attraction::query()->firstOrFail();
+        $this->assertSame(0, $attraction->photo_collected_status);
+
+        $this->put(route('admin.attractions.update', $attraction), [...$data, 'version' => 1, 'photos' => [
+            ['file' => UploadedFile::fake()->image('new.jpg')],
+        ]])->assertRedirect()->assertSessionHasNoErrors();
+        $this->assertSame(1, $attraction->fresh()->photo_collected_status);
+        $photo = $attraction->photos()->firstOrFail();
+
+        $this->put(route('admin.attractions.update', $attraction), [...$data, 'version' => 2, 'remove_photo_ids' => [$photo->id]])
+            ->assertRedirect()->assertSessionHasNoErrors();
+        $this->assertSame(0, $attraction->fresh()->photo_collected_status);
+        $this->assertDatabaseCount('attraction_photos', 0);
+        Storage::disk('local')->assertMissing([$photo->path, $photo->thumbnail_path]);
     }
 
     public function test_only_super_admin_can_create_and_review_a_multi_location_attraction(): void

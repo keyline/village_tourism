@@ -3,10 +3,11 @@
     <p class="muted">Add up to 10 JPEG, PNG, or WebP photos. Maximum 40 MB and 40 megapixels per photo. Descriptions are optional.</p>
     @if (isset($record))
         @foreach ($record->photos as $photo)
-            <div class="content-photo-existing">
+            <div class="content-photo-existing" data-existing-photo>
                 <img src="{{ route($photoRoute, [$record, $photo, 'thumbnail']) }}" alt="{{ $photo->description ?: 'Photo of '.$record->name }}" width="120" height="90">
                 <label>Description <input type="text" name="existing_photo_descriptions[{{ $photo->id }}]" maxlength="200" value="{{ old('existing_photo_descriptions.'.$photo->id, $photo->description) }}"></label>
-                <label><input type="checkbox" name="remove_photo_ids[]" value="{{ $photo->id }}" @checked(in_array($photo->id, old('remove_photo_ids', [])))> Remove photo</label>
+                <label class="content-photo-remove"><input type="checkbox" name="remove_photo_ids[]" value="{{ $photo->id }}" @checked(in_array($photo->id, old('remove_photo_ids', [])))> Remove photo</label>
+                <small class="content-photo-removal-note" data-removal-note hidden>Selected for removal. Save changes to delete this photo.</small>
             </div>
         @endforeach
     @endif
@@ -18,6 +19,16 @@
 (() => {
     const editor = document.querySelector('[data-photo-editor]');
     const rows = editor.querySelector('[data-photo-rows]');
+    editor.querySelectorAll('[data-existing-photo]').forEach(row => {
+        const checkbox = row.querySelector('input[name="remove_photo_ids[]"]');
+        const note = row.querySelector('[data-removal-note]');
+        const updateRemoval = () => {
+            row.classList.toggle('content-photo-existing--removing', checkbox.checked);
+            note.hidden = !checkbox.checked;
+        };
+        checkbox.addEventListener('change', updateRemoval);
+        updateRemoval();
+    });
     let next = 0;
     editor.querySelector('[data-add-photo]').addEventListener('click', () => {
         const index = next++;
@@ -37,4 +48,4 @@
     });
 })();
 </script>
-<style>.content-photos-fieldset{border:1px solid #bbcbbb;border-radius:8px;padding:16px;display:grid;gap:12px}.content-photo-existing,.content-photo-new{display:flex;align-items:center;flex-wrap:wrap;gap:12px;padding:10px;border:1px solid #d8e3d8;border-radius:8px}.content-photo-existing img{object-fit:cover;border-radius:5px}.content-photo-existing label,.content-photo-new label{display:grid;gap:5px;flex:1;min-width:180px}.content-photo-existing input[type=text],.content-photo-new input[type=text]{width:100%;padding:9px;border:1px solid #bbcbbb;border-radius:6px}</style>
+<style>.admin-form-errors{padding:12px 14px;border:1px solid #b44848;border-radius:8px;background:#fff1f1;color:#852a2a}.content-photos-fieldset{border:1px solid #bbcbbb;border-radius:8px;padding:16px;display:grid;gap:12px}.content-photo-existing,.content-photo-new{display:flex;align-items:center;flex-wrap:wrap;gap:12px;padding:10px;border:1px solid #d8e3d8;border-radius:8px}.content-photo-existing img{object-fit:cover;border-radius:5px}.content-photo-existing label,.content-photo-new label{display:grid;gap:5px;flex:1;min-width:180px}.content-photo-existing .content-photo-remove{display:flex;align-items:center;justify-content:flex-start;gap:8px;flex:0 0 auto;min-width:0;cursor:pointer}.content-photo-remove input{width:18px;height:18px;accent-color:#9b3434}.content-photo-existing--removing{border-color:#ad5b5b;background:#fff5f5}.content-photo-removal-note{flex-basis:100%;color:#8a2c2c;font-weight:700}.content-photo-existing input[type=text],.content-photo-new input[type=text]{width:100%;padding:9px;border:1px solid #bbcbbb;border-radius:6px}</style>

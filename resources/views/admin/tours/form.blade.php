@@ -11,6 +11,7 @@
 <div class="admin-heading admin-heading--form"><div><h1>{{ isset($tour) ? 'Edit tour' : 'Add tour' }}</h1><p class="muted">Enter the tour details from the Tour sheet. Approval is a separate review step.</p></div><a href="{{ isset($tour) ? route('admin.tours.show', $tour) : route('admin.tours.index') }}">Back to tours</a></div>
 <div class="admin-card admin-card--form"><form class="form" method="post" enctype="multipart/form-data" action="{{ isset($tour) ? route('admin.tours.update', $tour) : route('admin.tours.store') }}">
     @csrf
+    @if ($errors->any())<div class="admin-form-errors" role="alert"><strong>Changes were not saved.</strong> Please correct the highlighted fields below.</div>@endif
     @if (isset($tour)) @method('PUT')<input type="hidden" name="version" value="{{ $tour->version }}"> @endif
     <x-admin.form-field name="name" label="Tour name" :value="$tour->name ?? null" maxlength="150" required />
     <div class="admin-form-field"><label for="tour-short-description">Short description</label><textarea id="tour-short-description" name="short_description" rows="2" maxlength="500" required>{{ old('short_description', $tour->short_description ?? '') }}</textarea>@error('short_description')<p role="alert">{{ $message }}</p>@enderror</div>

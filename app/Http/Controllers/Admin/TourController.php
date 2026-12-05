@@ -156,8 +156,8 @@ class TourController extends Controller
             'community_ids.*' => ['required', 'integer', 'distinct', Rule::exists('communities', 'id')->where('status', 'active')],
             'types' => ['required', 'array', 'list', 'min:1'],
             'types.*' => ['required', 'string', 'distinct', Rule::in(Tour::TYPES)],
-            'latitude' => ['nullable', 'required_with:longitude', 'numeric', 'between:-90,90'],
-            'longitude' => ['nullable', 'required_with:latitude', 'numeric', 'between:-180,180'],
+            'latitude' => ['nullable', 'numeric', 'between:-90,90'],
+            'longitude' => ['nullable', 'numeric', 'between:-180,180'],
             'version' => [$tour ? 'required' : 'prohibited', 'integer', 'min:1'],
         ]);
 

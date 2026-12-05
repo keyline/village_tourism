@@ -1,0 +1,28 @@
+@extends('admin.layout')
+@section('title', 'Accommodations')
+@section('section-key', 'accommodations')
+@section('section-title', 'Accommodations')
+@section('content')
+<div class="admin-heading"><div><h1>Accommodations</h1><p class="muted">Manage accommodation details and review status.</p></div><a class="button" href="{{ route('admin.accommodations.create') }}">Add accommodation</a></div>
+<div class="admin-card">
+    <form method="get" action="{{ route('admin.accommodations.index') }}" class="directory-filters" role="search">
+        <label>Search<input type="search" name="search" value="{{ $filters['search'] ?? '' }}" maxlength="100" placeholder="Accommodation name"></label>
+        <label>Status<select name="status"><option value="">All statuses</option>@foreach (['pending' => 'Pending', 'approved' => 'Approved', 'deapproved' => 'Deapproved', 'deactivated' => 'Deactivated'] as $value => $label)<option value="{{ $value }}" @selected(($filters['status'] ?? '') === $value)>{{ $label }}</option>@endforeach</select></label>
+        <button class="button" type="submit">Apply filters</button><a href="{{ route('admin.accommodations.index') }}">Clear</a>
+    </form>
+    <x-admin.table :headers="['Accommodation', 'Listing category', 'Type', 'District', 'Taluka / Block', 'Contacts', 'Status', 'Photos', 'Actions']" empty-message="No accommodations match these filters.">
+        @foreach ($accommodations as $accommodation)
+            <tr>
+                <td>{{ $accommodation->name }}</td><td>{{ $accommodation->category->name }}</td><td>{{ $accommodation->accommodationType->name }}</td>
+                <td>{{ $accommodation->taluka->district?->name ?? '—' }}</td><td>{{ $accommodation->taluka->name }}</td><td>{{ $accommodation->contacts->pluck('number')->join(', ') ?: '—' }}</td>
+                <td><span class="badge {{ $accommodation->status === 'deactivated' ? 'retired' : '' }}">{{ ucfirst($accommodation->status) }}</span></td>
+                <td>@include('admin.partials.content-photo-gallery', ['record' => $accommodation, 'photoRoute' => 'admin.accommodations.photos.show', 'galleryId' => 'accommodation-photos-'.$accommodation->id])</td>
+                <td><a href="{{ route('admin.accommodations.show', $accommodation) }}">View details</a></td>
+            </tr>
+        @endforeach
+    </x-admin.table>
+    <x-admin.pagination :paginator="$accommodations" />
+</div>
+@include('admin.partials.content-photo-gallery-script')
+<style>.directory-filters{display:flex;align-items:end;flex-wrap:wrap;gap:12px;margin-bottom:22px}.directory-filters label{display:grid;gap:6px;min-width:175px;flex:1;color:#365342;font-size:.85rem;font-weight:700}.directory-filters input,.directory-filters select{width:100%;min-height:41px;padding:9px 11px;border:1px solid #bbcbbb;border-radius:8px;background:#fff;color:#24382f;font:inherit}.directory-filters a{padding:10px;color:#285b3c}</style>
+@endsection

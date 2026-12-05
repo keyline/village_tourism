@@ -1,0 +1,35 @@
+@extends('admin.layout')
+@section('title', 'Accommodation details')
+@section('section-key', 'accommodations')
+@section('section-title', 'Accommodations')
+@section('content')
+<div class="admin-heading admin-heading--details"><div><h1>{{ $accommodation->name }}</h1><p class="muted">Review accommodation details and status.</p></div><a href="{{ route('admin.accommodations.index') }}">Back to accommodations</a></div>
+<div class="admin-card admin-card--details">
+    <div class="actions">
+        @if ($accommodation->status !== 'deactivated')<a class="button secondary" href="{{ route('admin.accommodations.edit', $accommodation) }}">Edit</a>@endif
+        @if (in_array($accommodation->status, ['pending', 'deapproved'], true))
+            <x-admin.confirm-dialog :action="route('admin.accommodations.approve', $accommodation)" title="Approve accommodation?" :message="'Approve '.$accommodation->name.'? It can be deapproved later.'" confirm-label="Approve"><input type="hidden" name="version" value="{{ $accommodation->version }}"><x-slot:trigger><button class="button" type="button">Approve</button></x-slot:trigger></x-admin.confirm-dialog>
+        @endif
+        @if ($accommodation->status === 'approved')
+            <x-admin.confirm-dialog :action="route('admin.accommodations.deapprove', $accommodation)" title="Deapprove accommodation?" :message="'Deapprove '.$accommodation->name.'? It will leave the approved state.'" confirm-label="Deapprove"><input type="hidden" name="version" value="{{ $accommodation->version }}"><x-slot:trigger><button class="button secondary" type="button">Deapprove</button></x-slot:trigger></x-admin.confirm-dialog>
+        @endif
+        @if ($accommodation->status !== 'deactivated')
+            <x-admin.confirm-dialog :action="route('admin.accommodations.deactivate', $accommodation)" title="Deactivate accommodation?" :message="'Deactivate '.$accommodation->name.'? It will no longer be editable from this page.'" confirm-label="Deactivate"><input type="hidden" name="version" value="{{ $accommodation->version }}"><x-slot:trigger><button class="button danger" type="button">Deactivate</button></x-slot:trigger></x-admin.confirm-dialog>
+        @endif
+    </div>
+    <dl class="registration-details">
+        <div><dt>Listing category</dt><dd>{{ $accommodation->category->name }}</dd></div>
+        <div><dt>Accommodation type</dt><dd>{{ $accommodation->accommodationType->name }}</dd></div>
+        <div><dt>State</dt><dd>{{ $accommodation->taluka->state?->name ?? '—' }}</dd></div>
+        <div><dt>District</dt><dd>{{ $accommodation->taluka->district?->name ?? '—' }}</dd></div>
+        <div><dt>Taluka / Block</dt><dd>{{ $accommodation->taluka->name }}</dd></div>
+        <div><dt>Contact numbers</dt><dd>{{ $accommodation->contacts->pluck('number')->join(', ') ?: '—' }}</dd></div>
+        <div><dt>Status</dt><dd>{{ ucfirst($accommodation->status) }}</dd></div>
+        <div><dt>Version</dt><dd>{{ $accommodation->version }}</dd></div>
+        @if ($accommodation->reviewed_at)<div><dt>Last reviewed</dt><dd>{{ $accommodation->reviewed_at->format('d M Y, H:i') }} by {{ $accommodation->reviewer?->name ?? 'Former admin' }}</dd></div>@endif
+    </dl>
+</div>
+@if ($reviews->isNotEmpty())
+<div class="admin-card admin-card--details"><h2>Review history</h2><dl class="registration-details">@foreach ($reviews as $review)<div><dt>Version {{ $review->version }}</dt><dd>{{ ucfirst($review->decision) }} · {{ $review->created_at }}</dd></div>@endforeach</dl></div>
+@endif
+@endsection

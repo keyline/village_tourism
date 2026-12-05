@@ -144,6 +144,23 @@ class AdminTourTest extends TestCase
         $this->assertDatabaseCount('tours', 0);
     }
 
+    public function test_tour_coordinates_are_independently_optional(): void
+    {
+        $this->signIn();
+        $category = Category::factory()->create(['name' => 'Service']);
+        [$first, $second] = $this->villages();
+        $data = $this->details($category, $first, $second, Community::factory()->create());
+
+        $this->post(route('admin.tours.store'), [...$data, 'latitude' => '-3', 'longitude' => ''])->assertRedirect()->assertSessionHasNoErrors();
+        $tour = Tour::query()->firstOrFail();
+        $this->assertEquals(-3, $tour->latitude);
+        $this->assertNull($tour->longitude);
+
+        $this->put(route('admin.tours.update', $tour), [...$data, 'version' => $tour->version, 'latitude' => '', 'longitude' => '82.343855'])->assertRedirect()->assertSessionHasNoErrors();
+        $this->assertNull($tour->fresh()->latitude);
+        $this->assertEquals(82.343855, $tour->fresh()->longitude);
+    }
+
     public function test_approved_tour_returns_to_pending_after_edit_and_inactive_master_blocks_approval(): void
     {
         $this->signIn();

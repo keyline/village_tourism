@@ -40,7 +40,7 @@ class OfferingTypeManagementTest extends TestCase
     {
         $this->signIn();
         $this->post(route('admin.offering-types.store'), ['name' => 'Handloom'])->assertRedirect(route('admin.offering-types.index'));
-        $type = OfferingType::firstOrFail();
+        $type = OfferingType::query()->where('name', 'Handloom')->firstOrFail();
         $this->get(route('admin.offering-types.index', ['search' => 'Hand']))->assertOk()->assertSee('Handloom');
         $this->get(route('admin.offering-types.index', ['search' => 'Missing']))->assertOk()->assertDontSee('Handloom');
         $this->get(route('admin.offering-types.edit', $type))->assertOk()->assertSee('Handloom');
@@ -55,16 +55,17 @@ class OfferingTypeManagementTest extends TestCase
         $this->post(route('admin.offering-types.store'), ['name' => 'Handloom'])->assertSessionHasErrors('name');
         $this->post(route('admin.offering-types.store'), ['name' => '<script>'])->assertSessionHasErrors('name');
         $this->post(route('admin.offering-types.store'), ['name' => 'Bamboo', 'status' => 'active'])->assertStatus(422);
-        $this->assertDatabaseCount('offering_types', 1);
+        $this->assertDatabaseCount('offering_types', 2);
     }
 
-    public function test_excel_values_seed_as_seventeen_individual_names(): void
+    public function test_excel_values_and_local_business_type_seed_as_individual_names(): void
     {
         $this->seed(OfferingTypeSeeder::class);
         $this->seed(OfferingTypeSeeder::class);
 
         $this->assertSame(['id', 'name', 'status', 'disabled_at', 'disabled_by'], Schema::getColumnListing('offering_types'));
-        $this->assertDatabaseCount('offering_types', 17);
+        $this->assertDatabaseCount('offering_types', 18);
+        $this->assertDatabaseHas('offering_types', ['name' => 'Sabai Craft', 'status' => 'active']);
         foreach (['Handloom', 'Textile', 'Wood craft', 'Terracotta', 'Pottery', 'Bamboo', 'Grass craft', 'Natural fibre', 'Jewellery', 'Performing arts', 'Natural fibre craft', 'Basketry', 'Mats', 'Metal craft', 'Dokra casting', 'Dance', 'Music'] as $name) {
             $this->assertDatabaseHas('offering_types', ['name' => $name]);
         }

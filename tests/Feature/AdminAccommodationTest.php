@@ -1,0 +1,146 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Accommodation;
+use App\Models\AccommodationType;
+use App\Models\Category;
+use App\Models\District;
+use App\Models\State;
+use App\Models\Taluka;
+use App\Models\User;
+use App\Services\AdminToken;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+use Tests\TestCase;
+
+class AdminAccommodationTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        config()->set('admin.jwt_key', bin2hex(random_bytes(32)));
+    }
+
+    private function signIn(): void
+    {
+        $admin = User::factory()->create(['role' => 'super_admin', 'is_active' => true]);
+        $this->withCookie('admin_token', app(AdminToken::class)->issue($admin));
+    }
+
+    /** @return array{Category, AccommodationType, Taluka} */
+    private function masters(): array
+    {
+        $state = State::query()->where('name', 'Odisha')->firstOrFail();
+        $district = District::query()->firstOrCreate(['state_id' => $state->id, 'name' => 'Koraput']);
+        $taluka = Taluka::query()->create(['state_id' => $state->id, 'district_id' => $district->id, 'name' => 'Jeypore']);
+
+        return [Category::factory()->create(['name' => 'Accommodation']), AccommodationType::query()->create(['name' => 'Hotel']), $taluka];
+    }
+
+    /** @return array<string, mixed> */
+    private function details(Category $category, AccommodationType $type, Taluka $taluka): array
+    {
+        return [
+            'name' => 'Hotel Hello Jeypore',
+            'category_id' => $category->id,
+            'accommodation_type_id' => $type->id,
+            'state_id' => $taluka->state_id,
+            'district_id' => $taluka->district_id,
+            'taluka_id' => $taluka->id,
+            'contact_numbers' => ['06854 231127', '+91 9876543210'],
+        ];
+    }
+
+    public function test_admin_can_create_edit_and_review_accommodation_with_multiple_contacts(): void
+    {
+        [$category, $type, $taluka] = $this->masters();
+        $data = $this->details($category, $type, $taluka);
+        $this->get(route('admin.accommodations.create'))->assertRedirect(route('admin.login'));
+        $this->post(route('admin.accommodations.store'), $data)->assertRedirect(route('admin.login'));
+        $this->signIn();
+        $this->get(route('admin.accommodations.create'))->assertOk()->assertSee('value="'.$category->id.'" selected', false)
+            ->assertSee('id="accommodation-state"', false)->assertSee('id="accommodation-district"', false)
+            ->assertSee('data-district-id="'.$taluka->district_id.'"', false)->assertSee('Hotel');
+        $this->post(route('admin.accommodations.store'), $data)->assertRedirect()->assertSessionHasNoErrors();
+        $accommodation = Accommodation::query()->firstOrFail();
+        $this->assertSame('pending', $accommodation->status);
+        $this->assertSame($taluka->id, $accommodation->taluka_id);
+        $this->assertSame(['06854 231127', '+91 9876543210'], $accommodation->contacts()->pluck('number')->all());
+        $this->get(route('admin.accommodations.index'))->assertOk()->assertSee('Hotel Hello Jeypore')->assertSee('Jeypore');
+        $this->get(route('admin.accommodations.show', $accommodation))->assertOk()->assertSee('+91 9876543210');
+
+        $this->post(route('admin.accommodations.approve', $accommodation), ['version' => 1])->assertRedirect();
+        $this->assertSame('approved', $accommodation->fresh()->status);
+        $this->post(route('admin.accommodations.deapprove', $accommodation), ['version' => 1])->assertConflict();
+        $this->post(route('admin.accommodations.deapprove', $accommodation), ['version' => 2])->assertRedirect();
+        $this->put(route('admin.accommodations.update', $accommodation), [...$data, 'version' => 3, 'contact_numbers' => ['06854 231127']])
+            ->assertRedirect()->assertSessionHasNoErrors();
+        $this->assertSame('pending', $accommodation->fresh()->status);
+        $this->assertSame(['06854 231127'], $accommodation->contacts()->pluck('number')->all());
+        $this->post(route('admin.accommodations.deactivate', $accommodation), ['version' => 4])->assertRedirect();
+        $this->get(route('admin.accommodations.edit', $accommodation))->assertConflict();
+        $this->assertDatabaseCount('accommodation_reviews', 3);
+    }
+
+    public function test_accommodation_rejects_wrong_taluka_disabled_type_and_unexpected_input(): void
+    {
+        $this->signIn();
+        [$category, $type, $taluka] = $this->masters();
+        $data = $this->details($category, $type, $taluka);
+        $otherDistrict = District::query()->create(['state_id' => $taluka->state_id, 'name' => 'Mayurbhanj']);
+        $otherTaluka = Taluka::query()->create(['state_id' => $taluka->state_id, 'district_id' => $otherDistrict->id, 'name' => 'Baripada']);
+        $this->post(route('admin.accommodations.store'), [...$data, 'taluka_id' => $otherTaluka->id])->assertSessionHasErrors('taluka_id');
+        $this->post(route('admin.accommodations.store'), [...$data, 'contact_numbers' => ['not a phone']])->assertSessionHasErrors('contact_numbers.0');
+        $type->forceFill(['status' => 'disabled'])->save();
+        $this->post(route('admin.accommodations.store'), $data)->assertSessionHasErrors('accommodation_type_id');
+        $this->post(route('admin.accommodations.store'), $data + ['status' => 'approved'])->assertStatus(422);
+        $this->assertDatabaseCount('accommodations', 0);
+    }
+
+    public function test_approval_rechecks_active_taluka_and_type(): void
+    {
+        $this->signIn();
+        [$category, $type, $taluka] = $this->masters();
+        $this->post(route('admin.accommodations.store'), $this->details($category, $type, $taluka))->assertRedirect();
+        $accommodation = Accommodation::query()->firstOrFail();
+        $taluka->forceFill(['status' => 'disabled'])->save();
+        $this->post(route('admin.accommodations.approve', $accommodation), ['version' => 1])->assertConflict();
+        $this->assertSame('pending', $accommodation->fresh()->status);
+        $this->assertDatabaseCount('accommodation_reviews', 0);
+    }
+
+    public function test_accommodation_photos_are_private_and_can_be_replaced(): void
+    {
+        Storage::fake('local');
+        $this->signIn();
+        [$category, $type, $taluka] = $this->masters();
+        $data = $this->details($category, $type, $taluka);
+        $this->post(route('admin.accommodations.store'), [...$data, 'photos' => [
+            ['file' => UploadedFile::fake()->image('front.jpg'), 'description' => 'Front view'],
+            ['file' => UploadedFile::fake()->image('room.png')],
+        ]])->assertRedirect();
+        $accommodation = Accommodation::query()->firstOrFail();
+        [$photo, $otherPhoto] = $accommodation->photos()->get()->all();
+        $this->get(route('admin.accommodations.edit', $accommodation))->assertOk()->assertSee('Remove photo');
+        $this->get(route('admin.accommodations.index'))->assertOk()->assertSee('Show Photos (2)')->assertSee('Front view');
+        $this->get(route('admin.accommodations.photos.show', [$accommodation, $photo, 'original']))->assertOk()->assertHeader('Content-Type', 'image/jpeg');
+        $this->withCookie('admin_token', 'invalid')->get(route('admin.accommodations.photos.show', [$accommodation, $photo, 'original']))->assertRedirect(route('admin.login'));
+        $this->signIn();
+
+        $this->put(route('admin.accommodations.update', $accommodation), [...$data, 'version' => 1, 'remove_photo_ids' => [(string) $photo->id], 'existing_photo_descriptions' => [$otherPhoto->id => 'Updated room'], 'photos' => [
+            ['file' => UploadedFile::fake()->image('new.jpg'), 'description' => 'New front'],
+        ]])->assertRedirect()->assertSessionHasNoErrors();
+        $this->assertDatabaseMissing('accommodation_photos', ['id' => $photo->id]);
+        $this->assertSame('Updated room', $otherPhoto->fresh()->description);
+        $this->assertSame(2, $accommodation->photos()->count());
+        Storage::disk('local')->assertMissing([$photo->path, $photo->thumbnail_path]);
+        $this->get(route('admin.accommodations.photos.show', [$accommodation, $photo, 'original']))->assertNotFound();
+        $this->post(route('admin.accommodations.store'), [...$data, 'name' => 'Another hotel'])->assertRedirect();
+        $otherAccommodation = Accommodation::query()->where('name', 'Another hotel')->firstOrFail();
+        $this->get(route('admin.accommodations.photos.show', [$otherAccommodation, $otherPhoto, 'original']))->assertNotFound();
+    }
+}
