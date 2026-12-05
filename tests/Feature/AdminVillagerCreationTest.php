@@ -2,6 +2,8 @@
 
 namespace Tests\Feature;
 
+use App\Models\District;
+use App\Models\State;
 use App\Models\User;
 use App\Models\Village;
 use App\Models\VillagerProfile;
@@ -28,17 +30,28 @@ class AdminVillagerCreationTest extends TestCase
     /** @return array<string, mixed> */
     private function details(array $villageIds): array
     {
+        $village = Village::query()->findOrFail($villageIds[0]);
+
         return [
             'first_name' => 'Ramesh', 'last_name' => 'Mandar', 'phone' => '8117970083',
+            'state_id' => $village->state_id, 'district_id' => $village->district_id,
             'village_ids' => $villageIds, 'villager_type' => 'Guide Tour Agency',
             'guide_type' => 'Paraja',
         ];
     }
 
+    private function village(array $attributes = []): Village
+    {
+        $state = State::query()->where('name', 'Odisha')->firstOrFail();
+        $district = District::query()->firstOrCreate(['state_id' => $state->id, 'name' => 'Koraput']);
+
+        return Village::factory()->create([...['state_id' => $state->id, 'district_id' => $district->id, 'state' => 'Odisha', 'district' => 'Koraput'], ...$attributes]);
+    }
+
     public function test_only_super_admin_can_add_a_pending_guide_with_multiple_locations(): void
     {
-        $first = Village::factory()->create();
-        $second = Village::factory()->create();
+        $first = $this->village();
+        $second = $this->village();
         $data = $this->details([$first->id, $second->id]);
 
         $this->get(route('admin.villagers.create'))->assertRedirect(route('admin.login'));
@@ -46,7 +59,9 @@ class AdminVillagerCreationTest extends TestCase
         $this->assertDatabaseCount('villager_profiles', 0);
 
         $this->signIn();
-        $this->get(route('admin.villagers.create'))->assertOk()->assertSee('Guide Type')->assertSee('Bhatra folk music and dance guide / practitioner contact');
+        $this->get(route('admin.villagers.create'))->assertOk()->assertSee('Guide Type')->assertSee('Bhatra folk music and dance guide / practitioner contact')
+            ->assertSee('id="villager-state"', false)->assertSee('id="villager-district"', false)
+            ->assertSee('data-district-id="'.$first->district_id.'"', false);
         $this->post(route('admin.villagers.store'), $data)->assertRedirect();
 
         $profile = VillagerProfile::query()->firstOrFail();
@@ -61,7 +76,7 @@ class AdminVillagerCreationTest extends TestCase
     public function test_other_type_requires_text_and_ignores_guide_type(): void
     {
         $this->signIn();
-        $village = Village::factory()->create();
+        $village = $this->village();
         $data = $this->details([$village->id]);
         $data['villager_type'] = 'Others';
         unset($data['guide_type']);
@@ -76,10 +91,14 @@ class AdminVillagerCreationTest extends TestCase
     public function test_invalid_locations_duplicate_phone_and_unexpected_fields_are_rejected(): void
     {
         $this->signIn();
-        $village = Village::factory()->create();
-        $retired = Village::factory()->create(['status' => 'retired']);
+        $village = $this->village();
+        $retired = $this->village(['status' => 'retired']);
         $data = $this->details([$village->id, $retired->id]);
         $this->post(route('admin.villagers.store'), $data)->assertSessionHasErrors('village_ids.1');
+        $otherDistrict = District::query()->create(['state_id' => $village->state_id, 'name' => 'Mayurbhanj']);
+        $otherVillage = $this->village(['district_id' => $otherDistrict->id, 'district' => 'Mayurbhanj']);
+        $this->post(route('admin.villagers.store'), [...$data, 'village_ids' => [$village->id, $otherVillage->id]])->assertSessionHasErrors('village_ids.1');
+        $this->post(route('admin.villagers.store'), [...$data, 'district_id' => $otherDistrict->id, 'village_ids' => [$village->id]])->assertSessionHasErrors('village_ids.0');
         $data['village_ids'] = [$village->id, $village->id];
         $this->post(route('admin.villagers.store'), $data)->assertSessionHasErrors('village_ids.0');
         $data['village_ids'] = [$village->id];
@@ -92,8 +111,8 @@ class AdminVillagerCreationTest extends TestCase
     public function test_admin_can_change_type_and_assigned_villages_without_approving_profile(): void
     {
         $this->signIn();
-        $first = Village::factory()->create();
-        $second = Village::factory()->create();
+        $first = $this->village();
+        $second = $this->village();
         $this->post(route('admin.villagers.store'), $this->details([$first->id]))->assertRedirect();
         $profile = VillagerProfile::query()->firstOrFail();
 

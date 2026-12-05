@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\District;
+use App\Models\State;
 use App\Models\User;
 use App\Models\Village;
 use App\Models\VillagerProfile;
@@ -18,7 +20,9 @@ class VillagerController extends Controller
     public function create(Request $request): View
     {
         return view('admin.villagers.create', [
-            'villages' => Village::query()->active()->orderBy('state')->orderBy('name')->get(),
+            'states' => State::query()->where('status', 'active')->orderBy('name')->get(['id', 'name']),
+            'districts' => District::query()->where('status', 'active')->orderBy('name')->get(['id', 'state_id', 'name']),
+            'villages' => Village::query()->active()->whereNotNull('state_id')->whereNotNull('district_id')->orderBy('name')->get(['id', 'name', 'state_id', 'district_id']),
             'guideTypes' => VillagerProfile::GUIDE_TYPES,
             'admin' => $request->attributes->get('admin_identity')['user'],
         ]);
@@ -26,13 +30,15 @@ class VillagerController extends Controller
 
     public function store(Request $request): RedirectResponse
     {
-        abort_if(array_diff(array_keys($request->except('_token')), ['first_name', 'last_name', 'phone', 'village_ids', 'villager_type', 'guide_type', 'other_type']) !== [], 422);
+        abort_if(array_diff(array_keys($request->except('_token')), ['first_name', 'last_name', 'phone', 'state_id', 'district_id', 'village_ids', 'villager_type', 'guide_type', 'other_type']) !== [], 422);
         $data = $request->validate([
             'first_name' => ['required', 'string', 'max:40'],
             'last_name' => ['nullable', 'string', 'max:40'],
             'phone' => ['required', 'regex:/^[6-9][0-9]{9}$/', Rule::unique('villager_profiles', 'phone')],
-            'village_ids' => ['required', 'array', 'min:1'],
-            'village_ids.*' => ['required', 'integer', 'distinct', Rule::exists('villages', 'id')->where('status', 'active')],
+            'state_id' => ['required', 'integer', Rule::exists('states', 'id')->where('status', 'active')],
+            'district_id' => ['required', 'integer', Rule::exists('districts', 'id')->where('state_id', $request->input('state_id'))->where('status', 'active')],
+            'village_ids' => ['required', 'array', 'list', 'min:1'],
+            'village_ids.*' => ['required', 'integer', 'distinct', Rule::exists('villages', 'id')->where('state_id', $request->input('state_id'))->where('district_id', $request->input('district_id'))->where('status', 'active')],
             'villager_type' => ['required', Rule::in(VillagerProfile::VILLAGER_TYPES)],
             'guide_type' => [Rule::requiredIf($request->input('villager_type') === 'Guide Tour Agency'), 'nullable', Rule::in(VillagerProfile::GUIDE_TYPES)],
             'other_type' => [Rule::requiredIf($request->input('villager_type') === 'Others'), 'nullable', 'string', 'max:100'],

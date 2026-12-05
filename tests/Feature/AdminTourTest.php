@@ -1,0 +1,221 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Category;
+use App\Models\Community;
+use App\Models\District;
+use App\Models\State;
+use App\Models\Tour;
+use App\Models\User;
+use App\Models\Village;
+use App\Services\AdminToken;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+use Tests\TestCase;
+
+class AdminTourTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        config()->set('admin.jwt_key', bin2hex(random_bytes(32)));
+    }
+
+    private function signIn(): User
+    {
+        $admin = User::factory()->create(['role' => 'super_admin', 'is_active' => true]);
+        $this->withCookie('admin_token', app(AdminToken::class)->issue($admin));
+
+        return $admin;
+    }
+
+    /** @return array{Village, Village} */
+    private function villages(): array
+    {
+        $state = State::query()->where('name', 'Odisha')->firstOrFail();
+        $district = District::query()->firstOrCreate(['state_id' => $state->id, 'name' => 'Koraput']);
+        $attributes = ['state_id' => $state->id, 'district_id' => $district->id, 'state' => $state->name, 'district' => $district->name];
+
+        return [Village::factory()->create($attributes), Village::factory()->create($attributes)];
+    }
+
+    /** @return array<string, mixed> */
+    private function details(Category $category, Village $first, Village $second, Community $community): array
+    {
+        return [
+            'name' => 'Kotpad Textile & Craft Trail',
+            'short_description' => 'Handloom and natural dyes',
+            'description' => 'Explore the local weaving tradition and meet community artisans.',
+            'category_id' => $category->id,
+            'state_id' => $first->state_id,
+            'district_id' => $first->district_id,
+            'village_ids' => [$first->id, $second->id],
+            'community_ids' => [$community->id],
+            'types' => ['Cultural', 'Craft'],
+            'latitude' => '19.161232',
+            'longitude' => '82.343855',
+        ];
+    }
+
+    public function test_tour_photos_can_be_added_viewed_and_replaced_privately(): void
+    {
+        Storage::fake('local');
+        $this->signIn();
+        $category = Category::factory()->create(['name' => 'Service']);
+        [$first, $second] = $this->villages();
+        $data = $this->details($category, $first, $second, Community::factory()->create());
+        $this->post(route('admin.tours.store'), [...$data, 'photos' => [
+            ['file' => UploadedFile::fake()->image('first.jpg', 1600, 1200), 'description' => 'Waterfall'],
+            ['file' => UploadedFile::fake()->image('second.png', 800, 600)],
+        ]])->assertRedirect();
+        $tour = Tour::query()->firstOrFail();
+        $this->assertSame(2, $tour->photos()->count());
+        $photo = $tour->photos()->firstOrFail();
+        Storage::disk('local')->assertExists([$photo->path, $photo->thumbnail_path]);
+        $this->get(route('admin.tours.photos.show', [$tour, $photo, 'original']))->assertOk()->assertHeader('Content-Type', 'image/jpeg');
+        $this->withCookie('admin_token', 'invalid')->get(route('admin.tours.photos.show', [$tour, $photo, 'original']))->assertRedirect(route('admin.login'));
+        $this->signIn();
+        $this->get(route('admin.tours.index'))->assertOk()->assertSee('Show Photos (2)')->assertSee('Waterfall');
+        $this->put(route('admin.tours.update', $tour), [...$data, 'version' => 1, 'remove_photo_ids' => [$photo->id], 'photos' => [
+            ['file' => UploadedFile::fake()->image('new.jpg'), 'description' => 'Village trail'],
+        ]])->assertRedirect();
+        $this->assertSame(2, $tour->photos()->count());
+        Storage::disk('local')->assertMissing([$photo->path, $photo->thumbnail_path]);
+        $this->get(route('admin.tours.photos.show', [$tour, $photo, 'original']))->assertNotFound();
+    }
+
+    public function test_super_admin_can_create_edit_and_review_a_multi_location_tour(): void
+    {
+        $category = Category::factory()->create(['name' => 'Service']);
+        [$first, $second] = $this->villages();
+        $community = Community::factory()->create();
+        $data = $this->details($category, $first, $second, $community);
+
+        $this->get(route('admin.tours.index'))->assertRedirect(route('admin.login'));
+        $this->post(route('admin.tours.store'), $data)->assertRedirect(route('admin.login'));
+        $this->assertDatabaseCount('tours', 0);
+
+        $this->signIn();
+        $this->get(route('admin.tours.create'))->assertOk()->assertSee('Service')->assertSee('Google Maps')->assertSee('Cultural')
+            ->assertSee('value="'.$category->id.'" selected', false);
+        $this->post(route('admin.tours.store'), $data)->assertRedirect();
+        $tour = Tour::query()->firstOrFail();
+        $this->assertSame('pending', $tour->status);
+        $this->assertSame(['Cultural', 'Craft'], $tour->types);
+        $this->assertSame(2, $tour->villages()->count());
+        $this->assertSame(1, $tour->communities()->count());
+        $this->get(route('admin.tours.show', $tour))->assertOk()->assertSee($data['name'])->assertSee($community->name);
+
+        $this->post(route('admin.tours.approve', $tour), ['version' => 1])->assertRedirect();
+        $this->assertSame('approved', $tour->fresh()->status);
+        $this->post(route('admin.tours.deapprove', $tour), ['version' => 1])->assertConflict();
+        $this->post(route('admin.tours.deapprove', $tour), ['version' => 2])->assertRedirect();
+        $this->assertSame('deapproved', $tour->fresh()->status);
+        $this->post(route('admin.tours.approve', $tour), ['version' => 3, 'status' => 'approved'])->assertStatus(422);
+        $this->put(route('admin.tours.update', $tour), $data + ['version' => 3])->assertRedirect();
+        $this->assertSame('pending', $tour->fresh()->status);
+        $this->post(route('admin.tours.deactivate', $tour), ['version' => 4])->assertRedirect();
+        $this->assertSame('deactivated', $tour->fresh()->status);
+        $this->assertDatabaseCount('tour_reviews', 3);
+        $this->get(route('admin.tours.edit', $tour))->assertConflict();
+        $this->post(route('admin.tours.approve', $tour), ['version' => 5])->assertConflict();
+    }
+
+    public function test_tour_rejects_invalid_selection_coordinates_and_unexpected_fields(): void
+    {
+        $this->signIn();
+        $category = Category::factory()->create(['name' => 'Service']);
+        [$first, $second] = $this->villages();
+        $second->forceFill(['status' => 'retired'])->save();
+        $community = Community::factory()->create();
+        $data = $this->details($category, $first, $second, $community);
+        $data['types'] = ['Cultural', 'Unknown'];
+        $data['latitude'] = '95';
+        $this->post(route('admin.tours.store'), $data)->assertSessionHasErrors(['village_ids.1', 'types.1', 'latitude']);
+        $data['village_ids'] = [$first->id];
+        $data['types'] = ['Natural'];
+        $data['latitude'] = null;
+        $data['longitude'] = null;
+        $this->post(route('admin.tours.store'), $data + ['status' => 'approved'])->assertStatus(422);
+        $this->assertDatabaseCount('tours', 0);
+    }
+
+    public function test_approved_tour_returns_to_pending_after_edit_and_inactive_master_blocks_approval(): void
+    {
+        $this->signIn();
+        $category = Category::factory()->create(['name' => 'Service']);
+        [$first, $second] = $this->villages();
+        $community = Community::factory()->create();
+        $data = $this->details($category, $first, $second, $community);
+        $this->post(route('admin.tours.store'), $data)->assertRedirect();
+        $tour = Tour::query()->firstOrFail();
+        $community->forceFill(['status' => 'disabled'])->save();
+        $this->post(route('admin.tours.approve', $tour), ['version' => 1])->assertConflict();
+        $community->forceFill(['status' => 'active'])->save();
+        $this->post(route('admin.tours.approve', $tour), ['version' => 1])->assertRedirect();
+        $this->put(route('admin.tours.update', $tour), $data + ['version' => 2])->assertRedirect();
+        $this->assertSame('pending', $tour->fresh()->status);
+        $this->assertNull($tour->fresh()->reviewed_by);
+
+        $this->post(route('admin.tours.approve', $tour), ['version' => 3])->assertRedirect();
+        $this->assertSame('approved', $tour->fresh()->status);
+    }
+
+    public function test_tour_text_is_escaped_and_no_public_tour_route_exposes_pending_content(): void
+    {
+        $this->signIn();
+        $category = Category::factory()->create(['name' => 'Service']);
+        [$first, $second] = $this->villages();
+        $community = Community::factory()->create();
+        $data = $this->details($category, $first, $second, $community);
+        $data['name'] = '<script>alert(1)</script>';
+        $this->post(route('admin.tours.store'), $data)->assertRedirect();
+        $tour = Tour::query()->firstOrFail();
+        $this->get(route('admin.tours.show', $tour))->assertOk()->assertSee('&lt;script&gt;', false)->assertDontSee($data['name'], false);
+        $this->getJson('/api/v1/tours')->assertNotFound();
+    }
+
+    public function test_imported_pending_tour_requires_village_mapping_before_approval(): void
+    {
+        $this->signIn();
+        $category = Category::factory()->create(['name' => 'Service']);
+        [$first, $second] = $this->villages();
+        $community = Community::factory()->create();
+        $data = $this->details($category, $first, $second, $community);
+        $this->post(route('admin.tours.store'), $data)->assertRedirect();
+        $tour = Tour::query()->firstOrFail();
+        $tour->villages()->detach();
+        $tour->forceFill(['source_location' => 'Pottangi, Deomali and nearby villages'])->save();
+
+        $this->get(route('admin.tours.show', $tour))->assertOk()->assertSee('Pottangi, Deomali and nearby villages');
+        $this->post(route('admin.tours.approve', $tour), ['version' => 1])->assertConflict();
+        $data['village_ids'] = [$first->id];
+        $this->put(route('admin.tours.update', $tour), $data + ['version' => 1])->assertRedirect();
+        $this->post(route('admin.tours.approve', $tour), ['version' => 2])->assertRedirect();
+        $this->assertSame('approved', $tour->fresh()->status);
+    }
+
+    public function test_tour_villages_must_belong_to_selected_active_state_and_district(): void
+    {
+        $this->signIn();
+        [$first, $second] = $this->villages();
+        $category = Category::factory()->create(['name' => 'Service']);
+        $community = Community::factory()->create();
+        $data = $this->details($category, $first, $second, $community);
+        $otherDistrict = District::query()->create(['state_id' => $first->state_id, 'name' => 'Mayurbhanj']);
+        $otherVillage = Village::factory()->create(['state_id' => $first->state_id, 'district_id' => $otherDistrict->id, 'state' => 'Odisha', 'district' => 'Mayurbhanj']);
+
+        $this->get(route('admin.tours.create'))->assertOk()->assertSee('id="tour-state"', false)
+            ->assertSee('id="tour-district"', false)->assertSee('data-district-id="'.$first->district_id.'"', false);
+        $this->post(route('admin.tours.store'), [...$data, 'village_ids' => [$first->id, $otherVillage->id]])->assertSessionHasErrors('village_ids.1');
+        $this->post(route('admin.tours.store'), [...$data, 'district_id' => $otherDistrict->id])->assertSessionHasErrors('village_ids.0');
+        $this->post(route('admin.tours.store'), [...$data, 'state_id' => State::query()->where('name', 'Jharkhand')->value('id')])->assertSessionHasErrors('district_id');
+        $otherDistrict->forceFill(['status' => 'disabled'])->save();
+        $this->post(route('admin.tours.store'), [...$data, 'district_id' => $otherDistrict->id, 'village_ids' => [$otherVillage->id]])->assertSessionHasErrors('district_id');
+        $this->assertDatabaseCount('tours', 0);
+    }
+}

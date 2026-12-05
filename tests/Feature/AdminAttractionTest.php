@@ -1,0 +1,163 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Attraction;
+use App\Models\District;
+use App\Models\State;
+use App\Models\User;
+use App\Models\Village;
+use App\Services\AdminToken;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+use Tests\TestCase;
+
+class AdminAttractionTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        config()->set('admin.jwt_key', bin2hex(random_bytes(32)));
+    }
+
+    private function signIn(): User
+    {
+        $admin = User::factory()->create(['role' => 'super_admin', 'is_active' => true]);
+        $this->withCookie('admin_token', app(AdminToken::class)->issue($admin));
+
+        return $admin;
+    }
+
+    /** @return array{Village, Village} */
+    private function villages(): array
+    {
+        $state = State::query()->where('name', 'Odisha')->firstOrFail();
+        $district = District::query()->firstOrCreate(['state_id' => $state->id, 'name' => 'Koraput']);
+        $attributes = ['state_id' => $state->id, 'district_id' => $district->id, 'state' => $state->name, 'district' => $district->name];
+
+        return [Village::factory()->create($attributes), Village::factory()->create($attributes)];
+    }
+
+    /** @return array<string, mixed> */
+    private function details(Village $first, Village $second): array
+    {
+        return [
+            'name' => 'Gupteswar Cave Temple',
+            'short_description' => 'A sacred cave in a forest landscape.',
+            'description' => 'The temple and surrounding forest draw visitors throughout the year.',
+            'state_id' => $first->state_id,
+            'district_id' => $first->district_id,
+            'village_ids' => [$first->id, $second->id],
+            'types' => ['Cultural Heritage', 'Natural Heritage'],
+        ];
+    }
+
+    public function test_attraction_photos_can_be_added_and_access_is_scoped_to_the_record(): void
+    {
+        Storage::fake('local');
+        $this->signIn();
+        [$first, $second] = $this->villages();
+        $data = $this->details($first, $second);
+        $this->post(route('admin.attractions.store'), [...$data, 'photos' => [
+            ['file' => UploadedFile::fake()->image('cave.jpg'), 'description' => 'Cave entrance'],
+        ]])->assertRedirect();
+        $attraction = Attraction::query()->firstOrFail();
+        $photo = $attraction->photos()->firstOrFail();
+        $this->get(route('admin.attractions.photos.show', [$attraction, $photo, 'thumbnail']))->assertOk()->assertHeader('Content-Type', 'image/jpeg');
+        $this->get(route('admin.attractions.index'))->assertOk()->assertSee('Show Photos (1)')->assertSee('Cave entrance');
+        $this->post(route('admin.attractions.store'), [...$data, 'name' => 'Other attraction'])->assertRedirect();
+        $other = Attraction::query()->where('name', 'Other attraction')->firstOrFail();
+        $this->get(route('admin.attractions.photos.show', [$other, $photo, 'original']))->assertNotFound();
+        $this->put(route('admin.attractions.update', $attraction), [...$data, 'version' => 1, 'existing_photo_descriptions' => [$photo->id => 'Updated caption']])->assertRedirect();
+        $this->assertSame('Updated caption', $photo->fresh()->description);
+    }
+
+    public function test_only_super_admin_can_create_and_review_a_multi_location_attraction(): void
+    {
+        [$first, $second] = $this->villages();
+        $data = $this->details($first, $second);
+        $this->get(route('admin.attractions.index'))->assertRedirect(route('admin.login'));
+        $this->post(route('admin.attractions.store'), $data)->assertRedirect(route('admin.login'));
+        $this->assertDatabaseCount('attractions', 0);
+
+        $this->signIn();
+        $this->get(route('admin.attractions.create'))->assertOk()->assertSee('Natural Heritage')->assertSee('Cultural Heritage')
+            ->assertSee('id="attraction-state"', false)->assertSee('id="attraction-district"', false)
+            ->assertSee('data-district-id="'.$first->district_id.'"', false);
+        $this->post(route('admin.attractions.store'), $data)->assertRedirect();
+        $attraction = Attraction::query()->firstOrFail();
+        $this->assertSame('pending', $attraction->status);
+        $this->assertSame(['Cultural Heritage', 'Natural Heritage'], $attraction->types);
+        $this->assertSame([$first->id, $second->id], $attraction->villages()->orderBy('villages.id')->pluck('villages.id')->all());
+        $this->get(route('admin.attractions.show', $attraction))->assertOk()->assertSee('Gupteswar Cave Temple')->assertSee('Koraput');
+
+        $this->post(route('admin.attractions.approve', $attraction), ['version' => 1])->assertRedirect();
+        $this->assertSame('approved', $attraction->fresh()->status);
+        $this->post(route('admin.attractions.deapprove', $attraction), ['version' => 1])->assertConflict();
+        $this->post(route('admin.attractions.deapprove', $attraction), ['version' => 2])->assertRedirect();
+        $this->assertSame('deapproved', $attraction->fresh()->status);
+        $this->post(route('admin.attractions.approve', $attraction), ['version' => 3])->assertRedirect();
+        $this->assertSame('approved', $attraction->fresh()->status);
+        $this->assertDatabaseCount('attraction_reviews', 3);
+    }
+
+    public function test_edit_resets_approval_and_deactivation_blocks_later_changes(): void
+    {
+        $this->signIn();
+        [$first, $second] = $this->villages();
+        $data = $this->details($first, $second);
+        $this->post(route('admin.attractions.store'), $data)->assertRedirect();
+        $attraction = Attraction::query()->firstOrFail();
+        $this->post(route('admin.attractions.approve', $attraction), ['version' => 1])->assertRedirect();
+        $this->get(route('admin.attractions.edit', $attraction))->assertOk()->assertSee('value="'.$first->id.'" checked', false);
+        $this->put(route('admin.attractions.update', $attraction), [...$data, 'name' => 'Updated attraction', 'version' => 2])->assertRedirect();
+        $attraction->refresh();
+        $this->assertSame('pending', $attraction->status);
+        $this->assertNull($attraction->reviewed_by);
+        $this->assertSame('Updated attraction', $attraction->name);
+        $this->put(route('admin.attractions.update', $attraction), [...$data, 'version' => 2])->assertConflict();
+        $this->post(route('admin.attractions.deactivate', $attraction), ['version' => 3])->assertRedirect();
+        $this->assertSame('deactivated', $attraction->fresh()->status);
+        $this->get(route('admin.attractions.edit', $attraction))->assertConflict();
+        $this->post(route('admin.attractions.approve', $attraction), ['version' => 4])->assertConflict();
+        $this->assertDatabaseCount('attraction_reviews', 2);
+    }
+
+    public function test_state_district_village_and_type_validation_rejects_tampering(): void
+    {
+        $this->signIn();
+        [$first, $second] = $this->villages();
+        $data = $this->details($first, $second);
+        $otherDistrict = District::query()->create(['state_id' => $first->state_id, 'name' => 'Mayurbhanj']);
+        $otherVillage = Village::factory()->create(['state_id' => $first->state_id, 'district_id' => $otherDistrict->id, 'state' => 'Odisha', 'district' => 'Mayurbhanj']);
+        $this->post(route('admin.attractions.store'), [...$data, 'village_ids' => [$first->id, $otherVillage->id]])->assertSessionHasErrors('village_ids.1');
+        $this->post(route('admin.attractions.store'), [...$data, 'district_id' => $otherDistrict->id])->assertSessionHasErrors('village_ids.0');
+        $this->post(route('admin.attractions.store'), [...$data, 'state_id' => State::query()->where('name', 'Jharkhand')->value('id')])->assertSessionHasErrors('district_id');
+        $this->post(route('admin.attractions.store'), [...$data, 'types' => ['Unknown']])->assertSessionHasErrors('types.0');
+        $this->post(route('admin.attractions.store'), [...$data, 'types' => ['Museum', 'Museum']])->assertSessionHasErrors('types.0');
+        $this->post(route('admin.attractions.store'), $data + ['status' => 'approved'])->assertStatus(422);
+        $this->assertDatabaseCount('attractions', 0);
+    }
+
+    public function test_inactive_location_blocks_approval_and_text_is_escaped(): void
+    {
+        $this->signIn();
+        [$first, $second] = $this->villages();
+        $data = $this->details($first, $second);
+        $data['name'] = '<script>alert(1)</script>';
+        $this->post(route('admin.attractions.store'), $data)->assertRedirect();
+        $attraction = Attraction::query()->firstOrFail();
+        $this->get(route('admin.attractions.show', $attraction))->assertOk()->assertSee('&lt;script&gt;', false)->assertDontSee($data['name'], false);
+        $second->forceFill(['status' => 'retired'])->save();
+        $this->post(route('admin.attractions.approve', $attraction), ['version' => 1])->assertConflict();
+        $this->assertDatabaseCount('attraction_reviews', 0);
+        $this->getJson('/api/v1/attractions')->assertNotFound();
+
+        $second->forceFill(['status' => 'active'])->save();
+        $this->post(route('admin.attractions.approve', $attraction), ['version' => 1])->assertRedirect();
+        $this->assertSame('approved', $attraction->fresh()->status);
+    }
+}

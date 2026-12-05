@@ -1,0 +1,123 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\Attraction;
+use App\Models\Tour;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
+
+class AdminContentPhotos
+{
+    private array $writtenPaths = [];
+
+    public function validate(Request $request, Tour|Attraction|null $record = null): array
+    {
+        $data = $request->validate([
+            'photos' => ['sometimes', 'array', 'list', 'max:10'],
+            'photos.*' => ['required', 'array:file,description'],
+            'photos.*.file' => ['required', 'file', 'image', 'mimes:jpg,jpeg,png,webp', 'extensions:jpg,jpeg,png,webp', 'max:40960'],
+            'photos.*.description' => ['nullable', 'string', 'max:200'],
+            'remove_photo_ids' => ['sometimes', 'array', 'list'],
+            'remove_photo_ids.*' => ['required', 'integer', 'distinct'],
+            'existing_photo_descriptions' => ['sometimes', 'array'],
+            'existing_photo_descriptions.*' => ['nullable', 'string', 'max:200'],
+        ]);
+        if ($record === null && (! empty($data['remove_photo_ids']) || ! empty($data['existing_photo_descriptions']))) {
+            throw ValidationException::withMessages(['photos' => 'Existing photos can only be edited on a saved record.']);
+        }
+        if ($record !== null) {
+            $ids = $record->photos()->pluck('id')->map(fn ($id): string => (string) $id)->all();
+            $requested = array_merge(array_map('strval', $data['remove_photo_ids'] ?? []), array_keys($data['existing_photo_descriptions'] ?? []));
+            if (array_diff($requested, $ids) !== []) {
+                throw ValidationException::withMessages(['photos' => 'A selected photo does not belong to this record.']);
+            }
+            if (count($ids) - count($data['remove_photo_ids'] ?? []) + count($data['photos'] ?? []) > 10) {
+                throw ValidationException::withMessages(['photos' => 'A record can have at most 10 photos.']);
+            }
+        }
+
+        return $data;
+    }
+
+    public function save(Tour|Attraction $record, array $data): void
+    {
+        $disk = Storage::disk('local');
+        $newPaths = [];
+        try {
+            foreach ($data['photos'] ?? [] as $photo) {
+                $file = $photo['file'];
+                $sourcePath = $file->getRealPath();
+                $dimensions = @getimagesize($sourcePath);
+                $mimeType = $dimensions['mime'] ?? null;
+                if (! $dimensions || $dimensions[0] * $dimensions[1] > 40000000 || ! in_array($mimeType, ['image/jpeg', 'image/png', 'image/webp'], true)) {
+                    throw ValidationException::withMessages(['photos' => 'A photo is invalid or exceeds 40 megapixels.']);
+                }
+                $image = match ($mimeType) {
+                    'image/jpeg' => @imagecreatefromjpeg($sourcePath),
+                    'image/png' => @imagecreatefrompng($sourcePath),
+                    'image/webp' => @imagecreatefromwebp($sourcePath),
+                };
+                if (! $image) {
+                    throw ValidationException::withMessages(['photos' => 'A photo could not be decoded.']);
+                }
+                $size = min(360 / max($dimensions[0], $dimensions[1]), 1);
+                $thumbnail = imagescale($image, max(1, (int) round($dimensions[0] * $size)), max(1, (int) round($dimensions[1] * $size)));
+                imagedestroy($image);
+                if (! $thumbnail) {
+                    throw ValidationException::withMessages(['photos' => 'A photo thumbnail could not be created.']);
+                }
+                ob_start();
+                imagejpeg($thumbnail, null, 80);
+                $thumbnailBytes = ob_get_clean();
+                imagedestroy($thumbnail);
+                $folder = ($record instanceof Tour ? 'tour' : 'attraction').'/'.$record->id.'/'.Str::uuid();
+                $extension = match ($mimeType) {
+                    'image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'
+                };
+                $path = $folder.'.'.$extension;
+                $thumbnailPath = $folder.'-thumbnail.jpg';
+                $newPaths[] = $path;
+                $newPaths[] = $thumbnailPath;
+                $this->writtenPaths[] = $path;
+                $this->writtenPaths[] = $thumbnailPath;
+                $stream = fopen($sourcePath, 'rb');
+                try {
+                    if (! $disk->put($path, $stream) || ! $disk->put($thumbnailPath, $thumbnailBytes)) {
+                        throw ValidationException::withMessages(['photos' => 'A photo could not be stored.']);
+                    }
+                } finally {
+                    fclose($stream);
+                }
+                $record->photos()->create(['path' => $path, 'thumbnail_path' => $thumbnailPath, 'mime_type' => $mimeType, 'description' => $photo['description'] ?? null]);
+            }
+        } catch (\Throwable $exception) {
+            $disk->delete($newPaths);
+            throw $exception;
+        }
+    }
+
+    public function cleanup(): void
+    {
+        Storage::disk('local')->delete($this->writtenPaths);
+        $this->writtenPaths = [];
+    }
+
+    public function updateExisting(Tour|Attraction $record, array $data): array
+    {
+        $removed = [];
+        foreach ($record->photos as $photo) {
+            if (in_array($photo->id, $data['remove_photo_ids'] ?? [], false)) {
+                $removed[] = $photo->path;
+                $removed[] = $photo->thumbnail_path;
+                $photo->delete();
+            } elseif (array_key_exists($photo->id, $data['existing_photo_descriptions'] ?? [])) {
+                $photo->update(['description' => $data['existing_photo_descriptions'][$photo->id]]);
+            }
+        }
+
+        return $removed;
+    }
+}

@@ -24,5 +24,7 @@
     @endif
 </a>
 <a class="nav-item {{ $active === 'listings' ? 'active' : '' }}" href="{{ route('admin.listings.index') }}" @if ($active === 'listings') aria-current="page" @endif><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg>Listings</a>
+<a class="nav-item {{ $active === 'tours' ? 'active' : '' }}" href="{{ route('admin.tours.index') }}" @if ($active === 'tours') aria-current="page" @endif><svg class="icon" aria-hidden="true"><use href="#i-map"/></svg>Tours</a>
+<a class="nav-item {{ $active === 'attractions' ? 'active' : '' }}" href="{{ route('admin.attractions.index') }}" @if ($active === 'attractions') aria-current="page" @endif><svg class="icon" aria-hidden="true"><use href="#i-map"/></svg>Attractions</a>
 <a class="nav-item {{ $active === 'announcements' ? 'active' : '' }}" href="{{ route('admin.announcements.create') }}" @if ($active === 'announcements') aria-current="page" @endif><svg class="icon" aria-hidden="true"><use href="#i-megaphone"/></svg>Announcements</a>
 <a class="nav-item {{ $active === 'reports' ? 'active' : '' }}" href="{{ route('admin.reports.index') }}" @if ($active === 'reports') aria-current="page" @endif><svg class="icon" aria-hidden="true"><use href="#i-chart"/></svg>Reports</a>
