@@ -5,6 +5,7 @@ import 'package:setu/models/village.dart';
 import 'package:setu/models/villager_application.dart';
 import 'package:setu/models/villager_auth.dart';
 import 'package:setu/models/villager_registration.dart';
+import 'package:setu/models/villager_registration_options.dart';
 import 'package:setu/providers/villager_onboarding_provider.dart';
 
 class FakeVillagerRepository extends VillagerRepository {
@@ -19,6 +20,23 @@ class FakeVillagerRepository extends VillagerRepository {
   Future<({String token, VillagerSession session})> Function(String, String)?
   verificationLoader;
   final List<String> revokedTokens = [];
+  Future<VillagerRegistrationOptions> Function()? optionsLoader;
+
+  @override
+  Future<VillagerRegistrationOptions> fetchRegistrationOptions(
+    String token,
+  ) async => optionsLoader == null
+      ? const VillagerRegistrationOptions(
+          types: [
+            VillagerTypeOption(
+              value: 'Guide Tour Agency',
+              detailField: 'guide_type',
+            ),
+            VillagerTypeOption(value: 'Others', detailField: 'other_type'),
+          ],
+          guideTypes: ['Paraja', 'Kandha'],
+        )
+      : await optionsLoader!();
 
   @override
   Future<VillagerOtpChallenge> requestCode(String phone) async =>
@@ -64,10 +82,15 @@ class FakeVillagerRepository extends VillagerRepository {
   ) async {
     final application = VillagerApplication(
       registration: VillagerRegistration(
-        name: registration.name.trim(),
+        firstName: registration.firstName.trim(),
+        lastName: registration.lastName.trim(),
         address: registration.address.trim(),
         phone: token,
         village: registration.village,
+        additionalVillages: registration.additionalVillages,
+        villagerType: registration.villagerType,
+        guideType: registration.guideType,
+        otherType: registration.otherType.trim(),
       ),
       submittedAt: DateTime(2026, 12, 3),
       submissionVersion: submissionVersion + 1,

@@ -6,6 +6,7 @@ use App\Http\Controllers\Api\V1\VillageController;
 use App\Http\Controllers\Api\V1\VillagerApplicationController;
 use App\Http\Controllers\Api\V1\VillagerListingController;
 use App\Http\Controllers\Api\V1\VillagerOtpController;
+use App\Http\Controllers\Api\V1\VillagerRegistrationOptionsController;
 use App\Http\Middleware\AuthenticateVillager;
 use Illuminate\Support\Facades\Route;
 
@@ -18,6 +19,7 @@ Route::prefix('v1/villager')->name('api.v1.villager.')->group(function (): void 
     Route::post('/otp', [VillagerOtpController::class, 'store'])->middleware('throttle:10,1')->name('otp');
     Route::post('/otp/verify', [VillagerOtpController::class, 'verify'])->middleware('throttle:20,1')->name('otp.verify');
     Route::middleware(AuthenticateVillager::class)->group(function (): void {
+        Route::get('/registration-options', [VillagerRegistrationOptionsController::class, 'index'])->name('registration-options');
         Route::get('/me', [VillagerApplicationController::class, 'show'])->name('me');
         Route::post('/application', [VillagerApplicationController::class, 'store'])->middleware('throttle:10,1')->name('application');
         Route::delete('/session', [VillagerApplicationController::class, 'destroy'])->name('logout');

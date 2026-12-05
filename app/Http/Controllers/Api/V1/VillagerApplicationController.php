@@ -3,6 +3,7 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\SaveVillagerApplicationRequest;
 use App\Http\Resources\VillagerApplicationResource;
 use App\Models\User;
 use App\Models\Village;
@@ -11,14 +12,13 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
-use Illuminate\Validation\Rule;
 
 class VillagerApplicationController extends Controller
 {
     public function show(Request $request): JsonResponse
     {
         $phone = $request->attributes->get('villager_phone');
-        $profile = VillagerProfile::query()->with(['user', 'village'])->where('phone', $phone)->first();
+        $profile = VillagerProfile::query()->with(['user', 'village', 'villages'])->where('phone', $phone)->first();
 
         return response()->json(['data' => [
             'phone' => $phone,
@@ -26,15 +26,13 @@ class VillagerApplicationController extends Controller
         ]]);
     }
 
-    public function store(Request $request): VillagerApplicationResource
+    public function store(SaveVillagerApplicationRequest $request): VillagerApplicationResource
     {
-        abort_if(array_diff(array_keys($request->all()), ['name', 'address', 'village_id', 'submission_version']) !== [], 422);
-        $data = $request->validate([
-            'name' => ['required', 'string', 'max:80'],
-            'address' => ['required', 'string', 'min:10', 'max:300'],
-            'village_id' => ['required', 'integer', Rule::exists('villages', 'id')->where('status', 'active')],
-            'submission_version' => ['required', 'integer', 'min:0'],
-        ]);
+        $data = $request->validated();
+        if (isset($data['first_name'])) {
+            $data['name'] = trim($data['first_name'].' '.($data['last_name'] ?? ''));
+        }
+        $data['village_ids'] = array_map('intval', $data['village_ids'] ?? [$data['village_id']]);
         $profile = DB::transaction(function () use ($request, $data): VillagerProfile {
             $phone = $request->attributes->get('villager_phone');
             // Lock the phone identity across separate sessions before creating a profile.
@@ -45,14 +43,15 @@ class VillagerApplicationController extends Controller
             abort_if($profile?->trashed(), 403, 'This villager account is unavailable. Please contact the SETU team.');
             abort_if($profile && $profile->approval_status !== 'rejected', 409, 'This application has already been submitted. Refresh its status.');
             abort_unless(($profile?->submission_version ?? 0) === (int) $data['submission_version'], 409, 'Your application has changed. Refresh and try again.');
-            $village = Village::query()->active()->whereKey($data['village_id'])->lockForUpdate()->first();
-            abort_unless($village, 422, 'This village is unavailable. Select another village.');
+            $villages = Village::query()->active()->whereKey($data['village_ids'])->orderBy('id')->lockForUpdate()->get();
+            abort_unless($villages->count() === count($data['village_ids']), 422, 'A selected village is unavailable. Refresh locations and try again.');
+            $primaryVillageId = $data['village_ids'][0];
             if ($profile) {
                 $user = $profile->user()->lockForUpdate()->firstOrFail();
                 abort_unless($user->role === 'villager' && $user->is_active, 403);
                 $user->update(['name' => $data['name']]);
                 $profile->forceFill([
-                    'address' => $data['address'], 'village_id' => $village->id,
+                    'address' => $data['address'] ?? $profile->address, 'village_id' => $primaryVillageId,
                     'approval_status' => 'pending', 'rejection_reason' => null,
                     'reviewed_by' => null, 'reviewed_at' => null,
                     'submission_version' => $profile->submission_version + 1,
@@ -62,15 +61,22 @@ class VillagerApplicationController extends Controller
                 $user = User::create(['name' => $data['name'], 'email' => null, 'password' => Str::random(64)]);
                 $user->forceFill(['role' => 'villager'])->save();
                 $profile = VillagerProfile::create([
-                    'user_id' => $user->id, 'village_id' => $village->id,
-                    'address' => $data['address'], 'phone' => $phone,
+                    'user_id' => $user->id, 'village_id' => $primaryVillageId,
+                    'address' => $data['address'] ?? null, 'phone' => $phone,
                 ]);
                 $profile->forceFill(['submitted_at' => now()])->save();
             }
 
-            $profile->villages()->sync([$village->id]);
+            if (isset($data['villager_type'])) {
+                $profile->forceFill([
+                    'villager_type' => $data['villager_type'],
+                    'guide_type' => $data['villager_type'] === 'Guide Tour Agency' ? $data['guide_type'] : null,
+                    'other_type' => $data['villager_type'] === 'Others' ? $data['other_type'] : null,
+                ])->save();
+            }
+            $profile->villages()->sync($data['village_ids']);
 
-            return $profile->refresh()->load(['user', 'village']);
+            return $profile->refresh()->load(['user', 'village', 'villages']);
         }, 3);
 
         return new VillagerApplicationResource($profile);

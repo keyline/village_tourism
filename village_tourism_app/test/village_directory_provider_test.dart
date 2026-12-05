@@ -22,6 +22,23 @@ void main() {
     repository.close();
   });
 
+  test('multi-village selections survive state changes and refresh removes inactive selections across states', () async {
+    await directory.load(stateId: 'odisha');
+    directory.setVillageSelected(pipiliVillage.id, true);
+    await directory.selectState('jharkhand');
+    directory.setVillageSelected(amadubiVillage.id, true);
+    expect(directory.selectedVillages.map((village) => village.id), [
+      pipiliVillage.id,
+      amadubiVillage.id,
+    ]);
+    expect(directory.availableVillages, contains(pipiliVillage));
+    repository.villages = [amadubiVillage];
+    await directory.refresh();
+    expect(directory.selectedVillages, [amadubiVillage]);
+    directory.setVillageSelected(amadubiVillage.id, false);
+    expect(directory.selectedVillages, isEmpty);
+  });
+
   test(
     'restores an available village and clears it when the state changes',
     () async {
@@ -112,10 +129,12 @@ void main() {
       expect(
         await session.submitRegistration(
           const VillagerRegistration(
-            name: 'Sita',
+            firstName: 'Sita',
             address: 'Village lane beside the school',
             phone: '9876543210',
             village: village,
+            villagerType: 'Others',
+            otherType: 'Local artisan',
           ),
         ),
         isNull,

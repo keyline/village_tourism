@@ -30,12 +30,37 @@ class VillagerApplication {
       'id': stateName.toLowerCase().replaceAll(' ', '-'),
       'name': stateName,
     });
+    final fullName = (json['name'] as String).trim();
+    var split = fullName.indexOf(' ');
+    if (split >= 0 && fullName.length - split - 1 > 40) {
+      split = fullName.lastIndexOf(' ', 40);
+    }
+    final primary = Village.fromJson(village, state: state);
+    final additional = (json['villages'] as List? ?? const [])
+        .map((row) {
+          final data = row as Map<String, dynamic>;
+          final stateName = data['state'] as String;
+          return Village.fromJson(
+            data,
+            state: TourismState.fromJson({
+              'id': stateName.toLowerCase().replaceAll(' ', '-'),
+              'name': stateName,
+            }),
+          );
+        })
+        .where((item) => item.id != primary.id)
+        .toList();
     return VillagerApplication(
       registration: VillagerRegistration(
-        name: json['name'] as String,
+        firstName: split < 0 ? fullName : fullName.substring(0, split),
+        lastName: split < 0 ? '' : fullName.substring(split + 1),
         address: json['address'] as String? ?? '',
         phone: json['phone'] as String,
-        village: Village.fromJson(village, state: state),
+        village: primary,
+        additionalVillages: List.unmodifiable(additional),
+        villagerType: json['villager_type'] as String? ?? '',
+        guideType: json['guide_type'] as String? ?? '',
+        otherType: json['other_type'] as String? ?? '',
       ),
       submittedAt: DateTime.parse(json['submitted_at'] as String),
       status: VillagerApprovalStatus.values.byName(json['status'] as String),

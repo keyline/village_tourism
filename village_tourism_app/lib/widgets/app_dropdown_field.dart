@@ -10,6 +10,7 @@ class AppDropdownField<T> extends StatelessWidget {
     this.initialValue,
     this.hint,
     this.validator,
+    this.menuMaxLines = 1,
     super.key,
   });
 
@@ -19,6 +20,7 @@ class AppDropdownField<T> extends StatelessWidget {
   final String? hint;
   final ValueChanged<T?>? onChanged;
   final FormFieldValidator<T>? validator;
+  final int menuMaxLines;
 
   @override
   Widget build(BuildContext context) {
@@ -36,6 +38,7 @@ class AppDropdownField<T> extends StatelessWidget {
           dropdownColor: Colors.white,
           borderRadius: BorderRadius.circular(12),
           menuMaxHeight: 280,
+          itemHeight: menuMaxLines > 1 ? null : kMinInteractiveDimension,
           icon: const Icon(Icons.keyboard_arrow_down_rounded, size: 18),
           iconEnabledColor: AppColors.forest,
           decoration: InputDecoration(labelText: label, errorMaxLines: 3),
@@ -57,7 +60,7 @@ class AppDropdownField<T> extends StatelessWidget {
                     Expanded(
                       child: Text(
                         option.value,
-                        maxLines: 1,
+                        maxLines: menuMaxLines,
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),

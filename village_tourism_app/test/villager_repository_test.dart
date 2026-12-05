@@ -71,9 +71,11 @@ void main() {
         case '/api/v1/villager/application':
           expect(request.headers['Authorization'], 'Bearer token');
           expect(request.data, {
-            'name': 'Sita',
-            'address': 'Near the village school',
-            'village_id': 41,
+            'first_name': 'Sita',
+            'last_name': '',
+            'village_ids': [41],
+            'villager_type': 'Others',
+            'other_type': 'Local artisan',
             'submission_version': 1,
           });
           return response({
@@ -100,10 +102,12 @@ void main() {
     final submitted = await repository.submitRegistration(
       result.token,
       VillagerRegistration(
-        name: ' Sita ',
+        firstName: ' Sita ',
         address: ' Near the village school ',
         phone: details.phone,
         village: details.village,
+        villagerType: 'Others',
+        otherType: 'Local artisan',
       ),
       1,
     );
@@ -139,6 +143,66 @@ void main() {
         ),
       ),
     );
+  });
+
+  test('dynamic options and multi-state profile fields round-trip through the authenticated API', () async {
+    final second = {
+      'id': 73,
+      'name': 'Amadubi',
+      'district': 'East Singhbhum',
+      'state': 'Jharkhand',
+    };
+    final updated = {
+      ...application,
+      'name': 'Sita Das',
+      'address': null,
+      'villager_type': 'Guide Tour Agency',
+      'guide_type': 'Paraja',
+      'other_type': null,
+      'villages': [application['village'], second],
+    };
+    client.httpClientAdapter = FakeApiAdapter((request) async {
+      expect(request.headers['Authorization'], 'Bearer token');
+      if (request.uri.path.endsWith('/registration-options')) {
+        return response({
+          'data': {
+            'villager_types': [
+              {'value': 'Guide Tour Agency', 'detail_field': 'guide_type'},
+            ],
+            'guide_types': ['Paraja'],
+          },
+        });
+      }
+      if (request.method == 'POST') {
+        expect(request.data, {
+          'first_name': 'Sita',
+          'last_name': 'Das',
+          'villager_type': 'Guide Tour Agency',
+          'guide_type': 'Paraja',
+          'village_ids': [41, 73],
+          'submission_version': 1,
+        });
+        return response({'data': updated});
+      }
+      return response({
+        'data': {'phone': '9876543210', 'application': updated},
+      });
+    });
+    final options = await repository.fetchRegistrationOptions('token');
+    expect(options.types.single.detailField, 'guide_type');
+    expect(options.guideTypes, ['Paraja']);
+    final details = (await repository.fetchSession('token'))
+        .application!
+        .registration;
+    expect(details.firstName, 'Sita');
+    expect(details.lastName, 'Das');
+    expect(details.villages.map((village) => village.state.id), [
+      'odisha',
+      'jharkhand',
+    ]);
+    final submitted = await repository.submitRegistration('token', details, 1);
+    expect(submitted.registration.villages, hasLength(2));
+    expect(submitted.registration.guideType, 'Paraja');
   });
 
   test('admin-created profiles without an address can sign in and restore their session', () async {

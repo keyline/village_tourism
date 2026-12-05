@@ -67,7 +67,7 @@ class TourismApp extends StatelessWidget {
             repository: context.read<VillagerRepository>(),
             sessionStore: VillagerSessionStore(),
             availableVillages: () =>
-                context.read<VillageDirectoryProvider>().villages,
+                context.read<VillageDirectoryProvider>().availableVillages,
           )..restoreSession(),
         ),
         ChangeNotifierProvider(

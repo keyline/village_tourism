@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../../providers/village_directory_provider.dart';
 import '../../../widgets/app_dropdown_field.dart';
+import 'villager_village_field.dart';
 
 class VillagerLocationFields extends StatelessWidget {
   const VillagerLocationFields({super.key});
@@ -16,7 +17,12 @@ class VillagerLocationFields extends StatelessWidget {
         Row(
           mainAxisAlignment: MainAxisAlignment.spaceBetween,
           children: [
-            Text('Your village', style: Theme.of(context).textTheme.titleSmall),
+            Expanded(
+              child: Text(
+                'Villages / locations',
+                style: Theme.of(context).textTheme.titleSmall,
+              ),
+            ),
             IconButton(
               tooltip: 'Refresh locations',
               onPressed: directory.isLoading ? null : directory.refresh,
@@ -24,35 +30,26 @@ class VillagerLocationFields extends StatelessWidget {
             ),
           ],
         ),
-        AppDropdownField<String>(
+        KeyedSubtree(
           key: const Key('villager-state'),
-          initialValue: directory.state?.id,
-          label: 'State',
-          hint: 'Select your state',
-          validator: (value) => value == null ? 'Select your state.' : null,
-          options: {
-            for (final state in directory.states) state.id: state.label,
-          },
-          onChanged: directory.loadingStates || directory.states.isEmpty
-              ? null
-              : (value) {
-                  if (value != null) directory.selectState(value);
-                },
+          child: AppDropdownField<String>(
+            key: ValueKey('villager-state-${directory.state?.id}'),
+            initialValue: directory.state?.id,
+            label: 'State',
+            hint: 'Select your state',
+            validator: (value) => value == null ? 'Select your state.' : null,
+            options: {
+              for (final state in directory.states) state.id: state.label,
+            },
+            onChanged: directory.loadingStates || directory.states.isEmpty
+                ? null
+                : (value) {
+                    if (value != null) directory.selectState(value);
+                  },
+          ),
         ),
         const SizedBox(height: 12),
-        AppDropdownField<String>(
-          key: ValueKey('villager-village-${directory.state?.id}'),
-          initialValue: directory.village?.id,
-          label: 'Village',
-          hint: 'Select your village',
-          validator: (value) => value == null ? 'Select your village.' : null,
-          options: {
-            for (final village in directory.villages) village.id: village.name,
-          },
-          onChanged: directory.canSelectVillage
-              ? directory.selectVillage
-              : null,
-        ),
+        VillagerVillageField(directory: directory),
         if (directory.isLoading) ...[
           const SizedBox(height: 10),
           const LinearProgressIndicator(

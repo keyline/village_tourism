@@ -13,7 +13,7 @@
     <div class="admin-form-field"><label for="villager-type">Villager type</label>
         <select id="villager-type" name="villager_type" required aria-invalid="{{ $errors->has('villager_type') ? 'true' : 'false' }}">
             <option value="">Select type</option>
-            @foreach (['Guide Tour Agency', 'Others'] as $type)<option value="{{ $type }}" @selected(old('villager_type') === $type)>{{ $type }}</option>@endforeach
+            @foreach (\App\Models\VillagerProfile::VILLAGER_TYPES as $type)<option value="{{ $type }}" @selected(old('villager_type') === $type)>{{ $type }}</option>@endforeach
         </select>
         @error('villager_type')<p role="alert">{{ $message }}</p>@enderror
     </div>

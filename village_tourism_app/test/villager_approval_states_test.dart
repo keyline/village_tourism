@@ -19,7 +19,7 @@ import 'helpers/tourist_action_helpers.dart';
 import 'helpers/villager_onboarding_helpers.dart';
 
 const registration = VillagerRegistration(
-  name: 'Sita',
+  firstName: 'Sita',
   phone: '9876543210',
   address: 'Artisans Lane, near the village school',
   village: pipiliVillage,
@@ -75,19 +75,17 @@ void main() async {
       );
       await tapVisible(tester, find.text('Edit and resubmit'));
       expect(find.text('Sita'), findsOneWidget);
-      expect(find.text('Pipili'), findsOneWidget);
+      expect(find.text('Pipili, Odisha'), findsOneWidget);
+      await fillVillagerDetails(tester);
       await enterRequestField(
         tester,
-        'villager-address',
-        'Updated address beside the Pipili village school',
+        'villager-other-type',
+        'Village artist and host',
       );
       await tapVisible(tester, find.text('Resubmit for review'));
       expect(provider.application!.status, VillagerApprovalStatus.pending);
       expect(find.text('Pending review'), findsOneWidget);
-      expect(
-        find.text('Updated address beside the Pipili village school'),
-        findsOneWidget,
-      );
+      expect(find.text('Village artist and host'), findsOneWidget);
       expect(find.text('Edit and resubmit'), findsNothing);
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox.shrink());

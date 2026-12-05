@@ -83,7 +83,7 @@ void main() async {
         ...demoVillagerApplications,
         VillagerApplication(
           registration: const VillagerRegistration(
-            name: 'Other host',
+            firstName: 'Other host',
             phone: '9000000004',
             address: 'Another lane, Raghurajpur',
             village: raghurajpurVillage,

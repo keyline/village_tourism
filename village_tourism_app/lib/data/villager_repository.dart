@@ -3,6 +3,7 @@ import 'package:dio/dio.dart';
 import '../models/villager_application.dart';
 import '../models/villager_auth.dart';
 import '../models/villager_registration.dart';
+import '../models/villager_registration_options.dart';
 import '../service/api_client.dart';
 import '../service/api_endpoints.dart';
 
@@ -58,13 +59,32 @@ class VillagerRepository {
       ApiEndpoints.villagerApplication,
       options: _authorized(token),
       data: {
-        'name': registration.name.trim(),
-        'address': registration.address.trim(),
-        'village_id': int.parse(registration.village.id),
+        'first_name': registration.firstName.trim(),
+        'last_name': registration.lastName.trim(),
+        'village_ids': registration.villages
+            .map((village) => int.parse(village.id))
+            .toList(),
+        'villager_type': registration.villagerType,
+        if (registration.guideType.isNotEmpty)
+          'guide_type': registration.guideType,
+        if (registration.otherType.trim().isNotEmpty)
+          'other_type': registration.otherType.trim(),
         'submission_version': submissionVersion,
       },
     );
     return VillagerApplication.fromJson(
+      response.data!['data'] as Map<String, dynamic>,
+    );
+  }
+
+  Future<VillagerRegistrationOptions> fetchRegistrationOptions(
+    String token,
+  ) async {
+    final response = await _dio.get<Map<String, dynamic>>(
+      ApiEndpoints.villagerRegistrationOptions,
+      options: _authorized(token),
+    );
+    return VillagerRegistrationOptions.fromJson(
       response.data!['data'] as Map<String, dynamic>,
     );
   }

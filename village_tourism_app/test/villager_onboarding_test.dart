@@ -16,11 +16,88 @@ import 'package:setu/screens/villager_registration/villager_registration_screen.
 import 'package:setu/screens/villager_sign_in/villager_sign_in_screen.dart';
 import 'package:setu/screens/tourist_sign_in/tourist_sign_in_screen.dart';
 import 'package:setu/providers/villager_onboarding_provider.dart';
+import 'package:setu/models/villager_registration_options.dart';
 
 import 'helpers/tourist_action_helpers.dart';
 import 'helpers/villager_onboarding_helpers.dart';
 
 void main() async {
+  testWidgets(
+    'server-provided type and guide choices retry after failure and submit multiple villages',
+    (tester) async {
+      tester.platformDispatcher.defaultRouteNameTestValue = '/villager/sign-in';
+      addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
+      final repository = FakeVillagerRepository();
+      repository.optionsLoader = () => Future.error(StateError('Offline'));
+      await tester.pumpWidget(
+        TourismApp(
+          villagerRepository: repository,
+          listingRepository: FakeListingRepository(),
+          locationRepository: FakeLocationRepository(),
+        ),
+      );
+      await tester.pumpAndSettle();
+      await signInVillager(tester);
+      expect(find.text('Retry options'), findsOneWidget);
+      expect(
+        tester
+            .widget<FilledButton>(find.byKey(const Key('villager-continue')))
+            .onPressed,
+        isNull,
+      );
+      await enterRequestField(tester, 'villager-first-name', 'Sita');
+      await enterRequestField(tester, 'villager-last-name', 'Das');
+      repository.optionsLoader = () async => const VillagerRegistrationOptions(
+        types: [
+          VillagerTypeOption(
+            value: 'Community guide',
+            detailField: 'guide_type',
+          ),
+        ],
+        guideTypes: ['Village heritage guide'],
+      );
+      await tapVisible(tester, find.text('Retry options'));
+      expect(find.text('Sita'), findsOneWidget);
+      await tapVisible(tester, find.byKey(const Key('villager-type')));
+      expect(find.text('Guide Tour Agency'), findsNothing);
+      await tapVisible(tester, find.text('Community guide').last);
+      await tapVisible(tester, find.byKey(const Key('villager-continue')));
+      expect(find.text('Select your guide type.'), findsOneWidget);
+      await tapVisible(
+        tester,
+        find.byKey(const ValueKey('villager-guide-type-null')),
+      );
+      await tapVisible(tester, find.text('Village heritage guide').last);
+      await tapVisible(
+        tester,
+        find.byKey(const ValueKey('villager-village-odisha')),
+      );
+      await enterRequestField(tester, 'villager-village-search', 'Pipili');
+      expect(find.text('Raghurajpur'), findsNothing);
+      await tapVisible(tester, find.widgetWithText(CheckboxListTile, 'Pipili'));
+      await enterRequestField(tester, 'villager-village-search', 'Raghurajpur');
+      await tapVisible(
+        tester,
+        find.widgetWithText(CheckboxListTile, 'Raghurajpur'),
+      );
+      FocusManager.instance.primaryFocus?.unfocus();
+      await tester.pumpAndSettle();
+      await tapVisible(
+        tester,
+        find.byKey(const Key('confirm-villager-villages')),
+      );
+      await tapVisible(tester, find.byKey(const Key('villager-continue')));
+      expect(find.byType(VillagerApprovalScreen), findsOneWidget);
+      final registration = repository.applications['9876543210']!.registration;
+      expect(registration.name, 'Sita Das');
+      expect(registration.villagerType, 'Community guide');
+      expect(registration.guideType, 'Village heritage guide');
+      expect(registration.villages, hasLength(2));
+      expect(registration.village.name, 'Pipili');
+      expect(registration.address, isEmpty);
+      expect(tester.takeException(), isNull);
+    },
+  );
   testWidgets(
     'Profile offers tourist and villager access without forcing sign-in',
     (tester) async {
@@ -75,17 +152,16 @@ void main() async {
       );
       expect(tester.widget<TextField>(phoneField).readOnly, isTrue);
       await tapVisible(tester, find.byKey(const Key('villager-continue')));
-      expect(find.text('Enter your full name.'), findsOneWidget);
-      expect(find.text('Select your village.'), findsOneWidget);
+      expect(find.text('Enter your first name.'), findsOneWidget);
+      expect(find.text('Select at least one village.'), findsOneWidget);
+      expect(find.byKey(const Key('villager-address')), findsNothing);
       await fillVillagerDetails(tester);
       await selectVillagerVillage(tester);
       final context = tester.element(find.byType(VillagerRegistrationScreen));
       final location = context.read<LocationProvider>();
       await tapVisible(tester, find.byKey(const Key('villager-state')));
       await tapVisible(tester, find.text('Jharkhand').last);
-      expect(find.text('Pipili'), findsNothing);
-      await tapVisible(tester, find.byKey(const Key('villager-continue')));
-      expect(find.text('Select your village.'), findsOneWidget);
+      expect(find.text('Pipili, Odisha'), findsOneWidget);
       expect(location.state.id, 'odisha');
       expect(location.village, isNull);
       await selectVillagerVillage(
@@ -97,6 +173,7 @@ void main() async {
       expect(find.byType(VillagerApprovalScreen), findsOneWidget);
       expect(find.text('Pending review'), findsOneWidget);
       expect(find.text('Amadubi, Jharkhand'), findsOneWidget);
+      expect(find.text('Pipili, Odisha'), findsOneWidget);
       expect(
         find.textContaining('cannot publish listings yet'),
         findsOneWidget,

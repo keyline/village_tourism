@@ -4,14 +4,14 @@ import '../../../models/villager_registration.dart';
 
 class VillagerContactFields extends StatelessWidget {
   const VillagerContactFields({
-    required this.name,
+    required this.firstName,
+    required this.lastName,
     required this.phone,
-    required this.address,
     super.key,
   });
-  final TextEditingController name;
+  final TextEditingController firstName;
+  final TextEditingController lastName;
   final TextEditingController phone;
-  final TextEditingController address;
 
   @override
   Widget build(BuildContext context) {
@@ -20,15 +20,43 @@ class VillagerContactFields extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         TextFormField(
-          key: const Key('villager-name'),
-          controller: name,
+          key: const Key('villager-first-name'),
+          controller: firstName,
           style: style,
-          validator: VillagerRegistration.validateName,
+          validator: VillagerRegistration.validateFirstName,
+          maxLength: 40,
+          buildCounter: (
+            _, {
+            required currentLength,
+            required isFocused,
+            maxLength,
+          }) => null,
           textCapitalization: TextCapitalization.words,
-          autofillHints: const [AutofillHints.name],
+          autofillHints: const [AutofillHints.givenName],
           textInputAction: TextInputAction.next,
           decoration: const InputDecoration(
-            labelText: 'Full name',
+            labelText: 'First name',
+            errorMaxLines: 3,
+          ),
+        ),
+        const SizedBox(height: 12),
+        TextFormField(
+          key: const Key('villager-last-name'),
+          controller: lastName,
+          style: style,
+          validator: VillagerRegistration.validateLastName,
+          maxLength: 40,
+          buildCounter: (
+            _, {
+            required currentLength,
+            required isFocused,
+            maxLength,
+          }) => null,
+          textCapitalization: TextCapitalization.words,
+          autofillHints: const [AutofillHints.familyName],
+          textInputAction: TextInputAction.next,
+          decoration: const InputDecoration(
+            labelText: 'Last name (optional)',
             errorMaxLines: 3,
           ),
         ),
@@ -48,25 +76,6 @@ class VillagerContactFields extends StatelessWidget {
                 'Use “Switch villager account” to register another number.',
             suffixIcon: Icon(Icons.verified_outlined, size: 17),
             helperMaxLines: 2,
-          ),
-        ),
-        const SizedBox(height: 12),
-        TextFormField(
-          key: const Key('villager-address'),
-          controller: address,
-          style: style,
-          validator: VillagerRegistration.validateAddress,
-          keyboardType: TextInputType.multiline,
-          minLines: 2,
-          maxLines: 4,
-          maxLength: 300,
-          textCapitalization: TextCapitalization.sentences,
-          autofillHints: const [AutofillHints.fullStreetAddress],
-          decoration: const InputDecoration(
-            labelText: 'Address',
-            hintText: 'House or locality, nearby landmark and postal code',
-            alignLabelWithHint: true,
-            errorMaxLines: 3,
           ),
         ),
       ],

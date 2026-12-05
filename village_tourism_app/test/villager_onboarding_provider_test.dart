@@ -1,11 +1,14 @@
 import 'helpers/fake_villager_repository.dart';
 
+import 'dart:async';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:setu/data/demo_locations.dart';
 import 'package:setu/data/demo_villager_accounts.dart';
 import 'package:setu/models/village.dart';
 import 'package:setu/models/villager_application.dart';
 import 'package:setu/models/villager_registration.dart';
+import 'package:setu/models/villager_registration_options.dart';
 import 'package:setu/providers/villager_onboarding_provider.dart';
 
 VillagerRegistration registration({
@@ -14,10 +17,12 @@ VillagerRegistration registration({
   String address = ' Artisans Lane, near village school, Pipili ',
   Village village = pipiliVillage,
 }) => VillagerRegistration(
-  name: name,
+  firstName: name,
   phone: phone,
   address: address,
   village: village,
+  villagerType: 'Others',
+  otherType: 'Local artisan',
 );
 
 void main() async {
@@ -37,6 +42,31 @@ void main() async {
     expect(await provider.requestCode(phone), isNull);
     expect(await provider.verifyCode('123456'), isNull);
   }
+
+  test(
+    'logout during option loading cannot submit or restore an old registration',
+    () async {
+      final repository = FakeVillagerRepository();
+      final options = Completer<VillagerRegistrationOptions>();
+      repository.optionsLoader = () => options.future;
+      final session = testVillagerProvider(
+        repository: repository,
+        availableVillages: () => tourismVillages,
+      );
+      addTearDown(session.dispose);
+      await session.requestCode('9876543210');
+      await session.verifyCode('123456');
+      final pending = session.submitRegistration(registration());
+      expect(session.loadingRegistrationOptions, isTrue);
+      session.signOut();
+      options.complete(
+        const VillagerRegistrationOptions(types: [], guideTypes: []),
+      );
+      expect(await pending, contains('session has ended'));
+      expect(session.registrationOptions, isNull);
+      expect(repository.applications.containsKey('9876543210'), isFalse);
+    },
+  );
 
   test('only valid mobile numbers can request verification', () async {
     expect(await provider.verifyCode('123456'), isNotNull);
@@ -109,7 +139,7 @@ void main() async {
     await signIn();
     for (final invalid in [
       registration(name: ' '),
-      registration(address: 'short'),
+      registration(name: 'a' * 41),
       registration(phone: ''),
       registration(phone: '9123456789'),
       registration(

@@ -80,11 +80,12 @@ void main() async {
       expect(find.textContaining('postal code'), findsOneWidget);
       await tapVisible(tester, find.text('Edit and resubmit'));
       expect(find.text('Manoj'), findsOneWidget);
-      expect(find.text('Amadubi'), findsOneWidget);
+      expect(find.text('Amadubi, Jharkhand'), findsOneWidget);
+      await fillVillagerDetails(tester, name: 'Manoj');
       await enterRequestField(
         tester,
-        'villager-address',
-        'Village art lane, beside the Amadubi school, 832303',
+        'villager-other-type',
+        'Village artist in Amadubi, 832303',
       );
       await tapVisible(tester, find.text('Resubmit for review'));
       expect(find.byType(VillagerApprovalScreen), findsOneWidget);

@@ -5,16 +5,29 @@ import 'village.dart';
 @immutable
 class VillagerRegistration {
   const VillagerRegistration({
-    required this.name,
-    required this.address,
+    required this.firstName,
+    this.lastName = '',
+    this.address = '',
     required this.phone,
     required this.village,
+    this.additionalVillages = const [],
+    this.villagerType = '',
+    this.guideType = '',
+    this.otherType = '',
   });
 
-  final String name;
+  final String firstName;
+  final String lastName;
+  String get name => '$firstName $lastName'.trim();
   final String address;
   final String phone;
   final Village village;
+  final List<Village> additionalVillages;
+  List<Village> get villages =>
+      List.unmodifiable([village, ...additionalVillages]);
+  final String villagerType;
+  final String guideType;
+  final String otherType;
   String get formattedPhone => '+91 ${normalizePhone(phone)}';
 
   static String normalizePhone(String value) {
@@ -24,19 +37,17 @@ class VillagerRegistration {
         : digits;
   }
 
-  static String? validateName(String? value) {
+  static String? validateFirstName(String? value) {
     final name = value?.trim() ?? '';
-    if (name.isEmpty) return 'Enter your full name.';
-    return name.length > 80 ? 'Keep your name within 80 characters.' : null;
+    if (name.isEmpty) return 'Enter your first name.';
+    return name.length > 40
+        ? 'Keep your first name within 40 characters.'
+        : null;
   }
 
-  static String? validateAddress(String? value) {
-    final address = value?.trim() ?? '';
-    if (address.length < 10) {
-      return 'Enter your address with at least 10 characters.';
-    }
-    return address.length > 300
-        ? 'Keep your address within 300 characters.'
+  static String? validateLastName(String? value) {
+    return (value?.trim().length ?? 0) > 40
+        ? 'Keep your last name within 40 characters.'
         : null;
   }
 

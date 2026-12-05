@@ -5,7 +5,7 @@ import 'demo_locations.dart';
 final demoVillagerApplications = List<VillagerApplication>.unmodifiable([
   VillagerApplication(
     registration: const VillagerRegistration(
-      name: 'Bina',
+      firstName: 'Bina',
       phone: '9000000003',
       address: 'Artists Lane, near the village school, Raghurajpur',
       village: raghurajpurVillage,
@@ -15,7 +15,7 @@ final demoVillagerApplications = List<VillagerApplication>.unmodifiable([
   ),
   VillagerApplication(
     registration: const VillagerRegistration(
-      name: 'Sita',
+      firstName: 'Sita',
       phone: '9000000001',
       address: 'Artisans Lane, near the village school, Pipili',
       village: pipiliVillage,
@@ -24,7 +24,7 @@ final demoVillagerApplications = List<VillagerApplication>.unmodifiable([
   ),
   VillagerApplication(
     registration: const VillagerRegistration(
-      name: 'Manoj',
+      firstName: 'Manoj',
       phone: '9000000002',
       address: 'Village art lane, Amadubi',
       village: amadubiVillage,

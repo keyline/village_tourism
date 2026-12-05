@@ -13,6 +13,8 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 #[Fillable(['user_id', 'village_id', 'address', 'phone'])]
 class VillagerProfile extends Model
 {
+    public const VILLAGER_TYPES = ['Guide Tour Agency', 'Others'];
+
     public const GUIDE_TYPES = [
         'Kotpad handloom guide / artisan contact',
         'Bhatra folk music and dance guide / practitioner contact',

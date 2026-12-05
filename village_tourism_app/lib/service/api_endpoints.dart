@@ -5,6 +5,7 @@ abstract final class ApiEndpoints {
   static const villagerOtp = 'villager/otp';
   static const villagerVerifyOtp = 'villager/otp/verify';
   static const villagerMe = 'villager/me';
+  static const villagerRegistrationOptions = 'villager/registration-options';
   static const villagerApplication = 'villager/application';
   static const villagerSession = 'villager/session';
   static const villagerListings = 'villager/listings';

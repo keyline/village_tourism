@@ -31,12 +31,10 @@ Future<void> fillVillagerDetails(
   WidgetTester tester, {
   String name = 'Sita',
 }) async {
-  await enterRequestField(tester, 'villager-name', name);
-  await enterRequestField(
-    tester,
-    'villager-address',
-    'Artisans Lane, near the village school',
-  );
+  await enterRequestField(tester, 'villager-first-name', name);
+  await tapVisible(tester, find.byKey(const Key('villager-type')));
+  await tapVisible(tester, find.text('Others').last);
+  await enterRequestField(tester, 'villager-other-type', 'Local artisan');
 }
 
 Future<void> selectVillagerVillage(
@@ -46,4 +44,5 @@ Future<void> selectVillagerVillage(
 }) async {
   await tapVisible(tester, find.byKey(ValueKey('villager-village-$stateId')));
   await tapVisible(tester, find.text(village).last);
+  await tapVisible(tester, find.byKey(const Key('confirm-villager-villages')));
 }

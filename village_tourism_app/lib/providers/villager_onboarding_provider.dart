@@ -8,8 +8,10 @@ import '../models/village.dart';
 import '../models/villager_application.dart';
 import '../models/villager_auth.dart';
 import '../models/villager_registration.dart';
+import '../models/villager_registration_options.dart';
 import '../service/api_error.dart';
 import '../service/villager_session_store.dart';
+import 'villager_registration_options_provider.dart';
 
 class VillagerOnboardingProvider extends ChangeNotifier {
   VillagerOnboardingProvider({
@@ -19,7 +21,10 @@ class VillagerOnboardingProvider extends ChangeNotifier {
     Iterable<Village> Function()? availableVillages,
   }) : _repository = repository ?? VillagerRepository(),
        _now = now ?? DateTime.now,
-       _availableVillages = availableVillages ?? (() => const []);
+       _availableVillages = availableVillages ?? (() => const []) {
+    _optionsProvider = VillagerRegistrationOptionsProvider(_repository)
+      ..addListener(_notify);
+  }
 
   final VillagerRepository _repository;
   final VillagerSessionStore? sessionStore;
@@ -39,6 +44,22 @@ class VillagerOnboardingProvider extends ChangeNotifier {
   bool _disposed = false;
   int _revision = 0;
   String? _error;
+  late final VillagerRegistrationOptionsProvider _optionsProvider;
+  VillagerRegistrationOptions? get registrationOptions =>
+      _optionsProvider.options;
+  bool get loadingRegistrationOptions => _optionsProvider.isLoading;
+  String? get registrationOptionsError => _optionsProvider.error;
+
+  Future<void> loadRegistrationOptions() async {
+    if (_token == null) return;
+    final revision = _revision;
+    await _optionsProvider.load(_token!);
+    if (!_disposed &&
+        revision == _revision &&
+        _optionsProvider.authenticationFailed) {
+      signOut();
+    }
+  }
 
   String? get accessToken => _token;
   String? get verifiedPhone => _session?.phone;
@@ -175,18 +196,37 @@ class VillagerOnboardingProvider extends ChangeNotifier {
     if (!hasVerifiedPhone) return 'Verify your mobile number first.';
     if (isApproved) return 'Your profile is already approved.';
     if (awaitingApproval) return 'Your application is already awaiting review.';
-    final village = _availableVillages()
-        .where(
-          (item) =>
-              item.id == registration.village.id &&
-              item.state.id == registration.village.state.id,
-        )
-        .firstOrNull;
+    final revision = _revision;
+    if (registrationOptions == null || loadingRegistrationOptions) {
+      await loadRegistrationOptions();
+    }
+    if (!hasVerifiedPhone || _revision != revision || _disposed) {
+      return 'This session has ended. Please sign in again.';
+    }
+    if (registrationOptions == null) {
+      return registrationOptionsError ?? 'Load the registration options first.';
+    }
+    final villages = registration.villages;
+    final available = _availableVillages().toList();
+    final validVillages =
+        villages.map((village) => village.id).toSet().length ==
+            villages.length &&
+        villages.every(
+          (village) => available.any(
+            (item) =>
+                item.id == village.id && item.state.id == village.state.id,
+          ),
+        );
     final validation =
-        VillagerRegistration.validateName(registration.name) ??
-        VillagerRegistration.validateAddress(registration.address) ??
+        VillagerRegistration.validateFirstName(registration.firstName) ??
+        VillagerRegistration.validateLastName(registration.lastName) ??
         VillagerRegistration.validatePhone(registration.phone) ??
-        (village == null ? 'Select a village from the available list.' : null);
+        registrationOptions!.validateDetails(
+          registration.villagerType,
+          registration.guideType,
+          registration.otherType,
+        ) ??
+        (!validVillages ? 'Select villages from the available list.' : null);
     if (validation != null) return validation;
     if (VillagerRegistration.normalizePhone(registration.phone) !=
         verifiedPhone) {
@@ -251,6 +291,7 @@ class VillagerOnboardingProvider extends ChangeNotifier {
     _revision++;
     _token = null;
     _session = null;
+    _optionsProvider.clear();
     _restoreError = null;
     final revision = _revision;
     _mustClearSavedSession = sessionStore != null;
@@ -288,6 +329,8 @@ class VillagerOnboardingProvider extends ChangeNotifier {
   void dispose() {
     _disposed = true;
     _revision++;
+    _optionsProvider.removeListener(_notify);
+    _optionsProvider.dispose();
     super.dispose();
   }
 }

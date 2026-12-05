@@ -15,6 +15,7 @@ import 'package:setu/theme/app_theme.dart';
 
 import 'helpers/fake_location_repository.dart';
 import 'helpers/tourist_action_helpers.dart';
+import 'helpers/villager_onboarding_helpers.dart';
 
 const databaseVillage = Village(
   id: '41',
@@ -31,10 +32,10 @@ Future<VillageDirectoryProvider> openRegistration(
 ) async {
   final directory = VillageDirectoryProvider(repository);
   final session = testVillagerProvider(
-    availableVillages: () => directory.villages,
+    availableVillages: () => directory.availableVillages,
   );
-  session.requestCode('9876543210');
-  session.verifyCode('123456');
+  await session.requestCode('9876543210');
+  await session.verifyCode('123456');
   addTearDown(repository.close);
   await tester.pumpWidget(
     MultiProvider(
@@ -96,21 +97,13 @@ void main() {
       );
       expect(find.text('Adhapara'), findsOneWidget);
       expect(find.text('Jharsuguda'), findsNothing);
-      final fieldRect = tester.getRect(
-        find.byKey(const ValueKey('villager-village-odisha')),
-      );
-      final menuRect = tester.getRect(
-        find
-            .ancestor(
-              of: find.text('Adhapara').last,
-              matching: find.byType(Material),
-            )
-            .first,
-      );
-      expect(menuRect.left, closeTo(fieldRect.left, 1));
-      expect(menuRect.width, closeTo(fieldRect.width, 1));
+      expect(find.byKey(const Key('villager-village-search')), findsOneWidget);
       await tapVisible(tester, find.text('Adhapara'));
-      expect(directory.village!.id, '41');
+      await tapVisible(
+        tester,
+        find.byKey(const Key('confirm-villager-villages')),
+      );
+      expect(directory.selectedVillages.single.id, '41');
       expect(find.text('Pipili'), findsNothing);
       expect(tester.takeException(), isNull);
     },
@@ -148,15 +141,11 @@ void main() {
       );
       final directory = await openRegistration(tester, repository);
       await tester.pumpAndSettle();
-      await enterRequestField(tester, 'villager-name', 'Sita');
-      await tapVisible(
-        tester,
-        find.byKey(const ValueKey('villager-village-odisha')),
-      );
-      await tapVisible(tester, find.text('Adhapara'));
+      await enterRequestField(tester, 'villager-first-name', 'Sita');
+      await selectVillagerVillage(tester, village: 'Adhapara');
       repository.villages = [];
       await tapVisible(tester, find.byTooltip('Refresh locations'));
-      expect(directory.village, isNull);
+      expect(directory.selectedVillages, isEmpty);
       expect(find.text('Adhapara'), findsNothing);
       expect(find.text('Sita'), findsOneWidget);
       expect(

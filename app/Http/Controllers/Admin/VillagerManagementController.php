@@ -35,7 +35,7 @@ class VillagerManagementController extends Controller
             'village_id' => ['required_without:village_ids', 'integer', Rule::exists('villages', 'id')],
             'village_ids' => ['required_without:village_id', 'array', 'min:1'],
             'village_ids.*' => ['required', 'integer', 'distinct', Rule::exists('villages', 'id')],
-            'villager_type' => ['sometimes', 'required', Rule::in(['Guide Tour Agency', 'Others'])],
+            'villager_type' => ['sometimes', 'required', Rule::in(VillagerProfile::VILLAGER_TYPES)],
             'guide_type' => [Rule::requiredIf($request->input('villager_type') === 'Guide Tour Agency'), 'nullable', Rule::in(VillagerProfile::GUIDE_TYPES)],
             'other_type' => [Rule::requiredIf($request->input('villager_type') === 'Others'), 'nullable', 'string', 'max:100'],
         ]);
