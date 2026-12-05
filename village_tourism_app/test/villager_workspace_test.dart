@@ -11,6 +11,8 @@ import 'package:setu/providers/app_session_provider.dart';
 import 'helpers/tourist_access_helpers.dart';
 
 import 'package:setu/models/villager_listing.dart';
+import 'package:setu/models/listing.dart';
+import 'package:setu/widgets/app_dropdown_field.dart';
 import 'package:setu/providers/villager_onboarding_provider.dart';
 import 'package:setu/providers/villager_workspace_provider.dart';
 import 'package:setu/screens/not_found/not_found_screen.dart';
@@ -39,18 +41,77 @@ Future<void> openWorkspace(
 
 void main() async {
   testWidgets(
-    'event form validates dates and supports changing the new listing type',
+    'only active master categories are offered and accommodation uses nightly pricing',
+    (tester) async {
+      final repository = FakeListingRepository(
+        availableCategories: fakeListingCategories
+            .where((item) => item.name != 'Product')
+            .toList(),
+      );
+      await openWorkspace(tester, listings: repository);
+      await tapVisible(tester, find.text('Create listing'));
+      await tapVisible(tester, find.byType(AppDropdownField<String>).first);
+      expect(find.text('Product'), findsNothing);
+      expect(find.text('Event'), findsOneWidget);
+      expect(find.text('Service'), findsOneWidget);
+      await tapVisible(tester, find.text('Accommodation').last);
+      expect(
+        find.byKey(const ValueKey('listing-unit-accommodation')),
+        findsOneWidget,
+      );
+      expect(find.text('Night'), findsOneWidget);
+      expect(find.byKey(const Key('listing-start')), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'editing keeps its category locked and category deactivation prevents resubmission',
+    (tester) async {
+      final repository = FakeListingRepository();
+      await openWorkspace(tester, listings: repository);
+      final context = tester.element(find.byType(VillagerDashboardScreen));
+      final workspace = context.read<VillagerWorkspaceProvider>();
+      GoRouter.of(context).go('/villager/workspace/listings/pattachitra/edit');
+      await tester.pumpAndSettle();
+      expect(
+        tester
+            .widget<AppDropdownField<String>>(
+              find.byType(AppDropdownField<String>).first,
+            )
+            .onChanged,
+        isNull,
+      );
+      repository.availableCategories = fakeListingCategories
+          .where((item) => item.name != 'Product')
+          .toList();
+      await workspace.refresh();
+      await tester.pumpAndSettle();
+      expect(
+        find.textContaining('This listing category is inactive.'),
+        findsOneWidget,
+      );
+      await tapVisible(tester, find.byKey(const Key('submit-listing')));
+      expect(find.text('Select a category.'), findsOneWidget);
+      expect(repository.lastSubmittedVersion, isNull);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'active listing category sets the type, price units and event fields',
     (tester) async {
       await openWorkspace(tester);
       await tapVisible(tester, find.text('Create listing'));
-      await tapVisible(tester, find.byKey(const Key('listing-type')));
-      await tapVisible(tester, find.text('Services').last);
+      expect(find.text('Listing type'), findsNothing);
+      await tapVisible(tester, find.byType(AppDropdownField<String>).first);
+      await tapVisible(tester, find.text('Service').last);
       expect(
-        find.byKey(const ValueKey('listing-category-service')),
+        find.byKey(const ValueKey('listing-unit-service')),
         findsOneWidget,
       );
-      await tapVisible(tester, find.byKey(const Key('listing-type')));
-      await tapVisible(tester, find.text('Events').last);
+      await tapVisible(tester, find.byType(AppDropdownField<String>).first);
+      await tapVisible(tester, find.text('Event').last);
       await tapVisible(tester, find.byKey(const Key('submit-listing')));
       expect(find.text('Choose a future event date and time.'), findsOneWidget);
       expect(
@@ -68,11 +129,6 @@ void main() async {
         'Join our village musicians for an evening of traditional songs.',
       );
       await enterRequestField(tester, 'listing-price', '0');
-      await tapVisible(
-        tester,
-        find.byKey(const ValueKey('listing-category-event')),
-      );
-      await tapVisible(tester, find.text('Music & dance').last);
       await enterRequestField(
         tester,
         'listing-venue',
@@ -95,6 +151,19 @@ void main() async {
       await tapVisible(tester, find.byKey(const Key('submit-listing')));
       expect(find.text('Pending review'), findsOneWidget);
       expect(find.text('Event schedule'), findsOneWidget);
+      final saved = tester
+          .element(find.text('My listing'))
+          .read<VillagerWorkspaceProvider>()
+          .listings
+          .first
+          .listing;
+      expect(saved.type, ListingType.event);
+      expect(saved.category, 'Event');
+      expect(
+        saved.categoryId,
+        fakeListingCategories.firstWhere((item) => item.name == 'Event').id,
+      );
+      expect(saved.priceUnit, 'person');
       expect(tester.takeException(), isNull);
     },
   );
@@ -153,11 +222,8 @@ void main() async {
         'A small painting made by our village artists using traditional colours.',
       );
       await enterRequestField(tester, 'listing-price', '450');
-      await tapVisible(
-        tester,
-        find.byKey(const ValueKey('listing-category-product')),
-      );
-      await tapVisible(tester, find.text('Handicrafts').last);
+      await tapVisible(tester, find.byType(AppDropdownField<String>).first);
+      await tapVisible(tester, find.text('Product').last);
       await tapVisible(tester, find.text('Use sample photos'));
       await tapVisible(tester, find.byKey(const ValueKey('photo-Craft')));
       await tapVisible(tester, find.byKey(const Key('submit-listing')));

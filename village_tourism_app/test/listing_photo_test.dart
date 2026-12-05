@@ -136,7 +136,7 @@ void main() async {
         'Made by our village artists using traditional colours.';
     values.price.text = '250';
     values.category = fakeListingCategories
-        .firstWhere((item) => item.name == 'Handicrafts')
+        .firstWhere((item) => item.name == 'Product')
         .id
         .toString();
     values.photos = await photos.pick(ImageSource.gallery, 4);

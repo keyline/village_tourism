@@ -140,4 +140,27 @@ void main() {
       ),
     );
   });
+
+  test('admin-created profiles without an address can sign in and restore their session', () async {
+    client.httpClientAdapter = FakeApiAdapter(
+      (request) async => response({
+        'data': {
+          if (request.uri.path.endsWith('/verify'))
+            'token': 'admin-created-token',
+          'phone': '9876543210',
+          'application': {
+            ...application,
+            'address': null,
+            'status': 'approved',
+          },
+        },
+      }),
+    );
+    final verified = await repository.verifyCode('challenge', '123456');
+    expect(verified.session.application!.registration.address, isEmpty);
+    final restored = await repository.fetchSession(verified.token);
+    expect(restored.application!.registration.name, 'Sita');
+    expect(restored.application!.registration.address, isEmpty);
+    expect(restored.application!.status.name, 'approved');
+  });
 }

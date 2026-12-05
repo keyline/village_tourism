@@ -107,7 +107,9 @@ class VillagerWorkspaceProvider extends ChangeNotifier {
       if (!_current(revision)) return;
       _listings = List.of(result[0] as List<VillagerListing>)
         ..sort((a, b) => b.updatedAt.compareTo(a.updatedAt));
-      _categories = result[1] as List<ListingCategory>;
+      _categories = (result[1] as List<ListingCategory>)
+          .where((category) => category.type != null)
+          .toList();
       for (final item in _listings) {
         _updateDemoVisibility(item);
       }
@@ -155,7 +157,10 @@ class VillagerWorkspaceProvider extends ChangeNotifier {
           _session.application!.registration,
           _now(),
         ) ??
-        (!_categories.any((item) => item.id == details.categoryId)
+        (!_categories.any(
+              (item) =>
+                  item.id == details.categoryId && item.type == details.type,
+            )
             ? 'Select an available category.'
             : null) ??
         (details.photos.any((photo) => !photo.startsWith('assets/'))

@@ -7,6 +7,7 @@ import 'package:setu/data/demo_villager_accounts.dart';
 import 'package:setu/data/demo_villager_workspace.dart';
 import 'package:setu/data/listing_editor_options.dart';
 import 'package:setu/models/listing.dart';
+import 'package:setu/models/listing_category.dart';
 import 'package:setu/models/tourist_activity.dart';
 import 'package:setu/models/village.dart';
 import 'package:setu/models/villager_application.dart';
@@ -41,11 +42,11 @@ void main() async {
     title: title,
     description: description,
     type: type,
-    category: category ?? listingCategoryOptions[type]!.first,
+    category: category ?? ListingCategory.namesByType[type]!,
     categoryId: fakeListingCategories
         .where(
           (item) =>
-              item.name == (category ?? listingCategoryOptions[type]!.first),
+              item.name == (category ?? ListingCategory.namesByType[type]!),
         )
         .firstOrNull
         ?.id,
@@ -167,6 +168,7 @@ void main() async {
       listing(price: -1),
       listing(price: 10000001),
       listing(category: 'Unknown'),
+      listing(category: 'Service'),
       listing(unit: 'invalid'),
       listing(village: amadubiVillage),
       listing(image: ''),

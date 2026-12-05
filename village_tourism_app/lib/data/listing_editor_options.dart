@@ -1,12 +1,5 @@
 import '../models/listing.dart';
 
-const listingCategoryOptions = {
-  ListingType.event: ['Music & dance', 'Art & culture', 'Food & festivals'],
-  ListingType.product: ['Handicrafts', 'Textiles', 'Local food'],
-  ListingType.service: ['Village walks', 'Music & dance', 'Art & culture'],
-  ListingType.accommodation: ['Homestays', 'Guesthouses'],
-};
-
 const listingPriceUnits = {
   ListingType.event: ['person'],
   ListingType.product: ['piece', 'set', 'kg'],

@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:setu/app.dart';
+import 'package:setu/widgets/app_dropdown_field.dart';
 import 'package:setu/screens/villager_workspace/villager_dashboard_screen.dart';
 
 import 'helpers/tourist_action_helpers.dart';
@@ -80,8 +81,8 @@ void main() {
         await enterRequestField(tester, 'listing-price', '250');
         tester.view.resetViewInsets();
         await tester.pumpAndSettle();
-        await tapVisible(tester, find.byKey(const Key('listing-type')));
-        await tapVisible(tester, find.text('Events').last);
+        await tapVisible(tester, find.byType(AppDropdownField<String>).first);
+        await tapVisible(tester, find.text('Event').last);
         await tapVisible(tester, find.byKey(const Key('listing-start')));
         expect(tester.takeException(), isNull);
         await tapVisible(tester, find.text('Cancel'));

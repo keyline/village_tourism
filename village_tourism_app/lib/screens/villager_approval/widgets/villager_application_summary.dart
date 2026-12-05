@@ -35,7 +35,10 @@ class VillagerApplicationSummary extends StatelessWidget {
           const SizedBox(height: 12),
           Text('Address', style: text.labelSmall),
           const SizedBox(height: 3),
-          Text(details.address, style: text.bodyMedium),
+          Text(
+            details.address.isEmpty ? 'Not provided' : details.address,
+            style: text.bodyMedium,
+          ),
           const SizedBox(height: 12),
           Text(
             'Submitted ${DateFormat('d MMM yyyy · h:mm a').format(application.submittedAt)}',

@@ -59,13 +59,16 @@ class ListingEditorFields extends StatelessWidget {
           type: values.type,
           category: values.category,
           isEditing: item != null,
-          onTypeChanged: (value) => onChanged(() {
-            values.type = value;
-            values.category = null;
-            values.unit = listingPriceUnits[value]!.first;
+          onCategoryChanged: (value) => onChanged(() {
+            final category = categories.firstWhere(
+              (item) => '${item.id}' == value,
+            );
+            values.category = value;
+            if (values.type != category.type) {
+              values.type = category.type!;
+              values.unit = listingPriceUnits[values.type]!.first;
+            }
           }),
-          onCategoryChanged: (value) =>
-              onChanged(() => values.category = value),
         ),
         const SizedBox(height: 8),
         ListingPriceFields(
