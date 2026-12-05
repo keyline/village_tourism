@@ -12,8 +12,12 @@ class CategorySeeder extends Seeder
      */
     public function run(): void
     {
-        foreach (['Dance', 'Music', 'Handicrafts', 'Food', 'Homestay', 'Guiding'] as $name) {
-            Category::query()->firstOrCreate(['name' => $name]);
+        foreach ([
+            'Dance' => ['event', 'service'], 'Music' => ['event', 'service'],
+            'Handicrafts' => ['event', 'product'], 'Food' => ['event', 'product', 'service'],
+            'Homestay' => ['accommodation'], 'Guiding' => ['service'],
+        ] as $name => $types) {
+            Category::withTrashed()->firstOrCreate(['name' => $name], ['listing_types' => $types]);
         }
     }
 }

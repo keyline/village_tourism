@@ -128,52 +128,47 @@ void main() async {
     },
   );
 
-  test('device photos remain editable but cannot be submitted until uploads are connected', () async {
-    picker.files = [FakeImagePicker.image()];
-    final values = ListingEditorValues(null, fakeListingCategories);
-    values.title.text = 'Hand-painted village gift';
-    values.description.text =
-        'Made by our village artists using traditional colours.';
-    values.price.text = '250';
-    values.category = fakeListingCategories
-        .firstWhere((item) => item.name == 'Handicrafts')
-        .id
-        .toString();
-    values.photos = await photos.pick(ImageSource.gallery, 4);
-    final tourists = TouristSessionProvider();
-    final activity = TouristActivityProvider(tourists);
-    final workspace = testWorkspaceProvider(session, activity);
-    await workspace.refresh();
-    final details = values.toListing(
-      session.application!.registration,
-      fakeListingCategories,
-    );
-    final edit = ListingEditorValues(details, fakeListingCategories);
-    expect(edit.photos, values.photos);
-    final blocked = await workspace.submit(details);
-    expect(blocked.error, contains('sample photos'));
-    values.photos = ['assets/images/craft.jpg'];
-    final result = await workspace.submit(
-      values.toListing(
+  test(
+    'device photos remain editable and can be submitted for review',
+    () async {
+      picker.files = [FakeImagePicker.image()];
+      final values = ListingEditorValues(null, fakeListingCategories);
+      values.title.text = 'Hand-painted village gift';
+      values.description.text =
+          'Made by our village artists using traditional colours.';
+      values.price.text = '250';
+      values.category = fakeListingCategories
+          .firstWhere((item) => item.name == 'Handicrafts')
+          .id
+          .toString();
+      values.photos = await photos.pick(ImageSource.gallery, 4);
+      final tourists = TouristSessionProvider();
+      final activity = TouristActivityProvider(tourists);
+      final workspace = testWorkspaceProvider(session, activity);
+      await workspace.refresh();
+      final details = values.toListing(
         session.application!.registration,
         fakeListingCategories,
-      ),
-    );
-    expect(result.error, isNull);
-    expect(result.item!.status, ListingApprovalStatus.pending);
-    expect(result.item!.listing.photos.single, 'assets/images/craft.jpg');
-    expect(
-      workspace.publicListings.any(
-        (item) => item.id == result.item!.listing.id,
-      ),
-      isFalse,
-    );
-    edit.dispose();
-    values.dispose();
-    workspace.dispose();
-    activity.dispose();
-    tourists.dispose();
-  });
+      );
+      final edit = ListingEditorValues(details, fakeListingCategories);
+      expect(edit.photos, values.photos);
+      final result = await workspace.submit(details);
+      expect(result.error, isNull);
+      expect(result.item!.status, ListingApprovalStatus.pending);
+      expect(result.item!.listing.photos, values.photos);
+      expect(
+        workspace.publicListings.any(
+          (item) => item.id == result.item!.listing.id,
+        ),
+        isFalse,
+      );
+      edit.dispose();
+      values.dispose();
+      workspace.dispose();
+      activity.dispose();
+      tourists.dispose();
+    },
+  );
 
   testWidgets(
     'previews can change cover and remove photos; cancellation keeps existing selections',

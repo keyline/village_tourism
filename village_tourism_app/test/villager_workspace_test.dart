@@ -140,7 +140,10 @@ void main() async {
       await openWorkspace(tester);
       await tapVisible(tester, find.text('Create listing'));
       await tapVisible(tester, find.byKey(const Key('submit-listing')));
-      expect(find.text('Select a category.'), findsOneWidget);
+      expect(
+        find.text('Select a category for this listing type.'),
+        findsOneWidget,
+      );
       expect(find.text('Select at least one photo.'), findsOneWidget);
       await enterRequestField(
         tester,

@@ -35,6 +35,12 @@ abstract final class ListingPhoto {
     }
   }
 
+  static bool isStored(String value) => RegExp(
+    r'^listing-photos/[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}\.(?:jpg|png|webp)$',
+  ).hasMatch(value);
+
   static bool isValid(String value) =>
-      listingSamplePhotos.containsKey(value) || bytes(value) != null;
+      listingSamplePhotos.containsKey(value) ||
+      isStored(value) ||
+      bytes(value) != null;
 }

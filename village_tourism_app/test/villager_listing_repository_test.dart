@@ -3,6 +3,11 @@ import 'dart:convert';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:setu/data/villager_listing_repository.dart';
+import 'package:setu/models/listing.dart';
+import 'package:setu/models/villager_listing.dart';
+
+import 'helpers/fake_image_picker.dart';
+
 import 'package:setu/service/api_client.dart';
 
 import 'helpers/fake_api_adapter.dart';
@@ -59,7 +64,11 @@ void main() {
         expect(request.headers['Authorization'], isNull);
         return response({
           'data': [
-            {'id': page, 'name': 'Category $page'},
+            {
+              'id': page,
+              'name': 'Category $page',
+              'listing_types': ['event', 'service'],
+            },
           ],
           'meta': {'last_page': 2},
         });
@@ -72,7 +81,13 @@ void main() {
         'meta': {'last_page': 2},
       });
     });
-    expect((await repository.fetchCategories()).map((item) => item.id), [1, 2]);
+    final categories = await repository.fetchCategories();
+    expect(categories.map((item) => item.id), [1, 2]);
+    expect(categories.first.listingTypes, [
+      ListingType.event,
+      ListingType.service,
+    ]);
+    expect(categories.first.supportsType(ListingType.product), isFalse);
     final listings = await repository.fetchListings('token', '9876543210');
     expect(listings.map((item) => item.listing.id), ['1', '2']);
     expect(listings.first.ownerPhone, '9876543210');
@@ -215,6 +230,94 @@ void main() {
           401,
         ),
       ),
+    );
+  });
+  for (final mode in ['create', 'edit', 'reactivate']) {
+    test(
+      '$mode uploads indexed files and retained references with authorization',
+      () async {
+        final bytes = await FakeImagePicker.image().readAsBytes();
+        final selected = Uri.dataFromBytes(
+          bytes,
+          mimeType: 'image/png',
+        ).toString();
+        const savedPhoto =
+            'listing-photos/01234567-1234-1234-1234-123456789abc.png';
+        final details = VillagerListing.fromJson({
+          ...row,
+          'photos': [selected, savedPhoto, 'assets/images/craft.jpg'],
+        }, ownerPhone: '9876543210').listing;
+        client.httpClientAdapter = FakeApiAdapter((request) async {
+          expect(request.method, 'POST');
+          expect(request.headers['Authorization'], 'Bearer token');
+          expect(request.contentType, startsWith('multipart/form-data'));
+          expect(request.sendTimeout, const Duration(minutes: 2));
+          expect(
+            request.uri.path,
+            mode == 'create'
+                ? '/api/v1/villager/listings'
+                : mode == 'edit'
+                ? '/api/v1/villager/listings/17'
+                : '/api/v1/villager/listings/17/reactivate',
+          );
+          final data = request.data as FormData;
+          final fields = Map.fromEntries(data.fields);
+          expect(fields['_method'], mode == 'edit' ? 'PUT' : isNull);
+          expect(fields['photos[1]'], savedPhoto);
+          expect(fields['photos[2]'], 'assets/images/craft.jpg');
+          expect(fields['submission_version'], mode == 'create' ? '0' : '1');
+          expect(fields['event_date'], '2027-01-04T04:30:00.000Z');
+          expect(data.files.single.key, 'photos[0]');
+          expect(data.files.single.value.length, bytes.length);
+          expect(data.files.single.value.contentType.toString(), 'image/png');
+          expect(
+            fields.values.any((value) => value.startsWith('data:')),
+            isFalse,
+          );
+          return response({
+            'data': {
+              ...row,
+              'photos': [savedPhoto],
+            },
+          }, mode == 'create' ? 201 : 200);
+        });
+        final saved = await repository.save(
+          'token',
+          '9876543210',
+          details,
+          id: mode == 'create' ? null : '17',
+          version: mode == 'create' ? 0 : 1,
+          reactivate: mode == 'reactivate',
+        );
+        expect(saved.listing.photos, [savedPhoto]);
+      },
+    );
+  }
+
+  test('photo bytes use the configured API host and bearer token; external references are rejected', () async {
+    const reference = 'listing-photos/01234567-1234-1234-1234-123456789abc.png';
+    client.httpClientAdapter = FakeApiAdapter((request) async {
+      expect(
+        request.uri.toString(),
+        'https://example.test/api/v1/villager/photos/01234567-1234-1234-1234-123456789abc.png',
+      );
+      expect(request.headers['Authorization'], 'Bearer token');
+      return ResponseBody.fromBytes(
+        [1, 2, 3],
+        200,
+        headers: {
+          Headers.contentTypeHeader: ['image/png'],
+        },
+      );
+    });
+    expect(await repository.fetchPhoto('token', reference), [1, 2, 3]);
+    await expectLater(
+      repository.fetchPhoto('token', 'https://other.test/photo.png'),
+      throwsFormatException,
+    );
+    await expectLater(
+      repository.fetchPhoto('token', 'listing-photos/../../private.jpg'),
+      throwsFormatException,
     );
   });
 }

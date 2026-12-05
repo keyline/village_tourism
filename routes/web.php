@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\CategoryController;
+use App\Http\Controllers\Admin\CategoryManagementController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\LoginController;
 use App\Http\Controllers\Admin\OtpController;
@@ -35,7 +36,10 @@ Route::middleware(AuthenticateSuperAdmin::class)->group(function (): void {
     Route::post('/admin/categories', [CategoryController::class, 'store'])->name('admin.categories.store');
     Route::get('/admin/categories/{category}/edit', [CategoryController::class, 'edit'])->name('admin.categories.edit');
     Route::put('/admin/categories/{category}', [CategoryController::class, 'update'])->name('admin.categories.update');
-    Route::post('/admin/categories/{category}/retire', [CategoryController::class, 'retire'])->name('admin.categories.retire');
+    Route::post('/admin/categories/{category}/disable', [CategoryManagementController::class, 'disable'])->name('admin.categories.disable');
+    Route::post('/admin/categories/{category}/enable', [CategoryManagementController::class, 'enable'])->name('admin.categories.enable');
+    Route::delete('/admin/categories/{category}', [CategoryManagementController::class, 'destroy'])->name('admin.categories.destroy');
+    Route::post('/admin/categories/{category}/retire', [CategoryManagementController::class, 'disable'])->name('admin.categories.retire');
     Route::get('/admin/villagers/pending', [PendingVillagerController::class, 'index'])->name('admin.villagers.pending');
     Route::get('/admin/villagers/{villagerProfile}/edit', [VillagerManagementController::class, 'edit'])->name('admin.villagers.edit');
     Route::put('/admin/villagers/{villagerProfile}', [VillagerManagementController::class, 'update'])->name('admin.villagers.update');

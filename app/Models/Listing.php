@@ -16,12 +16,15 @@ class Listing extends Model
 
     public const TYPES = ['event', 'product', 'service', 'accommodation'];
 
+    public const TYPE_LABELS = [
+        'event' => 'Events', 'product' => 'Products', 'service' => 'Services', 'accommodation' => 'Stays',
+    ];
+
     public const PRICE_UNITS = [
         'event' => ['person'], 'product' => ['piece', 'set', 'kg'],
         'service' => ['person', 'group', 'session'], 'accommodation' => ['night'],
     ];
 
-    // shortcut: Only bundled sample photos are accepted until server photo uploads are connected.
     public const SAMPLE_PHOTOS = [
         'assets/images/craft.jpg', 'assets/images/music.jpg', 'assets/images/stay.jpg',
         'assets/images/village.jpg', 'assets/images/nature.jpg', 'assets/images/attraction_puri.webp',
@@ -42,7 +45,7 @@ class Listing extends Model
     /** @return BelongsTo<Category, $this> */
     public function category(): BelongsTo
     {
-        return $this->belongsTo(Category::class);
+        return $this->belongsTo(Category::class)->withTrashed();
     }
 
     /** @return array<string, string> */

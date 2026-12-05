@@ -1,17 +1,36 @@
+import 'dart:typed_data';
+
 import 'package:dio/dio.dart';
 
 import '../models/listing.dart';
 import '../models/listing_category.dart';
 import '../models/villager_listing.dart';
+import '../models/listing_photo.dart';
 import '../service/api_client.dart';
+import '../service/app_constants.dart';
+import '../service/listing_upload_data.dart';
 import '../service/api_endpoints.dart';
 
 class VillagerListingRepository {
   VillagerListingRepository({this._client});
   Dio? _client;
   Dio get _dio => _client ??= createApiClient();
-  Options _authorized(String token) =>
-      Options(headers: {'Authorization': 'Bearer $token'});
+  Options _authorized(String token, {bool upload = false}) => Options(
+    headers: {'Authorization': 'Bearer $token'},
+    sendTimeout: upload ? AppConstants.uploadTimeout : null,
+    receiveTimeout: upload ? AppConstants.uploadTimeout : null,
+  );
+
+  Future<Uint8List> fetchPhoto(String token, String reference) async {
+    if (!ListingPhoto.isStored(reference)) {
+      throw const FormatException('Invalid listing photo reference.');
+    }
+    final response = await _dio.get<List<int>>(
+      ApiEndpoints.villagerPhoto(reference.split('/').last),
+      options: _authorized(token)..responseType = ResponseType.bytes,
+    );
+    return Uint8List.fromList(response.data!);
+  }
 
   Future<List<ListingCategory>> fetchCategories() async {
     final rows = await _fetchPages(ApiEndpoints.categories);
@@ -77,23 +96,21 @@ class VillagerListingRepository {
         'event_venue': listing.eventVenue.trim(),
       },
     };
-    final response = reactivate && id != null
-        ? await _dio.post<Map<String, dynamic>>(
-            ApiEndpoints.villagerReactivateListing(id),
-            data: data,
-            options: _authorized(token),
-          )
+    final upload = listing.photos.any((photo) => photo.startsWith('data:'));
+    final path = reactivate && id != null
+        ? ApiEndpoints.villagerReactivateListing(id)
         : id == null
-        ? await _dio.post<Map<String, dynamic>>(
-            ApiEndpoints.villagerListings,
-            data: data,
-            options: _authorized(token),
-          )
-        : await _dio.put<Map<String, dynamic>>(
-            ApiEndpoints.villagerListing(id),
-            data: data,
-            options: _authorized(token),
-          );
+        ? ApiEndpoints.villagerListings
+        : ApiEndpoints.villagerListing(id);
+    final payload = upload
+        ? listingUploadData(data, update: id != null && !reactivate)
+        : data;
+    final response = await _dio.request<Map<String, dynamic>>(
+      path,
+      data: payload,
+      options: _authorized(token, upload: upload)
+        ..method = id != null && !reactivate && !upload ? 'PUT' : 'POST',
+    );
     return VillagerListing.fromJson(
       response.data!['data'] as Map<String, dynamic>,
       ownerPhone: phone,

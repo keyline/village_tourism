@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
 import '../models/listing_photo.dart';
+import 'private_listing_photo.dart';
 
 class AppImage extends StatefulWidget {
   const AppImage({required this.asset, this.fit = BoxFit.cover, super.key});
@@ -28,6 +29,9 @@ class _AppImageState extends State<AppImage> {
 
   @override
   Widget build(BuildContext context) {
+    if (ListingPhoto.isStored(widget.asset)) {
+      return PrivateListingPhoto(reference: widget.asset, fit: widget.fit);
+    }
     return Image(
       image: _bytes == null ? AssetImage(widget.asset) : MemoryImage(_bytes!),
       fit: widget.fit,

@@ -38,29 +38,33 @@ class CategoryManagementTest extends TestCase
         $this->get(route('admin.categories.edit', $category))->assertRedirect(route('admin.login'));
         $this->put(route('admin.categories.update', $category), ['name' => 'Music'])->assertRedirect(route('admin.login'));
         $this->post(route('admin.categories.retire', $category))->assertRedirect(route('admin.login'));
+        $this->post(route('admin.categories.disable', $category))->assertRedirect(route('admin.login'));
+        $this->post(route('admin.categories.enable', $category))->assertRedirect(route('admin.login'));
+        $this->delete(route('admin.categories.destroy', $category))->assertRedirect(route('admin.login'));
         $this->assertSame('active', $category->fresh()->status);
     }
 
-    public function test_admin_can_add_search_edit_and_retire_a_category(): void
+    public function test_admin_can_add_search_edit_and_disable_a_category(): void
     {
         $admin = $this->signIn();
         $this->get(route('admin.categories.create'))->assertOk()->assertSee('Category name');
-        $this->post(route('admin.categories.store'), ['name' => 'Dance'])->assertRedirect(route('admin.categories.index'));
+        $this->post(route('admin.categories.store'), ['name' => 'Dance', 'listing_types' => ['event', 'service']])->assertRedirect(route('admin.categories.index'));
         $category = Category::firstOrFail();
 
-        $this->get(route('admin.categories.index', ['search' => 'Dan']))->assertOk()->assertSee('Dance')->assertSee('aria-current="page"', false)->assertSee('aria-label="Edit Dance"', false)->assertSee('aria-label="Retire Dance"', false);
+        $this->get(route('admin.categories.index', ['search' => 'Dan']))->assertOk()->assertSee('Dance')->assertSee('aria-current="page"', false)->assertSee('aria-label="Edit Dance"', false)->assertSee('aria-label="Disable Dance"', false);
         $this->get(route('admin.categories.index', ['search' => 'Missing']))->assertOk()->assertDontSee('Dance');
         $this->get(route('admin.categories.edit', $category))->assertOk()->assertSee('Dance');
-        $this->put(route('admin.categories.update', $category), ['name' => 'Music'])->assertRedirect(route('admin.categories.index'));
+        $this->put(route('admin.categories.update', $category), ['name' => 'Music', 'listing_types' => ['event', 'service']])->assertRedirect(route('admin.categories.index'));
         Log::spy();
         $this->post(route('admin.categories.retire', $category))->assertRedirect(route('admin.categories.index'));
 
-        Log::shouldHaveReceived('info')->once()->with('Category retired.', ['category_id' => $category->id, 'admin_id' => $admin->id]);
+        Log::shouldHaveReceived('info')->once()->with('Category disabled.', ['category_id' => $category->id, 'admin_id' => $admin->id]);
         $this->assertDatabaseHas('categories', ['id' => $category->id, 'name' => 'Music', 'status' => 'retired', 'retired_by' => $admin->id]);
         $this->assertNotNull($category->fresh()->retired_at);
-        $this->get(route('admin.categories.index'))->assertOk()->assertSee('Music')->assertSee('Retired')->assertDontSee(route('admin.categories.edit', $category), false)->assertDontSee(route('admin.categories.retire', $category), false);
-        $this->get(route('admin.categories.edit', $category))->assertStatus(409);
-        $this->put(route('admin.categories.update', $category), ['name' => 'Changed'])->assertStatus(409);
+        $this->get(route('admin.categories.index'))->assertOk()->assertSee('Music')->assertSee('Inactive')->assertSee(route('admin.categories.edit', $category), false)->assertSee(route('admin.categories.enable', $category), false)->assertSee(route('admin.categories.destroy', $category), false);
+        $this->get(route('admin.categories.edit', $category))->assertOk();
+        $this->put(route('admin.categories.update', $category), ['name' => 'Changed', 'listing_types' => ['service']])->assertRedirect(route('admin.categories.index'));
+        $this->assertSame('retired', $category->fresh()->status);
         $this->post(route('admin.categories.retire', $category))->assertStatus(409);
     }
 
@@ -111,12 +115,17 @@ class CategoryManagementTest extends TestCase
             $this->assertDatabaseHas('categories', ['name' => $name, 'status' => 'active']);
         }
 
+        $music = Category::where('name', 'Music')->firstOrFail();
+        $this->assertSame(['event', 'service'], $music->listing_types);
+        $this->assertSame(['accommodation'], Category::where('name', 'Homestay')->firstOrFail()->listing_types);
+        $music->update(['listing_types' => ['service']]);
         $dance = Category::where('name', 'Dance')->firstOrFail();
         $dance->forceFill(['status' => 'retired', 'retired_at' => now()])->save();
         $this->seed(CategorySeeder::class);
 
         $this->assertDatabaseCount('categories', 6);
         $this->assertDatabaseHas('categories', ['id' => $dance->id, 'status' => 'retired']);
+        $this->assertSame(['service'], $music->fresh()->listing_types);
     }
 
     public function test_category_names_are_escaped_in_the_list(): void

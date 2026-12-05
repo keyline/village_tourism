@@ -27,58 +27,84 @@ class ListingTextFields extends StatelessWidget {
   final List<ListingCategory> categories;
 
   @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      AppDropdownField<ListingType>(
-        key: const Key('listing-type'),
-        initialValue: type,
-        label: 'Listing type',
-        options: {for (final item in ListingType.values) item: item.label},
-        onChanged: isEditing
-            ? null
-            : (value) {
-                if (value != null) onTypeChanged(value);
-              },
-      ),
-      const SizedBox(height: 12),
-      AppDropdownField<String>(
-        key: ValueKey('listing-category-${type.name}'),
-        initialValue: category,
-        label: 'Category',
-        options: {for (final item in categories) '${item.id}': item.name},
-        validator: (value) => value == null ? 'Select a category.' : null,
-        onChanged: (value) {
-          if (value != null) onCategoryChanged(value);
-        },
-      ),
-      const SizedBox(height: 12),
-      TextFormField(
-        style: Theme.of(context).textTheme.bodyMedium,
-        key: const Key('listing-title'),
-        controller: title,
-        maxLength: 80,
-        textCapitalization: TextCapitalization.sentences,
-        textInputAction: TextInputAction.next,
-        decoration: const InputDecoration(labelText: 'Title', errorMaxLines: 3),
-        validator: VillagerListing.validateTitle,
-      ),
-      const SizedBox(height: 8),
-      TextFormField(
-        style: Theme.of(context).textTheme.bodyMedium,
-        key: const Key('listing-description'),
-        controller: description,
-        minLines: 3,
-        maxLines: 6,
-        maxLength: 2000,
-        textCapitalization: TextCapitalization.sentences,
-        decoration: const InputDecoration(
-          labelText: 'Description',
-          alignLabelWithHint: true,
-          errorMaxLines: 3,
+  Widget build(BuildContext context) {
+    final available = categories
+        .where((item) => item.supportsType(type))
+        .toList();
+    final selected = available.any((item) => '${item.id}' == category)
+        ? category
+        : null;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        AppDropdownField<ListingType>(
+          key: const Key('listing-type'),
+          initialValue: type,
+          label: 'Listing type',
+          options: {for (final item in ListingType.values) item: item.label},
+          onChanged: isEditing
+              ? null
+              : (value) {
+                  if (value != null) onTypeChanged(value);
+                },
         ),
-        validator: VillagerListing.validateDescription,
-      ),
-    ],
-  );
+        const SizedBox(height: 12),
+        KeyedSubtree(
+          key: ValueKey(available.map((item) => item.id).join('-')),
+          child: AppDropdownField<String>(
+            key: ValueKey('listing-category-${type.name}'),
+            initialValue: selected,
+            label: 'Category',
+            options: {for (final item in available) '${item.id}': item.name},
+            hint: available.isEmpty ? 'No categories available' : null,
+            validator: (value) => available.any((item) => '${item.id}' == value)
+                ? null
+                : 'Select a category for this listing type.',
+            onChanged: available.isEmpty
+                ? null
+                : (value) {
+                    if (value != null) onCategoryChanged(value);
+                  },
+          ),
+        ),
+        if (available.isEmpty) ...[
+          const SizedBox(height: 6),
+          Text(
+            'No categories are available for ${type.label.toLowerCase()} yet. Please contact the SETU team.',
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+        ],
+        const SizedBox(height: 12),
+        TextFormField(
+          style: Theme.of(context).textTheme.bodyMedium,
+          key: const Key('listing-title'),
+          controller: title,
+          maxLength: 80,
+          textCapitalization: TextCapitalization.sentences,
+          textInputAction: TextInputAction.next,
+          decoration: const InputDecoration(
+            labelText: 'Title',
+            errorMaxLines: 3,
+          ),
+          validator: VillagerListing.validateTitle,
+        ),
+        const SizedBox(height: 8),
+        TextFormField(
+          style: Theme.of(context).textTheme.bodyMedium,
+          key: const Key('listing-description'),
+          controller: description,
+          minLines: 3,
+          maxLines: 6,
+          maxLength: 2000,
+          textCapitalization: TextCapitalization.sentences,
+          decoration: const InputDecoration(
+            labelText: 'Description',
+            alignLabelWithHint: true,
+            errorMaxLines: 3,
+          ),
+          validator: VillagerListing.validateDescription,
+        ),
+      ],
+    );
+  }
 }

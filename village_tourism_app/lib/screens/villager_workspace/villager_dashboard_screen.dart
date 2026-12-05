@@ -33,12 +33,12 @@ class VillagerDashboardScreen extends StatelessWidget {
         Text('Hello, ${registration.name}', style: text.titleLarge),
         const SizedBox(height: 4),
         Text(
-          '${registration.village.name}, ${registration.village.state.label} · Profile approved',
+          '${registration.village.name}, ${registration.village.state.label} Â· Profile approved',
           style: text.bodySmall,
         ),
         const SizedBox(height: 12),
         Text(
-          'Demo workspace · Changes stay in this app session.',
+          'Demo workspace Â· Changes stay in this app session.',
           style: text.bodySmall,
         ),
         const SizedBox(height: 12),

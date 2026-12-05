@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Category;
+use App\Models\Listing;
 use App\Models\User;
 use App\Services\AdminToken;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -22,12 +23,12 @@ class ActiveCategoryApiTest extends TestCase
         $response = $this->getJson(route('api.v1.categories.index'))
             ->assertOk()
             ->assertJsonCount(2, 'data')
-            ->assertJsonStructure(['data' => [['id', 'name']], 'links', 'meta'])
+            ->assertJsonStructure(['data' => [['id', 'name', 'listing_types']], 'links', 'meta'])
             ->assertDontSee('Guiding');
 
         $this->assertSame([
-            ['id' => $dance->id, 'name' => 'Dance'],
-            ['id' => $music->id, 'name' => 'Music'],
+            ['id' => $dance->id, 'name' => 'Dance', 'listing_types' => Listing::TYPES],
+            ['id' => $music->id, 'name' => 'Music', 'listing_types' => Listing::TYPES],
         ], $response->json('data'));
         $this->assertDatabaseHas('categories', ['id' => $retired->id, 'status' => 'retired']);
     }
@@ -50,6 +51,6 @@ class ActiveCategoryApiTest extends TestCase
         $this->assertSame('Homestay', $category->fresh()->name);
         $this->assertNotNull($category->fresh()->retired_at);
         $this->getJson(route('api.v1.categories.index'))->assertOk()->assertJsonCount(0, 'data');
-        $this->get(route('admin.categories.index'))->assertOk()->assertSee('Homestay')->assertSee('Retired');
+        $this->get(route('admin.categories.index'))->assertOk()->assertSee('Homestay')->assertSee('Inactive');
     }
 }

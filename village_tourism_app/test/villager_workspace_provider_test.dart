@@ -167,6 +167,7 @@ void main() async {
       listing(price: -1),
       listing(price: 10000001),
       listing(category: 'Unknown'),
+      listing(category: 'Music & dance'),
       listing(unit: 'invalid'),
       listing(village: amadubiVillage),
       listing(image: ''),
