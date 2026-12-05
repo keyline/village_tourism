@@ -24,7 +24,9 @@
         @error('guide_type')<p role="alert">{{ $message }}</p>@enderror
     </div>
     <div class="admin-form-field" id="other-type-field" hidden style="display:none"><label for="other-type">Type</label><input id="other-type" name="other_type" value="{{ old('other_type') }}" maxlength="100" aria-invalid="{{ $errors->has('other_type') ? 'true' : 'false' }}">@error('other_type')<p role="alert">{{ $message }}</p>@enderror</div>
-    <x-admin.multi-select name="village_ids" label="Villages / locations" :options="$villages" :selected="old('village_ids', [])" placeholder="Select villages" />
+    <div class="admin-form-field"><label for="villager-state">State</label><select id="villager-state" name="state_id" required><option value="">Select state</option>@foreach ($states as $state)<option value="{{ $state->id }}" @selected((string) old('state_id') === (string) $state->id)>{{ $state->name }}</option>@endforeach</select>@error('state_id')<p role="alert">{{ $message }}</p>@enderror</div>
+    <div class="admin-form-field"><label for="villager-district">District</label><select id="villager-district" name="district_id" required><option value="">Select district</option>@foreach ($districts as $district)<option value="{{ $district->id }}" data-state-id="{{ $district->state_id }}" @selected((string) old('district_id') === (string) $district->id)>{{ $district->name }}</option>@endforeach</select>@error('district_id')<p role="alert">{{ $message }}</p>@enderror</div>
+    <x-admin.multi-select name="village_ids" label="Locations / villages" :options="$villages" :selected="old('village_ids', [])" placeholder="Select villages" district-select-id="villager-district" />
     <div class="actions"><button class="button" type="submit">Add villager</button><a class="button secondary" href="{{ route('admin.villagers.index') }}">Cancel</a></div>
 </form>
 </div>
@@ -35,6 +37,14 @@ document.addEventListener('DOMContentLoaded', () => {
     const otherField = document.getElementById('other-type-field');
     const guide = document.getElementById('guide-type');
     const other = document.getElementById('other-type');
+    const state = document.getElementById('villager-state');
+    const district = document.getElementById('villager-district');
+    const updateDistricts = () => {
+        [...district.options].forEach(option => { if (option.value) option.hidden = option.dataset.stateId !== state.value; });
+        if (district.selectedOptions[0]?.hidden) district.value = '';
+        district.disabled = !state.value;
+        district.dispatchEvent(new Event('change'));
+    };
     const updateType = () => {
         guideField.hidden = type.value !== 'Guide Tour Agency';
         otherField.hidden = type.value !== 'Others';
@@ -46,7 +56,9 @@ document.addEventListener('DOMContentLoaded', () => {
         other.disabled = otherField.hidden;
     };
     type.addEventListener('change', updateType);
+    state.addEventListener('change', updateDistricts);
     updateType();
+    updateDistricts();
 });
 </script>
 @endsection

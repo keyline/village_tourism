@@ -1,0 +1,1 @@
+ALTER TABLE `tours` ADD COLUMN `source_location` VARCHAR(500) NULL DEFAULT NULL;

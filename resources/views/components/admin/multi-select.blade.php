@@ -1,8 +1,8 @@
-@props(['name', 'label', 'options', 'selected' => [], 'placeholder' => 'Select items', 'showInactive' => false])
+@props(['name', 'label', 'options', 'selected' => [], 'placeholder' => 'Select items', 'showInactive' => false, 'districtSelectId' => null])
 @php($selectedIds = array_map('strval', $selected))
 <div class="admin-form-field">
     <span class="admin-multi-select-label">{{ $label }}</span>
-    <details class="admin-multi-select" data-multi-select>
+    <details class="admin-multi-select" data-multi-select @if ($districtSelectId) data-district-select="{{ $districtSelectId }}" @endif>
         <summary aria-label="{{ $label }}: choose multiple" aria-expanded="false">
             <span class="admin-multi-select-tags" data-selected-tags>
                 @foreach ($options as $option)
@@ -19,7 +19,7 @@
             <div class="admin-multi-select-toolbar"><span data-selection-count>0 selected</span><button type="button" data-clear-selection>Clear all</button></div>
             <div class="admin-multi-select-options">
                 @forelse ($options as $option)
-                    <label class="admin-multi-select-option" data-option>
+                    <label class="admin-multi-select-option" data-option @if ($districtSelectId) data-district-id="{{ $option->district_id ?? '' }}" @endif>
                         <input type="checkbox" name="{{ $name }}[]" value="{{ $option->id }}" @checked(in_array((string) $option->id, $selectedIds, true))>
                         <span>{{ $option->name }}{{ $showInactive && ($option->status ?? null) !== 'active' ? ' (Inactive)' : '' }}</span>
                     </label>
@@ -43,6 +43,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const search = select.querySelector('[data-option-search]');
         const count = select.querySelector('[data-selection-count]');
         const options = [...select.querySelectorAll('[data-option]')];
+        const district = select.dataset.districtSelect ? document.getElementById(select.dataset.districtSelect) : null;
         const render = () => {
             tags.replaceChildren();
             options.filter(option => option.querySelector('input').checked).forEach(option => {
@@ -70,12 +71,18 @@ document.addEventListener('DOMContentLoaded', () => {
             const query = search.value.trim().toLocaleLowerCase();
             let visible = 0;
             options.forEach(option => {
-                option.hidden = !option.textContent.toLocaleLowerCase().includes(query);
+                const wrongDistrict = district && option.dataset.districtId !== district.value;
+                const checkbox = option.querySelector('input');
+                if (wrongDistrict) checkbox.checked = false;
+                checkbox.disabled = Boolean(wrongDistrict);
+                option.hidden = !option.textContent.toLocaleLowerCase().includes(query) || wrongDistrict;
                 if (!option.hidden) visible++;
             });
             select.querySelector('[data-no-matches]').hidden = visible > 0;
+            render();
         };
         select.addEventListener('toggle', () => {
+            if (district && !district.value) select.open = false;
             summary.setAttribute('aria-expanded', select.open ? 'true' : 'false');
             if (select.open) search.focus();
         });
@@ -86,9 +93,20 @@ document.addEventListener('DOMContentLoaded', () => {
             search.focus();
         });
         search.addEventListener('input', filter);
+        if (district) {
+            summary.addEventListener('click', event => { if (!district.value) event.preventDefault(); });
+            district.addEventListener('change', () => {
+                select.open = false;
+                filter();
+            });
+            summary.setAttribute('aria-disabled', district.value ? 'false' : 'true');
+            district.addEventListener('change', () => summary.setAttribute('aria-disabled', district.value ? 'false' : 'true'));
+            select.closest('form').addEventListener('submit', filter);
+        }
         search.addEventListener('keydown', event => {
             if (event.key === 'Escape') { select.open = false; summary.focus(); }
         });
+        filter();
         render();
     });
     document.addEventListener('click', event => {

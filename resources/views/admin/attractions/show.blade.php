@@ -1,0 +1,35 @@
+@extends('admin.layout')
+@section('title', 'Attraction details')
+@section('section-key', 'attractions')
+@section('section-title', 'Attractions')
+@section('content')
+<div class="admin-heading admin-heading--details"><div><h1>{{ $attraction->name }}</h1><p class="muted">Review attraction details and status.</p></div><a href="{{ route('admin.attractions.index') }}">Back to attractions</a></div>
+<div class="admin-card admin-card--details">
+    <div class="actions">
+        @if ($attraction->status !== 'deactivated')<a class="button secondary" href="{{ route('admin.attractions.edit', $attraction) }}">Edit</a>@endif
+        @if (in_array($attraction->status, ['pending', 'deapproved'], true))
+            <x-admin.confirm-dialog :action="route('admin.attractions.approve', $attraction)" title="Approve attraction?" :message="'Approve '.$attraction->name.'? It can be deapproved later.'" confirm-label="Approve"><input type="hidden" name="version" value="{{ $attraction->version }}"><x-slot:trigger><button class="button" type="button">Approve</button></x-slot:trigger></x-admin.confirm-dialog>
+        @endif
+        @if ($attraction->status === 'approved')
+            <x-admin.confirm-dialog :action="route('admin.attractions.deapprove', $attraction)" title="Deapprove attraction?" :message="'Deapprove '.$attraction->name.'? It will leave the approved state.'" confirm-label="Deapprove"><input type="hidden" name="version" value="{{ $attraction->version }}"><x-slot:trigger><button class="button secondary" type="button">Deapprove</button></x-slot:trigger></x-admin.confirm-dialog>
+        @endif
+        @if ($attraction->status !== 'deactivated')
+            <x-admin.confirm-dialog :action="route('admin.attractions.deactivate', $attraction)" title="Deactivate attraction?" :message="'Deactivate '.$attraction->name.'? It will no longer be editable from this page.'" confirm-label="Deactivate"><input type="hidden" name="version" value="{{ $attraction->version }}"><x-slot:trigger><button class="button danger" type="button">Deactivate</button></x-slot:trigger></x-admin.confirm-dialog>
+        @endif
+    </div>
+    <dl class="registration-details">
+        <div><dt>Short description</dt><dd>{{ $attraction->short_description }}</dd></div>
+        <div><dt>Description</dt><dd>{{ $attraction->description }}</dd></div>
+        <div><dt>State</dt><dd>{{ $attraction->villages->first()?->state ?? 'Not selected' }}</dd></div>
+        <div><dt>District</dt><dd>{{ $attraction->villages->first()?->district ?? 'Not selected' }}</dd></div>
+        <div><dt>Locations</dt><dd>{{ $attraction->villages->pluck('name')->join(', ') }}</dd></div>
+        <div><dt>Type</dt><dd>{{ implode(', ', $attraction->types) }}</dd></div>
+        <div><dt>Status</dt><dd>{{ ucfirst($attraction->status) }}</dd></div>
+        <div><dt>Version</dt><dd>{{ $attraction->version }}</dd></div>
+        @if ($attraction->reviewed_at)<div><dt>Last reviewed</dt><dd>{{ $attraction->reviewed_at->format('d M Y, H:i') }} by {{ $attraction->reviewer?->name ?? 'Former admin' }}</dd></div>@endif
+    </dl>
+</div>
+@if ($reviews->isNotEmpty())
+<div class="admin-card admin-card--details"><h2>Review history</h2><dl class="registration-details">@foreach ($reviews as $review)<div><dt>Version {{ $review->version }}</dt><dd>{{ ucfirst($review->decision) }} · {{ $review->created_at }}</dd></div>@endforeach</dl></div>
+@endif
+@endsection
