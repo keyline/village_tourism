@@ -1,7 +1,7 @@
 @props(['active' => 'dashboard'])
 
 <a class="nav-item {{ $active === 'dashboard' ? 'active' : '' }}" href="{{ route('home') }}" @if ($active === 'dashboard') aria-current="page" @endif><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg>Dashboard</a>
-@php($masterSections = ['villages', 'states', 'districts', 'talukas', 'categories', 'accommodation-types', 'offering-types', 'communities', 'airports', 'headquarters', 'rail-stations'])
+@php($masterSections = ['villages', 'states', 'districts', 'talukas', 'categories', 'accommodation-types', 'offering-types', 'product-categories', 'communities', 'airports', 'headquarters', 'rail-stations'])
 <details class="master-menu" @if (in_array($active, $masterSections, true)) open @endif>
     <summary class="nav-item master-menu-trigger {{ in_array($active, $masterSections, true) ? 'active' : '' }}"><svg class="icon" aria-hidden="true"><use href="#i-layers"/></svg><span>Master</span><span class="master-menu-chevron" aria-hidden="true">⌄</span></summary>
     <div class="master-menu-links">
@@ -12,6 +12,7 @@
 <a class="nav-item {{ $active === 'categories' ? 'active' : '' }}" href="{{ route('admin.categories.index') }}" @if ($active === 'categories') aria-current="page" @endif><svg class="icon" aria-hidden="true"><use href="#i-layers"/></svg>Listing Category Master</a>
 <a class="nav-item {{ $active === 'accommodation-types' ? 'active' : '' }}" href="{{ route('admin.accommodation-types.index') }}" @if ($active === 'accommodation-types') aria-current="page" @endif><svg class="icon" aria-hidden="true"><use href="#i-layers"/></svg>Accommodation Types</a>
 <a class="nav-item {{ $active === 'offering-types' ? 'active' : '' }}" href="{{ route('admin.offering-types.index') }}" @if ($active === 'offering-types') aria-current="page" @endif><svg class="icon" aria-hidden="true"><use href="#i-layers"/></svg>Offering Types</a>
+<a class="nav-item {{ $active === 'product-categories' ? 'active' : '' }}" href="{{ route('admin.product-categories.index') }}" @if ($active === 'product-categories') aria-current="page" @endif><svg class="icon" aria-hidden="true"><use href="#i-layers"/></svg>Product Categories</a>
 <a class="nav-item {{ $active === 'communities' ? 'active' : '' }}" href="{{ route('admin.communities.index') }}" @if ($active === 'communities') aria-current="page" @endif><svg class="icon" aria-hidden="true"><use href="#i-users"/></svg>Community Master</a>
 <a class="nav-item {{ $active === 'airports' ? 'active' : '' }}" href="{{ route('admin.airports.index') }}" @if ($active === 'airports') aria-current="page" @endif><svg class="icon" aria-hidden="true"><use href="#i-map"/></svg>Airport Master</a>
 <a class="nav-item {{ $active === 'headquarters' ? 'active' : '' }}" href="{{ route('admin.headquarters.index') }}" @if ($active === 'headquarters') aria-current="page" @endif><svg class="icon" aria-hidden="true"><use href="#i-map"/></svg>HQ Master</a>
@@ -23,8 +24,13 @@
         <span class="nav-count" aria-label="{{ $pendingVillagerNavigationCount }} pending villager {{ $pendingVillagerNavigationCount === 1 ? 'request' : 'requests' }}">{{ $pendingVillagerNavigationCount }}</span>
     @endif
 </a>
+<a class="nav-item {{ $active === 'tourists' ? 'active' : '' }}" href="{{ route('admin.tourists.index') }}" @if ($active === 'tourists') aria-current="page" @endif><svg class="icon" aria-hidden="true"><use href="#i-users"/></svg>Tourists</a>
 <a class="nav-item {{ $active === 'listings' ? 'active' : '' }}" href="{{ route('admin.listings.index') }}" @if ($active === 'listings') aria-current="page" @endif><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg>Listings</a>
 <a class="nav-item {{ $active === 'tours' ? 'active' : '' }}" href="{{ route('admin.tours.index') }}" @if ($active === 'tours') aria-current="page" @endif><svg class="icon" aria-hidden="true"><use href="#i-map"/></svg>Tours</a>
 <a class="nav-item {{ $active === 'attractions' ? 'active' : '' }}" href="{{ route('admin.attractions.index') }}" @if ($active === 'attractions') aria-current="page" @endif><svg class="icon" aria-hidden="true"><use href="#i-map"/></svg>Attractions</a>
+<a class="nav-item {{ $active === 'events' ? 'active' : '' }}" href="{{ route('admin.events.index') }}" @if ($active === 'events') aria-current="page" @endif><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg>Events</a>
+<a class="nav-item {{ $active === 'accommodations' ? 'active' : '' }}" href="{{ route('admin.accommodations.index') }}" @if ($active === 'accommodations') aria-current="page" @endif><svg class="icon" aria-hidden="true"><use href="#i-map"/></svg>Accommodations</a>
+<a class="nav-item {{ $active === 'offerings' ? 'active' : '' }}" href="{{ route('admin.offerings.index') }}" @if ($active === 'offerings') aria-current="page" @endif><svg class="icon" aria-hidden="true"><use href="#i-layers"/></svg>Offerings</a>
+<a class="nav-item {{ $active === 'local-businesses' ? 'active' : '' }}" href="{{ route('admin.local-businesses.index') }}" @if ($active === 'local-businesses') aria-current="page" @endif><svg class="icon" aria-hidden="true"><use href="#i-layers"/></svg>Local Businesses</a>
 <a class="nav-item {{ $active === 'announcements' ? 'active' : '' }}" href="{{ route('admin.announcements.create') }}" @if ($active === 'announcements') aria-current="page" @endif><svg class="icon" aria-hidden="true"><use href="#i-megaphone"/></svg>Announcements</a>
 <a class="nav-item {{ $active === 'reports' ? 'active' : '' }}" href="{{ route('admin.reports.index') }}" @if ($active === 'reports') aria-current="page" @endif><svg class="icon" aria-hidden="true"><use href="#i-chart"/></svg>Reports</a>

@@ -1,0 +1,107 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\Category;
+use App\Models\District;
+use App\Models\LocalBusiness;
+use App\Models\OfferingType;
+use App\Models\ProductCategory;
+use App\Models\State;
+use App\Models\User;
+use App\Models\Village;
+use App\Services\AdminToken;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+use Tests\TestCase;
+
+class AdminLocalBusinessTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        config()->set('admin.jwt_key', bin2hex(random_bytes(32)));
+    }
+
+    private function signIn(): void
+    {
+        $admin = User::factory()->create(['role' => 'super_admin', 'is_active' => true]);
+        $this->withCookie('admin_token', app(AdminToken::class)->issue($admin));
+    }
+
+    /** @return array<string, mixed> */
+    private function details(): array
+    {
+        $state = State::query()->where('name', 'Odisha')->firstOrFail();
+        $district = District::query()->firstOrCreate(['state_id' => $state->id, 'name' => 'Koraput']);
+        $attributes = ['state_id' => $state->id, 'district_id' => $district->id, 'state' => 'Odisha', 'district' => 'Koraput'];
+        $first = Village::factory()->create($attributes);
+        $second = Village::factory()->create($attributes);
+
+        return [
+            'name' => 'Sabai craft',
+            'description' => 'Handwoven baskets made from Sabai grass.',
+            'contact_person' => 'Padmini Naik',
+            'contact_number' => '12345678',
+            'website' => 'www.indiaheritagehaat.com',
+            'category_id' => Category::factory()->create(['name' => 'Product'])->id,
+            'offering_type_id' => OfferingType::query()->where('name', 'Sabai Craft')->value('id'),
+            'product_category_ids' => ProductCategory::query()->pluck('id')->all(),
+            'state_id' => $state->id,
+            'district_id' => $district->id,
+            'village_ids' => [$first->id, $second->id],
+        ];
+    }
+
+    public function test_business_review_and_photo_workflow(): void
+    {
+        Storage::fake('local');
+        $data = $this->details();
+        $this->get(route('admin.local-businesses.create'))->assertRedirect(route('admin.login'));
+        $this->signIn();
+        $this->get(route('admin.local-businesses.create'))->assertOk()->assertSee('Product categories')->assertSee('value="'.$data['category_id'].'" selected', false);
+        $this->post(route('admin.local-businesses.store'), [...$data, 'photos' => [
+            ['file' => UploadedFile::fake()->image('basket.jpg'), 'description' => 'Basket'],
+            ['file' => UploadedFile::fake()->image('tray.png')],
+        ]])->assertRedirect()->assertSessionHasNoErrors();
+        $business = LocalBusiness::query()->firstOrFail();
+        $this->assertSame('pending', $business->status);
+        $this->assertSame('https://www.indiaheritagehaat.com', $business->website);
+        $this->assertSame(2, $business->villages()->count());
+        $this->assertSame(3, $business->productCategories()->count());
+        $this->get(route('admin.local-businesses.index'))->assertOk()->assertSee('Show Photos (2)')->assertSee('Basket');
+        [$photo, $otherPhoto] = $business->photos()->get()->all();
+        $this->get(route('admin.local-businesses.photos.show', [$business, $photo, 'original']))->assertOk()->assertHeader('Content-Type', 'image/jpeg');
+        $this->withCookie('admin_token', 'invalid')->get(route('admin.local-businesses.photos.show', [$business, $photo, 'original']))->assertRedirect(route('admin.login'));
+        $this->signIn();
+        $this->put(route('admin.local-businesses.update', $business), [...$data, 'version' => 1, 'remove_photo_ids' => [(string) $photo->id], 'existing_photo_descriptions' => [$otherPhoto->id => 'Tray'], 'photos' => [
+            ['file' => UploadedFile::fake()->image('new.jpg')],
+        ]])->assertRedirect()->assertSessionHasNoErrors();
+        $this->assertDatabaseMissing('local_business_photos', ['id' => $photo->id]);
+        Storage::disk('local')->assertMissing([$photo->path, $photo->thumbnail_path]);
+        $this->assertSame('Tray', $otherPhoto->fresh()->description);
+        $this->post(route('admin.local-businesses.approve', $business), ['version' => 2])->assertRedirect();
+        $this->post(route('admin.local-businesses.deapprove', $business), ['version' => 2])->assertConflict();
+        $this->post(route('admin.local-businesses.deapprove', $business), ['version' => 3])->assertRedirect();
+        $this->post(route('admin.local-businesses.deactivate', $business), ['version' => 4])->assertRedirect();
+        $this->get(route('admin.local-businesses.edit', $business))->assertConflict();
+        $this->assertDatabaseCount('local_business_reviews', 3);
+    }
+
+    public function test_invalid_location_category_and_website_are_rejected(): void
+    {
+        $this->signIn();
+        $data = $this->details();
+        $otherDistrict = District::query()->create(['state_id' => $data['state_id'], 'name' => 'Mayurbhanj']);
+        $otherVillage = Village::factory()->create(['state_id' => $data['state_id'], 'district_id' => $otherDistrict->id]);
+        $this->post(route('admin.local-businesses.store'), [...$data, 'village_ids' => [$data['village_ids'][0], $otherVillage->id]])->assertSessionHasErrors('village_ids.1');
+        $this->post(route('admin.local-businesses.store'), [...$data, 'website' => 'javascript:alert(1)'])->assertSessionHasErrors('website');
+        ProductCategory::query()->findOrFail($data['product_category_ids'][0])->forceFill(['status' => 'disabled'])->save();
+        $this->post(route('admin.local-businesses.store'), $data)->assertSessionHasErrors('product_category_ids.0');
+        $this->post(route('admin.local-businesses.store'), $data + ['status' => 'approved'])->assertStatus(422);
+        $this->assertDatabaseCount('local_businesses', 0);
+    }
+}

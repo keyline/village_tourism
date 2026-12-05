@@ -80,6 +80,6 @@ class MasterDeactivationTest extends TestCase
 
         $this->assertDatabaseCount('talukas', 1);
         $this->assertDatabaseCount('accommodation_types', 1);
-        $this->assertDatabaseCount('offering_types', 1);
+        $this->assertDatabaseCount('offering_types', 2);
     }
 }

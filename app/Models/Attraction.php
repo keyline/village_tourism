@@ -40,6 +40,6 @@ class Attraction extends Model
 
     protected function casts(): array
     {
-        return ['types' => 'array', 'reviewed_at' => 'datetime', 'deactivated_at' => 'datetime', 'version' => 'integer'];
+        return ['types' => 'array', 'photo_collected_status' => 'integer', 'reviewed_at' => 'datetime', 'deactivated_at' => 'datetime', 'version' => 'integer'];
     }
 }

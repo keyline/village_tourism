@@ -51,6 +51,7 @@ class AttractionController extends Controller
                 $attraction->forceFill(['created_by' => $request->attributes->get('admin_identity')['user']->id])->save();
                 $attraction->villages()->sync($data['village_ids']);
                 $photos->save($attraction, $photoData);
+                $attraction->forceFill(['photo_collected_status' => $attraction->photos()->exists() ? 1 : 0])->save();
                 Log::info('Attraction added for review.', ['attraction_id' => $attraction->id, 'admin_id' => $attraction->created_by]);
 
                 return $attraction;
@@ -92,6 +93,7 @@ class AttractionController extends Controller
                 $locked->villages()->sync($data['village_ids']);
                 $removedPaths = $photos->updateExisting($locked->load('photos'), $photoData);
                 $photos->save($locked, $photoData);
+                $locked->forceFill(['photo_collected_status' => $locked->photos()->exists() ? 1 : 0])->save();
                 Log::info('Attraction updated for review.', ['attraction_id' => $locked->id, 'admin_id' => $request->attributes->get('admin_identity')['user']->id, 'version' => $locked->version]);
 
                 return $removedPaths;
