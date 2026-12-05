@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Events\VillagerRegistrationReviewed;
 use App\Http\Controllers\Controller;
 use App\Models\VillagerProfile;
 use Illuminate\Http\RedirectResponse;
@@ -41,7 +42,7 @@ class PendingVillagerController extends Controller
 
     public function show(Request $request, VillagerProfile $villagerProfile): View
     {
-        $villagerProfile->load(['user', 'village', 'reviewer']);
+        $villagerProfile->load(['user', 'village', 'villages', 'reviewer']);
         abort_unless($villagerProfile->user->role === 'villager', 404);
 
         return view('admin.villagers.show', [
@@ -96,6 +97,8 @@ class PendingVillagerController extends Controller
             $registration->reviewed_at = now();
             $registration->rejection_reason = $decision === 'rejected' ? $request->input('rejection_reason') : null;
             $registration->save();
+
+            VillagerRegistrationReviewed::dispatch($registration->id, $registration->reviewed_by, $decision);
         });
 
         return redirect()->route('admin.villagers.show', $villagerProfile)->with('status', 'Registration '.($decision === 'approved' ? 'approved' : 'rejected').'.');

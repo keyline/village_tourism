@@ -12,6 +12,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\View\View;
+use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 
 class OtpController extends Controller
 {
@@ -23,10 +24,17 @@ class OtpController extends Controller
             return redirect()->route('admin.login');
         }
 
+        if (now()->greaterThanOrEqualTo($challenge->expires_at)) {
+            DB::table('users')->where('id', $challenge->user_id)->where('admin_otp_expires_at', '<=', now())->update([
+                'admin_otp_code' => null,
+                'admin_otp_expires_at' => null,
+            ]);
+        }
+
         $resendAvailableAt = Carbon::parse($challenge->last_sent_at)->addSeconds(AdminOtpChallenge::LIFETIME_SECONDS);
 
         return view('admin.otp', [
-            'localCode' => app()->environment('local', 'testing') && now()->lessThan($challenge->expires_at)
+            'localCode' => app(AdminOtpChallenge::class)->usesLocalPreview() && now()->lessThan($challenge->expires_at)
                 ? $request->session()->get('admin_local_otp') : null,
             'secondsUntilResend' => max(0, $resendAvailableAt->timestamp - now()->timestamp),
         ]);
@@ -58,6 +66,10 @@ class OtpController extends Controller
             if (! hash_equals($challenge->code_hash, $expected)) {
                 DB::table('admin_otp_challenges')->where('id', $challengeId)->update(['failed_attempts' => $challenge->failed_attempts + 1]);
 
+                if ($challenge->failed_attempts + 1 >= 3) {
+                    $challenges->clearDatabasePreview($challenge->user_id);
+                }
+
                 return null;
             }
 
@@ -68,6 +80,7 @@ class OtpController extends Controller
             }
 
             DB::table('admin_otp_challenges')->where('id', $challengeId)->update(['consumed_at' => now()]);
+            $challenges->clearDatabasePreview($admin->id, $data['code']);
 
             return $admin;
         });
@@ -119,13 +132,28 @@ class OtpController extends Controller
             return back()->withErrors(['code' => 'Unable to resend verification code yet.']);
         }
 
-        $challenges->send($replacement['admin'], $replacement['challenge']['code']);
+        $mailUnavailable = $challenges->usesDatabaseOnlyPreview();
+
+        try {
+            $challenges->send($replacement['admin'], $replacement['challenge']['code']);
+        } catch (TransportExceptionInterface) {
+            if (! $challenges->usesDatabasePreview()) {
+                DB::table('admin_otp_challenges')->where('id', $replacement['challenge']['id'])->delete();
+                $request->session()->forget(['admin_challenge_id', 'admin_local_otp']);
+
+                return redirect()->route('admin.login')->withErrors(['email' => 'Verification is unavailable. Please try again later.']);
+            }
+
+            $mailUnavailable = true;
+        }
         $request->session()->put('admin_challenge_id', $replacement['challenge']['id']);
 
-        if (app()->environment('local', 'testing')) {
+        if ($challenges->usesLocalPreview()) {
             $request->session()->put('admin_local_otp', $replacement['challenge']['code']);
         }
 
-        return redirect()->route('admin.otp')->with('status', 'A new verification code is ready.');
+        return redirect()->route('admin.otp')->with('status', $mailUnavailable
+            ? 'Email delivery is unavailable. The current code is available in the local users table.'
+            : 'A new verification code has been sent to your email.');
     }
 }

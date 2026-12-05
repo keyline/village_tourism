@@ -10,6 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\View\View;
+use Symfony\Component\Mailer\Exception\TransportExceptionInterface;
 
 class LoginController extends Controller
 {
@@ -68,7 +69,7 @@ class LoginController extends Controller
             return back()->withErrors(['email' => 'Invalid login details.']);
         }
 
-        if (! app()->environment('local', 'testing') && in_array(config('mail.default'), ['log', 'array'], true)) {
+        if (! $challenges->usesLocalPreview() && ! $challenges->usesDatabasePreview() && in_array(config('mail.default'), ['log', 'array'], true)) {
             return back()->withErrors(['email' => 'Verification is unavailable.']);
         }
 
@@ -78,15 +79,29 @@ class LoginController extends Controller
             return $challenges->create($admin);
         });
 
-        $challenges->send($admin, $challenge['code']);
+        $mailUnavailable = $challenges->usesDatabaseOnlyPreview();
+
+        try {
+            $challenges->send($admin, $challenge['code']);
+        } catch (TransportExceptionInterface) {
+            if (! $challenges->usesDatabasePreview()) {
+                DB::table('admin_otp_challenges')->where('id', $challenge['id'])->delete();
+
+                return back()->withErrors(['email' => 'Verification is unavailable. Please try again later.']);
+            }
+
+            $mailUnavailable = true;
+        }
 
         $request->session()->regenerate();
         $request->session()->put('admin_challenge_id', $challenge['id']);
 
-        if (app()->environment('local', 'testing')) {
+        if ($challenges->usesLocalPreview()) {
             $request->session()->put('admin_local_otp', $challenge['code']);
         }
 
-        return redirect()->route('admin.otp');
+        return redirect()->route('admin.otp')->with('status', $mailUnavailable
+            ? 'Email delivery is unavailable. The current code is available in the local users table.'
+            : 'A verification code has been sent to your email.');
     }
 }

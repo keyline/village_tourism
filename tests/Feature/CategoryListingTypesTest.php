@@ -23,36 +23,35 @@ class CategoryListingTypesTest extends TestCase
         $this->withCookie('admin_token', app(AdminToken::class)->issue($admin));
     }
 
-    public function test_admin_can_select_multiple_listing_types_and_edit_them(): void
+    public function test_fixed_categories_supply_matching_types_even_for_pre_merge_rows(): void
     {
         $this->signInAdmin();
-        $this->post(route('admin.categories.store'), ['name' => 'Music', 'listing_types' => ['event', 'service']])
-            ->assertRedirect(route('admin.categories.index'));
-        $category = Category::firstOrFail();
-        $this->assertSame(['event', 'service'], $category->listing_types);
-        $this->get(route('admin.categories.edit', $category))->assertOk()
-            ->assertSee('value="event" checked', false)->assertSee('value="service" checked', false)
-            ->assertDontSee('value="product" checked', false);
+        foreach (Category::LISTING_TYPES as $name => $types) {
+            $category = Category::factory()->create(['name' => $name, 'listing_types' => null]);
+            $this->assertSame($types, $category->availableListingTypes());
+            $this->put(route('admin.categories.update', $category), ['name' => $name, 'listing_types' => ['event', 'service']])->assertNotFound();
+            foreach (Listing::TYPES as $type) {
+                $this->assertSame(in_array($type, $types, true), $category->supportsType($type));
+            }
+        }
         $this->getJson(route('api.v1.categories.index'))->assertOk()
-            ->assertJsonPath('data.0.listing_types', ['event', 'service']);
-        $this->put(route('admin.categories.update', $category), ['name' => 'Music', 'listing_types' => ['service']])
-            ->assertRedirect(route('admin.categories.index'));
-        $this->assertSame(['service'], $category->fresh()->listing_types);
-        $this->get(route('admin.categories.index'))->assertOk()->assertSee('Listing types')->assertSee('Services');
-        $this->getJson(route('api.v1.categories.index'))->assertOk()->assertJsonPath('data.0.listing_types', ['service']);
+            ->assertJsonPath('data.0.listing_types', ['accommodation'])
+            ->assertJsonPath('data.1.listing_types', ['event'])
+            ->assertJsonPath('data.2.listing_types', ['product'])
+            ->assertJsonPath('data.3.listing_types', ['service']);
     }
 
     #[DataProvider('invalidTypes')]
-    public function test_invalid_type_selections_do_not_create_or_change_categories(mixed $types): void
+    public function test_custom_type_selections_cannot_create_or_change_fixed_categories(mixed $types): void
     {
         $this->signInAdmin();
         $category = Category::factory()->create(['name' => 'Music', 'listing_types' => ['event', 'service']]);
-        $this->post(route('admin.categories.store'), ['name' => 'New category', 'listing_types' => $types])->assertSessionHasErrors();
-        $this->put(route('admin.categories.update', $category), ['name' => 'Changed', 'listing_types' => $types])->assertSessionHasErrors();
+        $this->post(route('admin.categories.store'), ['name' => 'New category', 'listing_types' => $types])->assertNotFound();
+        $this->put(route('admin.categories.update', $category), ['name' => 'Changed', 'listing_types' => $types])->assertNotFound();
         $this->assertDatabaseCount('categories', 1);
         $this->assertSame('Music', $category->fresh()->name);
         $this->assertSame(['event', 'service'], $category->fresh()->listing_types);
-        $this->get(route('admin.categories.edit', $category))->assertOk();
+        $this->get(route('admin.categories.edit', $category))->assertNotFound();
     }
 
     /** @return array<string, array{mixed}> */
@@ -65,15 +64,13 @@ class CategoryListingTypesTest extends TestCase
         ];
     }
 
-    public function test_validation_keeps_checked_types_when_the_name_needs_correction(): void
+    public function test_category_creation_form_is_unavailable_for_the_fixed_master(): void
     {
         $this->signInAdmin();
-        $this->from(route('admin.categories.create'))->post(route('admin.categories.store'), [
+        $this->post(route('admin.categories.store'), [
             'name' => 'X', 'listing_types' => ['product', 'service'],
-        ])->assertSessionHasErrors('name')->assertRedirect(route('admin.categories.create'));
-        $this->get(route('admin.categories.create'))->assertOk()
-            ->assertSee('value="product" checked', false)->assertSee('value="service" checked', false)
-            ->assertDontSee('value="event" checked', false);
+        ])->assertNotFound();
+        $this->get(route('admin.categories.create'))->assertNotFound();
     }
 
     public function test_villager_submissions_require_a_category_that_supports_their_type(): void
@@ -102,8 +99,7 @@ class CategoryListingTypesTest extends TestCase
         $category = Category::factory()->create(['listing_types' => ['product']]);
         $active = Listing::factory()->create(['villager_profile_id' => $owner->id, 'category_id' => $category->id, 'status' => 'approved']);
         $inactive = Listing::factory()->create(['villager_profile_id' => $owner->id, 'category_id' => $category->id, 'status' => 'retired']);
-        $this->put(route('admin.categories.update', $category), ['name' => $category->name, 'listing_types' => ['service']])
-            ->assertRedirect();
+        $category->update(['listing_types' => ['service']]);
         $this->assertSame('approved', $active->fresh()->status);
         $this->assertSame('retired', $inactive->fresh()->status);
         $this->withToken(app(VillagerSession::class)->issue($owner->phone));

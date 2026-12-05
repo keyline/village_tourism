@@ -31,40 +31,40 @@ class CategoryActionsTest extends TestCase
         return $admin;
     }
 
-    public function test_disabled_category_can_be_edited_and_enabled_again_with_the_same_id(): void
+    public function test_fixed_category_can_be_deactivated_and_reactivated_without_editing_or_recreation(): void
     {
         $admin = $this->signIn();
-        $category = Category::factory()->create(['name' => 'Music', 'listing_types' => ['event', 'service']]);
+        $category = Category::factory()->create(['name' => 'Service', 'listing_types' => ['service']]);
         Log::spy();
 
-        $this->post(route('admin.categories.disable', $category))->assertRedirect(route('admin.categories.index'));
+        $this->post(route('admin.categories.retire', $category))->assertRedirect(route('admin.categories.index'));
         $this->assertDatabaseHas('categories', ['id' => $category->id, 'status' => 'retired', 'retired_by' => $admin->id]);
         $this->getJson(route('api.v1.categories.index'))->assertOk()->assertJsonCount(0, 'data');
         $this->get(route('admin.categories.index'))->assertOk()->assertSee('Inactive')
-            ->assertSee('aria-label="Edit Music"', false)->assertSee('aria-label="Enable Music"', false)
-            ->assertSee('aria-label="Remove Music"', false)->assertDontSee('aria-label="Disable Music"', false);
+            ->assertDontSee('aria-label="Edit Service"', false)->assertSee('aria-label="Activate Service"', false)
+            ->assertDontSee('aria-label="Remove Service"', false)->assertDontSee('aria-label="Deactivate Service"', false);
         $this->put(route('admin.categories.update', $category), ['name' => 'Folk music', 'listing_types' => ['service']])
-            ->assertRedirect(route('admin.categories.index'));
+            ->assertNotFound();
         $this->assertSame('retired', $category->fresh()->status);
-        $this->post(route('admin.categories.disable', $category))->assertConflict();
+        $this->post(route('admin.categories.retire', $category))->assertConflict();
 
         $this->post(route('admin.categories.enable', $category))->assertRedirect(route('admin.categories.index'));
         $this->getJson(route('api.v1.categories.index'))->assertOk()->assertJsonCount(1, 'data')
-            ->assertJsonPath('data.0.id', $category->id)->assertJsonPath('data.0.name', 'Folk music')
+            ->assertJsonPath('data.0.id', $category->id)->assertJsonPath('data.0.name', 'Service')
             ->assertJsonPath('data.0.listing_types', ['service']);
         $this->post(route('admin.categories.enable', $category))->assertConflict();
-        $this->get(route('admin.categories.index'))->assertOk()->assertSee('aria-label="Disable Folk music"', false)
-            ->assertSee('aria-label="Remove Folk music"', false)->assertDontSee('aria-label="Enable Folk music"', false);
-        Log::shouldHaveReceived('info')->with('Category disabled.', ['category_id' => $category->id, 'admin_id' => $admin->id])->once();
+        $this->get(route('admin.categories.index'))->assertOk()->assertSee('aria-label="Deactivate Service"', false)
+            ->assertDontSee('aria-label="Remove Service"', false)->assertDontSee('aria-label="Activate Service"', false);
+        Log::shouldHaveReceived('info')->with('Category retired.', ['category_id' => $category->id, 'admin_id' => $admin->id])->once();
         Log::shouldHaveReceived('info')->with('Category enabled.', ['category_id' => $category->id, 'admin_id' => $admin->id])->once();
     }
 
     public function test_previously_retired_category_can_be_enabled_without_recreation(): void
     {
         $this->signIn();
-        $category = Category::factory()->create(['status' => 'retired', 'retired_at' => now()]);
+        $category = Category::factory()->create(['name' => 'Event', 'status' => 'retired', 'retired_at' => now()]);
 
-        $this->get(route('admin.categories.edit', $category))->assertOk();
+        $this->get(route('admin.categories.edit', $category))->assertNotFound();
         $this->post(route('admin.categories.enable', $category))->assertRedirect(route('admin.categories.index'));
 
         $this->assertDatabaseCount('categories', 1);
@@ -78,14 +78,16 @@ class CategoryActionsTest extends TestCase
     }
 
     #[DataProvider('categoryStatuses')]
-    public function test_removal_is_soft_and_preserves_existing_listing_details(string $status): void
+    public function test_old_soft_deleted_categories_preserve_existing_listing_details(string $status): void
     {
         $admin = $this->signIn();
         $category = Category::factory()->create(['name' => 'Village crafts', 'status' => $status]);
         $listing = Listing::factory()->create(['category_id' => $category->id, 'status' => 'approved']);
         Log::spy();
 
-        $this->delete(route('admin.categories.destroy', $category))->assertRedirect(route('admin.categories.index'));
+        $this->delete('/admin/categories/'.$category->id)->assertStatus(405);
+        $category->forceFill(['removed_by' => $admin->id])->save();
+        $category->delete();
 
         $this->assertSoftDeleted('categories', ['id' => $category->id, 'removed_by' => $admin->id]);
         $this->assertNull(Category::find($category->id));
@@ -96,9 +98,9 @@ class CategoryActionsTest extends TestCase
         $this->get(route('admin.categories.edit', $category))->assertNotFound();
         $this->put(route('admin.categories.update', $category), ['name' => 'Changed', 'listing_types' => ['product']])->assertNotFound();
         $this->post(route('admin.categories.enable', $category))->assertNotFound();
-        $this->post(route('admin.categories.disable', $category))->assertNotFound();
-        $this->delete(route('admin.categories.destroy', $category))->assertNotFound();
-        Log::shouldHaveReceived('info')->once()->with('Category removed.', ['category_id' => $category->id, 'admin_id' => $admin->id]);
+        $this->post(route('admin.categories.retire', $category))->assertNotFound();
+        $this->delete('/admin/categories/'.$category->id)->assertStatus(405);
+        Log::shouldNotHaveReceived('info');
 
         $this->withToken(app(VillagerSession::class)->issue($listing->owner->phone));
         $this->getJson('/api/v1/villager/listings/'.$listing->id)->assertOk()
@@ -120,12 +122,12 @@ class CategoryActionsTest extends TestCase
     public function test_actions_reject_unexpected_fields_without_mutation(): void
     {
         $this->signIn();
-        $category = Category::factory()->create();
+        $category = Category::factory()->create(['name' => 'Product']);
         Log::spy();
 
-        $this->post(route('admin.categories.disable', $category), ['removed_by' => 123])->assertUnprocessable();
+        $this->post(route('admin.categories.retire', $category), ['removed_by' => 123])->assertUnprocessable();
         $this->post(route('admin.categories.enable', $category), ['status' => 'active'])->assertUnprocessable();
-        $this->delete(route('admin.categories.destroy', $category), ['name' => 'Changed'])->assertUnprocessable();
+        $this->delete('/admin/categories/'.$category->id, ['name' => 'Changed'])->assertStatus(405);
 
         $this->assertDatabaseHas('categories', ['id' => $category->id, 'status' => 'active', 'deleted_at' => null, 'removed_by' => null]);
         Log::shouldNotHaveReceived('info');
@@ -134,14 +136,14 @@ class CategoryActionsTest extends TestCase
     public function test_tourist_cannot_manage_categories(): void
     {
         $tourist = User::factory()->create(['role' => 'tourist', 'is_active' => true]);
-        $category = Category::factory()->create();
+        $category = Category::factory()->create(['name' => 'Product']);
         $this->withCookie('admin_token', app(AdminToken::class)->issue($tourist));
 
         $this->get(route('admin.categories.edit', $category))->assertRedirect(route('admin.login'));
         $this->put(route('admin.categories.update', $category), ['name' => 'Changed', 'listing_types' => ['service']])->assertRedirect(route('admin.login'));
-        $this->post(route('admin.categories.disable', $category))->assertRedirect(route('admin.login'));
+        $this->post(route('admin.categories.retire', $category))->assertRedirect(route('admin.login'));
         $this->post(route('admin.categories.enable', $category))->assertRedirect(route('admin.login'));
-        $this->delete(route('admin.categories.destroy', $category))->assertRedirect(route('admin.login'));
+        $this->delete('/admin/categories/'.$category->id)->assertStatus(405);
 
         $this->assertDatabaseHas('categories', ['id' => $category->id, 'status' => 'active', 'deleted_at' => null]);
     }
@@ -150,13 +152,14 @@ class CategoryActionsTest extends TestCase
     {
         $this->signIn();
         $this->seed(CategorySeeder::class);
-        $category = Category::where('name', 'Dance')->firstOrFail();
-        $this->delete(route('admin.categories.destroy', $category))->assertRedirect(route('admin.categories.index'));
+        $category = Category::where('name', 'Product')->firstOrFail();
+        $this->delete('/admin/categories/'.$category->id)->assertStatus(405);
+        $category->delete();
 
         $this->seed(CategorySeeder::class);
-        $this->assertDatabaseCount('categories', 6);
+        $this->assertDatabaseCount('categories', 4);
         $this->assertSoftDeleted('categories', ['id' => $category->id]);
-        $this->getJson(route('api.v1.categories.index'))->assertOk()->assertJsonCount(5, 'data');
-        $this->post(route('admin.categories.store'), ['name' => 'Dance', 'listing_types' => ['event']])->assertSessionHasErrors('name');
+        $this->getJson(route('api.v1.categories.index'))->assertOk()->assertJsonCount(3, 'data');
+        $this->post(route('admin.categories.store'), ['name' => 'Product', 'listing_types' => ['event']])->assertNotFound();
     }
 }

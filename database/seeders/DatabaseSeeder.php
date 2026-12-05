@@ -15,6 +15,14 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         $this->call(CategorySeeder::class);
+        $this->call(TransportMasterSeeder::class);
+        $this->call(HeadquarterSeeder::class);
+        $this->call(DistrictSeeder::class);
+        $this->call(TalukaSeeder::class);
+        $this->call(VillageMasterSeeder::class);
+        $this->call(AccommodationTypeSeeder::class);
+        $this->call(OfferingTypeSeeder::class);
+        $this->call(CommunitySeeder::class);
 
         if (config('admin.initial_password')) {
             $this->call(SuperAdminSeeder::class);

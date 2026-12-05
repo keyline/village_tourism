@@ -2,10 +2,13 @@
 
 namespace Tests\Feature;
 
+use App\Mail\AdminVerificationCode;
 use App\Models\User;
 use App\Services\AdminToken;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
+use Symfony\Component\Mailer\Exception\TransportException;
 use Tests\TestCase;
 
 class SuperAdminLoginTest extends TestCase
@@ -17,6 +20,7 @@ class SuperAdminLoginTest extends TestCase
         parent::setUp();
 
         config()->set('admin.jwt_key', bin2hex(random_bytes(32)));
+        config()->set('admin.otp_delivery', 'local');
     }
 
     private function admin(): User
@@ -27,6 +31,88 @@ class SuperAdminLoginTest extends TestCase
             'email' => 'admin@example.test',
             'password' => 'SafePassword123!',
         ]);
+    }
+
+    public function test_mail_delivery_does_not_expose_the_code_in_the_browser_session(): void
+    {
+        $admin = $this->admin();
+        config()->set('admin.otp_delivery', 'mail');
+        config()->set('admin.otp_database_preview', true);
+        config()->set('mail.default', 'smtp');
+        Mail::fake();
+
+        $this->post(route('admin.login.store'), [
+            'email' => $admin->email,
+            'password' => 'SafePassword123!',
+        ])->assertRedirect(route('admin.otp'))->assertSessionMissing('admin_local_otp');
+
+        Mail::assertSent(AdminVerificationCode::class, fn (AdminVerificationCode $mail): bool => $mail->hasTo($admin->email));
+        $code = DB::table('users')->where('id', $admin->id)->value('admin_otp_code');
+        $this->assertMatchesRegularExpression('/^[0-9]{6}$/', $code);
+        $this->get(route('admin.otp'))->assertOk()->assertDontSee('Local development code:')->assertDontSee($code);
+        $this->post(route('admin.otp.store'), ['code' => $code])->assertRedirect(route('admin.dashboard'));
+        $this->assertNull(DB::table('users')->where('id', $admin->id)->value('admin_otp_code'));
+    }
+
+    public function test_verification_email_has_clear_instructions_in_html_and_text(): void
+    {
+        $mail = new AdminVerificationCode('654321', 'Admin');
+
+        $mail->assertHasSubject('Your SETU Super Admin verification code');
+        $mail->assertSeeInHtml('654321');
+        $mail->assertSeeInHtml('expires in 2 minutes');
+        $mail->assertSeeInText('654321');
+        $mail->assertSeeInText('Do not share the code');
+    }
+
+    public function test_mail_failure_does_not_leave_an_active_challenge(): void
+    {
+        $admin = $this->admin();
+        config()->set('admin.otp_delivery', 'mail');
+        config()->set('admin.otp_database_preview', false);
+        config()->set('mail.default', 'smtp');
+        Mail::shouldReceive('to')->once()->andThrow(new TransportException('SMTP unavailable'));
+
+        $this->post(route('admin.login.store'), [
+            'email' => $admin->email,
+            'password' => 'SafePassword123!',
+        ])->assertRedirect()->assertSessionHasErrors('email')->assertSessionMissing('admin_challenge_id');
+
+        $this->assertDatabaseCount('admin_otp_challenges', 0);
+    }
+
+    public function test_local_database_preview_allows_verification_when_smtp_is_unavailable(): void
+    {
+        $admin = $this->admin();
+        config()->set('admin.otp_delivery', 'mail');
+        config()->set('admin.otp_database_preview', true);
+        config()->set('mail.default', 'smtp');
+        Mail::shouldReceive('to')->once()->andThrow(new TransportException('SMTP unavailable'));
+
+        $this->post(route('admin.login.store'), [
+            'email' => $admin->email,
+            'password' => 'SafePassword123!',
+        ])->assertRedirect(route('admin.otp'))->assertSessionHas('admin_challenge_id');
+
+        $code = DB::table('users')->where('id', $admin->id)->value('admin_otp_code');
+        $this->assertMatchesRegularExpression('/^[0-9]{6}$/', $code);
+        $this->post(route('admin.otp.store'), ['code' => $code])->assertRedirect(route('admin.dashboard'));
+        $this->assertNull(DB::table('users')->where('id', $admin->id)->value('admin_otp_code'));
+    }
+
+    public function test_local_database_preview_does_not_log_the_code_when_mailer_is_log(): void
+    {
+        $admin = $this->admin();
+        config()->set('admin.otp_delivery', 'mail');
+        config()->set('admin.otp_database_preview', true);
+        config()->set('mail.default', 'log');
+
+        $this->post(route('admin.login.store'), [
+            'email' => $admin->email,
+            'password' => 'SafePassword123!',
+        ])->assertRedirect(route('admin.otp'))->assertSessionMissing('admin_local_otp');
+
+        $this->assertMatchesRegularExpression('/^[0-9]{6}$/', DB::table('users')->where('id', $admin->id)->value('admin_otp_code'));
     }
 
     public function test_password_requires_otp_and_only_verified_admin_can_open_dashboard(): void

@@ -10,18 +10,26 @@ use Illuminate\Support\Facades\Log;
 
 class VillagerAdministration
 {
-    /** @param array{name: string, address: string, village_id: int|string} $data */
+    /** @param array<string, mixed> $data */
     public function update(VillagerProfile $profile, int $version, array $data, User $admin): void
     {
         DB::transaction(function () use ($profile, $version, $data, $admin): void {
             $registration = $this->lock($profile, $version);
-            $village = Village::query()->whereKey($data['village_id'])->lockForUpdate()->firstOrFail();
-            abort_unless($village->status === 'active' || $village->id === $registration->village_id, 422, 'Choose an active village.');
+            $villageIds = $data['village_ids'] ?? [$data['village_id']];
+            $primaryVillageId = in_array($registration->village_id, array_map('intval', $villageIds), true) ? $registration->village_id : $villageIds[0];
+            $existingIds = $registration->villages()->pluck('villages.id')->push($registration->village_id)->all();
+            $villages = Village::query()->whereKey($villageIds)->lockForUpdate()->get();
+            abort_unless($villages->count() === count($villageIds), 422, 'Choose valid villages.');
+            abort_if($villages->contains(fn (Village $village): bool => $village->status !== 'active' && ! in_array($village->id, $existingIds, true)), 422, 'Choose active villages.');
             $registration->user->update(['name' => $data['name']]);
             $registration->forceFill([
-                'address' => $data['address'], 'village_id' => $village->id,
+                'address' => $data['address'] ?? null, 'village_id' => $primaryVillageId,
+                'villager_type' => $data['villager_type'] ?? $registration->villager_type,
+                'guide_type' => isset($data['villager_type']) ? ($data['villager_type'] === 'Guide Tour Agency' ? $data['guide_type'] : null) : $registration->guide_type,
+                'other_type' => isset($data['villager_type']) ? ($data['villager_type'] === 'Others' ? $data['other_type'] : null) : $registration->other_type,
                 'submission_version' => $registration->submission_version + 1,
             ])->save();
+            $registration->villages()->sync($villageIds);
             $this->audit('updated', $registration, $admin);
         }, 3);
     }

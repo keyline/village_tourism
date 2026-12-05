@@ -12,7 +12,7 @@ use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\DB;
 
 #[Fillable(['name', 'email', 'password'])]
-#[Hidden(['password', 'remember_token'])]
+#[Hidden(['password', 'remember_token', 'admin_otp_code', 'admin_otp_expires_at'])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */

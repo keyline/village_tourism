@@ -33,7 +33,7 @@ class VillagerApplication {
     return VillagerApplication(
       registration: VillagerRegistration(
         name: json['name'] as String,
-        address: json['address'] as String,
+        address: json['address'] as String? ?? '',
         phone: json['phone'] as String,
         village: Village.fromJson(village, state: state),
       ),

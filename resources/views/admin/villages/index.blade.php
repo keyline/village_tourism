@@ -1,15 +1,18 @@
 @extends('admin.layout')
-@section('title', 'Villages')
+@section('title', 'Village Master')
 @section('section-key', 'villages')
-@section('section-title', 'Villages')
+@section('section-title', 'Village Master')
 @section('content')
-<div class="admin-heading"><div><h1>Villages</h1><p class="muted">Manage villages and control their availability.</p></div><a class="button" href="{{ route('admin.villages.create') }}">Add village</a></div>
+<div class="admin-heading"><div><h1>Village Master</h1><p class="muted">Manage locations, travel connections and availability.</p></div><a class="button" href="{{ route('admin.villages.create') }}">Add village</a></div>
 <div class="admin-card admin-card--list">
     <x-admin.search :action="route('admin.villages.index')" :query="$search" placeholder="Search name, district or state" />
-    <x-admin.table :headers="['Village', 'District', 'State', 'Status', 'Actions']" empty-message="No villages found.">
+    <x-admin.table :headers="['S. No.', 'Location', 'Type', 'Taluka', 'District', 'State', 'Status', 'Actions']" empty-message="No villages found.">
         @foreach ($villages as $village)
             <tr>
+                <td>{{ $villages->firstItem() + $loop->index }}</td>
                 <td>{{ $village->name }}</td>
+                <td>{{ $village->location_type ?? '—' }}</td>
+                <td>{{ $village->taluka?->name ?? '—' }}</td>
                 <td>{{ $village->district }}</td>
                 <td>{{ $village->state }}</td>
                 <td><span class="badge record-status {{ $village->status === 'active' ? '' : 'inactive' }}">{{ $village->status === 'active' ? 'Active' : 'Inactive' }}</span></td>

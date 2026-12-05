@@ -68,6 +68,8 @@ class VillagerApplicationController extends Controller
                 $profile->forceFill(['submitted_at' => now()])->save();
             }
 
+            $profile->villages()->sync([$village->id]);
+
             return $profile->refresh()->load(['user', 'village']);
         }, 3);
 

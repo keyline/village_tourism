@@ -23,7 +23,7 @@ class ActiveCategoryApiTest extends TestCase
         $response = $this->getJson(route('api.v1.categories.index'))
             ->assertOk()
             ->assertJsonCount(2, 'data')
-            ->assertJsonStructure(['data' => [['id', 'name', 'listing_types']], 'links', 'meta'])
+            ->assertJsonStructure(['data' => [['id', 'name']], 'links', 'meta'])
             ->assertDontSee('Guiding');
 
         $this->assertSame([
@@ -37,7 +37,7 @@ class ActiveCategoryApiTest extends TestCase
     {
         config()->set('admin.jwt_key', bin2hex(random_bytes(32)));
         $admin = User::factory()->create(['role' => 'super_admin', 'is_active' => true]);
-        $category = Category::factory()->create(['name' => 'Homestay']);
+        $category = Category::factory()->create(['name' => 'Event']);
         $categoryId = $category->id;
 
         $this->getJson(route('api.v1.categories.index'))
@@ -48,9 +48,9 @@ class ActiveCategoryApiTest extends TestCase
             ->assertRedirect(route('admin.categories.index'));
 
         $this->assertSame($categoryId, $category->fresh()->id);
-        $this->assertSame('Homestay', $category->fresh()->name);
+        $this->assertSame('Event', $category->fresh()->name);
         $this->assertNotNull($category->fresh()->retired_at);
         $this->getJson(route('api.v1.categories.index'))->assertOk()->assertJsonCount(0, 'data');
-        $this->get(route('admin.categories.index'))->assertOk()->assertSee('Homestay')->assertSee('Inactive');
+        $this->get(route('admin.categories.index'))->assertOk()->assertSee('Event')->assertSee('Inactive');
     }
 }

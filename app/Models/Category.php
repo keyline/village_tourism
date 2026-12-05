@@ -13,6 +13,13 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 #[Fillable(['name', 'listing_types'])]
 class Category extends Model
 {
+    public const LISTING_TYPES = [
+        'Event' => ['event'], 'Product' => ['product'],
+        'Service' => ['service'], 'Accommodation' => ['accommodation'],
+    ];
+
+    public const LISTING_NAMES = ['Event', 'Product', 'Service', 'Accommodation'];
+
     /** @use HasFactory<CategoryFactory> */
     use HasFactory, SoftDeletes;
 
@@ -22,9 +29,15 @@ class Category extends Model
         return ['listing_types' => 'array'];
     }
 
+    /** @return list<string> */
+    public function availableListingTypes(): array
+    {
+        return self::LISTING_TYPES[$this->name] ?? $this->listing_types ?? [];
+    }
+
     public function supportsType(string $type): bool
     {
-        return in_array($type, $this->listing_types ?? [], true);
+        return in_array($type, $this->availableListingTypes(), true);
     }
 
     #[Scope]

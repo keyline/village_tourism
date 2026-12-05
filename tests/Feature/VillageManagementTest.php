@@ -2,9 +2,21 @@
 
 namespace Tests\Feature;
 
+use App\Models\Airport;
+use App\Models\Community;
+use App\Models\District;
+use App\Models\Headquarter;
+use App\Models\RailStation;
+use App\Models\Taluka;
 use App\Models\User;
 use App\Models\Village;
 use App\Services\AdminToken;
+use Database\Seeders\CommunitySeeder;
+use Database\Seeders\DistrictSeeder;
+use Database\Seeders\HeadquarterSeeder;
+use Database\Seeders\TalukaSeeder;
+use Database\Seeders\TransportMasterSeeder;
+use Database\Seeders\VillageMasterSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Log;
 use Tests\TestCase;
@@ -17,6 +29,10 @@ class VillageManagementTest extends TestCase
     {
         parent::setUp();
         config()->set('admin.jwt_key', bin2hex(random_bytes(32)));
+        $this->seed(TransportMasterSeeder::class);
+        $this->seed(HeadquarterSeeder::class);
+        $this->seed(DistrictSeeder::class);
+        $this->seed(TalukaSeeder::class);
     }
 
     private function signIn(): User
@@ -25,6 +41,25 @@ class VillageManagementTest extends TestCase
         $this->withCookie('admin_token', app(AdminToken::class)->issue($admin));
 
         return $admin;
+    }
+
+    /** @return array<string, mixed> */
+    private function villageData(string $name = 'Lake Village'): array
+    {
+        $district = District::where('name', 'Koraput')->firstOrFail();
+
+        return [
+            'name' => $name,
+            'state_id' => $district->state_id,
+            'district_id' => $district->id,
+            'taluka_id' => Taluka::where('district_id', $district->id)->where('name', 'Kotpad')->value('id'),
+            'location_type' => 'Village',
+            'airport_ids' => [Airport::where('name', 'Jeypore Airport')->value('id')],
+            'rail_station_ids' => [RailStation::where('name', 'Jeypore Railway Station')->value('id')],
+            'headquarter_id' => Headquarter::where('name', 'Koraput')->value('id'),
+            'latitude' => 19.161232,
+            'longitude' => 82.343855,
+        ];
     }
 
     public function test_village_routes_require_super_admin(): void
@@ -43,20 +78,20 @@ class VillageManagementTest extends TestCase
     {
         $admin = $this->signIn();
         $this->get(route('admin.dashboard'))->assertOk()->assertSee('aria-label="Admin sections"', false)->assertSee('aria-label="Mobile admin sections"', false)->assertSee('aria-current="page"', false);
-        $this->get(route('admin.villages.create'))->assertOk()->assertSee('Choose a state or union territory')->assertSee('Angul');
-        $this->post(route('admin.villages.store'), ['name' => 'Lake Village', 'district' => 'Angul', 'state' => 'Odisha'])->assertRedirect(route('admin.villages.index'));
+        $this->get(route('admin.villages.create'))->assertOk()->assertSee('Select state')->assertSee('Koraput')->assertSee('Find in Google Maps');
+        $this->post(route('admin.villages.store'), $this->villageData())->assertRedirect(route('admin.villages.index'));
         $village = Village::firstOrFail();
 
         $this->get(route('admin.villages.index', ['search' => 'Lake']))->assertOk()->assertSee('Lake Village')->assertSee('aria-label="Admin sections"', false)->assertSee('aria-label="Mobile admin sections"', false)->assertSee('Super Admin account');
         $this->get(route('admin.villages.index', ['search' => 'Missing']))->assertOk()->assertDontSee('Lake Village');
         $this->get(route('admin.villages.edit', $village))->assertOk()->assertSee('Lake Village');
-        $this->put(route('admin.villages.update', $village), ['name' => 'River Village', 'district' => 'Angul', 'state' => 'Odisha'])->assertRedirect(route('admin.villages.index'));
+        $this->put(route('admin.villages.update', $village), $this->villageData('River Village'))->assertRedirect(route('admin.villages.index'));
         $this->post(route('admin.villages.retire', $village))->assertRedirect(route('admin.villages.index'));
 
         $this->assertDatabaseHas('villages', ['id' => $village->id, 'name' => 'River Village', 'status' => 'retired', 'retired_by' => $admin->id]);
         $this->assertNotNull($village->fresh()->retired_at);
         $this->post(route('admin.villages.retire', $village))->assertStatus(409);
-        $this->put(route('admin.villages.update', $village), ['name' => 'Changed', 'district' => 'Angul', 'state' => 'Odisha'])->assertStatus(409);
+        $this->put(route('admin.villages.update', $village), $this->villageData('Changed'))->assertStatus(409);
     }
 
     public function test_admin_can_enable_an_inactive_village_without_losing_its_details_or_disable_history(): void
@@ -128,15 +163,13 @@ class VillageManagementTest extends TestCase
     public function test_village_validation_and_duplicate_area_are_enforced(): void
     {
         $this->signIn();
-        Village::factory()->create(['name' => 'Lake', 'district' => 'Angul', 'state' => 'Odisha']);
-
-        $this->post(route('admin.villages.store'), [])->assertSessionHasErrors(['name', 'district', 'state']);
-        $this->post(route('admin.villages.store'), ['name' => 'Lake', 'district' => 'Angul', 'state' => 'Odisha'])->assertSessionHasErrors('name');
-        $this->post(route('admin.villages.store'), ['name' => 'Lake', 'district' => 'Cuttack', 'state' => 'Odisha'])->assertRedirect(route('admin.villages.index'));
-        $this->put(route('admin.villages.update', Village::where('district', 'Cuttack')->firstOrFail()), ['name' => 'Lake', 'district' => 'Angul', 'state' => 'Odisha'])->assertSessionHasErrors('name');
-        $this->post(route('admin.villages.store'), ['name' => 'Other', 'district' => 'Angul', 'state' => 'Odisha', 'status' => 'retired'])->assertStatus(422);
-        $this->post(route('admin.villages.store'), ['name' => 'Other', 'district' => 'Kolkata', 'state' => 'Odisha'])->assertSessionHasErrors('district');
-        $this->post(route('admin.villages.store'), ['name' => 'Other', 'district' => 'Angul', 'state' => 'Invalid'])->assertSessionHasErrors(['state', 'district']);
+        $this->post(route('admin.villages.store'), [])->assertSessionHasErrors(['name', 'state_id', 'district_id', 'taluka_id', 'location_type']);
+        $this->post(route('admin.villages.store'), $this->villageData('Lake'))->assertRedirect(route('admin.villages.index'));
+        $this->post(route('admin.villages.store'), $this->villageData('Lake'))->assertSessionHasErrors('name');
+        $this->post(route('admin.villages.store'), [...$this->villageData('Other'), 'status' => 'retired'])->assertStatus(422);
+        $wrongDistrict = [...$this->villageData('Other'), 'district_id' => District::where('name', 'Mayurbhanj')->value('id')];
+        $this->post(route('admin.villages.store'), $wrongDistrict)->assertSessionHasErrors('taluka_id');
+        $this->post(route('admin.villages.store'), [...$this->villageData('Other'), 'latitude' => 95])->assertSessionHasErrors('latitude');
     }
 
     public function test_village_names_are_escaped_in_list(): void
@@ -145,5 +178,54 @@ class VillageManagementTest extends TestCase
         Village::factory()->create(['name' => '<script>alert(1)</script>']);
 
         $this->get(route('admin.villages.index'))->assertOk()->assertSee('&lt;script&gt;', false)->assertDontSee('<script>alert(1)</script>', false);
+    }
+
+    public function test_village_transport_links_and_coordinates_are_saved_and_editable(): void
+    {
+        $this->signIn();
+        $this->post(route('admin.villages.store'), $this->villageData())->assertRedirect(route('admin.villages.index'));
+        $village = Village::where('name', 'Lake Village')->firstOrFail();
+        $this->assertSame(1, $village->airports()->count());
+        $this->assertSame(1, $village->railStations()->count());
+        $this->assertEqualsWithDelta(19.161232, (float) $village->latitude, 0.0000001);
+        $this->get(route('admin.villages.edit', $village))->assertOk()->assertSee('Jeypore Airport')->assertSee('Jeypore Railway Station');
+
+        $this->put(route('admin.villages.update', $village), [...$this->villageData(), 'airport_ids' => [], 'rail_station_ids' => []])
+            ->assertRedirect(route('admin.villages.index'));
+        $this->assertSame(0, $village->airports()->count());
+        $this->assertSame(0, $village->railStations()->count());
+    }
+
+    public function test_zone_subzone_rows_seed_as_twelve_villages_once(): void
+    {
+        $this->seed(VillageMasterSeeder::class);
+        $this->seed(VillageMasterSeeder::class);
+        $this->assertDatabaseCount('villages', 12);
+        $this->assertDatabaseHas('villages', ['name' => 'Kotpad', 'location_type' => 'Town', 'district' => 'Koraput']);
+        $this->assertDatabaseHas('villages', ['name' => 'Salasahi', 'location_type' => 'Village', 'district' => 'Mayurbhanj']);
+        $this->assertSame(2, Village::where('name', 'Kotpad')->firstOrFail()->railStations()->count());
+    }
+
+    public function test_community_dropdown_uses_active_master_records_and_saves_selection(): void
+    {
+        $this->signIn();
+        $this->seed(CommunitySeeder::class);
+        $selected = Community::where('name', 'Mirgan weavers')->firstOrFail();
+        $inactive = Community::where('name', 'Bhatra performers')->firstOrFail();
+        $inactive->forceFill(['status' => 'disabled'])->save();
+
+        $this->get(route('admin.villages.create'))->assertOk()
+            ->assertSee('name="community_id"', false)
+            ->assertSee('Mirgan weavers')
+            ->assertDontSee('<option value="'.$inactive->id.'">Bhatra performers</option>', false);
+
+        $this->post(route('admin.villages.store'), [...$this->villageData(), 'community_id' => $inactive->id])
+            ->assertSessionHasErrors('community_id');
+        $this->post(route('admin.villages.store'), [...$this->villageData(), 'community_id' => $selected->id])
+            ->assertRedirect(route('admin.villages.index'));
+        $village = Village::where('name', 'Lake Village')->firstOrFail();
+        $this->assertSame($selected->id, $village->community_id);
+        $this->get(route('admin.villages.edit', $village))->assertOk()
+            ->assertSee('value="'.$selected->id.'" selected', false);
     }
 }

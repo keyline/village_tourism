@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\Category;
+use App\Models\Listing;
 use Illuminate\Database\Seeder;
 
 class CategorySeeder extends Seeder
@@ -12,12 +13,13 @@ class CategorySeeder extends Seeder
      */
     public function run(): void
     {
-        foreach ([
-            'Dance' => ['event', 'service'], 'Music' => ['event', 'service'],
-            'Handicrafts' => ['event', 'product'], 'Food' => ['event', 'product', 'service'],
-            'Homestay' => ['accommodation'], 'Guiding' => ['service'],
-        ] as $name => $types) {
+        foreach (Category::LISTING_TYPES as $name => $types) {
             Category::withTrashed()->firstOrCreate(['name' => $name], ['listing_types' => $types]);
         }
+
+        Category::query()
+            ->whereNotIn('name', Category::LISTING_NAMES)
+            ->whereNotIn('id', Listing::query()->select('category_id'))
+            ->delete();
     }
 }
