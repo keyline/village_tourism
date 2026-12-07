@@ -1,3 +1,4 @@
+import 'helpers/fake_villager_content_repository.dart';
 import 'helpers/fake_listing_repository.dart';
 import 'helpers/fake_villager_repository.dart';
 
@@ -33,6 +34,7 @@ void main() {
         addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
         await tester.pumpWidget(
           TourismApp(
+            contentRepository: FakeVillagerContentRepository(),
             villagerRepository: FakeVillagerRepository(),
             listingRepository: FakeListingRepository(),
           ),
@@ -45,7 +47,7 @@ void main() {
         );
         await tapVisible(tester, find.text('Listings'));
         expect(tester.takeException(), isNull);
-        await tapVisible(tester, find.text('Create listing'));
+        await openLegacyListingEditor(tester);
         final photoSection = tester.getRect(
           find.byKey(const Key('listing-photo-section')),
         );

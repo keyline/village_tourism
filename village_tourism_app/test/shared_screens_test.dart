@@ -1,3 +1,4 @@
+import 'helpers/fake_villager_content_repository.dart';
 import 'helpers/fake_listing_repository.dart';
 import 'helpers/fake_villager_repository.dart';
 
@@ -64,6 +65,7 @@ void main() async {
       final preferences = await SharedPreferences.getInstance();
       await tester.pumpWidget(
         TourismApp(
+          contentRepository: FakeVillagerContentRepository(),
           villagerRepository: FakeVillagerRepository(),
           listingRepository: FakeListingRepository(),
           preferences: preferences,
@@ -144,6 +146,7 @@ void main() async {
         final preferences = await SharedPreferences.getInstance();
         await tester.pumpWidget(
           TourismApp(
+            contentRepository: FakeVillagerContentRepository(),
             villagerRepository: FakeVillagerRepository(),
             listingRepository: FakeListingRepository(),
             preferences: preferences,

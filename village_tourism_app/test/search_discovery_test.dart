@@ -1,3 +1,5 @@
+import 'helpers/fake_villager_content_repository.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -71,7 +73,9 @@ void main() {
   testWidgets(
     'keyboard Search opens scoped results and Back preserves the Explore query',
     (tester) async {
-      await tester.pumpWidget(const TourismApp());
+      await tester.pumpWidget(
+        TourismApp(contentRepository: FakeVillagerContentRepository()),
+      );
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField), 'applique');
       await tester.testTextInput.receiveAction(TextInputAction.search);
@@ -95,7 +99,9 @@ void main() {
   testWidgets('opening search preserves the Explore type and sorting', (
     tester,
   ) async {
-    await tester.pumpWidget(const TourismApp());
+    await tester.pumpWidget(
+      TourismApp(contentRepository: FakeVillagerContentRepository()),
+    );
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(
       find.text('Events'),
@@ -135,7 +141,9 @@ void main() {
   ) async {
     tester.platformDispatcher.defaultRouteNameTestValue = '/search';
     addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
-    await tester.pumpWidget(const TourismApp());
+    await tester.pumpWidget(
+      TourismApp(contentRepository: FakeVillagerContentRepository()),
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.text('Category'));
     await tester.pumpAndSettle();
@@ -164,7 +172,9 @@ void main() {
       tester.platformDispatcher.defaultRouteNameTestValue =
           '/search?q=applique';
       addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
-      await tester.pumpWidget(const TourismApp());
+      await tester.pumpWidget(
+        TourismApp(contentRepository: FakeVillagerContentRepository()),
+      );
       await tester.pumpAndSettle();
       await tester.tap(find.text('Category'));
       await tester.pumpAndSettle();
@@ -216,7 +226,9 @@ void main() {
   testWidgets('empty results reset within the selected state', (tester) async {
     tester.platformDispatcher.defaultRouteNameTestValue = '/search';
     addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
-    await tester.pumpWidget(const TourismApp());
+    await tester.pumpWidget(
+      TourismApp(contentRepository: FakeVillagerContentRepository()),
+    );
     await tester.pumpAndSettle();
     await tester.tap(find.byKey(const Key('state-picker')));
     await tester.pumpAndSettle();
@@ -258,7 +270,9 @@ void main() {
     ) async {
       tester.platformDispatcher.defaultRouteNameTestValue = route;
       addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
-      await tester.pumpWidget(const TourismApp());
+      await tester.pumpWidget(
+        TourismApp(contentRepository: FakeVillagerContentRepository()),
+      );
       await tester.pumpAndSettle();
       expect(find.byType(SearchScreen), findsOneWidget);
       expect(
@@ -293,7 +307,9 @@ void main() {
       addTearDown(tester.view.resetViewInsets);
       addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-      await tester.pumpWidget(const TourismApp());
+      await tester.pumpWidget(
+        TourismApp(contentRepository: FakeVillagerContentRepository()),
+      );
       await tester.pumpAndSettle();
       tester.view.viewInsets = const FakeViewPadding(bottom: 280);
       await tester.enterText(find.byType(TextField), 'handmade');

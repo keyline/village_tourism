@@ -5,5 +5,6 @@ abstract final class AppConstants {
 
   static const connectTimeout = Duration(seconds: 10);
   static const receiveTimeout = Duration(seconds: 15);
+  static const uploadTimeout = Duration(minutes: 2);
   static const sendTimeout = Duration(seconds: 15);
 }

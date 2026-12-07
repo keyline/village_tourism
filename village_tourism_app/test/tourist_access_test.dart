@@ -1,3 +1,5 @@
+import 'helpers/fake_villager_content_repository.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -15,7 +17,9 @@ void main() {
   testWidgets('guest browsing stays open and profile offers optional sign-in', (
     tester,
   ) async {
-    await tester.pumpWidget(const TourismApp());
+    await tester.pumpWidget(
+      TourismApp(contentRepository: FakeVillagerContentRepository()),
+    );
     await tester.pumpAndSettle();
     expect(find.byType(TouristSignInScreen), findsNothing);
     await tester.enterText(find.byType(TextField), 'applique');
@@ -40,7 +44,9 @@ void main() {
     (tester) async {
       tester.platformDispatcher.defaultRouteNameTestValue = '/sign-in';
       addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
-      await tester.pumpWidget(const TourismApp());
+      await tester.pumpWidget(
+        TourismApp(contentRepository: FakeVillagerContentRepository()),
+      );
       await tester.pumpAndSettle();
       await tester.tap(find.text('Continue with email'));
       await tester.pumpAndSettle();
@@ -78,7 +84,9 @@ void main() {
   ) async {
     tester.platformDispatcher.defaultRouteNameTestValue = '/sign-in';
     addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
-    await tester.pumpWidget(const TourismApp());
+    await tester.pumpWidget(
+      TourismApp(contentRepository: FakeVillagerContentRepository()),
+    );
     await tester.pumpAndSettle();
     await enterEmail(tester);
     final resend = tester.widget<TextButton>(
@@ -99,7 +107,9 @@ void main() {
     (tester) async {
       tester.platformDispatcher.defaultRouteNameTestValue = '/sign-in';
       addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
-      await tester.pumpWidget(const TourismApp());
+      await tester.pumpWidget(
+        TourismApp(contentRepository: FakeVillagerContentRepository()),
+      );
       await tester.pumpAndSettle();
       await enterEmail(tester);
       await verifyEmail(tester);
@@ -149,7 +159,9 @@ void main() {
   testWidgets(
     'sign-in preserves Explore filters and demo sessions reset on app restart',
     (tester) async {
-      await tester.pumpWidget(const TourismApp());
+      await tester.pumpWidget(
+        TourismApp(contentRepository: FakeVillagerContentRepository()),
+      );
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField), 'applique');
       await tester.tap(find.text('Profile'));
@@ -164,7 +176,12 @@ void main() {
         tester.widget<TextField>(find.byType(TextField)).controller!.text,
         'applique',
       );
-      await tester.pumpWidget(const TourismApp(key: ValueKey('restart')));
+      await tester.pumpWidget(
+        TourismApp(
+          contentRepository: FakeVillagerContentRepository(),
+          key: ValueKey('restart'),
+        ),
+      );
       await tester.pumpAndSettle();
       await tester.tap(find.text('Profile'));
       await tester.pumpAndSettle();
@@ -178,7 +195,9 @@ void main() {
     ) async {
       tester.platformDispatcher.defaultRouteNameTestValue = route;
       addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
-      await tester.pumpWidget(const TourismApp());
+      await tester.pumpWidget(
+        TourismApp(contentRepository: FakeVillagerContentRepository()),
+      );
       await tester.pumpAndSettle();
       expect(find.byType(TouristSignInScreen), findsOneWidget);
       expect(find.byType(TouristOtpScreen), findsNothing);
@@ -194,7 +213,9 @@ void main() {
   ) async {
     tester.platformDispatcher.defaultRouteNameTestValue = '/sign-in';
     addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
-    await tester.pumpWidget(const TourismApp());
+    await tester.pumpWidget(
+      TourismApp(contentRepository: FakeVillagerContentRepository()),
+    );
     await tester.pumpAndSettle();
     await enterEmail(tester);
     await verifyEmail(tester);

@@ -7,9 +7,10 @@ use App\Models\Attraction;
 use App\Models\District;
 use App\Models\State;
 use App\Models\Village;
-use App\Rules\YouTubeVideoUrl;
+use App\Services\AdminContentForms;
 use App\Services\AdminContentPhotos;
 use App\Services\AdminVillagerAssignments;
+use App\Services\ContentOwnership;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -142,26 +143,7 @@ class AttractionController extends Controller
     /** @return array{attributes: array<string, mixed>, village_ids: array<int, int|string>} */
     private function validatedAttraction(Request $request, ?Attraction $attraction = null): array
     {
-        abort_if(array_diff(array_keys($request->except('_token', '_method')), ['name', 'short_description', 'description', 'state_id', 'district_id', 'village_ids', 'villager_ids', 'types', 'version', 'youtube_video_url', 'photos', 'remove_photo_ids', 'existing_photo_descriptions']) !== [], 422);
-        $data = $request->validate([
-            'youtube_video_url' => ['nullable', 'url', 'max:2048', new YouTubeVideoUrl],
-            'name' => ['required', 'string', 'max:150'],
-            'short_description' => ['required', 'string', 'max:500'],
-            'description' => ['required', 'string', 'max:10000'],
-            'state_id' => ['required', 'integer', Rule::exists('states', 'id')->where('status', 'active')],
-            'district_id' => ['required', 'integer', Rule::exists('districts', 'id')->where('state_id', $request->input('state_id'))->where('status', 'active')],
-            'village_ids' => ['required', 'array', 'list', 'min:1'],
-            'village_ids.*' => ['required', 'integer', 'distinct', Rule::exists('villages', 'id')->where('state_id', $request->input('state_id'))->where('district_id', $request->input('district_id'))->where('status', 'active')],
-            'types' => ['required', 'array', 'list', 'min:1'],
-            'types.*' => ['required', 'string', 'distinct', Rule::in(Attraction::TYPES)],
-            'version' => [$attraction ? 'required' : 'prohibited', 'integer', 'min:1'],
-        ]);
-
-        return [
-            'attributes' => collect($data)->only(['name', 'short_description', 'description', 'types', 'youtube_video_url'])->all(),
-            'village_ids' => $data['village_ids'],
-            'villager_ids' => app(AdminVillagerAssignments::class)->validatedIds($request, $data['village_ids']),
-        ];
+        return app(AdminContentForms::class)->attraction($request, $attraction);
     }
 
     /** @param list<string> $from */
@@ -173,6 +155,7 @@ class AttractionController extends Controller
             $locked = Attraction::query()->whereKey($attraction->id)->lockForUpdate()->firstOrFail();
             abort_unless($locked->version === $request->integer('version') && in_array($locked->status, $from, true), 409, 'This attraction has changed. Reload it before continuing.');
             if ($to === 'approved') {
+                app(ContentOwnership::class)->assertPublishable($locked);
                 $villages = $locked->villages()->lockForUpdate()->get();
                 abort_unless($villages->isNotEmpty() && $villages->every(fn (Village $village): bool => $village->status === 'active'), 409, 'A selected village is inactive.');
                 $location = $villages->first();

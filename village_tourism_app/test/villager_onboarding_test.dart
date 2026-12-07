@@ -1,3 +1,4 @@
+import 'helpers/fake_villager_content_repository.dart';
 import 'helpers/fake_listing_repository.dart';
 import 'helpers/fake_villager_repository.dart';
 import 'helpers/fake_location_repository.dart';
@@ -16,21 +17,22 @@ import 'package:setu/screens/villager_registration/villager_registration_screen.
 import 'package:setu/screens/villager_sign_in/villager_sign_in_screen.dart';
 import 'package:setu/screens/tourist_sign_in/tourist_sign_in_screen.dart';
 import 'package:setu/providers/villager_onboarding_provider.dart';
-import 'package:setu/models/villager_registration_options.dart';
 
 import 'helpers/tourist_action_helpers.dart';
 import 'helpers/villager_onboarding_helpers.dart';
 
 void main() async {
   testWidgets(
-    'server-provided type and guide choices retry after failure and submit multiple villages',
+    'registration matches web fields and allows contact-only submission',
     (tester) async {
       tester.platformDispatcher.defaultRouteNameTestValue = '/villager/sign-in';
       addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
       final repository = FakeVillagerRepository();
-      repository.optionsLoader = () => Future.error(StateError('Offline'));
+      repository.optionsLoader = () =>
+          Future.error(StateError('Removed options must not be loaded'));
       await tester.pumpWidget(
         TourismApp(
+          contentRepository: FakeVillagerContentRepository(),
           villagerRepository: repository,
           listingRepository: FakeListingRepository(),
           locationRepository: FakeLocationRepository(),
@@ -38,63 +40,23 @@ void main() async {
       );
       await tester.pumpAndSettle();
       await signInVillager(tester);
-      expect(find.text('Retry options'), findsOneWidget);
-      expect(
-        tester
-            .widget<FilledButton>(find.byKey(const Key('villager-continue')))
-            .onPressed,
-        isNull,
-      );
+      expect(find.byKey(const Key('villager-type')), findsNothing);
+      expect(find.byKey(const Key('villager-address')), findsNothing);
+      expect(find.text('State (optional)'), findsOneWidget);
       await enterRequestField(tester, 'villager-first-name', 'Sita');
-      await enterRequestField(tester, 'villager-last-name', 'Das');
-      repository.optionsLoader = () async => const VillagerRegistrationOptions(
-        types: [
-          VillagerTypeOption(
-            value: 'Community guide',
-            detailField: 'guide_type',
-          ),
-        ],
-        guideTypes: ['Village heritage guide'],
-      );
-      await tapVisible(tester, find.text('Retry options'));
-      expect(find.text('Sita'), findsOneWidget);
-      await tapVisible(tester, find.byKey(const Key('villager-type')));
-      expect(find.text('Guide Tour Agency'), findsNothing);
-      await tapVisible(tester, find.text('Community guide').last);
+      await enterRequestField(tester, 'villager-email', 'invalid');
       await tapVisible(tester, find.byKey(const Key('villager-continue')));
-      expect(find.text('Select your guide type.'), findsOneWidget);
-      await tapVisible(
-        tester,
-        find.byKey(const ValueKey('villager-guide-type-null')),
-      );
-      await tapVisible(tester, find.text('Village heritage guide').last);
-      await tapVisible(
-        tester,
-        find.byKey(const ValueKey('villager-village-odisha')),
-      );
-      await enterRequestField(tester, 'villager-village-search', 'Pipili');
-      expect(find.text('Raghurajpur'), findsNothing);
-      await tapVisible(tester, find.widgetWithText(CheckboxListTile, 'Pipili'));
-      await enterRequestField(tester, 'villager-village-search', 'Raghurajpur');
-      await tapVisible(
-        tester,
-        find.widgetWithText(CheckboxListTile, 'Raghurajpur'),
-      );
-      FocusManager.instance.primaryFocus?.unfocus();
-      await tester.pumpAndSettle();
-      await tapVisible(
-        tester,
-        find.byKey(const Key('confirm-villager-villages')),
-      );
+      expect(find.text('Enter a valid email address.'), findsOneWidget);
+      await enterRequestField(tester, 'villager-email', 'sita@example.test');
       await tapVisible(tester, find.byKey(const Key('villager-continue')));
       expect(find.byType(VillagerApprovalScreen), findsOneWidget);
       final registration = repository.applications['9876543210']!.registration;
-      expect(registration.name, 'Sita Das');
-      expect(registration.villagerType, 'Community guide');
-      expect(registration.guideType, 'Village heritage guide');
-      expect(registration.villages, hasLength(2));
-      expect(registration.village.name, 'Pipili');
-      expect(registration.address, isEmpty);
+      expect(registration.name, 'Sita');
+      expect(registration.email, 'sita@example.test');
+      expect(registration.village, isNull);
+      expect(registration.state, isNull);
+      expect(find.text('sita@example.test'), findsOneWidget);
+      expect(find.text('Location not added'), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
   );
@@ -103,6 +65,7 @@ void main() async {
     (tester) async {
       await tester.pumpWidget(
         TourismApp(
+          contentRepository: FakeVillagerContentRepository(),
           villagerRepository: FakeVillagerRepository(),
           listingRepository: FakeListingRepository(),
           locationRepository: FakeLocationRepository(),
@@ -128,6 +91,7 @@ void main() async {
       addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
       await tester.pumpWidget(
         TourismApp(
+          contentRepository: FakeVillagerContentRepository(),
           villagerRepository: FakeVillagerRepository(),
           listingRepository: FakeListingRepository(),
           locationRepository: FakeLocationRepository(),
@@ -153,7 +117,7 @@ void main() async {
       expect(tester.widget<TextField>(phoneField).readOnly, isTrue);
       await tapVisible(tester, find.byKey(const Key('villager-continue')));
       expect(find.text('Enter your first name.'), findsOneWidget);
-      expect(find.text('Select at least one village.'), findsOneWidget);
+      expect(find.text('Select at least one village.'), findsNothing);
       expect(find.byKey(const Key('villager-address')), findsNothing);
       await fillVillagerDetails(tester);
       await selectVillagerVillage(tester);
@@ -189,6 +153,7 @@ void main() async {
       addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
       await tester.pumpWidget(
         TourismApp(
+          contentRepository: FakeVillagerContentRepository(),
           villagerRepository: FakeVillagerRepository(),
           listingRepository: FakeListingRepository(),
           locationRepository: FakeLocationRepository(),
@@ -213,6 +178,7 @@ void main() async {
     addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
     await tester.pumpWidget(
       TourismApp(
+        contentRepository: FakeVillagerContentRepository(),
         villagerRepository: FakeVillagerRepository(),
         listingRepository: FakeListingRepository(),
         locationRepository: FakeLocationRepository(),
@@ -239,6 +205,7 @@ void main() async {
       addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
       await tester.pumpWidget(
         TourismApp(
+          contentRepository: FakeVillagerContentRepository(),
           villagerRepository: FakeVillagerRepository(),
           listingRepository: FakeListingRepository(),
           locationRepository: FakeLocationRepository(),
@@ -284,6 +251,7 @@ void main() async {
       addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
       await tester.pumpWidget(
         TourismApp(
+          contentRepository: FakeVillagerContentRepository(),
           villagerRepository: FakeVillagerRepository(),
           listingRepository: FakeListingRepository(),
           locationRepository: FakeLocationRepository(),

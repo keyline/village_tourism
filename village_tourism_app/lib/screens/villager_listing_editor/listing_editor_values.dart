@@ -49,7 +49,7 @@ class ListingEditorValues {
     type: type,
     category: categories.firstWhere((item) => '${item.id}' == category).name,
     categoryId: int.parse(category!),
-    village: registration.village,
+    village: registration.village!,
     image: photos.isEmpty ? '' : photos.first,
     additionalImages: photos.skip(1).toList(),
     price: int.parse(price.text.trim()),

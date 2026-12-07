@@ -61,16 +61,14 @@ class VillagerRepository {
       data: {
         'first_name': registration.firstName.trim(),
         'last_name': registration.lastName.trim(),
-        'state_id': registration.village.stateId,
-        'district_id': registration.village.districtId,
-        'village_ids': registration.villages
-            .map((village) => int.parse(village.id))
-            .toList(),
-        'villager_type': registration.villagerType,
-        if (registration.guideType.isNotEmpty)
-          'guide_type': registration.guideType,
-        if (registration.otherType.trim().isNotEmpty)
-          'other_type': registration.otherType.trim(),
+        'email': registration.email.trim().isEmpty
+            ? null
+            : registration.email.trim(),
+        'state_id': registration.stateId,
+        'district_id': registration.districtId,
+        'village_id': registration.village == null
+            ? null
+            : int.parse(registration.village!.id),
         'submission_version': submissionVersion,
       },
     );

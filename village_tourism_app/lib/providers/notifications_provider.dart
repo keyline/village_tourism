@@ -54,7 +54,7 @@ class NotificationsProvider extends ChangeNotifier {
             title: 'Villager application · ${application.status.label}',
             message: application.rejectionReason.isNotEmpty
                 ? application.rejectionReason
-                : application.registration.village.name,
+                : application.registration.locationLabel,
             date: application.submittedAt,
             route: AppRoutes.villagerApproval,
           ),

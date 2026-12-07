@@ -9,6 +9,14 @@ abstract final class ApiEndpoints {
   static const villagerRegistrationOptions = 'villager/registration-options';
   static const villagerApplication = 'villager/application';
   static const villagerSession = 'villager/session';
+  static const villagerContentModules = 'villager/content/modules';
+  static String villagerContent(String module) => 'villager/content/$module';
+  static String villagerContentOptions(String module) =>
+      '${villagerContent(module)}/options';
+  static String villagerContentRecord(String module, int id) =>
+      '${villagerContent(module)}/$id';
+  static String villagerContentPhoto(String module, int id, int photoId) =>
+      '${villagerContentRecord(module, id)}/photos/$photoId';
   static const villagerListings = 'villager/listings';
   static String villagerListing(String id) => '$villagerListings/$id';
   static String villagerDeactivateListing(String id) =>

@@ -1,3 +1,4 @@
+import 'fake_villager_content_repository.dart';
 import 'fake_listing_repository.dart';
 import 'fake_villager_repository.dart';
 
@@ -31,6 +32,7 @@ Future<void> enterRequestField(
 Future<void> openSignedInRequest(WidgetTester tester, String listingId) async {
   await tester.pumpWidget(
     TourismApp(
+      contentRepository: FakeVillagerContentRepository(),
       villagerRepository: FakeVillagerRepository(),
       listingRepository: FakeListingRepository(),
     ),

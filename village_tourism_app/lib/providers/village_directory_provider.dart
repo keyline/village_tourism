@@ -2,6 +2,7 @@ import 'package:flutter/foundation.dart';
 
 import '../data/location_repository.dart';
 import '../models/tourism_state.dart';
+import '../models/tourism_district.dart';
 import '../models/village.dart';
 
 class VillageDirectoryProvider extends ChangeNotifier {
@@ -9,6 +10,8 @@ class VillageDirectoryProvider extends ChangeNotifier {
 
   final LocationRepository _repository;
   List<TourismState> _states = const [];
+  List<TourismDistrict> _districtRecords = const [];
+  bool _selectDefaultState = true;
   List<Village> _allVillages = const [];
   final Set<String> _selectedVillageIds = {};
   TourismState? _state;
@@ -22,9 +25,10 @@ class VillageDirectoryProvider extends ChangeNotifier {
 
   List<TourismState> get states => _states;
   Map<String, String> get districts => {
-    for (final village in _allVillages)
-      if (village.district.isNotEmpty) village.districtKey: village.district,
+    for (final district in _districtRecords) district.id: district.name,
   };
+  TourismDistrict? get districtRecord =>
+      _districtRecords.where((item) => item.id == _district).firstOrNull;
   String? get district => _district;
   List<Village> get villages {
     if (_district == null) {
@@ -54,10 +58,13 @@ class VillageDirectoryProvider extends ChangeNotifier {
 
   Future<void> load({
     String? stateId,
+    bool selectDefaultState = true,
     String? villageId,
     String? districtId,
     Iterable<Village> selectedVillages = const [],
   }) async {
+    _selectDefaultState = selectDefaultState;
+    _districtRecords = const [];
     final version = ++_requestVersion;
     _loadingStates = true;
     _loadingVillages = false;
@@ -89,7 +96,11 @@ class VillageDirectoryProvider extends ChangeNotifier {
     }
     final selected =
         _states.where((item) => item.id == stateId).firstOrNull ??
-        _states.first;
+        (selectDefaultState ? _states.first : null);
+    if (selected == null) {
+      notifyListeners();
+      return;
+    }
     _state = selected;
     _district = districtId;
     await selectState(selected.id, villageId: villageId);
@@ -97,7 +108,21 @@ class VillageDirectoryProvider extends ChangeNotifier {
 
   Future<void> selectState(String stateId, {String? villageId}) async {
     final selected = _states.where((item) => item.id == stateId).firstOrNull;
-    if (selected == null || _disposed) return;
+    if (_disposed) return;
+    if (stateId.isEmpty) {
+      _requestVersion++;
+      _state = null;
+      _district = null;
+      _village = null;
+      _districtRecords = const [];
+      _allVillages = const [];
+      _selectedVillageIds.clear();
+      _loadingVillages = false;
+      _error = null;
+      notifyListeners();
+      return;
+    }
+    if (selected == null) return;
     final previousDistrict = _state?.id == stateId ? _district : null;
     if (_state != null && _state!.id != stateId) _selectedVillageIds.clear();
     final version = ++_requestVersion;
@@ -105,13 +130,17 @@ class VillageDirectoryProvider extends ChangeNotifier {
     _district = null;
     _village = null;
     _allVillages = const [];
+    _districtRecords = const [];
     _loadingVillages = true;
     _error = null;
     notifyListeners();
     try {
+      final loadedDistricts = await _repository.fetchDistricts(selected);
+      if (!_isCurrent(version)) return;
       final loaded = await _repository.fetchVillages(selected);
       if (!_isCurrent(version)) return;
       _allVillages = List.unmodifiable(loaded);
+      _districtRecords = List.unmodifiable(loadedDistricts);
       _village = loaded.where((item) => item.id == villageId).firstOrNull;
       final primaryId = villageId ?? _selectedVillageIds.firstOrNull;
       final primary = loaded.where((item) => item.id == primaryId).firstOrNull;
@@ -119,7 +148,7 @@ class VillageDirectoryProvider extends ChangeNotifier {
           ? primary.districtKey
           : districts.containsKey(previousDistrict)
           ? previousDistrict
-          : districts.length == 1
+          : _selectDefaultState && districts.length == 1
           ? districts.keys.first
           : null;
       _selectedVillageIds.removeWhere(
@@ -134,16 +163,21 @@ class VillageDirectoryProvider extends ChangeNotifier {
   }
 
   void selectDistrict(String? id) {
-    if (isLoading || id == _district || !districts.containsKey(id)) return;
-    _district = id;
+    if (isLoading ||
+        (id != null && id.isNotEmpty && !districts.containsKey(id))) {
+      return;
+    }
+    _district = id == null || id.isEmpty ? null : id;
     _village = null;
     _selectedVillageIds.clear();
     notifyListeners();
   }
 
   void selectVillage(String? villageId) {
-    if (!canSelectVillage) return;
+    if (isLoading || (_district == null && districts.isNotEmpty)) return;
     _village = villages.where((item) => item.id == villageId).firstOrNull;
+    _selectedVillageIds.clear();
+    if (_village != null) _selectedVillageIds.add(_village!.id);
     notifyListeners();
   }
 
@@ -163,6 +197,7 @@ class VillageDirectoryProvider extends ChangeNotifier {
   Future<void> retry() => _state == null ? refresh() : selectState(_state!.id);
   Future<void> refresh() => load(
     stateId: _state?.id,
+    selectDefaultState: _selectDefaultState,
     villageId: _village?.id,
     districtId: _district,
     selectedVillages: selectedVillages,

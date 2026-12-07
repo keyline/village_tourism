@@ -1,3 +1,5 @@
+import 'helpers/fake_villager_content_repository.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
@@ -81,7 +83,9 @@ void main() {
       addTearDown(tester.view.resetViewInsets);
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
       addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
-      await tester.pumpWidget(const TourismApp());
+      await tester.pumpWidget(
+        TourismApp(contentRepository: FakeVillagerContentRepository()),
+      );
       await tester.pumpAndSettle();
       tester.view.viewInsets = FakeViewPadding(
         bottom: size.height < 500 ? 160 : 280,

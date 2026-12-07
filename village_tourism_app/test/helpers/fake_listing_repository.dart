@@ -66,7 +66,7 @@ class FakeListingRepository extends VillagerListingRepository {
         type: listing.type,
         category: listing.category,
         categoryId: listing.categoryId,
-        village: registration.village,
+        village: registration.village!,
         host: registration.name,
         distanceKm: 0,
         image: listing.image,

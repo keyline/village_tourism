@@ -4,6 +4,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:image_picker/image_picker.dart';
 
 import 'app_branding.dart';
+import 'data/villager_content_repository.dart';
+import 'providers/villager_content_provider.dart';
 import 'data/villager_repository.dart';
 import 'data/villager_listing_repository.dart';
 import 'data/location_repository.dart';
@@ -32,6 +34,7 @@ class TourismApp extends StatelessWidget {
     this.locationRepository,
     this.villagerRepository,
     this.listingRepository,
+    this.contentRepository,
     super.key,
   });
 
@@ -40,6 +43,7 @@ class TourismApp extends StatelessWidget {
   final LocationRepository? locationRepository;
   final VillagerRepository? villagerRepository;
   final VillagerListingRepository? listingRepository;
+  final VillagerContentRepository? contentRepository;
 
   @override
   Widget build(BuildContext context) {
@@ -80,6 +84,17 @@ class TourismApp extends StatelessWidget {
           create: (context) => TouristActivityProvider(
             context.read<TouristSessionProvider>(),
             initialActivities: demoHostRequests(),
+          ),
+        ),
+        Provider<VillagerContentRepository>(
+          create: (_) => contentRepository ?? VillagerContentRepository(),
+          dispose: (_, repository) => repository.close(),
+        ),
+        ChangeNotifierProvider(
+          lazy: false,
+          create: (context) => VillagerContentProvider(
+            context.read<VillagerOnboardingProvider>(),
+            context.read<VillagerContentRepository>(),
           ),
         ),
         Provider<VillagerListingRepository>(

@@ -7,11 +7,13 @@ class VillagerContactFields extends StatelessWidget {
     required this.firstName,
     required this.lastName,
     required this.phone,
+    required this.email,
     super.key,
   });
   final TextEditingController firstName;
   final TextEditingController lastName;
   final TextEditingController phone;
+  final TextEditingController email;
 
   @override
   Widget build(BuildContext context) {
@@ -76,6 +78,21 @@ class VillagerContactFields extends StatelessWidget {
                 'Use “Switch villager account” to register another number.',
             suffixIcon: Icon(Icons.verified_outlined, size: 17),
             helperMaxLines: 2,
+          ),
+        ),
+        const SizedBox(height: 12),
+        TextFormField(
+          key: const Key('villager-email'),
+          controller: email,
+          style: style,
+          validator: VillagerRegistration.validateEmail,
+          keyboardType: TextInputType.emailAddress,
+          autofillHints: const [AutofillHints.email],
+          autocorrect: false,
+          textInputAction: TextInputAction.done,
+          decoration: const InputDecoration(
+            labelText: 'Email (optional)',
+            errorMaxLines: 3,
           ),
         ),
       ],

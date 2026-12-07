@@ -9,9 +9,10 @@ use App\Models\District;
 use App\Models\State;
 use App\Models\Tour;
 use App\Models\Village;
-use App\Rules\YouTubeVideoUrl;
+use App\Services\AdminContentForms;
 use App\Services\AdminContentPhotos;
 use App\Services\AdminVillagerAssignments;
+use App\Services\ContentOwnership;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -147,32 +148,7 @@ class TourController extends Controller
     /** @return array{attributes: array<string, mixed>, village_ids: array<int, int|string>, community_ids: array<int, int|string>} */
     private function validatedTour(Request $request, ?Tour $tour = null): array
     {
-        abort_if(array_diff(array_keys($request->except('_token', '_method')), ['name', 'short_description', 'description', 'category_id', 'state_id', 'district_id', 'village_ids', 'villager_ids', 'community_ids', 'types', 'latitude', 'longitude', 'version', 'youtube_video_url', 'photos', 'remove_photo_ids', 'existing_photo_descriptions']) !== [], 422);
-        $data = $request->validate([
-            'youtube_video_url' => ['nullable', 'url', 'max:2048', new YouTubeVideoUrl],
-            'name' => ['required', 'string', 'max:150'],
-            'short_description' => ['required', 'string', 'max:500'],
-            'description' => ['required', 'string', 'max:10000'],
-            'category_id' => ['required', 'integer', Rule::exists('categories', 'id')->where('status', 'active')->whereIn('name', Category::LISTING_NAMES)],
-            'state_id' => ['required', 'integer', Rule::exists('states', 'id')->where('status', 'active')],
-            'district_id' => ['required', 'integer', Rule::exists('districts', 'id')->where('state_id', $request->input('state_id'))->where('status', 'active')],
-            'village_ids' => ['required', 'array', 'list', 'min:1'],
-            'village_ids.*' => ['required', 'integer', 'distinct', Rule::exists('villages', 'id')->where('state_id', $request->input('state_id'))->where('district_id', $request->input('district_id'))->where('status', 'active')],
-            'community_ids' => ['sometimes', 'array', 'list'],
-            'community_ids.*' => ['required', 'integer', 'distinct', Rule::exists('communities', 'id')->where('status', 'active')],
-            'types' => ['required', 'array', 'list', 'min:1'],
-            'types.*' => ['required', 'string', 'distinct', Rule::in(Tour::TYPES)],
-            'latitude' => ['nullable', 'numeric', 'between:-90,90'],
-            'longitude' => ['nullable', 'numeric', 'between:-180,180'],
-            'version' => [$tour ? 'required' : 'prohibited', 'integer', 'min:1'],
-        ]);
-
-        return [
-            'attributes' => collect($data)->except(['state_id', 'district_id', 'village_ids', 'community_ids', 'version', 'photos', 'remove_photo_ids', 'existing_photo_descriptions'])->all(),
-            'village_ids' => $data['village_ids'],
-            'villager_ids' => app(AdminVillagerAssignments::class)->validatedIds($request, $data['village_ids']),
-            'community_ids' => $data['community_ids'] ?? [],
-        ];
+        return app(AdminContentForms::class)->tour($request, $tour);
     }
 
     /** @param list<string> $from */
@@ -184,6 +160,7 @@ class TourController extends Controller
             $locked = Tour::query()->whereKey($tour->id)->lockForUpdate()->firstOrFail();
             abort_unless($locked->version === $request->integer('version') && in_array($locked->status, $from, true), 409, 'This tour has changed. Reload it before continuing.');
             if ($to === 'approved') {
+                app(ContentOwnership::class)->assertPublishable($locked);
                 abort_unless(Category::query()->active()->whereKey($locked->category_id)->lockForUpdate()->first(), 409, 'The listing category is inactive.');
                 $villages = $locked->villages()->lockForUpdate()->get();
                 abort_unless($villages->isNotEmpty() && $villages->every(fn (Village $village): bool => $village->status === 'active'), 409, 'A selected village is inactive.');

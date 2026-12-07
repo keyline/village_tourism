@@ -17,6 +17,17 @@ class VillagerListingEditorScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     final provider = context.watch<VillagerWorkspaceProvider>();
     if (!provider.canManage) return const SizedBox.shrink();
+    if (!provider.canCreateListings) {
+      return const WorkspacePage(
+        title: 'Create listing',
+        child: Padding(
+          padding: EdgeInsets.all(16),
+          child: Text(
+            'Contact the SETU team to assign a village before creating a listing.',
+          ),
+        ),
+      );
+    }
     if (!provider.hasLoaded) {
       return const WorkspacePage(
         title: 'My listings',

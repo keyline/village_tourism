@@ -63,6 +63,17 @@ abstract final class AppRoutes {
   static const villagerRegistrationsPath =
       '$villagerWorkspacePath/registrations';
   static const villagerCreateListing = 'villager-create-listing';
+  static const villagerContentChooser = 'villager-content-chooser';
+  static const villagerContentChooserPath =
+      '$villagerWorkspacePath/content/new';
+  static const villagerContentSection = 'villager-content-section';
+  static const villagerContentSectionPath =
+      '$villagerWorkspacePath/content/:module';
+  static const villagerCreateContent = 'villager-create-content';
+  static const villagerCreateContentPath = '$villagerContentSectionPath/new';
+  static const villagerEditContent = 'villager-edit-content';
+  static const villagerEditContentPath =
+      '$villagerContentSectionPath/:contentId/edit';
   static const villagerCreateListingPath = '$villagerListingsPath/new';
   static const villagerListingDetails = 'villager-listing-details';
   static const villagerListingDetailsPath =

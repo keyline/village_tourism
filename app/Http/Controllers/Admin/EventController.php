@@ -8,9 +8,10 @@ use App\Models\District;
 use App\Models\Event;
 use App\Models\State;
 use App\Models\Village;
-use App\Rules\YouTubeVideoUrl;
+use App\Services\AdminContentForms;
 use App\Services\AdminContentPhotos;
 use App\Services\AdminVillagerAssignments;
+use App\Services\ContentOwnership;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -143,40 +144,7 @@ class EventController extends Controller
     /** @return array{attributes: array<string, mixed>, village_ids: array<int, int|string>} */
     private function validatedEvent(Request $request, ?Event $event = null): array
     {
-        abort_if(array_diff(array_keys($request->except('_token', '_method')), ['name', 'description', 'category_id', 'state_id', 'district_id', 'village_ids', 'villager_ids', 'types', 'time_mode', 'from_date', 'to_date', 'from_month', 'to_month', 'contact_number', 'email', 'website', 'version', 'youtube_video_url', 'photos', 'remove_photo_ids', 'existing_photo_descriptions']) !== [], 422);
-        $data = $request->validate([
-            'youtube_video_url' => ['nullable', 'url', 'max:2048', new YouTubeVideoUrl],
-            'name' => ['required', 'string', 'max:150'],
-            'description' => ['required', 'string', 'max:10000'],
-            'category_id' => ['required', 'integer', Rule::exists('categories', 'id')->where('status', 'active')->whereIn('name', Category::LISTING_NAMES)],
-            'state_id' => ['required', 'integer', Rule::exists('states', 'id')->where('status', 'active')],
-            'district_id' => ['required', 'integer', Rule::exists('districts', 'id')->where('state_id', $request->input('state_id'))->where('status', 'active')],
-            'village_ids' => ['required', 'array', 'list', 'min:1'],
-            'village_ids.*' => ['required', 'integer', 'distinct', Rule::exists('villages', 'id')->where('state_id', $request->input('state_id'))->where('district_id', $request->input('district_id'))->where('status', 'active')],
-            'types' => ['required', 'array', 'list', 'min:1'],
-            'types.*' => ['required', 'string', 'distinct', Rule::in(Event::TYPES)],
-            'time_mode' => ['required', Rule::in(['dates', 'months'])],
-            'from_date' => ['required_if:time_mode,dates', 'prohibited_unless:time_mode,dates', 'date_format:Y-m-d', 'before_or_equal:to_date'],
-            'to_date' => ['required_if:time_mode,dates', 'prohibited_unless:time_mode,dates', 'date_format:Y-m-d', 'after_or_equal:from_date'],
-            'from_month' => ['required_if:time_mode,months', 'prohibited_unless:time_mode,months', 'integer', 'between:1,12'],
-            'to_month' => ['required_if:time_mode,months', 'prohibited_unless:time_mode,months', 'integer', 'between:1,12'],
-            'contact_number' => ['nullable', 'string', 'regex:/^[+0-9() -]{6,25}$/'],
-            'email' => ['nullable', 'email:rfc', 'max:254'],
-            'website' => ['nullable', 'url', 'starts_with:http://,https://', 'max:2048'],
-            'version' => [$event ? 'required' : 'prohibited', 'integer', 'min:1'],
-        ]);
-
-        return [
-            'attributes' => [
-                ...collect($data)->only(['name', 'description', 'category_id', 'types', 'time_mode', 'contact_number', 'email', 'website', 'youtube_video_url'])->all(),
-                'from_date' => $data['time_mode'] === 'dates' ? $data['from_date'] : null,
-                'to_date' => $data['time_mode'] === 'dates' ? $data['to_date'] : null,
-                'from_month' => $data['time_mode'] === 'months' ? $data['from_month'] : null,
-                'to_month' => $data['time_mode'] === 'months' ? $data['to_month'] : null,
-            ],
-            'village_ids' => $data['village_ids'],
-            'villager_ids' => app(AdminVillagerAssignments::class)->validatedIds($request, $data['village_ids']),
-        ];
+        return app(AdminContentForms::class)->event($request, $event);
     }
 
     /** @param list<string> $from */
@@ -188,6 +156,7 @@ class EventController extends Controller
             $locked = Event::query()->whereKey($event->id)->lockForUpdate()->firstOrFail();
             abort_unless($locked->version === $request->integer('version') && in_array($locked->status, $from, true), 409, 'This event has changed. Reload it before continuing.');
             if ($to === 'approved') {
+                app(ContentOwnership::class)->assertPublishable($locked);
                 abort_unless(Category::query()->active()->whereKey($locked->category_id)->lockForUpdate()->first(), 409, 'The listing category is inactive.');
                 $villages = $locked->villages()->lockForUpdate()->get();
                 abort_unless($villages->isNotEmpty() && $villages->every(fn (Village $village): bool => $village->status === 'active'), 409, 'A selected village is inactive.');

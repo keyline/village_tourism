@@ -19,6 +19,8 @@ class FakeVillagerRepository extends VillagerRepository {
   Future<VillagerSession> Function(String)? sessionLoader;
   Future<({String token, VillagerSession session})> Function(String, String)?
   verificationLoader;
+  Future<VillagerApplication> Function(String, VillagerRegistration, int)?
+  submissionLoader;
   final List<String> revokedTokens = [];
   Future<VillagerRegistrationOptions> Function()? optionsLoader;
 
@@ -80,6 +82,9 @@ class FakeVillagerRepository extends VillagerRepository {
     VillagerRegistration registration,
     int submissionVersion,
   ) async {
+    if (submissionLoader != null) {
+      return submissionLoader!(token, registration, submissionVersion);
+    }
     final application = VillagerApplication(
       registration: VillagerRegistration(
         firstName: registration.firstName.trim(),
@@ -87,6 +92,9 @@ class FakeVillagerRepository extends VillagerRepository {
         address: registration.address.trim(),
         phone: token,
         village: registration.village,
+        email: registration.email.trim(),
+        state: registration.state,
+        district: registration.district,
         additionalVillages: registration.additionalVillages,
         villagerType: registration.villagerType,
         guideType: registration.guideType,

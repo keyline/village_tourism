@@ -8,7 +8,6 @@ import 'package:setu/data/demo_villager_accounts.dart';
 import 'package:setu/models/village.dart';
 import 'package:setu/models/villager_application.dart';
 import 'package:setu/models/villager_registration.dart';
-import 'package:setu/models/villager_registration_options.dart';
 import 'package:setu/providers/villager_onboarding_provider.dart';
 
 VillagerRegistration registration({
@@ -44,11 +43,11 @@ void main() async {
   }
 
   test(
-    'logout during option loading cannot submit or restore an old registration',
+    'logout during submission cannot restore the old registration',
     () async {
       final repository = FakeVillagerRepository();
-      final options = Completer<VillagerRegistrationOptions>();
-      repository.optionsLoader = () => options.future;
+      final pending = Completer<VillagerApplication>();
+      repository.submissionLoader = (_, _, _) => pending.future;
       final session = testVillagerProvider(
         repository: repository,
         availableVillages: () => tourismVillages,
@@ -56,15 +55,39 @@ void main() async {
       addTearDown(session.dispose);
       await session.requestCode('9876543210');
       await session.verifyCode('123456');
-      final pending = session.submitRegistration(registration());
-      expect(session.loadingRegistrationOptions, isTrue);
+      final saving = session.submitRegistration(registration());
+      expect(session.isBusy, isTrue);
       session.signOut();
-      options.complete(
-        const VillagerRegistrationOptions(types: [], guideTypes: []),
+      pending.complete(
+        VillagerApplication(registration: registration(), submittedAt: now),
       );
-      expect(await pending, contains('session has ended'));
-      expect(session.registrationOptions, isNull);
-      expect(repository.applications.containsKey('9876543210'), isFalse);
+      expect(await saving, contains('session has ended'));
+      expect(session.application, isNull);
+      expect(session.hasVerifiedPhone, isFalse);
+    },
+  );
+
+  test(
+    'name-only registration does not depend on type or location options',
+    () async {
+      await signIn();
+      expect(
+        await provider.submitRegistration(
+          const VillagerRegistration(
+            firstName: 'Sita',
+            phone: '9876543210',
+            email: 'invalid',
+          ),
+        ),
+        contains('valid email'),
+      );
+      expect(
+        await provider.submitRegistration(
+          const VillagerRegistration(firstName: 'Sita', phone: '9876543210'),
+        ),
+        isNull,
+      );
+      expect(provider.application!.registration.village, isNull);
     },
   );
 

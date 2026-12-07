@@ -41,7 +41,7 @@ class ListingEditorFields extends StatelessWidget {
     return WorkspaceBody(
       children: [
         Text(
-          '${registration.village.name}, ${registration.village.state.label}',
+          registration.locationLabel,
           style: Theme.of(context).textTheme.titleSmall,
         ),
         const SizedBox(height: 4),

@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 
 import '../models/tourism_state.dart';
+import '../models/tourism_district.dart';
 import '../models/village.dart';
 import '../service/api_client.dart';
 import '../service/api_endpoints.dart';
@@ -22,6 +23,22 @@ class LocationRepository {
     final data = body['states'] as List;
     return List.unmodifiable(
       data.map((row) => TourismState.fromJson(row as Map<String, dynamic>)),
+    );
+  }
+
+  Future<List<TourismDistrict>> fetchDistricts(TourismState state) async {
+    final response = await _dio.get<Map<String, dynamic>>(
+      ApiEndpoints.registrationLocations,
+      queryParameters: {'state': state.label},
+    );
+    final data = response.data?['data'];
+    if (data is! Map<String, dynamic> || data['districts'] is! List) {
+      throw const FormatException('Invalid districts response.');
+    }
+    return List.unmodifiable(
+      (data['districts'] as List).map(
+        (row) => TourismDistrict.fromJson(row as Map<String, dynamic>),
+      ),
     );
   }
 

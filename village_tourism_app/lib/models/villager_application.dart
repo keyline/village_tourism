@@ -3,6 +3,7 @@ import 'package:flutter/foundation.dart';
 import 'villager_registration.dart';
 import 'village.dart';
 import 'tourism_state.dart';
+import 'tourism_district.dart';
 
 enum VillagerApprovalStatus {
   approved('Approved'),
@@ -24,18 +25,27 @@ class VillagerApplication {
   });
 
   factory VillagerApplication.fromJson(Map<String, dynamic> json) {
-    final village = json['village'] as Map<String, dynamic>;
-    final stateName = village['state'] as String;
-    final state = TourismState.fromJson({
-      'id': stateName.toLowerCase().replaceAll(' ', '-'),
-      'name': stateName,
-    });
+    final village = json['village'] as Map<String, dynamic>?;
+    final stateData = json['state'] as Map<String, dynamic>?;
+    final stateName = village?['state'] as String?;
+    final state = stateData != null
+        ? TourismState.fromJson(stateData)
+        : stateName != null
+        ? TourismState.fromJson({
+            'id': stateName.toLowerCase().replaceAll(' ', '-'),
+            'name': stateName,
+            'state_id': village?['state_id'],
+          })
+        : null;
+    final districtData = json['district'] as Map<String, dynamic>?;
     final fullName = (json['name'] as String).trim();
     var split = fullName.indexOf(' ');
     if (split >= 0 && fullName.length - split - 1 > 40) {
       split = fullName.lastIndexOf(' ', 40);
     }
-    final primary = Village.fromJson(village, state: state);
+    final primary = village == null
+        ? null
+        : Village.fromJson(village, state: state!);
     final additional = (json['villages'] as List? ?? const [])
         .map((row) {
           final data = row as Map<String, dynamic>;
@@ -45,10 +55,11 @@ class VillagerApplication {
             state: TourismState.fromJson({
               'id': stateName.toLowerCase().replaceAll(' ', '-'),
               'name': stateName,
+              'state_id': data['state_id'],
             }),
           );
         })
-        .where((item) => item.id != primary.id)
+        .where((item) => item.id != primary?.id)
         .toList();
     return VillagerApplication(
       registration: VillagerRegistration(
@@ -57,6 +68,11 @@ class VillagerApplication {
         address: json['address'] as String? ?? '',
         phone: json['phone'] as String,
         village: primary,
+        state: state,
+        district: districtData == null
+            ? null
+            : TourismDistrict.fromJson(districtData),
+        email: json['email'] as String? ?? '',
         additionalVillages: List.unmodifiable(additional),
         villagerType: json['villager_type'] as String? ?? '',
         guideType: json['guide_type'] as String? ?? '',

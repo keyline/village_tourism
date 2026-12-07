@@ -1,3 +1,5 @@
+import 'helpers/fake_villager_content_repository.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -11,7 +13,9 @@ void main() {
   testWidgets(
     'card opens details and Back restores search and scroll position',
     (tester) async {
-      await tester.pumpWidget(const TourismApp());
+      await tester.pumpWidget(
+        TourismApp(contentRepository: FakeVillagerContentRepository()),
+      );
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField), 'applique');
       await tester.pumpAndSettle();
@@ -61,7 +65,9 @@ void main() {
       tester.platformDispatcher.defaultRouteNameTestValue =
           '/attractions/${attraction.id}';
       addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
-      await tester.pumpWidget(const TourismApp());
+      await tester.pumpWidget(
+        TourismApp(contentRepository: FakeVillagerContentRepository()),
+      );
       await tester.pumpAndSettle();
 
       expect(find.text(attraction.name), findsOneWidget);
@@ -96,7 +102,9 @@ void main() {
     tester.platformDispatcher.defaultRouteNameTestValue =
         '/attractions/missing';
     addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
-    await tester.pumpWidget(const TourismApp());
+    await tester.pumpWidget(
+      TourismApp(contentRepository: FakeVillagerContentRepository()),
+    );
     await tester.pumpAndSettle();
     expect(find.text('Page not found'), findsOneWidget);
     await tester.tap(find.text('Explore villages'));
@@ -110,7 +118,9 @@ void main() {
     tester.platformDispatcher.defaultRouteNameTestValue =
         '/attractions/dalma-wildlife-sanctuary';
     addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
-    await tester.pumpWidget(const TourismApp());
+    await tester.pumpWidget(
+      TourismApp(contentRepository: FakeVillagerContentRepository()),
+    );
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(
       find.text('A slower stay in Amadubi'),
@@ -157,7 +167,12 @@ void main() {
         addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
         for (final scale in [1.0, 2.0]) {
           tester.platformDispatcher.textScaleFactorTestValue = scale;
-          await tester.pumpWidget(TourismApp(key: ValueKey(scale)));
+          await tester.pumpWidget(
+            TourismApp(
+              contentRepository: FakeVillagerContentRepository(),
+              key: ValueKey(scale),
+            ),
+          );
           await tester.pumpAndSettle();
           expect(tester.takeException(), isNull);
           await tester.scrollUntilVisible(

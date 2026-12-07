@@ -3,7 +3,6 @@ import 'package:provider/provider.dart';
 
 import '../../../providers/village_directory_provider.dart';
 import '../../../widgets/app_dropdown_field.dart';
-import 'villager_village_field.dart';
 
 class VillagerLocationFields extends StatelessWidget {
   const VillagerLocationFields({super.key});
@@ -19,7 +18,7 @@ class VillagerLocationFields extends StatelessWidget {
           children: [
             Expanded(
               child: Text(
-                'Villages / locations',
+                'Your location',
                 style: Theme.of(context).textTheme.titleSmall,
               ),
             ),
@@ -34,40 +33,54 @@ class VillagerLocationFields extends StatelessWidget {
           key: const Key('villager-state'),
           child: AppDropdownField<String>(
             key: ValueKey('villager-state-${directory.state?.id}'),
-            initialValue: directory.state?.id,
-            label: 'State',
-            hint: 'Select your state',
-            validator: (value) => value == null ? 'Select your state.' : null,
+            initialValue: directory.state?.id ?? '',
+            label: 'State (optional)',
             options: {
+              '': 'Select state',
               for (final state in directory.states) state.id: state.label,
             },
-            onChanged: directory.loadingStates || directory.states.isEmpty
+            onChanged: directory.isLoading || directory.states.isEmpty
                 ? null
-                : (value) {
-                    if (value != null) directory.selectState(value);
-                  },
+                : (value) => directory.selectState(value ?? ''),
           ),
         ),
         const SizedBox(height: 12),
-        if (directory.districts.isNotEmpty) ...[
-          KeyedSubtree(
-            key: const Key('villager-district'),
-            child: AppDropdownField<String>(
-              key: ValueKey(
-                'villager-district-${directory.state?.id}-${directory.district}',
-              ),
-              initialValue: directory.district,
-              label: 'District',
-              hint: 'Select your district',
-              validator: (value) =>
-                  value == null ? 'Select your district.' : null,
-              options: directory.districts,
-              onChanged: directory.isLoading ? null : directory.selectDistrict,
+        KeyedSubtree(
+          key: const Key('villager-district'),
+          child: AppDropdownField<String>(
+            key: ValueKey(
+              'villager-district-${directory.state?.id}-${directory.district}',
             ),
+            initialValue: directory.district ?? '',
+            label: 'District (optional)',
+            options: {'': 'Select district', ...directory.districts},
+            onChanged:
+                directory.isLoading ||
+                    directory.state == null ||
+                    directory.districts.isEmpty
+                ? null
+                : directory.selectDistrict,
           ),
-          const SizedBox(height: 12),
-        ],
-        VillagerVillageField(directory: directory),
+        ),
+        const SizedBox(height: 12),
+        KeyedSubtree(
+          key: const Key('villager-village'),
+          child: AppDropdownField<String>(
+            key: ValueKey(
+              'villager-village-${directory.state?.id}-${directory.district}-${directory.village?.id}',
+            ),
+            initialValue: directory.village?.id ?? '',
+            label: 'Village / location (optional)',
+            options: {
+              '': 'Select village',
+              for (final village in directory.villages)
+                village.id: village.name,
+            },
+            onChanged: directory.canSelectVillage && directory.district != null
+                ? directory.selectVillage
+                : null,
+          ),
+        ),
         if (directory.isLoading) ...[
           const SizedBox(height: 10),
           const LinearProgressIndicator(
@@ -90,14 +103,17 @@ class VillagerLocationFields extends StatelessWidget {
               ),
             ],
           ),
-        ] else if (directory.villages.isEmpty) ...[
+        ] else if (directory.states.isEmpty) ...[
           const SizedBox(height: 8),
           Text(
-            directory.states.isEmpty
-                ? 'No villages are available for registration yet. Please check again later.'
-                : directory.districts.isNotEmpty && directory.district == null
-                ? 'Select a district to see its villages.'
-                : 'No active villages in this state. Refresh or choose another state.',
+            'Locations are currently unavailable. You can leave your location blank.',
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+        ] else if (directory.district != null &&
+            directory.villages.isEmpty) ...[
+          const SizedBox(height: 8),
+          Text(
+            'No active villages in this district. You can leave the village blank.',
             style: Theme.of(context).textTheme.bodySmall,
           ),
         ],

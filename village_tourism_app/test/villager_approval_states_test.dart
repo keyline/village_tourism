@@ -75,17 +75,13 @@ void main() async {
       );
       await tapVisible(tester, find.text('Edit and resubmit'));
       expect(find.text('Sita'), findsOneWidget);
-      expect(find.text('Pipili, Odisha'), findsOneWidget);
+      expect(find.text('Pipili'), findsOneWidget);
       await fillVillagerDetails(tester);
-      await enterRequestField(
-        tester,
-        'villager-other-type',
-        'Village artist and host',
-      );
+      await enterRequestField(tester, 'villager-email', 'sita@example.test');
       await tapVisible(tester, find.text('Resubmit for review'));
       expect(provider.application!.status, VillagerApprovalStatus.pending);
       expect(find.text('Pending review'), findsOneWidget);
-      expect(find.text('Village artist and host'), findsOneWidget);
+      expect(find.text('sita@example.test'), findsOneWidget);
       expect(find.text('Edit and resubmit'), findsNothing);
       expect(tester.takeException(), isNull);
       await tester.pumpWidget(const SizedBox.shrink());

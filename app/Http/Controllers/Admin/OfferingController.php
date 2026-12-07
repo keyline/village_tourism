@@ -9,9 +9,10 @@ use App\Models\Offering;
 use App\Models\OfferingType;
 use App\Models\State;
 use App\Models\Village;
-use App\Rules\YouTubeVideoUrl;
+use App\Services\AdminContentForms;
 use App\Services\AdminContentPhotos;
 use App\Services\AdminVillagerAssignments;
+use App\Services\ContentOwnership;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -144,27 +145,7 @@ class OfferingController extends Controller
     /** @return array{attributes: array<string, mixed>, village_ids: array<int, int|string>} */
     private function validatedOffering(Request $request, ?Offering $offering = null): array
     {
-        abort_if(array_diff(array_keys($request->except('_token', '_method')), ['name', 'description', 'location_text', 'link', 'category_id', 'offering_type_id', 'state_id', 'district_id', 'village_ids', 'villager_ids', 'version', 'youtube_video_url', 'photos', 'remove_photo_ids', 'existing_photo_descriptions']) !== [], 422);
-        $data = $request->validate([
-            'youtube_video_url' => ['nullable', 'url', 'max:2048', new YouTubeVideoUrl],
-            'name' => ['required', 'string', 'max:150'],
-            'description' => ['required', 'string', 'max:10000'],
-            'location_text' => ['required', 'string', 'max:255'],
-            'link' => ['nullable', 'url', 'starts_with:http://,https://', 'max:2048'],
-            'category_id' => ['required', 'integer', Rule::exists('categories', 'id')->where('status', 'active')->whereIn('name', Category::LISTING_NAMES)],
-            'offering_type_id' => ['required', 'integer', Rule::exists('offering_types', 'id')->where('status', 'active')],
-            'state_id' => ['required', 'integer', Rule::exists('states', 'id')->where('status', 'active')],
-            'district_id' => ['required', 'integer', Rule::exists('districts', 'id')->where('state_id', $request->input('state_id'))->where('status', 'active')],
-            'village_ids' => ['required', 'array', 'list', 'min:1'],
-            'village_ids.*' => ['required', 'integer', 'distinct', Rule::exists('villages', 'id')->where('state_id', $request->input('state_id'))->where('district_id', $request->input('district_id'))->where('status', 'active')],
-            'version' => [$offering ? 'required' : 'prohibited', 'integer', 'min:1'],
-        ]);
-
-        return [
-            'attributes' => collect($data)->only(['name', 'description', 'location_text', 'link', 'category_id', 'offering_type_id', 'youtube_video_url'])->all(),
-            'village_ids' => $data['village_ids'],
-            'villager_ids' => app(AdminVillagerAssignments::class)->validatedIds($request, $data['village_ids']),
-        ];
+        return app(AdminContentForms::class)->offering($request, $offering);
     }
 
     /** @param list<string> $from */
@@ -176,6 +157,7 @@ class OfferingController extends Controller
             $locked = Offering::query()->whereKey($offering->id)->lockForUpdate()->firstOrFail();
             abort_unless($locked->version === $request->integer('version') && in_array($locked->status, $from, true), 409, 'This offering has changed. Reload it before continuing.');
             if ($to === 'approved') {
+                app(ContentOwnership::class)->assertPublishable($locked);
                 abort_unless(Category::query()->active()->whereKey($locked->category_id)->lockForUpdate()->first(), 409, 'The listing category is inactive.');
                 abort_unless(OfferingType::query()->where('status', 'active')->whereKey($locked->offering_type_id)->lockForUpdate()->first(), 409, 'The offering type is inactive.');
                 $villages = $locked->villages()->lockForUpdate()->get();

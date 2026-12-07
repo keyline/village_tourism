@@ -41,6 +41,7 @@ class VillagerWorkspaceProvider extends ChangeNotifier {
   bool _loaded = false;
 
   bool get canManage => _session.isApproved;
+  bool get canCreateListings => canManage && _session.draft?.village != null;
   bool get isLoading => _loading;
   bool get isSaving => _saving;
   bool get hasLoaded => _loaded;

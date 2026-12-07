@@ -1,3 +1,5 @@
+import 'helpers/fake_villager_content_repository.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -52,7 +54,9 @@ void main() {
       tester.platformDispatcher.defaultRouteNameTestValue =
           '/listings/gotipua-evening';
       addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
-      await tester.pumpWidget(const TourismApp());
+      await tester.pumpWidget(
+        TourismApp(contentRepository: FakeVillagerContentRepository()),
+      );
       await tester.pumpAndSettle();
       await tapVisible(tester, find.text('Register for event'));
       expect(find.byType(TouristSignInScreen), findsOneWidget);
@@ -131,7 +135,9 @@ void main() {
     (tester) async {
       tester.platformDispatcher.defaultRouteNameTestValue = '/activity';
       addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
-      await tester.pumpWidget(const TourismApp());
+      await tester.pumpWidget(
+        TourismApp(contentRepository: FakeVillagerContentRepository()),
+      );
       await tester.pumpAndSettle();
       await tapVisible(tester, find.text('Sign in with email'));
       await enterEmail(tester);

@@ -1,3 +1,5 @@
+import 'helpers/fake_villager_content_repository.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
@@ -16,7 +18,12 @@ void main() {
     (tester) async {
       SharedPreferences.setMockInitialValues({});
       final preferences = await SharedPreferences.getInstance();
-      await tester.pumpWidget(TourismApp(preferences: preferences));
+      await tester.pumpWidget(
+        TourismApp(
+          contentRepository: FakeVillagerContentRepository(),
+          preferences: preferences,
+        ),
+      );
       await tester.pumpAndSettle();
 
       await tester.tap(find.byKey(const Key('village-picker')));
@@ -83,7 +90,11 @@ void main() {
       expect(find.text('Dalma Wildlife Sanctuary'), findsNothing);
 
       await tester.pumpWidget(
-        TourismApp(key: const ValueKey('restart'), preferences: preferences),
+        TourismApp(
+          contentRepository: FakeVillagerContentRepository(),
+          key: const ValueKey('restart'),
+          preferences: preferences,
+        ),
       );
       await tester.pumpAndSettle();
       final restored = tester.widget<LocationBar>(find.byType(LocationBar));
@@ -97,7 +108,9 @@ void main() {
   testWidgets(
     'closing a picker leaves the current location and search intact',
     (tester) async {
-      await tester.pumpWidget(const TourismApp());
+      await tester.pumpWidget(
+        TourismApp(contentRepository: FakeVillagerContentRepository()),
+      );
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField), 'applique');
       await tester.pumpAndSettle();
@@ -126,7 +139,9 @@ void main() {
       addTearDown(tester.view.resetDevicePixelRatio);
       addTearDown(tester.view.resetViewInsets);
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-      await tester.pumpWidget(const TourismApp());
+      await tester.pumpWidget(
+        TourismApp(contentRepository: FakeVillagerContentRepository()),
+      );
       await tester.pumpAndSettle();
       expect(
         tester.getSize(find.byKey(const Key('state-picker'))).height,

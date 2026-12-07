@@ -1,3 +1,5 @@
+import 'helpers/fake_villager_content_repository.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -47,7 +49,9 @@ void main() {
       tester.view.devicePixelRatio = 1;
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
-      await tester.pumpWidget(const TourismApp());
+      await tester.pumpWidget(
+        TourismApp(contentRepository: FakeVillagerContentRepository()),
+      );
       await tester.pumpAndSettle();
       final section = find.byType(NearbyAttractionsSection);
       expect(
@@ -117,7 +121,9 @@ void main() {
   testWidgets(
     'state and village controls apply independently and reset within a state',
     (tester) async {
-      await tester.pumpWidget(const TourismApp());
+      await tester.pumpWidget(
+        TourismApp(contentRepository: FakeVillagerContentRepository()),
+      );
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('state-picker')));
       await tester.pumpAndSettle();
@@ -157,7 +163,9 @@ void main() {
   testWidgets('search has an empty state and can reset all discoveries', (
     tester,
   ) async {
-    await tester.pumpWidget(const TourismApp());
+    await tester.pumpWidget(
+      TourismApp(contentRepository: FakeVillagerContentRepository()),
+    );
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'not-a-village');
     await tester.pumpAndSettle();
@@ -198,7 +206,9 @@ void main() {
   testWidgets(
     'village selection and listing types filter the visible results',
     (tester) async {
-      await tester.pumpWidget(const TourismApp());
+      await tester.pumpWidget(
+        TourismApp(contentRepository: FakeVillagerContentRepository()),
+      );
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('village-picker')));
       await tester.pumpAndSettle();
@@ -226,7 +236,9 @@ void main() {
   );
 
   testWidgets('listing opens a dismissible preview', (tester) async {
-    await tester.pumpWidget(const TourismApp());
+    await tester.pumpWidget(
+      TourismApp(contentRepository: FakeVillagerContentRepository()),
+    );
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'applique');
     await tester.pumpAndSettle();
@@ -259,7 +271,9 @@ void main() {
   testWidgets('nearest-first orders discoveries by sample distance', (
     tester,
   ) async {
-    await tester.pumpWidget(const TourismApp());
+    await tester.pumpWidget(
+      TourismApp(contentRepository: FakeVillagerContentRepository()),
+    );
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(
       find.text('Local favourites'),
@@ -278,7 +292,9 @@ void main() {
   });
 
   testWidgets('bottom navigation preserves discovery state', (tester) async {
-    await tester.pumpWidget(const TourismApp());
+    await tester.pumpWidget(
+      TourismApp(contentRepository: FakeVillagerContentRepository()),
+    );
     await tester.pumpAndSettle();
     final router =
         tester.widget<MaterialApp>(find.byType(MaterialApp)).routerConfig!
@@ -333,7 +349,9 @@ void main() {
     ) async {
       tester.platformDispatcher.defaultRouteNameTestValue = entry.key;
       addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
-      await tester.pumpWidget(const TourismApp());
+      await tester.pumpWidget(
+        TourismApp(contentRepository: FakeVillagerContentRepository()),
+      );
       await tester.pumpAndSettle();
 
       expect(find.text(entry.value), findsOneWidget);
@@ -356,7 +374,9 @@ void main() {
   ) async {
     tester.platformDispatcher.defaultRouteNameTestValue = '/missing';
     addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
-    await tester.pumpWidget(const TourismApp());
+    await tester.pumpWidget(
+      TourismApp(contentRepository: FakeVillagerContentRepository()),
+    );
     await tester.pumpAndSettle();
 
     expect(find.text('Page not found'), findsOneWidget);
@@ -387,7 +407,12 @@ void main() {
       addTearDown(tester.view.resetDevicePixelRatio);
 
       for (final scale in [1.0, 2.0]) {
-        await tester.pumpWidget(TourismApp(key: ValueKey(scale)));
+        await tester.pumpWidget(
+          TourismApp(
+            contentRepository: FakeVillagerContentRepository(),
+            key: ValueKey(scale),
+          ),
+        );
         await tester.pumpAndSettle();
         tester.platformDispatcher.textScaleFactorTestValue = scale;
         addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);

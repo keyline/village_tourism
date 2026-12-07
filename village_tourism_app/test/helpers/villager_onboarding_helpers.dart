@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:go_router/go_router.dart';
+import 'package:setu/navigator/app_routes.dart';
 
 import 'tourist_action_helpers.dart';
 
@@ -32,9 +34,6 @@ Future<void> fillVillagerDetails(
   String name = 'Sita',
 }) async {
   await enterRequestField(tester, 'villager-first-name', name);
-  await tapVisible(tester, find.byKey(const Key('villager-type')));
-  await tapVisible(tester, find.text('Others').last);
-  await enterRequestField(tester, 'villager-other-type', 'Local artisan');
 }
 
 Future<void> selectVillagerVillage(
@@ -42,7 +41,22 @@ Future<void> selectVillagerVillage(
   String stateId = 'odisha',
   String village = 'Pipili',
 }) async {
-  await tapVisible(tester, find.byKey(ValueKey('villager-village-$stateId')));
+  await tapVisible(tester, find.byKey(const Key('villager-state')));
+  await tapVisible(
+    tester,
+    find.text(stateId == 'odisha' ? 'Odisha' : 'Jharkhand').last,
+  );
+  await tapVisible(tester, find.byKey(const Key('villager-district')));
+  await tapVisible(
+    tester,
+    find.text(stateId == 'odisha' ? 'Puri' : 'East Singhbhum').last,
+  );
+  await tapVisible(tester, find.byKey(const Key('villager-village')));
   await tapVisible(tester, find.text(village).last);
-  await tapVisible(tester, find.byKey(const Key('confirm-villager-villages')));
+}
+
+Future<void> openLegacyListingEditor(WidgetTester tester) async {
+  final context = tester.element(find.text('Create listing').first);
+  GoRouter.of(context).pushNamed(AppRoutes.villagerCreateListing);
+  await tester.pumpAndSettle();
 }

@@ -6,6 +6,7 @@ class TourismState {
     required this.id,
     required this.label,
     required this.image,
+    this.databaseId,
   });
 
   factory TourismState.fromJson(Map<String, dynamic> json) {
@@ -13,6 +14,7 @@ class TourismState {
         when id.isNotEmpty && name.isNotEmpty) {
       return TourismState(
         id: id,
+        databaseId: json['state_id'] as int?,
         label: name,
         image: 'assets/images/village.jpg',
       );
@@ -20,6 +22,7 @@ class TourismState {
     throw const FormatException('Invalid state.');
   }
 
+  final int? databaseId;
   final String id;
   final String label;
   final String image;

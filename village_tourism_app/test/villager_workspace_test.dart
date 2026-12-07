@@ -1,3 +1,4 @@
+import 'helpers/fake_villager_content_repository.dart';
 import 'helpers/fake_listing_repository.dart';
 import 'helpers/fake_villager_repository.dart';
 
@@ -31,6 +32,7 @@ Future<void> openWorkspace(
   addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
   await tester.pumpWidget(
     TourismApp(
+      contentRepository: FakeVillagerContentRepository(),
       villagerRepository: FakeVillagerRepository(),
       listingRepository: listings ?? FakeListingRepository(),
     ),
@@ -49,7 +51,7 @@ void main() async {
             .toList(),
       );
       await openWorkspace(tester, listings: repository);
-      await tapVisible(tester, find.text('Create listing'));
+      await openLegacyListingEditor(tester);
       await tapVisible(tester, find.byType(AppDropdownField<String>).first);
       expect(find.text('Product'), findsNothing);
       expect(find.text('Event'), findsOneWidget);
@@ -102,7 +104,7 @@ void main() async {
     'active listing category sets the type, price units and event fields',
     (tester) async {
       await openWorkspace(tester);
-      await tapVisible(tester, find.text('Create listing'));
+      await openLegacyListingEditor(tester);
       expect(find.text('Listing type'), findsNothing);
       await tapVisible(tester, find.byType(AppDropdownField<String>).first);
       await tapVisible(tester, find.text('Service').last);
@@ -207,7 +209,7 @@ void main() async {
     'product form validates, submits pending, and warns before discarding',
     (tester) async {
       await openWorkspace(tester);
-      await tapVisible(tester, find.text('Create listing'));
+      await openLegacyListingEditor(tester);
       await tapVisible(tester, find.byKey(const Key('submit-listing')));
       expect(find.text('Select a category.'), findsOneWidget);
       expect(find.text('Select at least one photo.'), findsOneWidget);
@@ -404,6 +406,7 @@ void main() async {
     addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
     await tester.pumpWidget(
       TourismApp(
+        contentRepository: FakeVillagerContentRepository(),
         villagerRepository: FakeVillagerRepository(),
         listingRepository: FakeListingRepository(),
       ),

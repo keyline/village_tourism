@@ -105,8 +105,8 @@ class VillagerListing {
         !listingPriceUnits[details.type]!.contains(details.priceUnit)) {
       return 'Select a valid category and price unit.';
     }
-    if (details.village.id != registration.village.id ||
-        details.village.state.id != registration.village.state.id) {
+    if (details.village.id != registration.village?.id ||
+        details.village.state.id != registration.village?.state.id) {
       return 'Use the village from your approved profile.';
     }
     if (details.photos.isEmpty ||

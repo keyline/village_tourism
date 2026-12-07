@@ -20,7 +20,7 @@ class VillagerApplicationController extends Controller
     public function show(Request $request): JsonResponse
     {
         $phone = $request->attributes->get('villager_phone');
-        $profile = VillagerProfile::query()->with(['user', 'village.stateRecord', 'village.districtRecord', 'villages.stateRecord', 'villages.districtRecord'])->where('phone', $phone)->first();
+        $profile = VillagerProfile::query()->with(['user', 'stateRecord', 'districtRecord', 'village.stateRecord', 'village.districtRecord', 'villages.stateRecord', 'villages.districtRecord'])->where('phone', $phone)->first();
 
         return response()->json(['data' => [
             'phone' => $phone,
@@ -34,7 +34,7 @@ class VillagerApplicationController extends Controller
         if (isset($data['first_name'])) {
             $data['name'] = trim($data['first_name'].' '.($data['last_name'] ?? ''));
         }
-        $data['village_ids'] = array_map('intval', $data['village_ids'] ?? [$data['village_id']]);
+        $data['village_ids'] = array_map('intval', $data['village_ids'] ?? (isset($data['village_id']) ? [$data['village_id']] : []));
         $profile = DB::transaction(function () use ($request, $data): VillagerProfile {
             $phone = $request->attributes->get('villager_phone');
             // Lock the phone identity across separate sessions before creating a profile.
@@ -47,30 +47,38 @@ class VillagerApplicationController extends Controller
             abort_unless(($profile?->submission_version ?? 0) === (int) $data['submission_version'], 409, 'Your application has changed. Refresh and try again.');
             if (isset($data['state_id'])) {
                 $state = State::query()->whereKey($data['state_id'])->where('status', 'active')->lockForUpdate()->first();
+                abort_unless($state, 422, 'This state is unavailable. Refresh locations and try again.');
+            }
+            if (isset($data['district_id'])) {
                 $district = District::query()->whereKey($data['district_id'])->where('state_id', $data['state_id'])->where('status', 'active')->lockForUpdate()->first();
-                abort_unless($state && $district, 422, 'This state or district is unavailable. Refresh locations and try again.');
+                abort_unless($district, 422, 'This state or district is unavailable. Refresh locations and try again.');
             }
             $villages = Village::query()->active()->whereKey($data['village_ids'])
-                ->when(isset($data['state_id']), fn ($query) => $query->where('state_id', $data['state_id'])->where('district_id', $data['district_id']))
+                ->when(isset($data['state_id']), fn ($query) => $query->where('state_id', $data['state_id'])->where('district_id', $data['district_id'] ?? null))
                 ->orderBy('id')->lockForUpdate()->get();
             abort_unless($villages->count() === count($data['village_ids']), 422, 'A selected village is unavailable. Refresh locations and try again.');
-            $primaryVillageId = $data['village_ids'][0];
+            $primaryVillageId = $data['village_ids'][0] ?? null;
+            $location = [
+                'state_id' => $data['state_id'] ?? $villages->first()?->state_id,
+                'district_id' => $data['district_id'] ?? $villages->first()?->district_id,
+                'village_id' => $primaryVillageId,
+            ];
             if ($profile) {
                 $user = $profile->user()->lockForUpdate()->firstOrFail();
                 abort_unless($user->role === 'villager' && $user->is_active, 403);
-                $user->update(['name' => $data['name']]);
+                $user->update(['name' => $data['name'], ...($request->usesOptionalLocationFields() ? ['email' => $data['email'] ?? null] : [])]);
                 $profile->forceFill([
-                    'address' => $data['address'] ?? $profile->address, 'village_id' => $primaryVillageId,
+                    ...$location, 'address' => $data['address'] ?? $profile->address,
                     'approval_status' => 'pending', 'rejection_reason' => null,
                     'reviewed_by' => null, 'reviewed_at' => null,
                     'submission_version' => $profile->submission_version + 1,
                     'submitted_at' => now(),
                 ])->save();
             } else {
-                $user = User::create(['name' => $data['name'], 'email' => null, 'password' => Str::random(64)]);
+                $user = User::create(['name' => $data['name'], 'email' => $data['email'] ?? null, 'password' => Str::random(64)]);
                 $user->forceFill(['role' => 'villager'])->save();
                 $profile = VillagerProfile::create([
-                    'user_id' => $user->id, 'village_id' => $primaryVillageId,
+                    'user_id' => $user->id, ...$location,
                     'address' => $data['address'] ?? null, 'phone' => $phone,
                 ]);
                 $profile->forceFill(['submitted_at' => now()])->save();
@@ -85,7 +93,7 @@ class VillagerApplicationController extends Controller
             }
             $profile->villages()->sync($data['village_ids']);
 
-            return $profile->refresh()->load(['user', 'village.stateRecord', 'village.districtRecord', 'villages.stateRecord', 'villages.districtRecord']);
+            return $profile->refresh()->load(['user', 'stateRecord', 'districtRecord', 'village.stateRecord', 'village.districtRecord', 'villages.stateRecord', 'villages.districtRecord']);
         }, 3);
 
         return new VillagerApplicationResource($profile);

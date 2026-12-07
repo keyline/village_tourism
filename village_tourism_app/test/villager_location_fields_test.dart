@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:setu/data/demo_locations.dart';
 import 'package:setu/models/tourism_state.dart';
+import 'package:setu/models/tourism_district.dart';
 import 'package:setu/models/village.dart';
 import 'package:setu/providers/location_provider.dart';
 import 'package:setu/providers/village_directory_provider.dart';
@@ -15,7 +16,6 @@ import 'package:setu/theme/app_theme.dart';
 
 import 'helpers/fake_location_repository.dart';
 import 'helpers/tourist_action_helpers.dart';
-import 'helpers/villager_onboarding_helpers.dart';
 
 const databaseVillage = Village(
   id: '41',
@@ -54,6 +54,13 @@ Future<VillageDirectoryProvider> openRegistration(
   return directory;
 }
 
+Future<void> chooseStateAndDistrict(WidgetTester tester) async {
+  await tapVisible(tester, find.byKey(const Key('villager-state')));
+  await tapVisible(tester, find.text('Odisha').last);
+  await tapVisible(tester, find.byKey(const Key('villager-district')));
+  await tapVisible(tester, find.text('Jharsuguda').last);
+}
+
 void main() {
   testWidgets(
     'loading locations disables submission until the directory is ready',
@@ -70,6 +77,10 @@ void main() {
         isNull,
       );
       pending.complete([odishaState]);
+      await tester.pumpAndSettle();
+      expect(directory.state, isNull);
+      await directory.selectState('odisha');
+      directory.selectDistrict('Jharsuguda');
       await tester.pumpAndSettle();
       expect(directory.villages.single.id, '41');
       expect(find.byType(LinearProgressIndicator), findsNothing);
@@ -91,19 +102,14 @@ void main() {
       expect(directory.villages, isEmpty);
       repository.statesLoader = null;
       await tapVisible(tester, find.text('Retry'));
-      await tapVisible(
-        tester,
-        find.byKey(const ValueKey('villager-village-odisha')),
-      );
+      await chooseStateAndDistrict(tester);
+      await tapVisible(tester, find.byKey(const Key('villager-village')));
       expect(find.text('Adhapara'), findsOneWidget);
       expect(find.text('Adhapara, Jharsuguda'), findsNothing);
       expect(directory.districts.values, contains('Jharsuguda'));
-      expect(find.byKey(const Key('villager-village-search')), findsOneWidget);
+      expect(find.byKey(const Key('villager-village-search')), findsNothing);
       await tapVisible(tester, find.text('Adhapara'));
-      await tapVisible(
-        tester,
-        find.byKey(const Key('confirm-villager-villages')),
-      );
+
       expect(directory.selectedVillages.single.id, '41');
       expect(find.text('Pipili'), findsNothing);
       expect(tester.takeException(), isNull);
@@ -138,12 +144,15 @@ void main() {
       );
       await tester.pumpAndSettle();
       await enterRequestField(tester, 'villager-first-name', 'Sita');
+      await tapVisible(tester, find.byKey(const Key('villager-state')));
+      await tapVisible(tester, find.text('Odisha').last);
       expect(directory.district, isNull);
       expect(directory.canSelectVillage, isFalse);
       await tapVisible(tester, find.byKey(const Key('villager-district')));
       await tapVisible(tester, find.text('Gajapati').last);
       expect(directory.villages, [otherVillage]);
-      await selectVillagerVillage(tester, village: 'Hadubangi');
+      await tapVisible(tester, find.byKey(const Key('villager-village')));
+      await tapVisible(tester, find.text('Hadubangi').last);
       expect(directory.selectedVillages, [otherVillage]);
       await tapVisible(tester, find.byKey(const Key('villager-district')));
       await tapVisible(tester, find.text('Jharsuguda').last);
@@ -155,7 +164,7 @@ void main() {
   );
 
   testWidgets(
-    'an empty directory has a clear message and prevents submission',
+    'an empty directory explains optional location and allows submission',
     (tester) async {
       await openRegistration(
         tester,
@@ -163,14 +172,14 @@ void main() {
       );
       await tester.pumpAndSettle();
       expect(
-        find.textContaining('No villages are available for registration'),
+        find.textContaining('You can leave your location blank'),
         findsOneWidget,
       );
       expect(
         tester
             .widget<FilledButton>(find.byKey(const Key('villager-continue')))
             .onPressed,
-        isNull,
+        isNotNull,
       );
       expect(find.text('Odisha'), findsNothing);
       expect(tester.takeException(), isNull);
@@ -187,14 +196,19 @@ void main() {
       final directory = await openRegistration(tester, repository);
       await tester.pumpAndSettle();
       await enterRequestField(tester, 'villager-first-name', 'Sita');
-      await selectVillagerVillage(tester, village: 'Adhapara');
+      await chooseStateAndDistrict(tester);
+      await tapVisible(tester, find.byKey(const Key('villager-village')));
+      await tapVisible(tester, find.text('Adhapara').last);
       repository.villages = [];
+      repository.districtsLoader = (_) async => [
+        const TourismDistrict(id: 'Jharsuguda', name: 'Jharsuguda'),
+      ];
       await tapVisible(tester, find.byTooltip('Refresh locations'));
       expect(directory.selectedVillages, isEmpty);
       expect(find.text('Adhapara'), findsNothing);
       expect(find.text('Sita'), findsOneWidget);
       expect(
-        find.textContaining('No active villages in this state'),
+        find.textContaining('No active villages in this district'),
         findsOneWidget,
       );
       expect(tester.takeException(), isNull);

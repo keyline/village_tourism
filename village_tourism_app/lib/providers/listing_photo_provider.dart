@@ -99,7 +99,7 @@ class ListingPhotoProvider extends ChangeNotifier {
 
   Future<List<String>> _read(Iterable<XFile> files) async {
     final photos = <String>[];
-    for (final file in files.take(4)) {
+    for (final file in files.take(10)) {
       if (await file.length() > ListingPhoto.maximumBytes) {
         throw const PhotoSelectionException(
           'Each photo must be 5 MB or smaller. Choose a smaller image.',

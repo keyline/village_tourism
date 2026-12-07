@@ -12,9 +12,17 @@ class ListingPhotoPicker extends StatefulWidget {
     required this.onChanged,
     required this.onBusyChanged,
     this.samplesOnly = false,
+    this.maximumPhotos = 4,
+    this.photoRequired = true,
+    this.uploadsEnabled = false,
+    this.label = 'Photos',
     super.key,
   });
+  final String label;
   final bool samplesOnly;
+  final int maximumPhotos;
+  final bool photoRequired;
+  final bool uploadsEnabled;
   final List<String> photos;
   final ValueChanged<List<String>> onChanged;
   final ValueChanged<bool> onBusyChanged;
@@ -40,10 +48,13 @@ class _ListingPhotoPickerState extends State<ListingPhotoPicker> {
     try {
       final added = await context.read<ListingPhotoProvider>().pick(
         source,
-        4 - widget.photos.length,
+        widget.maximumPhotos - widget.photos.length,
       );
       if (!mounted || added.isEmpty) return;
-      _change({...widget.photos, ...added}.take(4).toList(), field);
+      _change(
+        {...widget.photos, ...added}.take(widget.maximumPhotos).toList(),
+        field,
+      );
     } on PhotoSelectionException catch (error) {
       if (mounted) setState(() => _error = error.message);
     } finally {
@@ -65,12 +76,16 @@ class _ListingPhotoPickerState extends State<ListingPhotoPicker> {
     final text = Theme.of(context).textTheme;
     return FormField<List<String>>(
       initialValue: widget.photos,
-      validator: (_) =>
-          widget.photos.isEmpty ? 'Select at least one photo.' : null,
+      validator: (_) => widget.photoRequired && widget.photos.isEmpty
+          ? 'Select at least one photo.'
+          : null,
       builder: (field) => Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Photos (${widget.photos.length}/4)', style: text.titleSmall),
+          Text(
+            '${widget.label} (${widget.photos.length}/${widget.maximumPhotos})',
+            style: text.titleSmall,
+          ),
           const SizedBox(height: 3),
           Text(
             widget.samplesOnly ? 'First photo is the cover.' : 'First photo is the cover. JPG, PNG or WebP, up to 5 MB each.',
@@ -91,7 +106,8 @@ class _ListingPhotoPickerState extends State<ListingPhotoPicker> {
               runSpacing: 4,
               children: [
                 OutlinedButton.icon(
-                  onPressed: _busy || widget.photos.length == 4
+                  onPressed:
+                      _busy || widget.photos.length >= widget.maximumPhotos
                       ? null
                       : () => _pick(ImageSource.gallery, field),
                   icon: const Icon(
@@ -102,7 +118,8 @@ class _ListingPhotoPickerState extends State<ListingPhotoPicker> {
                 ),
                 if (picker.supportsCamera)
                   OutlinedButton.icon(
-                    onPressed: _busy || widget.photos.length == 4
+                    onPressed:
+                        _busy || widget.photos.length >= widget.maximumPhotos
                         ? null
                         : () => _pick(ImageSource.camera, field),
                     icon: const Icon(Icons.camera_alt_outlined, size: 18),
@@ -133,7 +150,10 @@ class _ListingPhotoPickerState extends State<ListingPhotoPicker> {
                       final error = picker.recoveryError;
                       final recovered = picker.takeRecovered();
                       _change(
-                        {...widget.photos, ...recovered}.take(4).toList(),
+                        {
+                          ...widget.photos,
+                          ...recovered,
+                        }.take(widget.maximumPhotos).toList(),
                         field,
                       );
                       setState(() => _error = error);
@@ -151,7 +171,7 @@ class _ListingPhotoPickerState extends State<ListingPhotoPicker> {
                 ),
               ),
             ),
-          if (!_busy)
+          if (!_busy && !widget.uploadsEnabled)
             ListingSamplePhotos(
               photos: widget.photos,
               onChanged: (photos) => _change(photos, field),
@@ -159,6 +179,8 @@ class _ListingPhotoPickerState extends State<ListingPhotoPicker> {
           Text(
             widget.samplesOnly
                 ? 'Photo uploads are not available yet.'
+                : widget.uploadsEnabled
+                ? 'Photos are uploaded when you submit for review.'
                 : 'Photos stay in this demo session. Nothing is uploaded yet.',
             style: text.bodySmall,
           ),

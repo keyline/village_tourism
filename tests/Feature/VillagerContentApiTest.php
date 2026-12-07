@@ -1,0 +1,295 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\AccommodationType;
+use App\Models\Category;
+use App\Models\Community;
+use App\Models\District;
+use App\Models\OfferingType;
+use App\Models\ProductCategory;
+use App\Models\State;
+use App\Models\Taluka;
+use App\Models\User;
+use App\Models\Village;
+use App\Models\VillagerProfile;
+use App\Services\AdminToken;
+use App\Services\ContentModules;
+use App\Services\VillagerSession;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
+use PHPUnit\Framework\Attributes\DataProvider;
+use Tests\TestCase;
+
+class VillagerContentApiTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        config()->set('admin.jwt_key', bin2hex(random_bytes(32)));
+    }
+
+    /** @return array{VillagerProfile, string, array<string, mixed>} */
+    private function submission(string $module): array
+    {
+        $state = State::query()->where('name', 'Odisha')->firstOrFail();
+        $district = District::query()->firstOrCreate(['state_id' => $state->id, 'name' => 'Koraput']);
+        $village = Village::factory()->create(['state_id' => $state->id, 'district_id' => $district->id, 'state' => 'Odisha', 'district' => 'Koraput']);
+        $owner = VillagerProfile::factory()->create(['village_id' => $village->id, 'approval_status' => 'approved']);
+        $category = Category::factory()->create(['name' => match ($module) {
+            'events' => 'Event', 'accommodations' => 'Accommodation', 'tours', 'offerings' => 'Service', default => 'Product',
+        }]);
+        $data = ['name' => 'Community experience', 'state_id' => $state->id, 'district_id' => $district->id, 'village_ids' => [$village->id]];
+        if ($module !== 'attractions') {
+            $data['category_id'] = $category->id;
+        }
+        if ($module !== 'accommodations') {
+            $data['description'] = 'Meet local makers and discover the heritage of our village.';
+        }
+        if (in_array($module, ['tours', 'attractions'], true)) {
+            $data['short_description'] = 'A community heritage experience';
+        }
+        if (in_array($module, ['tours', 'attractions', 'events'], true)) {
+            $data['types'] = [match ($module) {
+                'tours' => 'Craft', 'attractions' => 'Natural Heritage', 'events' => 'Festival'
+            }];
+        }
+        if ($module === 'tours') {
+            $data['community_ids'] = [Community::query()->create(['name' => 'Community artisans'])->id];
+        }
+        if ($module === 'events') {
+            $data += ['time_mode' => 'dates', 'from_date' => '2027-01-01', 'to_date' => '2027-01-03', 'email' => 'host@example.test'];
+        }
+        if ($module === 'accommodations') {
+            $data += ['accommodation_type_id' => AccommodationType::query()->create(['name' => 'Homestay'])->id,
+                'taluka_id' => Taluka::query()->create(['state_id' => $state->id, 'district_id' => $district->id, 'name' => 'Jeypore'])->id,
+                'contact_numbers' => ['9876543210']];
+        }
+        if (in_array($module, ['offerings', 'local-businesses'], true)) {
+            $data['offering_type_id'] = OfferingType::query()->create(['name' => 'Handmade crafts'])->id;
+        }
+        if ($module === 'offerings') {
+            $data += ['location_text' => 'Village community centre', 'link' => 'https://example.test/crafts'];
+        }
+        if ($module === 'local-businesses') {
+            $data += ['contact_person' => 'Sita', 'contact_number' => '9876543210',
+                'product_category_ids' => [ProductCategory::query()->create(['name' => 'Handloom'])->id]];
+        }
+
+        return [$owner, app(VillagerSession::class)->issue($owner->phone), $data];
+    }
+
+    private function admin(): void
+    {
+        $admin = User::factory()->create(['role' => 'super_admin', 'is_active' => true]);
+        $this->withCookie('admin_token', app(AdminToken::class)->issue($admin));
+    }
+
+    private function workflow(string $module): void
+    {
+        [$owner, $token, $data] = $this->submission($module);
+        $path = '/api/v1/villager/content/'.$module;
+        $response = $this->withToken($token)->postJson($path, $data)->assertCreated()
+            ->assertJsonPath('data.module', $module)->assertJsonPath('data.status', 'pending')->assertJsonPath('data.version', 1);
+        $id = $response->json('data.id');
+        $record = ContentModules::MODELS[$module]::findOrFail($id);
+        $this->assertSame($owner->user_id, $record->created_by);
+        $this->assertSame([$owner->id], $record->villagers()->pluck('villager_profiles.id')->all());
+        $this->withToken($token)->getJson($path)->assertOk()->assertJsonCount(1, 'data');
+        $this->admin();
+        $this->get(route('admin.'.$module.'.index'))->assertOk()->assertSee('Community experience');
+        $this->post(route('admin.'.$module.'.approve', $id), ['version' => 1])->assertRedirect();
+        $this->withToken($token)->getJson($path.'/'.$id)->assertOk()->assertJsonPath('data.status', 'approved')->assertJsonPath('data.version', 2);
+        $updated = [...$data, 'name' => 'Updated community experience', 'version' => 2];
+        $this->withToken($token)->putJson($path.'/'.$id, $updated)->assertOk()->assertJsonPath('data.status', 'pending')->assertJsonPath('data.version', 3);
+        $this->assertNull($record->fresh()->reviewed_by);
+        $this->post(route('admin.'.$module.'.approve', $id), ['version' => 2])->assertConflict();
+        $this->withToken($token)->putJson($path.'/'.$id, $updated)->assertConflict();
+        $this->withToken($token)->postJson($path.'/'.$id.'/deactivate', ['version' => 3])->assertOk()->assertJsonPath('data.status', 'deactivated');
+        $this->withToken($token)->putJson($path.'/'.$id, [...$updated, 'version' => 4])->assertConflict();
+        $this->withToken($token)->postJson($path.'/'.$id.'/reactivate', [...$updated, 'version' => 4])->assertOk()
+            ->assertJsonPath('data.status', 'pending')->assertJsonPath('data.version', 5);
+        $this->post(route('admin.'.$module.'.approve', $id), ['version' => 5])->assertRedirect();
+        $this->post(route('admin.'.$module.'.deapprove', $id), ['version' => 6])->assertRedirect();
+        $this->withToken($token)->getJson($path.'/'.$id)->assertOk()->assertJsonPath('data.status', 'deapproved');
+        $this->withToken($token)->putJson($path.'/'.$id, [...$updated, 'version' => 7])->assertOk()->assertJsonPath('data.status', 'pending');
+        $this->assertDatabaseCount($record->getTable(), 1);
+        $reviewTable = match ($module) {
+            'local-businesses' => 'local_business_reviews', default => rtrim($module, 's').'_reviews'
+        };
+        $this->assertDatabaseCount($reviewTable, 3);
+    }
+
+    public function test_tours_submission_approval_edit_and_reactivation(): void
+    {
+        $this->workflow('tours');
+    }
+
+    public function test_attractions_submission_approval_edit_and_reactivation(): void
+    {
+        $this->workflow('attractions');
+    }
+
+    public function test_events_submission_approval_edit_and_reactivation(): void
+    {
+        $this->workflow('events');
+    }
+
+    public function test_accommodations_submission_approval_edit_and_reactivation(): void
+    {
+        $this->workflow('accommodations');
+    }
+
+    public function test_offerings_submission_approval_edit_and_reactivation(): void
+    {
+        $this->workflow('offerings');
+    }
+
+    public function test_local_businesses_submission_approval_edit_and_reactivation(): void
+    {
+        $this->workflow('local-businesses');
+    }
+
+    #[DataProvider('modules')]
+    public function test_dynamic_options_and_counts_are_scoped_and_inactive_choices_are_hidden(string $module): void
+    {
+        [$owner, $token, $data] = $this->submission($module);
+        $path = '/api/v1/villager/content/'.$module;
+        $emptyModules = $this->withToken($token)->getJson('/api/v1/villager/content/modules')->assertOk();
+        $this->assertInstanceOf(\stdClass::class, json_decode($emptyModules->getContent())->data[0]->counts);
+        $response = $this->withToken($token)->getJson($path.'/options')->assertOk()
+            ->assertJsonPath('data.module', $module)->assertJsonPath('data.village_required', $module !== 'accommodations');
+        $fields = collect($response->json('data.fields'))->keyBy('name');
+        $this->assertArrayHasKey('name', $fields);
+        if ($module !== 'attractions') {
+            $this->assertSame($data['category_id'], $response->json('data.defaults.category_id'));
+        }
+        $this->assertArrayNotHasKey('villager_ids', $fields);
+        $this->assertArrayNotHasKey('created_by', $fields);
+        $this->assertArrayNotHasKey('price', $fields);
+        $this->withToken($token)->postJson($path, $data)->assertCreated();
+        $modules = $this->withToken($token)->getJson('/api/v1/villager/content/modules')->assertOk()->assertJsonCount(6, 'data')->json('data');
+        $this->assertSame(1, collect($modules)->firstWhere('id', $module)['counts']['pending']);
+        if (isset($data['category_id'])) {
+            Category::findOrFail($data['category_id'])->forceFill(['status' => 'retired'])->save();
+            $options = $this->withToken($token)->getJson($path.'/options')->assertOk()->json('data.fields');
+            $this->assertSame([], collect($options)->firstWhere('name', 'category_id')['options']);
+            $this->withToken($token)->postJson($path, $data)->assertUnprocessable()->assertJsonValidationErrors('category_id');
+        }
+    }
+
+    public function test_events_validate_date_and_month_schedules_without_persisting_invalid_content(): void
+    {
+        [, $token, $data] = $this->submission('events');
+        $this->withToken($token)->postJson('/api/v1/villager/content/events', [...$data, 'to_date' => '2026-01-01'])->assertUnprocessable()->assertJsonValidationErrors('to_date');
+        unset($data['from_date'], $data['to_date']);
+        $data += ['from_month' => 1, 'to_month' => 12];
+        $data['time_mode'] = 'months';
+        $this->withToken($token)->postJson('/api/v1/villager/content/events', [...$data, 'from_month' => 0])->assertUnprocessable()->assertJsonValidationErrors('from_month');
+        $this->withToken($token)->postJson('/api/v1/villager/content/events', $data)->assertCreated()
+            ->assertJsonPath('data.values.from_date', null)->assertJsonPath('data.values.from_month', 1);
+        $this->assertDatabaseCount('events', 1);
+    }
+
+    public function test_approved_accounts_without_a_profile_village_can_choose_locations_on_the_listing(): void
+    {
+        [$owner, $token, $data] = $this->submission('tours');
+        $owner->forceFill(['state_id' => null, 'district_id' => null, 'village_id' => null])->save();
+        $this->withToken($token)->postJson('/api/v1/villager/content/tours', $data)->assertCreated()->assertJsonPath('data.values.village_ids', $data['village_ids']);
+    }
+
+    public function test_accommodation_can_be_submitted_with_a_taluka_and_no_villages(): void
+    {
+        [, $token, $data] = $this->submission('accommodations');
+        unset($data['village_ids']);
+        $this->withToken($token)->postJson('/api/v1/villager/content/accommodations', $data)->assertCreated()
+            ->assertJsonPath('data.values.village_ids', [])->assertJsonPath('data.values.taluka_id', $data['taluka_id'])
+            ->assertJsonPath('data.values.contact_numbers', ['9876543210']);
+    }
+
+    public function test_invalid_uploads_and_empty_sanitized_business_descriptions_leave_no_records_or_files(): void
+    {
+        Storage::fake('local');
+        [, $token, $data] = $this->submission('local-businesses');
+        $this->withToken($token)->postJson('/api/v1/villager/content/local-businesses', [...$data, 'description' => '<script>alert(1)</script>'])->assertUnprocessable()->assertJsonValidationErrors('description');
+        $this->withToken($token)->withHeader('Accept', 'application/json')->post('/api/v1/villager/content/local-businesses', [
+            'details' => json_encode($data), 'photos' => [['file' => UploadedFile::fake()->create('script.jpg', 1, 'image/jpeg')]],
+        ])->assertUnprocessable();
+        $this->assertDatabaseCount('local_businesses', 0);
+        $this->assertSame([], Storage::disk('local')->allFiles());
+    }
+
+    /** @return array<string, array{string}> */
+    public static function modules(): array
+    {
+        return array_combine(array_keys(ContentModules::MODELS), array_map(fn (string $module): array => [$module], array_keys(ContentModules::MODELS)));
+    }
+
+    #[DataProvider('modules')]
+    public function test_unverified_unapproved_and_other_villagers_cannot_access_submissions(string $module): void
+    {
+        $path = '/api/v1/villager/content/'.$module;
+        $this->getJson($path)->assertUnauthorized();
+        [$owner, $token, $data] = $this->submission($module);
+        $id = $this->withToken($token)->postJson($path, $data)->assertCreated()->json('data.id');
+        $other = VillagerProfile::factory()->create(['approval_status' => 'approved']);
+        $otherToken = app(VillagerSession::class)->issue($other->phone);
+        $record = ContentModules::MODELS[$module]::findOrFail($id);
+        $record->villagers()->attach($other->id);
+        $this->withToken($otherToken)->getJson($path)->assertOk()->assertJsonCount(0, 'data');
+        $this->withToken($otherToken)->getJson($path.'/'.$id)->assertNotFound();
+        $this->withToken($otherToken)->putJson($path.'/'.$id, [...$data, 'version' => 1])->assertNotFound();
+        $this->withToken($otherToken)->postJson($path.'/'.$id.'/deactivate', ['version' => 1])->assertNotFound();
+        $this->withToken($otherToken)->postJson($path.'/'.$id.'/reactivate', [...$data, 'version' => 1])->assertNotFound();
+        $owner->forceFill(['approval_status' => 'pending'])->save();
+        $this->withToken($token)->getJson($path)->assertForbidden();
+        $this->withToken($token)->postJson($path, $data)->assertForbidden();
+        $this->admin();
+        $this->post(route('admin.'.$module.'.approve', $id), ['version' => 1])->assertConflict();
+        $owner->forceFill(['approval_status' => 'approved'])->save();
+        $owner->user->forceFill(['is_active' => false])->save();
+        $this->post(route('admin.'.$module.'.approve', $id), ['version' => 1])->assertConflict();
+        $owner->user->forceFill(['is_active' => true])->save();
+        $owner->delete();
+        $this->post(route('admin.'.$module.'.approve', $id), ['version' => 1])->assertConflict();
+        $this->assertSame('pending', $record->fresh()->status);
+    }
+
+    #[DataProvider('modules')]
+    public function test_validation_rejects_forged_fields_and_inactive_or_mismatched_locations(string $module): void
+    {
+        [$owner, $token, $data] = $this->submission($module);
+        $path = '/api/v1/villager/content/'.$module;
+        foreach (['status' => 'approved', 'created_by' => $owner->user_id, 'villager_ids' => [$owner->id], 'unexpected' => 'value'] as $field => $value) {
+            $this->withToken($token)->postJson($path, [...$data, $field => $value])->assertUnprocessable();
+        }
+        $this->withToken($token)->postJson($path, [...$data, 'name' => ''])->assertUnprocessable()->assertJsonValidationErrors('name');
+        $this->withToken($token)->postJson($path, [...$data, 'district_id' => 99999])->assertUnprocessable()->assertJsonValidationErrors('district_id');
+        $this->withToken($token)->postJson($path, [...$data, 'youtube_video_url' => 'https://example.test/not-youtube'])->assertUnprocessable()->assertJsonValidationErrors('youtube_video_url');
+        $owner->village->forceFill(['status' => 'retired'])->save();
+        $this->withToken($token)->postJson($path, $data)->assertUnprocessable()->assertJsonValidationErrors('village_ids.0');
+        $this->assertDatabaseCount((new (ContentModules::MODELS[$module]))->getTable(), 0);
+    }
+
+    #[DataProvider('modules')]
+    public function test_photos_upload_privately_and_foreign_photo_ids_are_rejected(string $module): void
+    {
+        Storage::fake('local');
+        [$owner, $token, $data] = $this->submission($module);
+        $path = '/api/v1/villager/content/'.$module;
+        $this->withToken($token)->withHeader('Accept', 'application/json');
+        $response = $this->post($path, ['details' => json_encode($data), 'photos' => [['file' => UploadedFile::fake()->image('craft.png'), 'description' => 'Local craft']]])->assertCreated()->assertJsonCount(1, 'data.photos');
+        $id = $response->json('data.id');
+        $photo = $response->json('data.photos.0.id');
+        $this->get($path.'/'.$id.'/photos/'.$photo)->assertOk()->assertHeader('Content-Type', 'image/jpeg')->assertHeader('X-Content-Type-Options', 'nosniff');
+        $other = VillagerProfile::factory()->create(['approval_status' => 'approved']);
+        $otherToken = app(VillagerSession::class)->issue($other->phone);
+        $this->withToken($otherToken)->get($path.'/'.$id.'/photos/'.$photo)->assertNotFound();
+        $this->withToken($token)->putJson($path.'/'.$id, [...$data, 'version' => 1, 'remove_photo_ids' => [99999]])->assertUnprocessable();
+        $this->withToken($token)->putJson($path.'/'.$id, [...$data, 'version' => 1, 'remove_photo_ids' => [$photo]])->assertOk()->assertJsonCount(0, 'data.photos');
+        $this->assertSame([], Storage::disk('local')->allFiles());
+    }
+}

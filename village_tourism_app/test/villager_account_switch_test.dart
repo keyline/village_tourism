@@ -1,3 +1,4 @@
+import 'helpers/fake_villager_content_repository.dart';
 import 'helpers/fake_listing_repository.dart';
 import 'helpers/fake_villager_repository.dart';
 import 'helpers/fake_location_repository.dart';
@@ -22,6 +23,7 @@ void main() async {
     addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
     await tester.pumpWidget(
       TourismApp(
+        contentRepository: FakeVillagerContentRepository(),
         villagerRepository: FakeVillagerRepository(),
         listingRepository: FakeListingRepository(),
         locationRepository: FakeLocationRepository(),
@@ -80,24 +82,20 @@ void main() async {
       expect(find.textContaining('postal code'), findsOneWidget);
       await tapVisible(tester, find.text('Edit and resubmit'));
       expect(find.text('Manoj'), findsOneWidget);
-      expect(find.text('Amadubi, Jharkhand'), findsOneWidget);
+      expect(find.text('Amadubi'), findsOneWidget);
       await fillVillagerDetails(tester, name: 'Manoj');
-      await enterRequestField(
-        tester,
-        'villager-other-type',
-        'Village artist in Amadubi, 832303',
-      );
+      await enterRequestField(tester, 'villager-email', 'manoj@example.test');
       await tapVisible(tester, find.text('Resubmit for review'));
       expect(find.byType(VillagerApprovalScreen), findsOneWidget);
       expect(find.text('Pending review'), findsOneWidget);
       await signOutAndOpenVillagerAccess(tester);
       await signInVillager(tester, '9000000001');
       expect(find.text('Sita'), findsOneWidget);
-      expect(find.textContaining('832303'), findsNothing);
+      expect(find.text('manoj@example.test'), findsNothing);
       await signOutAndOpenVillagerAccess(tester);
       await signInVillager(tester, '9000000002');
       expect(find.text('Pending review'), findsOneWidget);
-      expect(find.textContaining('832303'), findsOneWidget);
+      expect(find.text('manoj@example.test'), findsOneWidget);
       expect(find.text('Edit and resubmit'), findsNothing);
     },
   );

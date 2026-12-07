@@ -24,11 +24,11 @@ class VillagerEntryCard extends StatelessWidget {
           : 'Villager application',
       description: application == null
           ? provider.hasVerifiedPhone
-                ? '${provider.formattedPhone} · Add your name, address and village.'
+                ? '${provider.formattedPhone} · Add your contact details and optional location.'
                 : 'Sign in or register using your mobile number.'
           : showIdentity
-          ? '${application.registration.name} · Villager\n${application.registration.formattedPhone}\n${application.status.label} · ${application.registration.village.name}'
-          : '${application.status.label} · ${application.registration.village.name}',
+          ? '${application.registration.name} · Villager\n${application.registration.formattedPhone}\n${application.status.label} · ${application.registration.locationLabel}'
+          : '${application.status.label} · ${application.registration.locationLabel}',
       icon: Icons.cottage_outlined,
       onTap: () => context.pushNamed(
         application == null

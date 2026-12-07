@@ -5,6 +5,7 @@ import 'dart:async';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:setu/data/demo_locations.dart';
 import 'package:setu/models/village.dart';
+import 'package:setu/models/tourism_district.dart';
 import 'package:setu/models/villager_registration.dart';
 import 'package:setu/providers/village_directory_provider.dart';
 
@@ -21,6 +22,52 @@ void main() {
     directory.dispose();
     repository.close();
   });
+
+  test('optional locations start empty and clearing parents clears dependent selections', () async {
+    await directory.load(selectDefaultState: false);
+    expect(directory.state, isNull);
+    await directory.selectState('odisha');
+    expect(directory.district, isNull);
+    directory.selectDistrict('Puri');
+    directory.selectVillage(pipiliVillage.id);
+    expect(directory.village, pipiliVillage);
+    directory.selectVillage(raghurajpurVillage.id);
+    expect(directory.selectedVillages, [raghurajpurVillage]);
+    directory.selectVillage('');
+    expect(directory.village, isNull);
+    directory.selectVillage(pipiliVillage.id);
+    directory.selectDistrict('');
+    expect(directory.village, isNull);
+    expect(directory.district, isNull);
+    directory.selectDistrict('Puri');
+    directory.selectVillage(pipiliVillage.id);
+    await directory.selectState('');
+    expect(directory.state, isNull);
+    expect(directory.district, isNull);
+    expect(directory.villages, isEmpty);
+    await directory.refresh();
+    expect(directory.state, isNull);
+  });
+
+  test(
+    'district-only drafts restore and retain active districts without villages',
+    () async {
+      repository.villages = [];
+      repository.districtsLoader = (_) async => [
+        const TourismDistrict(id: '42', name: 'Koraput'),
+      ];
+      await directory.load(
+        stateId: 'odisha',
+        districtId: '42',
+        selectDefaultState: false,
+      );
+      expect(directory.districtRecord?.name, 'Koraput');
+      expect(directory.village, isNull);
+      await directory.refresh();
+      expect(directory.district, '42');
+      expect(directory.villages, isEmpty);
+    },
+  );
 
   test('changing states clears incompatible village selections', () async {
     await directory.load(stateId: 'odisha');
@@ -177,7 +224,7 @@ void main() {
         ),
         isNull,
       );
-      expect(session.application!.registration.village.id, '41');
+      expect(session.application!.registration.village!.id, '41');
     },
   );
 

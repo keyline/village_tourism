@@ -24,18 +24,12 @@ class VillagerApplicationSummary extends StatelessWidget {
         children: [
           Text(details.name, style: text.titleSmall),
           const SizedBox(height: 4),
-          for (final village in details.villages)
-            Text(
-              '${village.name}, ${village.state.label}',
-              style: text.bodySmall,
-            ),
-          if (details.villagerType.isNotEmpty) ...[
-            const SizedBox(height: 8),
-            Text(details.villagerType, style: text.bodySmall),
-            if (details.guideType.isNotEmpty)
-              Text(details.guideType, style: text.bodySmall),
-            if (details.otherType.isNotEmpty)
-              Text(details.otherType, style: text.bodySmall),
+          Text(details.locationLabel, style: text.bodySmall),
+          if (details.email.isNotEmpty) ...[
+            const SizedBox(height: 12),
+            Text('Email', style: text.labelSmall),
+            const SizedBox(height: 3),
+            SelectableText(details.email, style: text.bodyMedium),
           ],
           const Divider(height: 22),
           Text('Verified mobile number', style: text.labelSmall),

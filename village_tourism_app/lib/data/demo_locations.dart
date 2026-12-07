@@ -21,6 +21,7 @@ const raghurajpurVillage = Village(
   description:
       'Painted stories, Pattachitra artists and the rhythm of Gotipua dance.',
   state: odishaState,
+  district: 'Puri',
 );
 const pipiliVillage = Village(
   id: 'odisha-pipili',
@@ -29,6 +30,7 @@ const pipiliVillage = Village(
   description:
       'Colourful applique traditions and handmade treasures from local makers.',
   state: odishaState,
+  district: 'Puri',
 );
 const amadubiVillage = Village(
   id: 'jharkhand-amadubi',
@@ -36,6 +38,7 @@ const amadubiVillage = Village(
   image: 'assets/images/stay.jpg',
   description: 'Paitkar scroll painting, welcoming village hosts and a slower pace of life.',
   state: jharkhandState,
+  district: 'East Singhbhum',
 );
 const malutiVillage = Village(
   id: 'jharkhand-maluti',
@@ -43,6 +46,7 @@ const malutiVillage = Village(
   image: 'assets/images/nature.jpg',
   description: 'Terracotta temple heritage, quiet lanes and stories shared by local guides.',
   state: jharkhandState,
+  district: 'East Singhbhum',
 );
 
 const tourismVillages = [

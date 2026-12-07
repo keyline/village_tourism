@@ -59,6 +59,41 @@ void main() {
   );
 
   test(
+    'loads district masters independently of villages and retains state IDs',
+    () async {
+      respondWith({
+        'data': {
+          'states': [
+            {'id': 'odisha', 'name': 'Odisha', 'state_id': 21},
+          ],
+          'districts': [
+            {'id': 42, 'name': 'Koraput', 'state_id': 21},
+          ],
+          'villages': [],
+        },
+        'meta': {'last_page': 1},
+      });
+      final state = (await repository.fetchStates()).single;
+      expect(state.databaseId, 21);
+      final districts = await repository.fetchDistricts(state);
+      expect(districts.single.id, '42');
+      expect(districts.single.name, 'Koraput');
+      expect(await repository.fetchVillages(state), isEmpty);
+      respondWith({
+        'data': {
+          'districts': [
+            {'id': 'wrong', 'name': 'Koraput'},
+          ],
+        },
+      });
+      await expectLater(
+        repository.fetchDistricts(state),
+        throwsFormatException,
+      );
+    },
+  );
+
+  test(
     'loads all village pages with a state filter and keeps database IDs',
     () async {
       final pages = <int>[];

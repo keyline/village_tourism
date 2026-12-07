@@ -1,3 +1,5 @@
+import 'helpers/fake_villager_content_repository.dart';
+
 import 'dart:async';
 
 import 'package:dio/dio.dart';
@@ -10,6 +12,7 @@ import 'package:setu/screens/villager_workspace/villager_dashboard_screen.dart';
 import 'package:setu/screens/villager_approval/villager_approval_screen.dart';
 import 'package:setu/screens/villager_registration/villager_registration_screen.dart';
 import 'package:setu/models/villager_application.dart';
+import 'package:setu/models/villager_registration.dart';
 import 'package:setu/models/villager_auth.dart';
 import 'package:setu/providers/app_session_provider.dart';
 import 'package:setu/providers/tourist_session_provider.dart';
@@ -239,6 +242,7 @@ void main() {
         });
         await tester.pumpWidget(
           TourismApp(
+            contentRepository: FakeVillagerContentRepository(),
             villagerRepository: repository,
             locationRepository: FakeLocationRepository(),
             listingRepository: FakeListingRepository(),
@@ -250,6 +254,49 @@ void main() {
         expect(tester.takeException(), isNull);
       },
     );
+  }
+
+  for (final status in [
+    VillagerApprovalStatus.pending,
+    VillagerApprovalStatus.approved,
+  ]) {
+    testWidgets('saved login restores a $status account without a village', (
+      tester,
+    ) async {
+      repository.applications['9876543210'] = VillagerApplication(
+        registration: const VillagerRegistration(
+          firstName: 'Sita',
+          phone: '9876543210',
+          email: 'sita@example.test',
+        ),
+        submittedAt: DateTime(2026, 12, 7),
+        status: status,
+      );
+      FlutterSecureStorage.setMockInitialValues({
+        VillagerSessionStore.tokenKey: '9876543210',
+      });
+      await tester.pumpWidget(
+        TourismApp(
+          contentRepository: FakeVillagerContentRepository(),
+          villagerRepository: repository,
+          locationRepository: FakeLocationRepository(),
+          listingRepository: FakeListingRepository(),
+        ),
+      );
+      await tester.pumpAndSettle();
+      expect(
+        find.byType(
+          status == VillagerApprovalStatus.approved
+              ? VillagerDashboardScreen
+              : VillagerApprovalScreen,
+        ),
+        findsOneWidget,
+      );
+      expect(find.textContaining('Location not added'), findsOneWidget);
+      expect(find.text('Welcome, traveller'), findsNothing);
+      expect(await tester.runAsync(store.readToken), '9876543210');
+      expect(tester.takeException(), isNull);
+    });
   }
 
   testWidgets(

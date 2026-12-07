@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../models/villager_listing.dart';
+import '../../providers/villager_content_provider.dart';
 import '../../navigator/app_routes.dart';
 import '../../providers/villager_onboarding_provider.dart';
 import '../../providers/villager_workspace_provider.dart';
@@ -26,6 +27,7 @@ class VillagerDashboardScreen extends StatelessWidget {
       return const SizedBox.shrink();
     }
     final text = Theme.of(context).textTheme;
+    final content = context.watch<VillagerContentProvider>();
     return WorkspaceBody(
       onRefresh: provider.refresh,
       children: [
@@ -33,23 +35,31 @@ class VillagerDashboardScreen extends StatelessWidget {
         Text('Hello, ${registration.name}', style: text.titleLarge),
         const SizedBox(height: 4),
         Text(
-          '${registration.village.name}, ${registration.village.state.label} · Profile approved',
+          '${registration.locationLabel} · Profile approved',
           style: text.bodySmall,
         ),
         const SizedBox(height: 12),
         Text(
-          'Demo workspace · Changes stay in this app session.',
+          'Manage your listings and track their review status.',
           style: text.bodySmall,
         ),
         const SizedBox(height: 12),
         WorkspaceStats(
           values: {
-            'Approved listings': provider.listings
-                .where((item) => item.status == ListingApprovalStatus.approved)
-                .length,
-            'Awaiting review': provider.listings
-                .where((item) => item.status == ListingApprovalStatus.pending)
-                .length,
+            'Approved listings':
+                content.count('approved') +
+                provider.listings
+                    .where(
+                      (item) => item.status == ListingApprovalStatus.approved,
+                    )
+                    .length,
+            'Awaiting review':
+                content.count('pending') +
+                provider.listings
+                    .where(
+                      (item) => item.status == ListingApprovalStatus.pending,
+                    )
+                    .length,
             'New enquiries': provider.received
                 .where((item) => !item.isEvent && !item.hasReply)
                 .length,
@@ -60,9 +70,7 @@ class VillagerDashboardScreen extends StatelessWidget {
         ),
         const SizedBox(height: 14),
         FilledButton.icon(
-          onPressed: !provider.hasLoaded || provider.categories.isEmpty
-              ? null
-              : () => context.pushNamed(AppRoutes.villagerCreateListing),
+          onPressed: () => context.pushNamed(AppRoutes.villagerContentChooser),
           icon: const Icon(Icons.add_rounded, size: 18),
           label: const Text('Create listing'),
         ),
@@ -81,15 +89,12 @@ class VillagerDashboardScreen extends StatelessWidget {
           onTap: () => context.goNamed(AppRoutes.villagerRegistrations),
         ),
         const SizedBox(height: 20),
-        Text('Recent listings', style: text.titleMedium),
-        const SizedBox(height: 8),
-        if (provider.hasLoaded && provider.listings.isEmpty)
-          Text(
-            'Your listings will appear here after you submit one.',
-            style: text.bodySmall,
-          ),
-        for (final item in provider.listings.take(3))
-          WorkspaceListingCard(item: item),
+        if (provider.listings.isNotEmpty) ...[
+          Text('Earlier listings', style: text.titleMedium),
+          const SizedBox(height: 8),
+          for (final item in provider.listings.take(3))
+            WorkspaceListingCard(item: item),
+        ],
         TextButton(
           onPressed: () => context.goNamed(AppRoutes.villagerListings),
           child: const Text('View all listings'),

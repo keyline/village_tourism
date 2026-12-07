@@ -1,3 +1,4 @@
+import 'helpers/fake_villager_content_repository.dart';
 import 'helpers/fake_listing_repository.dart';
 import 'helpers/fake_villager_repository.dart';
 
@@ -39,6 +40,7 @@ void main() async {
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     await tester.pumpWidget(
       TourismApp(
+        contentRepository: FakeVillagerContentRepository(),
         villagerRepository: FakeVillagerRepository(),
         listingRepository: FakeListingRepository(),
       ),
@@ -126,6 +128,7 @@ void main() async {
       addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
       await tester.pumpWidget(
         TourismApp(
+          contentRepository: FakeVillagerContentRepository(),
           villagerRepository: FakeVillagerRepository(),
           listingRepository: FakeListingRepository(),
         ),

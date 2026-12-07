@@ -196,42 +196,31 @@ class VillagerOnboardingProvider extends ChangeNotifier {
     if (!hasVerifiedPhone) return 'Verify your mobile number first.';
     if (isApproved) return 'Your profile is already approved.';
     if (awaitingApproval) return 'Your application is already awaiting review.';
-    final revision = _revision;
-    if (registrationOptions == null || loadingRegistrationOptions) {
-      await loadRegistrationOptions();
-    }
-    if (!hasVerifiedPhone || _revision != revision || _disposed) {
-      return 'This session has ended. Please sign in again.';
-    }
-    if (registrationOptions == null) {
-      return registrationOptionsError ?? 'Load the registration options first.';
-    }
     final villages = registration.villages;
     final available = _availableVillages().toList();
     final validVillages =
-        villages.map((village) => village.id).toSet().length ==
-            villages.length &&
+        villages.length <= 1 &&
         villages.every(
           (village) =>
-              village.state.id == registration.village.state.id &&
-              village.districtKey == registration.village.districtKey,
-        ) &&
-        villages.every(
-          (village) => available.any(
-            (item) =>
-                item.id == village.id && item.state.id == village.state.id,
-          ),
+              village.state.id == registration.state?.id &&
+              (village.district.isEmpty ? null : village.districtKey) ==
+                  registration.district?.id &&
+              available.any(
+                (item) =>
+                    item.id == village.id &&
+                    item.state.id == village.state.id &&
+                    item.districtKey == village.districtKey,
+              ),
         );
     final validation =
         VillagerRegistration.validateFirstName(registration.firstName) ??
         VillagerRegistration.validateLastName(registration.lastName) ??
+        VillagerRegistration.validateEmail(registration.email) ??
         VillagerRegistration.validatePhone(registration.phone) ??
-        registrationOptions!.validateDetails(
-          registration.villagerType,
-          registration.guideType,
-          registration.otherType,
-        ) ??
-        (!validVillages ? 'Select villages from the available list.' : null);
+        (registration.district != null && registration.state == null
+            ? 'Select a state before selecting a district.'
+            : null) ??
+        (!validVillages ? 'Select a village from the available list.' : null);
     if (validation != null) return validation;
     if (VillagerRegistration.normalizePhone(registration.phone) !=
         verifiedPhone) {

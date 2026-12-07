@@ -32,6 +32,18 @@ class VillagerProfile extends Model
         return $this->belongsTo(User::class);
     }
 
+    /** @return BelongsTo<State, $this> */
+    public function stateRecord(): BelongsTo
+    {
+        return $this->belongsTo(State::class, 'state_id');
+    }
+
+    /** @return BelongsTo<District, $this> */
+    public function districtRecord(): BelongsTo
+    {
+        return $this->belongsTo(District::class, 'district_id');
+    }
+
     /** @return BelongsTo<Village, $this> */
     public function village(): BelongsTo
     {

@@ -1,0 +1,199 @@
+<?php
+
+namespace App\Services;
+
+use App\Models\Accommodation;
+use App\Models\Attraction;
+use App\Models\Category;
+use App\Models\Event;
+use App\Models\LocalBusiness;
+use App\Models\Offering;
+use App\Models\Tour;
+use App\Rules\YouTubeVideoUrl;
+use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
+
+class AdminContentForms
+{
+    public function tour(Request $request, ?Tour $tour = null): array
+    {
+        abort_if(array_diff(array_keys($request->except('_token', '_method')), ['name', 'short_description', 'description', 'category_id', 'state_id', 'district_id', 'village_ids', 'villager_ids', 'community_ids', 'types', 'latitude', 'longitude', 'version', 'youtube_video_url', 'photos', 'remove_photo_ids', 'existing_photo_descriptions']) !== [], 422);
+        $data = $request->validate([
+            'youtube_video_url' => ['nullable', 'url', 'max:2048', new YouTubeVideoUrl],
+            'name' => ['required', 'string', 'max:150'],
+            'short_description' => ['required', 'string', 'max:500'],
+            'description' => ['required', 'string', 'max:10000'],
+            'category_id' => ['required', 'integer', Rule::exists('categories', 'id')->where('status', 'active')->whereIn('name', Category::LISTING_NAMES)],
+            'state_id' => ['required', 'integer', Rule::exists('states', 'id')->where('status', 'active')],
+            'district_id' => ['required', 'integer', Rule::exists('districts', 'id')->where('state_id', $request->input('state_id'))->where('status', 'active')],
+            'village_ids' => ['required', 'array', 'list', 'min:1'],
+            'village_ids.*' => ['required', 'integer', 'distinct', Rule::exists('villages', 'id')->where('state_id', $request->input('state_id'))->where('district_id', $request->input('district_id'))->where('status', 'active')],
+            'community_ids' => ['sometimes', 'array', 'list'],
+            'community_ids.*' => ['required', 'integer', 'distinct', Rule::exists('communities', 'id')->where('status', 'active')],
+            'types' => ['required', 'array', 'list', 'min:1'],
+            'types.*' => ['required', 'string', 'distinct', Rule::in(Tour::TYPES)],
+            'latitude' => ['nullable', 'numeric', 'between:-90,90'],
+            'longitude' => ['nullable', 'numeric', 'between:-180,180'],
+            'version' => [$tour ? 'required' : 'prohibited', 'integer', 'min:1'],
+        ]);
+
+        return [
+            'attributes' => collect($data)->except(['state_id', 'district_id', 'village_ids', 'community_ids', 'version', 'photos', 'remove_photo_ids', 'existing_photo_descriptions'])->all(),
+            'village_ids' => $data['village_ids'],
+            'villager_ids' => app(AdminVillagerAssignments::class)->validatedIds($request, $data['village_ids']),
+            'community_ids' => $data['community_ids'] ?? [],
+        ];
+    }
+
+    public function attraction(Request $request, ?Attraction $attraction = null): array
+    {
+        abort_if(array_diff(array_keys($request->except('_token', '_method')), ['name', 'short_description', 'description', 'state_id', 'district_id', 'village_ids', 'villager_ids', 'types', 'version', 'youtube_video_url', 'photos', 'remove_photo_ids', 'existing_photo_descriptions']) !== [], 422);
+        $data = $request->validate([
+            'youtube_video_url' => ['nullable', 'url', 'max:2048', new YouTubeVideoUrl],
+            'name' => ['required', 'string', 'max:150'],
+            'short_description' => ['required', 'string', 'max:500'],
+            'description' => ['required', 'string', 'max:10000'],
+            'state_id' => ['required', 'integer', Rule::exists('states', 'id')->where('status', 'active')],
+            'district_id' => ['required', 'integer', Rule::exists('districts', 'id')->where('state_id', $request->input('state_id'))->where('status', 'active')],
+            'village_ids' => ['required', 'array', 'list', 'min:1'],
+            'village_ids.*' => ['required', 'integer', 'distinct', Rule::exists('villages', 'id')->where('state_id', $request->input('state_id'))->where('district_id', $request->input('district_id'))->where('status', 'active')],
+            'types' => ['required', 'array', 'list', 'min:1'],
+            'types.*' => ['required', 'string', 'distinct', Rule::in(Attraction::TYPES)],
+            'version' => [$attraction ? 'required' : 'prohibited', 'integer', 'min:1'],
+        ]);
+
+        return [
+            'attributes' => collect($data)->only(['name', 'short_description', 'description', 'types', 'youtube_video_url'])->all(),
+            'village_ids' => $data['village_ids'],
+            'villager_ids' => app(AdminVillagerAssignments::class)->validatedIds($request, $data['village_ids']),
+        ];
+    }
+
+    public function event(Request $request, ?Event $event = null): array
+    {
+        abort_if(array_diff(array_keys($request->except('_token', '_method')), ['name', 'description', 'category_id', 'state_id', 'district_id', 'village_ids', 'villager_ids', 'types', 'time_mode', 'from_date', 'to_date', 'from_month', 'to_month', 'contact_number', 'email', 'website', 'version', 'youtube_video_url', 'photos', 'remove_photo_ids', 'existing_photo_descriptions']) !== [], 422);
+        $data = $request->validate([
+            'youtube_video_url' => ['nullable', 'url', 'max:2048', new YouTubeVideoUrl],
+            'name' => ['required', 'string', 'max:150'],
+            'description' => ['required', 'string', 'max:10000'],
+            'category_id' => ['required', 'integer', Rule::exists('categories', 'id')->where('status', 'active')->whereIn('name', Category::LISTING_NAMES)],
+            'state_id' => ['required', 'integer', Rule::exists('states', 'id')->where('status', 'active')],
+            'district_id' => ['required', 'integer', Rule::exists('districts', 'id')->where('state_id', $request->input('state_id'))->where('status', 'active')],
+            'village_ids' => ['required', 'array', 'list', 'min:1'],
+            'village_ids.*' => ['required', 'integer', 'distinct', Rule::exists('villages', 'id')->where('state_id', $request->input('state_id'))->where('district_id', $request->input('district_id'))->where('status', 'active')],
+            'types' => ['required', 'array', 'list', 'min:1'],
+            'types.*' => ['required', 'string', 'distinct', Rule::in(Event::TYPES)],
+            'time_mode' => ['required', Rule::in(['dates', 'months'])],
+            'from_date' => ['required_if:time_mode,dates', 'prohibited_unless:time_mode,dates', 'date_format:Y-m-d', 'before_or_equal:to_date'],
+            'to_date' => ['required_if:time_mode,dates', 'prohibited_unless:time_mode,dates', 'date_format:Y-m-d', 'after_or_equal:from_date'],
+            'from_month' => ['required_if:time_mode,months', 'prohibited_unless:time_mode,months', 'integer', 'between:1,12'],
+            'to_month' => ['required_if:time_mode,months', 'prohibited_unless:time_mode,months', 'integer', 'between:1,12'],
+            'contact_number' => ['nullable', 'string', 'regex:/^[+0-9() -]{6,25}$/'],
+            'email' => ['nullable', 'email:rfc', 'max:254'],
+            'website' => ['nullable', 'url', 'starts_with:http://,https://', 'max:2048'],
+            'version' => [$event ? 'required' : 'prohibited', 'integer', 'min:1'],
+        ]);
+
+        return [
+            'attributes' => [
+                ...collect($data)->only(['name', 'description', 'category_id', 'types', 'time_mode', 'contact_number', 'email', 'website', 'youtube_video_url'])->all(),
+                'from_date' => $data['time_mode'] === 'dates' ? $data['from_date'] : null,
+                'to_date' => $data['time_mode'] === 'dates' ? $data['to_date'] : null,
+                'from_month' => $data['time_mode'] === 'months' ? $data['from_month'] : null,
+                'to_month' => $data['time_mode'] === 'months' ? $data['to_month'] : null,
+            ],
+            'village_ids' => $data['village_ids'],
+            'villager_ids' => app(AdminVillagerAssignments::class)->validatedIds($request, $data['village_ids']),
+        ];
+    }
+
+    public function accommodation(Request $request, ?Accommodation $accommodation = null): array
+    {
+        abort_if(array_diff(array_keys($request->except('_token', '_method')), ['name', 'category_id', 'accommodation_type_id', 'state_id', 'district_id', 'taluka_id', 'village_ids', 'villager_ids', 'contact_numbers', 'version', 'youtube_video_url', 'photos', 'remove_photo_ids', 'existing_photo_descriptions']) !== [], 422);
+        $data = $request->validate([
+            'youtube_video_url' => ['nullable', 'url', 'max:2048', new YouTubeVideoUrl],
+            'name' => ['required', 'string', 'max:150'],
+            'category_id' => ['required', 'integer', Rule::exists('categories', 'id')->where('status', 'active')->whereIn('name', Category::LISTING_NAMES)],
+            'accommodation_type_id' => ['required', 'integer', Rule::exists('accommodation_types', 'id')->where('status', 'active')],
+            'state_id' => ['required', 'integer', Rule::exists('states', 'id')->where('status', 'active')],
+            'district_id' => ['required', 'integer', Rule::exists('districts', 'id')->where('state_id', $request->input('state_id'))->where('status', 'active')],
+            'taluka_id' => ['required', 'integer', Rule::exists('talukas', 'id')->where('state_id', $request->input('state_id'))->where('district_id', $request->input('district_id'))->where('status', 'active')],
+            'village_ids' => ['sometimes', 'array', 'list'],
+            'village_ids.*' => ['required', 'integer', 'distinct', Rule::exists('villages', 'id')->where('state_id', $request->input('state_id'))->where('district_id', $request->input('district_id'))->where('status', 'active')],
+            'contact_numbers' => ['sometimes', 'array', 'list', 'max:10'],
+            'contact_numbers.*' => ['required', 'string', 'distinct', 'regex:/^\+?[0-9][0-9() -]{5,24}$/'],
+            'version' => [$accommodation ? 'required' : 'prohibited', 'integer', 'min:1'],
+        ]);
+
+        return [
+            'attributes' => collect($data)->only(['name', 'category_id', 'accommodation_type_id', 'taluka_id', 'youtube_video_url'])->all(),
+            'contact_numbers' => $data['contact_numbers'] ?? [],
+            'village_ids' => $data['village_ids'] ?? [],
+            'villager_ids' => app(AdminVillagerAssignments::class)->validatedIds($request, $data['village_ids'] ?? []),
+        ];
+    }
+
+    public function offering(Request $request, ?Offering $offering = null): array
+    {
+        abort_if(array_diff(array_keys($request->except('_token', '_method')), ['name', 'description', 'location_text', 'link', 'category_id', 'offering_type_id', 'state_id', 'district_id', 'village_ids', 'villager_ids', 'version', 'youtube_video_url', 'photos', 'remove_photo_ids', 'existing_photo_descriptions']) !== [], 422);
+        $data = $request->validate([
+            'youtube_video_url' => ['nullable', 'url', 'max:2048', new YouTubeVideoUrl],
+            'name' => ['required', 'string', 'max:150'],
+            'description' => ['required', 'string', 'max:10000'],
+            'location_text' => ['required', 'string', 'max:255'],
+            'link' => ['nullable', 'url', 'starts_with:http://,https://', 'max:2048'],
+            'category_id' => ['required', 'integer', Rule::exists('categories', 'id')->where('status', 'active')->whereIn('name', Category::LISTING_NAMES)],
+            'offering_type_id' => ['required', 'integer', Rule::exists('offering_types', 'id')->where('status', 'active')],
+            'state_id' => ['required', 'integer', Rule::exists('states', 'id')->where('status', 'active')],
+            'district_id' => ['required', 'integer', Rule::exists('districts', 'id')->where('state_id', $request->input('state_id'))->where('status', 'active')],
+            'village_ids' => ['required', 'array', 'list', 'min:1'],
+            'village_ids.*' => ['required', 'integer', 'distinct', Rule::exists('villages', 'id')->where('state_id', $request->input('state_id'))->where('district_id', $request->input('district_id'))->where('status', 'active')],
+            'version' => [$offering ? 'required' : 'prohibited', 'integer', 'min:1'],
+        ]);
+
+        return [
+            'attributes' => collect($data)->only(['name', 'description', 'location_text', 'link', 'category_id', 'offering_type_id', 'youtube_video_url'])->all(),
+            'village_ids' => $data['village_ids'],
+            'villager_ids' => app(AdminVillagerAssignments::class)->validatedIds($request, $data['village_ids']),
+        ];
+    }
+
+    public function localBusiness(Request $request, LocalBusinessDescription $descriptions, ?LocalBusiness $localBusiness = null): array
+    {
+        abort_if(array_diff(array_keys($request->except('_token', '_method')), ['name', 'description', 'contact_person', 'contact_number', 'website', 'category_id', 'offering_type_id', 'product_category_ids', 'state_id', 'district_id', 'village_ids', 'villager_ids', 'version', 'youtube_video_url', 'photos', 'remove_photo_ids', 'existing_photo_descriptions']) !== [], 422);
+        $website = trim((string) $request->input('website', ''));
+        if ($website !== '' && preg_match('/^[a-z0-9-]+(?:\.[a-z0-9-]+)+(?:\:[0-9]+)?(?:[\/?#].*)?$/i', $website)) {
+            $request->merge(['website' => 'https://'.$website]);
+        }
+        $data = $request->validate([
+            'youtube_video_url' => ['nullable', 'url', 'max:2048', new YouTubeVideoUrl],
+            'name' => ['required', 'string', 'max:150'],
+            'description' => ['required', 'string', 'max:10000'],
+            'contact_person' => ['required', 'string', 'max:150'],
+            'contact_number' => ['required', 'string', 'max:30', 'regex:/^\+?[0-9][0-9() -]{5,29}$/'],
+            'website' => ['nullable', 'url', 'starts_with:http://,https://', 'max:2048'],
+            'category_id' => ['required', 'integer', Rule::exists('categories', 'id')->where('status', 'active')->whereIn('name', Category::LISTING_NAMES)],
+            'offering_type_id' => ['required', 'integer', Rule::exists('offering_types', 'id')->where('status', 'active')],
+            'product_category_ids' => ['required', 'array', 'list', 'min:1'],
+            'product_category_ids.*' => ['required', 'integer', 'distinct', Rule::exists('product_categories', 'id')->where('status', 'active')],
+            'state_id' => ['required', 'integer', Rule::exists('states', 'id')->where('status', 'active')],
+            'district_id' => ['required', 'integer', Rule::exists('districts', 'id')->where('state_id', $request->input('state_id'))->where('status', 'active')],
+            'village_ids' => ['required', 'array', 'list', 'min:1'],
+            'village_ids.*' => ['required', 'integer', 'distinct', Rule::exists('villages', 'id')->where('state_id', $request->input('state_id'))->where('district_id', $request->input('district_id'))->where('status', 'active')],
+            'version' => [$localBusiness ? 'required' : 'prohibited', 'integer', 'min:1'],
+        ]);
+        $description = $descriptions->sanitize($data['description']);
+        if (preg_replace('/[\s\x{00A0}]+/u', '', html_entity_decode(strip_tags($description), ENT_QUOTES | ENT_HTML5, 'UTF-8')) === '') {
+            throw ValidationException::withMessages(['description' => 'Enter a description with text.']);
+        }
+        $data['description'] = $description;
+
+        return [
+            'attributes' => collect($data)->only(['name', 'description', 'contact_person', 'contact_number', 'website', 'category_id', 'offering_type_id', 'youtube_video_url'])->all(),
+            'village_ids' => $data['village_ids'],
+            'villager_ids' => app(AdminVillagerAssignments::class)->validatedIds($request, $data['village_ids']),
+            'product_category_ids' => $data['product_category_ids'],
+        ];
+    }
+}

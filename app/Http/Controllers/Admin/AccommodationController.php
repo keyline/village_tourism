@@ -10,9 +10,10 @@ use App\Models\District;
 use App\Models\State;
 use App\Models\Taluka;
 use App\Models\Village;
-use App\Rules\YouTubeVideoUrl;
+use App\Services\AdminContentForms;
 use App\Services\AdminContentPhotos;
 use App\Services\AdminVillagerAssignments;
+use App\Services\ContentOwnership;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -149,28 +150,7 @@ class AccommodationController extends Controller
     /** @return array{attributes: array<string, mixed>, contact_numbers: list<string>} */
     private function validatedAccommodation(Request $request, ?Accommodation $accommodation = null): array
     {
-        abort_if(array_diff(array_keys($request->except('_token', '_method')), ['name', 'category_id', 'accommodation_type_id', 'state_id', 'district_id', 'taluka_id', 'village_ids', 'villager_ids', 'contact_numbers', 'version', 'youtube_video_url', 'photos', 'remove_photo_ids', 'existing_photo_descriptions']) !== [], 422);
-        $data = $request->validate([
-            'youtube_video_url' => ['nullable', 'url', 'max:2048', new YouTubeVideoUrl],
-            'name' => ['required', 'string', 'max:150'],
-            'category_id' => ['required', 'integer', Rule::exists('categories', 'id')->where('status', 'active')->whereIn('name', Category::LISTING_NAMES)],
-            'accommodation_type_id' => ['required', 'integer', Rule::exists('accommodation_types', 'id')->where('status', 'active')],
-            'state_id' => ['required', 'integer', Rule::exists('states', 'id')->where('status', 'active')],
-            'district_id' => ['required', 'integer', Rule::exists('districts', 'id')->where('state_id', $request->input('state_id'))->where('status', 'active')],
-            'taluka_id' => ['required', 'integer', Rule::exists('talukas', 'id')->where('state_id', $request->input('state_id'))->where('district_id', $request->input('district_id'))->where('status', 'active')],
-            'village_ids' => ['sometimes', 'array', 'list'],
-            'village_ids.*' => ['required', 'integer', 'distinct', Rule::exists('villages', 'id')->where('state_id', $request->input('state_id'))->where('district_id', $request->input('district_id'))->where('status', 'active')],
-            'contact_numbers' => ['sometimes', 'array', 'list', 'max:10'],
-            'contact_numbers.*' => ['required', 'string', 'distinct', 'regex:/^\+?[0-9][0-9() -]{5,24}$/'],
-            'version' => [$accommodation ? 'required' : 'prohibited', 'integer', 'min:1'],
-        ]);
-
-        return [
-            'attributes' => collect($data)->only(['name', 'category_id', 'accommodation_type_id', 'taluka_id', 'youtube_video_url'])->all(),
-            'contact_numbers' => $data['contact_numbers'] ?? [],
-            'village_ids' => $data['village_ids'] ?? [],
-            'villager_ids' => app(AdminVillagerAssignments::class)->validatedIds($request, $data['village_ids'] ?? []),
-        ];
+        return app(AdminContentForms::class)->accommodation($request, $accommodation);
     }
 
     /** @param list<string> $from */
@@ -182,6 +162,7 @@ class AccommodationController extends Controller
             $locked = Accommodation::query()->whereKey($accommodation->id)->lockForUpdate()->firstOrFail();
             abort_unless($locked->version === $request->integer('version') && in_array($locked->status, $from, true), 409, 'This accommodation has changed. Reload it before continuing.');
             if ($to === 'approved') {
+                app(ContentOwnership::class)->assertPublishable($locked);
                 abort_unless(Category::query()->active()->whereKey($locked->category_id)->lockForUpdate()->first(), 409, 'The listing category is inactive.');
                 abort_unless(AccommodationType::query()->where('status', 'active')->whereKey($locked->accommodation_type_id)->lockForUpdate()->first(), 409, 'The accommodation type is inactive.');
                 $taluka = Taluka::query()->where('status', 'active')->whereKey($locked->taluka_id)->lockForUpdate()->first();

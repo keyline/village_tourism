@@ -1,3 +1,5 @@
+import 'helpers/fake_villager_content_repository.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:setu/app.dart';
@@ -10,7 +12,9 @@ void main() {
   testWidgets(
     'Discover villages opens a scoped browser and selected village results',
     (tester) async {
-      await tester.pumpWidget(const TourismApp());
+      await tester.pumpWidget(
+        TourismApp(contentRepository: FakeVillagerContentRepository()),
+      );
       await tester.pumpAndSettle();
       await tester.ensureVisible(find.text('Discover villages'));
       await tester.pumpAndSettle();
@@ -39,7 +43,9 @@ void main() {
   ) async {
     tester.platformDispatcher.defaultRouteNameTestValue = '/villages';
     addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
-    await tester.pumpWidget(const TourismApp());
+    await tester.pumpWidget(
+      TourismApp(contentRepository: FakeVillagerContentRepository()),
+    );
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'not-a-village');
     await tester.pumpAndSettle();
@@ -68,7 +74,9 @@ void main() {
       tester.platformDispatcher.defaultRouteNameTestValue =
           '/search?q=applique';
       addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
-      await tester.pumpWidget(const TourismApp());
+      await tester.pumpWidget(
+        TourismApp(contentRepository: FakeVillagerContentRepository()),
+      );
       await tester.pumpAndSettle();
       await tester.tap(find.byTooltip('Browse villages'));
       await tester.pumpAndSettle();
@@ -102,7 +110,9 @@ void main() {
       addTearDown(tester.view.resetDevicePixelRatio);
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
       addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
-      await tester.pumpWidget(const TourismApp());
+      await tester.pumpWidget(
+        TourismApp(contentRepository: FakeVillagerContentRepository()),
+      );
       await tester.pumpAndSettle();
       await tester.scrollUntilVisible(
         find.widgetWithText(VillageCard, 'Pipili'),
