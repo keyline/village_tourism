@@ -17,8 +17,10 @@ class VillageResource extends JsonResource
         return [
             'id' => $this->id,
             'name' => $this->name,
-            'district' => $this->district,
-            'state' => $this->state,
+            'district' => $this->relationLoaded('districtRecord') ? ($this->districtRecord?->name ?? $this->district) : $this->district,
+            'state' => $this->relationLoaded('stateRecord') ? ($this->stateRecord?->name ?? $this->state) : $this->state,
+            'state_id' => $this->when($this->state_id !== null, $this->state_id),
+            'district_id' => $this->when($this->district_id !== null, $this->district_id),
         ];
     }
 }

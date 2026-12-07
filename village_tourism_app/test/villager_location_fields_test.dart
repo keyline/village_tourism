@@ -96,7 +96,8 @@ void main() {
         find.byKey(const ValueKey('villager-village-odisha')),
       );
       expect(find.text('Adhapara'), findsOneWidget);
-      expect(find.text('Jharsuguda'), findsNothing);
+      expect(find.text('Adhapara, Jharsuguda'), findsNothing);
+      expect(directory.districts.values, contains('Jharsuguda'));
       expect(find.byKey(const Key('villager-village-search')), findsOneWidget);
       await tapVisible(tester, find.text('Adhapara'));
       await tapVisible(
@@ -105,6 +106,50 @@ void main() {
       );
       expect(directory.selectedVillages.single.id, '41');
       expect(find.text('Pipili'), findsNothing);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'district choices filter villages and changing district clears the selection',
+    (tester) async {
+      tester.view.physicalSize = const Size(320, 700);
+      tester.view.devicePixelRatio = 1;
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      const otherVillage = Village(
+        id: '42',
+        name: 'Hadubangi',
+        state: odishaState,
+        district: 'Gajapati',
+        stateId: 1,
+        districtId: 3,
+        image: '',
+        description: '',
+      );
+      final directory = await openRegistration(
+        tester,
+        FakeLocationRepository(
+          states: [odishaState],
+          villages: [databaseVillage, otherVillage],
+        ),
+      );
+      await tester.pumpAndSettle();
+      await enterRequestField(tester, 'villager-first-name', 'Sita');
+      expect(directory.district, isNull);
+      expect(directory.canSelectVillage, isFalse);
+      await tapVisible(tester, find.byKey(const Key('villager-district')));
+      await tapVisible(tester, find.text('Gajapati').last);
+      expect(directory.villages, [otherVillage]);
+      await selectVillagerVillage(tester, village: 'Hadubangi');
+      expect(directory.selectedVillages, [otherVillage]);
+      await tapVisible(tester, find.byKey(const Key('villager-district')));
+      await tapVisible(tester, find.text('Jharsuguda').last);
+      expect(directory.selectedVillages, isEmpty);
+      expect(directory.villages, [databaseVillage]);
+      expect(find.text('Sita'), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
   );

@@ -33,13 +33,18 @@ void main() {
     'loads server states and requests JSON from the configured API',
     () async {
       client.httpClientAdapter = FakeApiAdapter((request) async {
-        expect(request.uri.toString(), 'https://example.test/api/v1/states');
+        expect(
+          request.uri.toString(),
+          'https://example.test/api/v1/registration-locations',
+        );
         expect(request.headers['Accept'], 'application/json');
         return ResponseBody.fromString(
           jsonEncode({
-            'data': [
-              {'id': 'odisha', 'name': 'Odisha'},
-            ],
+            'data': {
+              'states': [
+                {'id': 'odisha', 'name': 'Odisha'},
+              ],
+            },
           }),
           200,
           headers: {
@@ -58,20 +63,24 @@ void main() {
     () async {
       final pages = <int>[];
       client.httpClientAdapter = FakeApiAdapter((request) async {
-        expect(request.uri.path, '/api/v1/villages');
+        expect(request.uri.path, '/api/v1/registration-locations');
         expect(request.queryParameters['state'], 'Odisha');
         final page = request.queryParameters['page'] as int;
         pages.add(page);
         return ResponseBody.fromString(
           jsonEncode({
-            'data': [
-              {
-                'id': page,
-                'name': 'Village $page',
-                'district': 'Angul',
-                'state': 'Odisha',
-              },
-            ],
+            'data': {
+              'villages': [
+                {
+                  'id': page,
+                  'name': 'Village $page',
+                  'district': 'Angul',
+                  'state_id': 1,
+                  'district_id': 2,
+                  'state': 'Odisha',
+                },
+              ],
+            },
             'meta': {'last_page': 2},
           }),
           200,
@@ -84,14 +93,23 @@ void main() {
       expect(pages, [1, 2]);
       expect(villages.map((item) => item.id), ['1', '2']);
       expect(villages.first.district, 'Angul');
+      expect(villages.first.stateId, 1);
+      expect(villages.first.districtId, 2);
     },
   );
 
   test('does not accept a village belonging to another state', () async {
     respondWith({
-      'data': [
-        {'id': 1, 'name': 'Village', 'district': 'Dumka', 'state': 'Jharkhand'},
-      ],
+      'data': {
+        'villages': [
+          {
+            'id': 1,
+            'name': 'Village',
+            'district': 'Dumka',
+            'state': 'Jharkhand',
+          },
+        ],
+      },
       'meta': {'last_page': 1},
     });
     await expectLater(
@@ -110,7 +128,7 @@ void main() {
       });
       await expectLater(repository.fetchStates(), throwsFormatException);
       respondWith({
-        'data': [],
+        'data': {'villages': []},
         'meta': {'last_page': 0},
       });
       await expectLater(
@@ -119,6 +137,21 @@ void main() {
       );
     },
   );
+
+  test('rejects registration villages missing master IDs', () async {
+    respondWith({
+      'data': {
+        'villages': [
+          {'id': 1, 'name': 'Village', 'district': 'Angul', 'state': 'Odisha'},
+        ],
+      },
+      'meta': {'last_page': 1},
+    });
+    await expectLater(
+      repository.fetchVillages(odishaState),
+      throwsFormatException,
+    );
+  });
 
   test('propagates server errors for the retry state', () async {
     respondWith({'message': 'Service unavailable'}, status: 503);

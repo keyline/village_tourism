@@ -3,7 +3,10 @@
 @section('section-key', 'talukas')
 @section('section-title', 'Taluka Master')
 @section('content')
-<div class="admin-heading"><div><h1>Taluka Master</h1><p class="muted">Manage Talukas under a state and district.</p></div><a class="button" href="{{ route('admin.talukas.create') }}">Add Taluka</a></div>
+<x-admin.page-heading>
+    <h1>Taluka Master</h1><p class="muted">Manage Talukas under a state and district.</p>
+    <x-slot:actions><a class="button" href="{{ route('admin.talukas.create') }}">Add Taluka</a></x-slot:actions>
+</x-admin.page-heading>
 <div class="admin-card admin-card--list">
     <x-admin.search :action="route('admin.talukas.index')" :query="$search" placeholder="Search Taluka name" />
     <x-admin.table :headers="['S. No.', 'Taluka', 'State', 'District', 'Status', 'Actions']" empty-message="No Talukas found.">

@@ -1,4 +1,5 @@
 abstract final class ApiEndpoints {
+  static const registrationLocations = 'registration-locations';
   static const states = 'states';
   static const villages = 'villages';
   static const categories = 'categories';

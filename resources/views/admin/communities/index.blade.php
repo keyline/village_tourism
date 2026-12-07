@@ -3,7 +3,10 @@
 @section('section-key', 'communities')
 @section('section-title', 'Community Master')
 @section('content')
-<div class="admin-heading"><div><h1>Community Master</h1><p class="muted">Manage individual community names.</p></div><a class="button" href="{{ route('admin.communities.create') }}">Add community</a></div>
+<x-admin.page-heading>
+    <h1>Community Master</h1><p class="muted">Manage individual community names.</p>
+    <x-slot:actions><a class="button" href="{{ route('admin.communities.create') }}">Add community</a></x-slot:actions>
+</x-admin.page-heading>
 <div class="admin-card admin-card--list">
     <x-admin.search :action="route('admin.communities.index')" :query="$search" placeholder="Search community" />
     <x-admin.table :headers="['S. No.', 'Name', 'Status', 'Actions']" empty-message="No communities found.">

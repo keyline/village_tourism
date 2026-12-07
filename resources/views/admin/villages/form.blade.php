@@ -10,8 +10,10 @@
     $selectedAirports = old('airport_ids', isset($village) ? $village->airports->modelKeys() : []);
     $selectedStations = old('rail_station_ids', isset($village) ? $village->railStations->modelKeys() : []);
 @endphp
-<div class="admin-heading admin-heading--form village-heading"><div><h1>{{ isset($village) ? 'Edit village' : 'Add village' }}</h1><p class="muted">Set the location, travel connections and map coordinates.</p></div><a href="{{ route('admin.villages.index') }}">Back to villages</a></div>
-<div class="admin-card admin-card--form village-form-card"><form class="form" method="post" action="{{ isset($village) ? route('admin.villages.update', $village) : route('admin.villages.store') }}">
+<x-admin.page-heading :back-url="route('admin.villages.index')" back-label="Back to villages">
+    <h1>{{ isset($village) ? 'Edit village' : 'Add village' }}</h1><p class="muted">Set the location, travel connections and map coordinates.</p>
+</x-admin.page-heading>
+<div class="admin-card admin-card--compact"><form class="form admin-form--compact" method="post" action="{{ isset($village) ? route('admin.villages.update', $village) : route('admin.villages.store') }}">
     @csrf
     @if (isset($village)) @method('PUT') @endif
     <section class="village-form-section"><div class="village-section-heading"><span>01</span><div><h2>Location</h2><p>Choose the administrative area, then enter the place name.</p></div></div>
@@ -41,10 +43,10 @@
     <section class="village-form-section"><div class="village-section-heading"><span>04</span><div><h2>About this location</h2><p>Describe the community and visitor experience.</p></div></div>
         <div class="village-form-grid"><div class="admin-form-field village-form-full"><label for="village-community">Community</label><select id="village-community" name="community_id"><option value="">Select community</option>@foreach ($communities as $community)<option value="{{ $community->id }}" @selected((string) old('community_id', $village->community_id ?? '') === (string) $community->id)>{{ $community->name }}</option>@endforeach</select>@if (isset($village) && filled($village->community))<small>Imported source: {{ $village->community }}</small>@endif @error('community_id')<p role="alert">{{ $message }}</p>@enderror</div>
             <div class="admin-form-field village-form-full"><label for="village-short-description">Short description</label><textarea id="village-short-description" name="short_description" rows="2" maxlength="500">{{ old('short_description', $village->short_description ?? '') }}</textarea>@error('short_description')<p role="alert">{{ $message }}</p>@enderror</div>
-            <div class="admin-form-field village-form-full"><label for="village-description">Description</label><textarea id="village-description" name="description" rows="5" maxlength="10000">{{ old('description', $village->description ?? '') }}</textarea>@error('description')<p role="alert">{{ $message }}</p>@enderror</div>
+            <div class="admin-form-field village-form-full"><label for="village-description">Description</label><textarea id="village-description" name="description" rows="4" maxlength="10000">{{ old('description', $village->description ?? '') }}</textarea>@error('description')<p role="alert">{{ $message }}</p>@enderror</div>
         </div>
     </section>
-    <div class="actions village-form-actions"><button class="button" type="submit">{{ isset($village) ? 'Save changes' : 'Add village' }}</button><a class="button secondary" href="{{ route('admin.villages.index') }}">Cancel</a></div>
+    <div class="actions admin-form-actions"><a class="button secondary" href="{{ route('admin.villages.index') }}">Cancel</a><button class="button" type="submit">{{ isset($village) ? 'Save changes' : 'Add village' }}</button></div>
 </form></div>
 <script>
 (() => {

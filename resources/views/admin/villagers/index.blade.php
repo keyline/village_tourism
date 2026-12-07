@@ -3,7 +3,10 @@
 @section('section-key', 'villagers')
 @section('section-title', 'Villagers')
 @section('content')
-<div class="admin-heading"><div><h1>Villagers</h1><p class="muted">Search registrations and review account status.</p></div><div class="actions"><a class="button" href="{{ route('admin.villagers.create') }}">Add villager</a><a href="{{ route('admin.villagers.pending') }}">Pending registrations</a></div></div>
+<x-admin.page-heading>
+    <h1>Villagers</h1><p class="muted">Search registrations and review account status.</p>
+    <x-slot:actions><a class="button" href="{{ route('admin.villagers.create') }}">Add villager</a></x-slot:actions>
+</x-admin.page-heading>
 <div class="admin-card">
     <form method="get" action="{{ route('admin.villagers.index') }}" class="directory-filters" role="search">
         <label>Search<input type="search" name="search" value="{{ $search }}" maxlength="100" placeholder="Name, address, phone or village"></label>

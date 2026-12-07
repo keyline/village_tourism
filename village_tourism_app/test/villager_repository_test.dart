@@ -31,6 +31,8 @@ void main() {
       'name': 'Adhapara',
       'district': 'Jharsuguda',
       'state': 'Odisha',
+      'state_id': 1,
+      'district_id': 2,
     },
   };
   ResponseBody response(Object body, [int status = 200]) =>
@@ -73,6 +75,8 @@ void main() {
           expect(request.data, {
             'first_name': 'Sita',
             'last_name': '',
+            'state_id': 1,
+            'district_id': 2,
             'village_ids': [41],
             'villager_type': 'Others',
             'other_type': 'Local artisan',
@@ -145,12 +149,14 @@ void main() {
     );
   });
 
-  test('dynamic options and multi-state profile fields round-trip through the authenticated API', () async {
+  test('dynamic options and multiple location fields round-trip through the authenticated API', () async {
     final second = {
       'id': 73,
-      'name': 'Amadubi',
-      'district': 'East Singhbhum',
-      'state': 'Jharkhand',
+      'name': 'Hadubangi',
+      'district': 'Jharsuguda',
+      'state': 'Odisha',
+      'state_id': 1,
+      'district_id': 2,
     };
     final updated = {
       ...application,
@@ -179,6 +185,8 @@ void main() {
           'last_name': 'Das',
           'villager_type': 'Guide Tour Agency',
           'guide_type': 'Paraja',
+          'state_id': 1,
+          'district_id': 2,
           'village_ids': [41, 73],
           'submission_version': 1,
         });
@@ -198,7 +206,7 @@ void main() {
     expect(details.lastName, 'Das');
     expect(details.villages.map((village) => village.state.id), [
       'odisha',
-      'jharkhand',
+      'odisha',
     ]);
     final submitted = await repository.submitRegistration('token', details, 1);
     expect(submitted.registration.villages, hasLength(2));

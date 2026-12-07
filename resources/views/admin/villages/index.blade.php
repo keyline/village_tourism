@@ -3,7 +3,10 @@
 @section('section-key', 'villages')
 @section('section-title', 'Village Master')
 @section('content')
-<div class="admin-heading"><div><h1>Village Master</h1><p class="muted">Manage locations, travel connections and availability.</p></div><a class="button" href="{{ route('admin.villages.create') }}">Add village</a></div>
+<x-admin.page-heading>
+    <h1>Village Master</h1><p class="muted">Manage locations, travel connections and availability.</p>
+    <x-slot:actions><a class="button" href="{{ route('admin.villages.create') }}">Add village</a></x-slot:actions>
+</x-admin.page-heading>
 <div class="admin-card admin-card--list">
     <x-admin.search :action="route('admin.villages.index')" :query="$search" placeholder="Search name, district or state" />
     <x-admin.table :headers="['S. No.', 'Location', 'Type', 'Taluka', 'District', 'State', 'Status', 'Actions']" empty-message="No villages found.">

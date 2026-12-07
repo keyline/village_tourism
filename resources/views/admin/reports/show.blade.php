@@ -3,7 +3,9 @@
 @section('section-key', 'reports')
 @section('section-title', 'Reports')
 @section('content')
-<div class="admin-heading"><div><p class="eyebrow">Reports</p><h1>{{ $details['title'] }}</h1><p class="muted">{{ $details['description'] }}</p></div><a href="{{ route('admin.reports.index') }}">All reports</a></div>
+<x-admin.page-heading :back-url="route('admin.reports.index')" back-label="Back to reports">
+    <p class="eyebrow">Reports</p><h1>{{ $details['title'] }}</h1><p class="muted">{{ $details['description'] }}</p>
+</x-admin.page-heading>
 <div class="admin-card">
     <form method="get" action="{{ route('admin.reports.show', $report) }}" class="report-filters" role="search">
         <label>Search<input type="search" name="search" value="{{ $filters['search'] ?? '' }}" maxlength="100" placeholder="{{ $details['search'] }}"></label>

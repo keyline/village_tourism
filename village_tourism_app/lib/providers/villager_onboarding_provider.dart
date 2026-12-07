@@ -212,6 +212,11 @@ class VillagerOnboardingProvider extends ChangeNotifier {
         villages.map((village) => village.id).toSet().length ==
             villages.length &&
         villages.every(
+          (village) =>
+              village.state.id == registration.village.state.id &&
+              village.districtKey == registration.village.districtKey,
+        ) &&
+        villages.every(
           (village) => available.any(
             (item) =>
                 item.id == village.id && item.state.id == village.state.id,

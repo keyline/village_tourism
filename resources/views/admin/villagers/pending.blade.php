@@ -3,7 +3,9 @@
 @section('section-key', 'villagers')
 @section('section-title', 'Villagers')
 @section('content')
-<div class="admin-heading"><div><h1>Villager registrations</h1><p class="muted">Review registrations and manage villager access.</p></div></div>
+<x-admin.page-heading :back-url="route('admin.villagers.index')" back-label="Back to villagers">
+    <h1>Villager registrations</h1><p class="muted">Review registrations and manage villager access.</p>
+</x-admin.page-heading>
 <div class="admin-card admin-card--list">
     <form method="get" action="{{ route('admin.villagers.pending') }}" class="admin-search villager-filter" autocomplete="off">
         <div class="admin-form-field admin-search__field"><label for="villager-search">Search</label><input id="villager-search" name="search" maxlength="100" value="{{ $search }}" placeholder="Search name, phone or village"></div>

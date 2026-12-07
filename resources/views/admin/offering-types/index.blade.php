@@ -3,7 +3,10 @@
 @section('section-key', 'offering-types')
 @section('section-title', 'Offerings Type Master')
 @section('content')
-<div class="admin-heading"><div><h1>Offerings Type Master</h1><p class="muted">Manage individual offering type names.</p></div><a class="button" href="{{ route('admin.offering-types.create') }}">Add type</a></div>
+<x-admin.page-heading>
+    <h1>Offerings Type Master</h1><p class="muted">Manage individual offering type names.</p>
+    <x-slot:actions><a class="button" href="{{ route('admin.offering-types.create') }}">Add type</a></x-slot:actions>
+</x-admin.page-heading>
 <div class="admin-card admin-card--list">
     <x-admin.search :action="route('admin.offering-types.index')" :query="$search" placeholder="Search offering type" />
     <x-admin.table :headers="['S. No.', 'Name', 'Status', 'Actions']" empty-message="No offering types found.">

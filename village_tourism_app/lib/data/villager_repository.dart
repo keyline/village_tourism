@@ -61,6 +61,8 @@ class VillagerRepository {
       data: {
         'first_name': registration.firstName.trim(),
         'last_name': registration.lastName.trim(),
+        'state_id': registration.village.stateId,
+        'district_id': registration.village.districtId,
         'village_ids': registration.villages
             .map((village) => int.parse(village.id))
             .toList(),

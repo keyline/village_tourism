@@ -12,9 +12,14 @@ class LocationRepository {
   Dio get _dio => _client ??= createApiClient();
 
   Future<List<TourismState>> fetchStates() async {
-    final response = await _dio.get<Map<String, dynamic>>(ApiEndpoints.states);
-    final data = response.data?['data'];
-    if (data is! List) throw const FormatException('Invalid states response.');
+    final response = await _dio.get<Map<String, dynamic>>(
+      ApiEndpoints.registrationLocations,
+    );
+    final body = response.data?['data'];
+    if (body is! Map<String, dynamic> || body['states'] is! List) {
+      throw const FormatException('Invalid states response.');
+    }
+    final data = body['states'] as List;
     return List.unmodifiable(
       data.map((row) => TourismState.fromJson(row as Map<String, dynamic>)),
     );
@@ -26,13 +31,13 @@ class LocationRepository {
     var lastPage = 1;
     do {
       final response = await _dio.get<Map<String, dynamic>>(
-        ApiEndpoints.villages,
+        ApiEndpoints.registrationLocations,
         queryParameters: {'state': state.label, 'page': page},
       );
       final body = response.data;
       if (body
           case {
-            'data': final List data,
+            'data': {'villages': final List data},
             'meta': {'last_page': final int totalPages},
           }
           when totalPages >= page) {
@@ -42,6 +47,9 @@ class LocationRepository {
             row as Map<String, dynamic>,
             state: state,
           );
+          if ((village.stateId ?? 0) <= 0 || (village.districtId ?? 0) <= 0) {
+            throw const FormatException('Invalid registration location.');
+          }
           villages[village.id] = village;
         }
       } else {

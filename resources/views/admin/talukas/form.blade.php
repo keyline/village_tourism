@@ -3,14 +3,18 @@
 @section('section-key', 'talukas')
 @section('section-title', 'Taluka Master')
 @section('content')
-<div class="admin-heading admin-heading--form"><div><h1>{{ isset($taluka) ? 'Edit Taluka' : 'Add Taluka' }}</h1><p class="muted">Select the state and district for this Taluka.</p></div><a href="{{ route('admin.talukas.index') }}">Back to Talukas</a></div>
-<div class="admin-card admin-card--form"><form class="form" method="post" action="{{ isset($taluka) ? route('admin.talukas.update', $taluka) : route('admin.talukas.store') }}">
+<x-admin.page-heading :back-url="route('admin.talukas.index')" back-label="Back to Talukas">
+    <h1>{{ isset($taluka) ? 'Edit Taluka' : 'Add Taluka' }}</h1><p class="muted">Select the state and district for this Taluka.</p>
+</x-admin.page-heading>
+<div class="admin-card admin-card--compact"><form class="form admin-form--compact" method="post" action="{{ isset($taluka) ? route('admin.talukas.update', $taluka) : route('admin.talukas.store') }}">
     @csrf
     @if (isset($taluka)) @method('PUT') @endif
-    <div class="admin-form-field"><label for="taluka-state">State</label><select id="taluka-state" name="state_id" required aria-invalid="{{ $errors->has('state_id') ? 'true' : 'false' }}"><option value="">Select state</option>@foreach ($states as $state)<option value="{{ $state->id }}" @selected((string) old('state_id', $taluka->state_id ?? '') === (string) $state->id)>{{ $state->name }}</option>@endforeach</select>@error('state_id')<p role="alert">{{ $message }}</p>@enderror</div>
-    <div class="admin-form-field"><label for="taluka-district">District</label><select id="taluka-district" name="district_id" required aria-invalid="{{ $errors->has('district_id') ? 'true' : 'false' }}"><option value="">Select district</option>@foreach ($districts as $district)<option value="{{ $district->id }}" data-state-id="{{ $district->state_id }}" @selected((string) old('district_id', $taluka->district_id ?? '') === (string) $district->id)>{{ $district->name }}</option>@endforeach</select>@error('district_id')<p role="alert">{{ $message }}</p>@enderror</div>
-    <x-admin.form-field name="name" label="Taluka name" :value="$taluka->name ?? null" maxlength="150" required />
-    <div class="actions"><button class="button" type="submit">{{ isset($taluka) ? 'Save changes' : 'Add Taluka' }}</button><a class="button secondary" href="{{ route('admin.talukas.index') }}">Cancel</a></div>
+    <div class="admin-form-grid">
+        <div class="admin-form-field"><label for="taluka-state">State</label><select id="taluka-state" name="state_id" required aria-invalid="{{ $errors->has('state_id') ? 'true' : 'false' }}"><option value="">Select state</option>@foreach ($states as $state)<option value="{{ $state->id }}" @selected((string) old('state_id', $taluka->state_id ?? '') === (string) $state->id)>{{ $state->name }}</option>@endforeach</select>@error('state_id')<p role="alert">{{ $message }}</p>@enderror</div>
+        <div class="admin-form-field"><label for="taluka-district">District</label><select id="taluka-district" name="district_id" required aria-invalid="{{ $errors->has('district_id') ? 'true' : 'false' }}"><option value="">Select district</option>@foreach ($districts as $district)<option value="{{ $district->id }}" data-state-id="{{ $district->state_id }}" @selected((string) old('district_id', $taluka->district_id ?? '') === (string) $district->id)>{{ $district->name }}</option>@endforeach</select>@error('district_id')<p role="alert">{{ $message }}</p>@enderror</div>
+        <div class="admin-form-full"><x-admin.form-field name="name" label="Taluka name" :value="$taluka->name ?? null" maxlength="150" required /></div>
+    </div>
+    <div class="actions admin-form-actions"><a class="button secondary" href="{{ route('admin.talukas.index') }}">Cancel</a><button class="button" type="submit">{{ isset($taluka) ? 'Save changes' : 'Add Taluka' }}</button></div>
 </form></div>
 <script>
 (() => {

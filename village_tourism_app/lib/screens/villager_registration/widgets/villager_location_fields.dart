@@ -49,6 +49,24 @@ class VillagerLocationFields extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 12),
+        if (directory.districts.isNotEmpty) ...[
+          KeyedSubtree(
+            key: const Key('villager-district'),
+            child: AppDropdownField<String>(
+              key: ValueKey(
+                'villager-district-${directory.state?.id}-${directory.district}',
+              ),
+              initialValue: directory.district,
+              label: 'District',
+              hint: 'Select your district',
+              validator: (value) =>
+                  value == null ? 'Select your district.' : null,
+              options: directory.districts,
+              onChanged: directory.isLoading ? null : directory.selectDistrict,
+            ),
+          ),
+          const SizedBox(height: 12),
+        ],
         VillagerVillageField(directory: directory),
         if (directory.isLoading) ...[
           const SizedBox(height: 10),
@@ -77,6 +95,8 @@ class VillagerLocationFields extends StatelessWidget {
           Text(
             directory.states.isEmpty
                 ? 'No villages are available for registration yet. Please check again later.'
+                : directory.districts.isNotEmpty && directory.district == null
+                ? 'Select a district to see its villages.'
                 : 'No active villages in this state. Refresh or choose another state.',
             style: Theme.of(context).textTheme.bodySmall,
           ),

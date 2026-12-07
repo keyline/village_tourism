@@ -5,6 +5,8 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\SaveVillagerApplicationRequest;
 use App\Http\Resources\VillagerApplicationResource;
+use App\Models\District;
+use App\Models\State;
 use App\Models\User;
 use App\Models\Village;
 use App\Models\VillagerProfile;
@@ -18,7 +20,7 @@ class VillagerApplicationController extends Controller
     public function show(Request $request): JsonResponse
     {
         $phone = $request->attributes->get('villager_phone');
-        $profile = VillagerProfile::query()->with(['user', 'village', 'villages'])->where('phone', $phone)->first();
+        $profile = VillagerProfile::query()->with(['user', 'village.stateRecord', 'village.districtRecord', 'villages.stateRecord', 'villages.districtRecord'])->where('phone', $phone)->first();
 
         return response()->json(['data' => [
             'phone' => $phone,
@@ -43,7 +45,14 @@ class VillagerApplicationController extends Controller
             abort_if($profile?->trashed(), 403, 'This villager account is unavailable. Please contact the SETU team.');
             abort_if($profile && $profile->approval_status !== 'rejected', 409, 'This application has already been submitted. Refresh its status.');
             abort_unless(($profile?->submission_version ?? 0) === (int) $data['submission_version'], 409, 'Your application has changed. Refresh and try again.');
-            $villages = Village::query()->active()->whereKey($data['village_ids'])->orderBy('id')->lockForUpdate()->get();
+            if (isset($data['state_id'])) {
+                $state = State::query()->whereKey($data['state_id'])->where('status', 'active')->lockForUpdate()->first();
+                $district = District::query()->whereKey($data['district_id'])->where('state_id', $data['state_id'])->where('status', 'active')->lockForUpdate()->first();
+                abort_unless($state && $district, 422, 'This state or district is unavailable. Refresh locations and try again.');
+            }
+            $villages = Village::query()->active()->whereKey($data['village_ids'])
+                ->when(isset($data['state_id']), fn ($query) => $query->where('state_id', $data['state_id'])->where('district_id', $data['district_id']))
+                ->orderBy('id')->lockForUpdate()->get();
             abort_unless($villages->count() === count($data['village_ids']), 422, 'A selected village is unavailable. Refresh locations and try again.');
             $primaryVillageId = $data['village_ids'][0];
             if ($profile) {
@@ -76,7 +85,7 @@ class VillagerApplicationController extends Controller
             }
             $profile->villages()->sync($data['village_ids']);
 
-            return $profile->refresh()->load(['user', 'village', 'villages']);
+            return $profile->refresh()->load(['user', 'village.stateRecord', 'village.districtRecord', 'villages.stateRecord', 'villages.districtRecord']);
         }, 3);
 
         return new VillagerApplicationResource($profile);

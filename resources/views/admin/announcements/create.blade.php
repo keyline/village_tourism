@@ -3,14 +3,16 @@
 @section('section-key', 'announcements')
 @section('section-title', 'Announcements')
 @section('content')
-<div class="admin-heading"><div><p class="eyebrow">Announcements</p><h1>New announcement</h1><p class="muted">Compose a message for villagers. Sending will be added in a later step.</p></div></div>
+<x-admin.page-heading>
+    <p class="eyebrow">Announcements</p><h1>New announcement</h1><p class="muted">Compose a message for villagers. Sending will be added in a later step.</p>
+</x-admin.page-heading>
 <div class="announcement-layout">
-    <div class="admin-card">
+    <div class="admin-card admin-card--compact">
         <div class="announcement-form" role="group" aria-label="Announcement draft">
             <label for="announcement-title">Title <span aria-hidden="true">*</span></label>
             <input id="announcement-title" name="title" type="text" maxlength="150" placeholder="Announcement title" autocomplete="off" required>
             <label for="announcement-message">Message <span aria-hidden="true">*</span></label>
-            <textarea id="announcement-message" name="message" rows="9" maxlength="5000" placeholder="Write the announcement message" required></textarea>
+            <textarea id="announcement-message" name="message" rows="5" maxlength="5000" placeholder="Write the announcement message" required></textarea>
             <fieldset class="recipient-fieldset">
                 <legend>Intended recipients</legend>
                 <label class="recipient-choice"><input type="radio" name="recipients" value="approved_active_villagers" checked> All approved, active villagers</label>

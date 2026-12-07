@@ -3,7 +3,10 @@
 @section('section-key', 'rail-stations')
 @section('section-title', 'Rail Station Master')
 @section('content')
-<div class="admin-heading"><div><h1>Rail Station Master</h1><p class="muted">Manage rail stations, one station per row.</p></div><a class="button" href="{{ route('admin.rail-stations.create') }}">Add rail station</a></div>
+<x-admin.page-heading>
+    <h1>Rail Station Master</h1><p class="muted">Manage rail stations, one station per row.</p>
+    <x-slot:actions><a class="button" href="{{ route('admin.rail-stations.create') }}">Add rail station</a></x-slot:actions>
+</x-admin.page-heading>
 <div class="admin-card admin-card--list">
     <x-admin.search :action="route('admin.rail-stations.index')" :query="$search" placeholder="Search rail station name" />
     <x-admin.table :headers="['S. No.', 'Rail station', 'Status', 'Actions']" empty-message="No rail stations found.">

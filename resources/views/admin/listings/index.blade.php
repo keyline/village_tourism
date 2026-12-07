@@ -3,7 +3,9 @@
 @section('section-key', 'listings')
 @section('section-title', 'Listings')
 @section('content')
-<div class="admin-heading"><div><h1>Listings</h1><p class="muted">Browse listings by type, location, category, owner and status.</p></div></div>
+<x-admin.page-heading>
+    <h1>Listings</h1><p class="muted">Browse listings by type, location, category, owner and status.</p>
+</x-admin.page-heading>
 <div class="admin-card">
     <form method="get" action="{{ route('admin.listings.index') }}" class="directory-filters" role="search">
         <label>Type<input type="search" name="type" value="{{ $filters['type'] ?? '' }}" maxlength="100" placeholder="Listing type"></label>

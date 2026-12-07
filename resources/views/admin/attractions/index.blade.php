@@ -3,7 +3,10 @@
 @section('section-key', 'attractions')
 @section('section-title', 'Attractions')
 @section('content')
-<div class="admin-heading"><div><h1>Attractions</h1><p class="muted">Manage attraction details and review status.</p></div><a class="button" href="{{ route('admin.attractions.create') }}">Add attraction</a></div>
+<x-admin.page-heading>
+    <h1>Attractions</h1><p class="muted">Manage attraction details and review status.</p>
+    <x-slot:actions><a class="button" href="{{ route('admin.attractions.create') }}">Add attraction</a></x-slot:actions>
+</x-admin.page-heading>
 <div class="admin-card">
     <form method="get" action="{{ route('admin.attractions.index') }}" class="directory-filters" role="search">
         <label>Search<input type="search" name="search" value="{{ $filters['search'] ?? '' }}" maxlength="100" placeholder="Attraction name"></label>

@@ -45,6 +45,7 @@ class _VillagerRegistrationFormState extends State<VillagerRegistrationForm> {
       if (mounted) {
         _directory.load(
           stateId: stateId,
+          villageId: _draft?.village.id,
           selectedVillages: _draft?.villages ?? const [],
         );
         context.read<VillagerOnboardingProvider>().loadRegistrationOptions();

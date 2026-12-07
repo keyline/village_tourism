@@ -3,7 +3,7 @@
 <a class="nav-item {{ $active === 'dashboard' ? 'active' : '' }}" href="{{ route('home') }}" @if ($active === 'dashboard') aria-current="page" @endif><svg class="icon" aria-hidden="true"><use href="#i-grid"/></svg>Dashboard</a>
 @php($masterSections = ['villages', 'states', 'districts', 'talukas', 'categories', 'accommodation-types', 'offering-types', 'product-categories', 'communities', 'airports', 'headquarters', 'rail-stations'])
 <details class="master-menu" @if (in_array($active, $masterSections, true)) open @endif>
-    <summary class="nav-item master-menu-trigger {{ in_array($active, $masterSections, true) ? 'active' : '' }}"><svg class="icon" aria-hidden="true"><use href="#i-layers"/></svg><span>Master</span><span class="master-menu-chevron" aria-hidden="true">⌄</span></summary>
+    <summary class="nav-item master-menu-trigger {{ in_array($active, $masterSections, true) ? 'active' : '' }}"><svg class="icon" aria-hidden="true"><use href="#i-layers"/></svg><span>Master</span><svg class="icon master-menu-chevron" aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></summary>
     <div class="master-menu-links">
 <a class="nav-item {{ $active === 'villages' ? 'active' : '' }}" href="{{ route('admin.villages.index') }}" @if ($active === 'villages') aria-current="page" @endif><svg class="icon" aria-hidden="true"><use href="#i-map"/></svg>Village Master</a>
 <a class="nav-item {{ $active === 'states' ? 'active' : '' }}" href="{{ route('admin.states.index') }}" @if ($active === 'states') aria-current="page" @endif><svg class="icon" aria-hidden="true"><use href="#i-map"/></svg>State Master</a>

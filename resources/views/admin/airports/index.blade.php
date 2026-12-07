@@ -3,7 +3,10 @@
 @section('section-key', 'airports')
 @section('section-title', 'Airport Master')
 @section('content')
-<div class="admin-heading"><div><h1>Airport Master</h1><p class="muted">Manage airports, one airport per row.</p></div><a class="button" href="{{ route('admin.airports.create') }}">Add airport</a></div>
+<x-admin.page-heading>
+    <h1>Airport Master</h1><p class="muted">Manage airports, one airport per row.</p>
+    <x-slot:actions><a class="button" href="{{ route('admin.airports.create') }}">Add airport</a></x-slot:actions>
+</x-admin.page-heading>
 <div class="admin-card admin-card--list">
     <x-admin.search :action="route('admin.airports.index')" :query="$search" placeholder="Search airport name" />
     <x-admin.table :headers="['S. No.', 'Airport', 'Status', 'Actions']" empty-message="No airports found.">

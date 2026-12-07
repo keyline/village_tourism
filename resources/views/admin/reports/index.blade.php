@@ -3,7 +3,9 @@
 @section('section-key', 'reports')
 @section('section-title', 'Reports')
 @section('content')
-<div class="admin-heading"><div><h1>Reports</h1><p class="muted">Choose a report to view its layout and filters.</p></div></div>
+<x-admin.page-heading>
+    <h1>Reports</h1><p class="muted">Choose a report to view its layout and filters.</p>
+</x-admin.page-heading>
 <div class="report-grid">
     <a class="report-card" href="{{ route('admin.reports.show', 'pending-approvals') }}"><span class="report-card-icon"><svg class="icon" aria-hidden="true"><use href="#i-users"/></svg></span><strong>Pending approvals</strong><span>Villager and listing review queues</span><span class="report-card-link">Open report →</span></a>
     <a class="report-card" href="{{ route('admin.reports.show', 'listings-by-category') }}"><span class="report-card-icon"><svg class="icon" aria-hidden="true"><use href="#i-layers"/></svg></span><strong>Listings by category</strong><span>Category totals and approval breakdown</span><span class="report-card-link">Open report →</span></a>

@@ -3,7 +3,10 @@
 @section('section-key', 'local-businesses')
 @section('section-title', 'Local Businesses')
 @section('content')
-<div class="admin-heading"><div><h1>Local Businesses</h1><p class="muted">Manage business details and review status.</p></div><a class="button" href="{{ route('admin.local-businesses.create') }}">Add local business</a></div>
+<x-admin.page-heading>
+    <h1>Local Businesses</h1><p class="muted">Manage business details and review status.</p>
+    <x-slot:actions><a class="button" href="{{ route('admin.local-businesses.create') }}">Add local business</a></x-slot:actions>
+</x-admin.page-heading>
 <div class="admin-card">
     <form method="get" action="{{ route('admin.local-businesses.index') }}" class="directory-filters" role="search">
         <label>Search<input type="search" name="search" value="{{ $filters['search'] ?? '' }}" maxlength="100" placeholder="Local Business name"></label>

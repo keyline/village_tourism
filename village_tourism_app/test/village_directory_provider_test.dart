@@ -22,21 +22,59 @@ void main() {
     repository.close();
   });
 
-  test('multi-village selections survive state changes and refresh removes inactive selections across states', () async {
+  test('changing states clears incompatible village selections', () async {
     await directory.load(stateId: 'odisha');
     directory.setVillageSelected(pipiliVillage.id, true);
     await directory.selectState('jharkhand');
+    expect(directory.selectedVillages, isEmpty);
+    expect(directory.availableVillages, isNot(contains(pipiliVillage)));
     directory.setVillageSelected(amadubiVillage.id, true);
-    expect(directory.selectedVillages.map((village) => village.id), [
-      pipiliVillage.id,
-      amadubiVillage.id,
-    ]);
-    expect(directory.availableVillages, contains(pipiliVillage));
-    repository.villages = [amadubiVillage];
     await directory.refresh();
     expect(directory.selectedVillages, [amadubiVillage]);
-    directory.setVillageSelected(amadubiVillage.id, false);
+    repository.villages = [];
+    await directory.refresh();
     expect(directory.selectedVillages, isEmpty);
+  });
+
+  test('district changes clear selections and rejected drafts restore their district', () async {
+    const first = Village(
+      id: '41',
+      name: 'Adhapara',
+      state: odishaState,
+      district: 'Jharsuguda',
+      stateId: 1,
+      districtId: 2,
+      image: '',
+      description: '',
+    );
+    const other = Village(
+      id: '42',
+      name: 'Hadubangi',
+      state: odishaState,
+      district: 'Gajapati',
+      stateId: 1,
+      districtId: 3,
+      image: '',
+      description: '',
+    );
+    repository.villages = [first, other];
+    await directory.load(
+      stateId: 'odisha',
+      villageId: other.id,
+      selectedVillages: [other],
+    );
+    expect(directory.district, '3');
+    expect(directory.villages, [other]);
+    expect(directory.selectedVillages, [other]);
+    directory.selectDistrict('2');
+    expect(directory.villages, [first]);
+    expect(directory.selectedVillages, isEmpty);
+    directory.setVillageSelected(other.id, true);
+    expect(directory.selectedVillages, isEmpty);
+    directory.setVillageSelected(first.id, true);
+    await directory.refresh();
+    expect(directory.district, '2');
+    expect(directory.selectedVillages, [first]);
   });
 
   test(

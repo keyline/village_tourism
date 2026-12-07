@@ -3,7 +3,10 @@
 @section('section-key', 'product-categories')
 @section('section-title', 'Product Category Master')
 @section('content')
-<div class="admin-heading"><div><h1>Product Category Master</h1><p class="muted">Manage local product categories.</p></div><a class="button" href="{{ route('admin.product-categories.create') }}">Add category</a></div>
+<x-admin.page-heading>
+    <h1>Product Category Master</h1><p class="muted">Manage local product categories.</p>
+    <x-slot:actions><a class="button" href="{{ route('admin.product-categories.create') }}">Add category</a></x-slot:actions>
+</x-admin.page-heading>
 <div class="admin-card admin-card--list">
     <x-admin.search :action="route('admin.product-categories.index')" :query="$search" placeholder="Search product category" />
     <x-admin.table :headers="['S. No.', 'Name', 'Status', 'Actions']" empty-message="No product categories found.">

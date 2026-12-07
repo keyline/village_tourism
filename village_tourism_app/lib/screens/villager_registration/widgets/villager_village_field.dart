@@ -12,6 +12,8 @@ class VillagerVillageField extends StatelessWidget {
     BuildContext context,
     VillageDirectoryProvider directory,
   ) async {
+    final stateId = directory.state?.id;
+    final districtId = directory.district;
     final villages = List<Village>.of(directory.villages);
     final selection = await showModalBottomSheet<Set<String>>(
       context: context,
@@ -24,7 +26,13 @@ class VillagerVillageField extends StatelessWidget {
             .toSet(),
       ),
     );
-    if (selection == null || !context.mounted) return;
+    if (selection == null ||
+        !context.mounted ||
+        !directory.canSelectVillage ||
+        directory.state?.id != stateId ||
+        directory.district != districtId) {
+      return;
+    }
     for (final village in villages) {
       if (!selection.contains(village.id)) {
         directory.setVillageSelected(village.id, false);

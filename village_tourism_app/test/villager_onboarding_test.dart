@@ -161,7 +161,7 @@ void main() async {
       final location = context.read<LocationProvider>();
       await tapVisible(tester, find.byKey(const Key('villager-state')));
       await tapVisible(tester, find.text('Jharkhand').last);
-      expect(find.text('Pipili, Odisha'), findsOneWidget);
+      expect(find.text('Pipili, Odisha'), findsNothing);
       expect(location.state.id, 'odisha');
       expect(location.village, isNull);
       await selectVillagerVillage(
@@ -173,7 +173,7 @@ void main() async {
       expect(find.byType(VillagerApprovalScreen), findsOneWidget);
       expect(find.text('Pending review'), findsOneWidget);
       expect(find.text('Amadubi, Jharkhand'), findsOneWidget);
-      expect(find.text('Pipili, Odisha'), findsOneWidget);
+      expect(find.text('Pipili, Odisha'), findsNothing);
       expect(
         find.textContaining('cannot publish listings yet'),
         findsOneWidget,

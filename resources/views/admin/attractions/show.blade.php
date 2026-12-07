@@ -3,7 +3,9 @@
 @section('section-key', 'attractions')
 @section('section-title', 'Attractions')
 @section('content')
-<div class="admin-heading admin-heading--details"><div><h1>{{ $attraction->name }}</h1><p class="muted">Review attraction details and status.</p></div><a href="{{ route('admin.attractions.index') }}">Back to attractions</a></div>
+<x-admin.page-heading class="admin-heading--details" :back-url="route('admin.attractions.index')" back-label="Back to attractions">
+    <h1>{{ $attraction->name }}</h1><p class="muted">Review attraction details and status.</p>
+</x-admin.page-heading>
 <div class="admin-card admin-card--details">
     <div class="actions">
         @if ($attraction->status !== 'deactivated')<a class="button secondary" href="{{ route('admin.attractions.edit', $attraction) }}">Edit</a>@endif

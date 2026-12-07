@@ -3,7 +3,10 @@
 @section('section-key', 'headquarters')
 @section('section-title', 'HQ Master')
 @section('content')
-<div class="admin-heading"><div><h1>HQ Master</h1><p class="muted">Manage headquarters, one HQ per row.</p></div><a class="button" href="{{ route('admin.headquarters.create') }}">Add HQ</a></div>
+<x-admin.page-heading>
+    <h1>HQ Master</h1><p class="muted">Manage headquarters, one HQ per row.</p>
+    <x-slot:actions><a class="button" href="{{ route('admin.headquarters.create') }}">Add HQ</a></x-slot:actions>
+</x-admin.page-heading>
 <div class="admin-card admin-card--list">
     <x-admin.search :action="route('admin.headquarters.index')" :query="$search" placeholder="Search HQ name" />
     <x-admin.table :headers="['S. No.', 'HQ', 'Status', 'Actions']" empty-message="No headquarters found.">

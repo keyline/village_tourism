@@ -3,7 +3,9 @@
 @section('section-key', 'local-businesses')
 @section('section-title', 'Local Businesses')
 @section('content')
-<div class="admin-heading admin-heading--details"><div><h1>{{ $localBusiness->name }}</h1><p class="muted">Review business details and status.</p></div><a href="{{ route('admin.local-businesses.index') }}">Back to local businesses</a></div>
+<x-admin.page-heading class="admin-heading--details" :back-url="route('admin.local-businesses.index')" back-label="Back to local businesses">
+    <h1>{{ $localBusiness->name }}</h1><p class="muted">Review business details and status.</p>
+</x-admin.page-heading>
 <div class="admin-card admin-card--details">
     <div class="actions">
         @if ($localBusiness->status !== 'deactivated')<a class="button secondary" href="{{ route('admin.local-businesses.edit', $localBusiness) }}">Edit</a>@endif

@@ -11,6 +11,8 @@ class Village {
     required this.image,
     required this.description,
     this.district = '',
+    this.stateId,
+    this.districtId,
   });
 
   factory Village.fromJson(
@@ -33,6 +35,8 @@ class Village {
         name: name,
         state: state,
         district: district,
+        stateId: json['state_id'] as int?,
+        districtId: json['district_id'] as int?,
         image: state.image,
         description: '',
       );
@@ -40,6 +44,9 @@ class Village {
     throw const FormatException('Invalid village.');
   }
 
+  final int? stateId;
+  final int? districtId;
+  String get districtKey => districtId?.toString() ?? district;
   final String district;
   final String id;
   final String name;

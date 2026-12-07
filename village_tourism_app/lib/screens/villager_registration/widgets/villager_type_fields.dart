@@ -39,9 +39,11 @@ class VillagerTypeFields extends StatelessWidget {
               style: Theme.of(context).textTheme.bodySmall,
             ),
           ),
-          TextButton(
-            onPressed: session.loadRegistrationOptions,
-            child: const Text('Retry options'),
+          Flexible(
+            child: TextButton(
+              onPressed: session.loadRegistrationOptions,
+              child: const Text('Retry options', textAlign: TextAlign.center),
+            ),
           ),
         ],
       );

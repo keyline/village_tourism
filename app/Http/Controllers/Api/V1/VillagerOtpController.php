@@ -36,7 +36,7 @@ class VillagerOtpController extends Controller
 
         $token = $otp->verify($data['challenge_id'], $data['code'], $sessions);
         $phone = DB::table('villager_sessions')->where('token_hash', hash('sha256', $token))->value('phone');
-        $profile = VillagerProfile::withTrashed()->with(['user', 'village', 'villages'])->where('phone', $phone)->first();
+        $profile = VillagerProfile::withTrashed()->with(['user', 'village.stateRecord', 'village.districtRecord', 'villages.stateRecord', 'villages.districtRecord'])->where('phone', $phone)->first();
         if ($profile && ($profile->trashed() || $profile->user->role !== 'villager' || ! $profile->user->is_active)) {
             DB::table('villager_sessions')->where('token_hash', hash('sha256', $token))->delete();
             abort(403, 'This villager account is unavailable. Please contact the SETU team.');

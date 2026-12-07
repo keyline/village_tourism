@@ -3,7 +3,10 @@
 @section('section-key', 'accommodation-types')
 @section('section-title', 'Accommodation Type Master')
 @section('content')
-<div class="admin-heading"><div><h1>Accommodation Type Master</h1><p class="muted">Manage the accommodation type names.</p></div><a class="button" href="{{ route('admin.accommodation-types.create') }}">Add type</a></div>
+<x-admin.page-heading>
+    <h1>Accommodation Type Master</h1><p class="muted">Manage the accommodation type names.</p>
+    <x-slot:actions><a class="button" href="{{ route('admin.accommodation-types.create') }}">Add type</a></x-slot:actions>
+</x-admin.page-heading>
 <div class="admin-card admin-card--list">
     <x-admin.search :action="route('admin.accommodation-types.index')" :query="$search" placeholder="Search type name" />
     <x-admin.table :headers="['S. No.', 'Name', 'Status', 'Actions']" empty-message="No accommodation types found.">

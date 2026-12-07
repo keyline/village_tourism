@@ -3,7 +3,9 @@
 @section('section-key', 'villagers')
 @section('section-title', 'Villagers')
 @section('content')
-<div class="admin-heading admin-heading--details"><div><h1>Villager registration</h1><p class="muted">Review the submitted details before making a decision.</p></div><a href="{{ route('admin.villagers.pending') }}">Back to registrations</a></div>
+<x-admin.page-heading class="admin-heading--details" :back-url="route('admin.villagers.pending')" back-label="Back to registrations">
+    <h1>Villager registration</h1><p class="muted">Review the submitted details before making a decision.</p>
+</x-admin.page-heading>
 <div class="admin-card admin-card--details">
     <x-admin.villager-actions :registration="$registration" :show-view="false" />
     <dl class="registration-details">

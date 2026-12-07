@@ -3,7 +3,9 @@
 @section('section-key', 'categories')
 @section('section-title', 'Listing Category Master')
 @section('content')
-<div class="admin-heading"><div><h1>Listing Category Master</h1><p class="muted">Manage availability of the four listing categories.</p></div></div>
+<x-admin.page-heading>
+    <h1>Listing Category Master</h1><p class="muted">Manage availability of the four listing categories.</p>
+</x-admin.page-heading>
 <div class="admin-card admin-card--list">
     <x-admin.search :action="route('admin.categories.index')" :query="$search" placeholder="Search category name" />
     <x-admin.table class="category-table" :wide="$categories->count() > 0" :headers="['S. No.', 'Category', 'Status', 'Actions']" empty-message="No categories found.">

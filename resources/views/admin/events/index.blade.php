@@ -3,7 +3,10 @@
 @section('section-key', 'events')
 @section('section-title', 'Events')
 @section('content')
-<div class="admin-heading"><div><h1>Events</h1><p class="muted">Manage event details and review status.</p></div><a class="button" href="{{ route('admin.events.create') }}">Add event</a></div>
+<x-admin.page-heading>
+    <h1>Events</h1><p class="muted">Manage event details and review status.</p>
+    <x-slot:actions><a class="button" href="{{ route('admin.events.create') }}">Add event</a></x-slot:actions>
+</x-admin.page-heading>
 <div class="admin-card">
     <form method="get" action="{{ route('admin.events.index') }}" class="directory-filters" role="search">
         <label>Search<input type="search" name="search" value="{{ $filters['search'] ?? '' }}" maxlength="100" placeholder="Event name"></label>
