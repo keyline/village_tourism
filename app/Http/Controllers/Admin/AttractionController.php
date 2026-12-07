@@ -4,12 +4,14 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Attraction;
+use App\Models\AttractionType;
 use App\Models\District;
 use App\Models\State;
 use App\Models\Village;
 use App\Services\AdminContentForms;
 use App\Services\AdminContentPhotos;
 use App\Services\AdminVillagerAssignments;
+use App\Services\AttractionTypeSelection;
 use App\Services\ContentOwnership;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -43,12 +45,13 @@ class AttractionController extends Controller
         return view('admin.attractions.form', $this->formData($request));
     }
 
-    public function store(Request $request, AdminContentPhotos $photos): RedirectResponse
+    public function store(Request $request, AdminContentPhotos $photos, AttractionTypeSelection $typeSelection): RedirectResponse
     {
         $data = $this->validatedAttraction($request);
         $photoData = $photos->validate($request);
         try {
-            $attraction = DB::transaction(function () use ($data, $request, $photos, $photoData): Attraction {
+            $attraction = DB::transaction(function () use ($data, $request, $photos, $photoData, $typeSelection): Attraction {
+                $data['attributes']['types'] = $typeSelection->types($data['attributes']['types'] ?? [], $data['new_attraction_type_name']);
                 $attraction = new Attraction;
                 $attraction->fill($data['attributes']);
                 $attraction->forceFill(['created_by' => $request->attributes->get('admin_identity')['user']->id])->save();
@@ -84,14 +87,15 @@ class AttractionController extends Controller
         return view('admin.attractions.form', [...$this->formData($request), 'attraction' => $attraction->load(['villages', 'villagers', 'photos'])]);
     }
 
-    public function update(Request $request, Attraction $attraction, AdminContentPhotos $photos): RedirectResponse
+    public function update(Request $request, Attraction $attraction, AdminContentPhotos $photos, AttractionTypeSelection $typeSelection): RedirectResponse
     {
         $data = $this->validatedAttraction($request, $attraction);
         $photoData = $photos->validate($request, $attraction);
         try {
-            $removedPaths = DB::transaction(function () use ($attraction, $data, $request, $photos, $photoData): array {
+            $removedPaths = DB::transaction(function () use ($attraction, $data, $request, $photos, $photoData, $typeSelection): array {
                 $locked = Attraction::query()->whereKey($attraction->id)->lockForUpdate()->firstOrFail();
                 abort_unless($locked->version === $request->integer('version') && $locked->status !== 'deactivated', 409, 'This attraction has changed. Reload it before editing.');
+                $data['attributes']['types'] = $typeSelection->types($data['attributes']['types'] ?? [], $data['new_attraction_type_name']);
                 $locked->fill($data['attributes']);
                 $locked->forceFill(['status' => 'pending', 'reviewed_by' => null, 'reviewed_at' => null, 'version' => $locked->version + 1])->save();
                 $locked->villages()->sync($data['village_ids']);
@@ -135,12 +139,12 @@ class AttractionController extends Controller
             'districts' => District::query()->where('status', 'active')->orderBy('name')->get(['id', 'state_id', 'name']),
             'villages' => Village::query()->active()->whereNotNull('state_id')->whereNotNull('district_id')->orderBy('name')->get(['id', 'name', 'district_id']),
             'villagers' => app(AdminVillagerAssignments::class)->options(),
-            'types' => collect(Attraction::TYPES)->map(fn (string $type): object => (object) ['id' => $type, 'name' => $type]),
+            'types' => AttractionType::query()->where('status', 'active')->orderBy('name')->get(['name'])->map(fn (AttractionType $type): object => (object) ['id' => $type->name, 'name' => $type->name]),
             'admin' => $request->attributes->get('admin_identity')['user'],
         ];
     }
 
-    /** @return array{attributes: array<string, mixed>, village_ids: array<int, int|string>} */
+    /** @return array{attributes: array<string, mixed>, village_ids: array<int, int|string>, new_attraction_type_name: ?string} */
     private function validatedAttraction(Request $request, ?Attraction $attraction = null): array
     {
         return app(AdminContentForms::class)->attraction($request, $attraction);
@@ -163,6 +167,7 @@ class AttractionController extends Controller
                     && $villages->every(fn (Village $village): bool => $village->state_id === $location->state_id && $village->district_id === $location->district_id), 409, 'Selected villages must share an active district.');
                 abort_unless(State::query()->whereKey($location->state_id)->where('status', 'active')->lockForUpdate()->first(), 409, 'The selected state is inactive.');
                 abort_unless(District::query()->whereKey($location->district_id)->where('state_id', $location->state_id)->where('status', 'active')->lockForUpdate()->first(), 409, 'The selected district is inactive.');
+                abort_unless(AttractionType::query()->where('status', 'active')->whereIn('name', $locked->types)->count() === count($locked->types), 409, 'A selected attraction type is inactive.');
             }
             DB::table('attraction_reviews')->insert([
                 'attraction_id' => $locked->id,

@@ -8,11 +8,13 @@ use App\Models\Community;
 use App\Models\District;
 use App\Models\State;
 use App\Models\Tour;
+use App\Models\TourType;
 use App\Models\Village;
 use App\Services\AdminContentForms;
 use App\Services\AdminContentPhotos;
 use App\Services\AdminVillagerAssignments;
 use App\Services\ContentOwnership;
+use App\Services\TourMasterSelections;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -45,18 +47,20 @@ class TourController extends Controller
         return view('admin.tours.form', $this->formData($request));
     }
 
-    public function store(Request $request, AdminContentPhotos $photos): RedirectResponse
+    public function store(Request $request, AdminContentPhotos $photos, TourMasterSelections $selections): RedirectResponse
     {
         $data = $this->validatedTour($request);
         $photoData = $photos->validate($request);
         try {
-            $tour = DB::transaction(function () use ($data, $request, $photos, $photoData): Tour {
+            $tour = DB::transaction(function () use ($data, $request, $photos, $photoData, $selections): Tour {
+                $communityIds = $selections->communities($data['community_ids'], $data['new_community_name']);
+                $data['attributes']['types'] = $selections->types($data['attributes']['types'] ?? [], $data['new_tour_type_name']);
                 $tour = new Tour;
                 $tour->fill($data['attributes']);
                 $tour->forceFill(['created_by' => $request->attributes->get('admin_identity')['user']->id])->save();
                 $tour->villages()->sync($data['village_ids']);
                 $tour->villagers()->sync($data['villager_ids']);
-                $tour->communities()->sync($data['community_ids']);
+                $tour->communities()->sync($communityIds);
                 $photos->save($tour, $photoData);
                 Log::info('Tour added for review.', ['tour_id' => $tour->id, 'admin_id' => $tour->created_by]);
 
@@ -86,19 +90,21 @@ class TourController extends Controller
         return view('admin.tours.form', [...$this->formData($request), 'tour' => $tour->load(['villages', 'villagers', 'communities', 'photos'])]);
     }
 
-    public function update(Request $request, Tour $tour, AdminContentPhotos $photos): RedirectResponse
+    public function update(Request $request, Tour $tour, AdminContentPhotos $photos, TourMasterSelections $selections): RedirectResponse
     {
         $data = $this->validatedTour($request, $tour);
         $photoData = $photos->validate($request, $tour);
         try {
-            $removedPaths = DB::transaction(function () use ($tour, $data, $request, $photos, $photoData): array {
+            $removedPaths = DB::transaction(function () use ($tour, $data, $request, $photos, $photoData, $selections): array {
                 $locked = Tour::query()->whereKey($tour->id)->lockForUpdate()->firstOrFail();
                 abort_unless($locked->version === $request->integer('version') && $locked->status !== 'deactivated', 409, 'This tour has changed. Reload it before editing.');
+                $communityIds = $selections->communities($data['community_ids'], $data['new_community_name']);
+                $data['attributes']['types'] = $selections->types($data['attributes']['types'] ?? [], $data['new_tour_type_name']);
                 $locked->fill($data['attributes']);
                 $locked->forceFill(['status' => 'pending', 'reviewed_by' => null, 'reviewed_at' => null, 'version' => $locked->version + 1])->save();
                 $locked->villages()->sync($data['village_ids']);
                 $locked->villagers()->sync($data['villager_ids']);
-                $locked->communities()->sync($data['community_ids']);
+                $locked->communities()->sync($communityIds);
                 $removedPaths = $photos->updateExisting($locked->load('photos'), $photoData);
                 $photos->save($locked, $photoData);
                 Log::info('Tour updated for review.', ['tour_id' => $locked->id, 'admin_id' => $request->attributes->get('admin_identity')['user']->id, 'version' => $locked->version]);
@@ -137,15 +143,15 @@ class TourController extends Controller
             'defaultCategoryId' => Category::query()->active()->where('name', 'Service')->value('id'),
             'states' => State::query()->where('status', 'active')->orderBy('name')->get(['id', 'name']),
             'districts' => District::query()->where('status', 'active')->orderBy('name')->get(['id', 'state_id', 'name']),
-            'villages' => Village::query()->active()->whereNotNull('state_id')->whereNotNull('district_id')->orderBy('name')->get(['id', 'name', 'state_id', 'district_id']),
+            'villages' => Village::query()->active()->whereNotNull('state_id')->whereNotNull('district_id')->orderBy('name')->get(['id', 'name', 'state_id', 'district_id', 'latitude', 'longitude']),
             'villagers' => app(AdminVillagerAssignments::class)->options(),
             'communities' => Community::query()->where('status', 'active')->orderBy('name')->get(),
-            'types' => collect(Tour::TYPES)->map(fn (string $type): object => (object) ['id' => $type, 'name' => $type]),
+            'types' => TourType::query()->where('status', 'active')->orderBy('name')->get(['name'])->map(fn (TourType $type): object => (object) ['id' => $type->name, 'name' => $type->name]),
             'admin' => $request->attributes->get('admin_identity')['user'],
         ];
     }
 
-    /** @return array{attributes: array<string, mixed>, village_ids: array<int, int|string>, community_ids: array<int, int|string>} */
+    /** @return array{attributes: array<string, mixed>, village_ids: array<int, int|string>, community_ids: array<int, int|string>, new_community_name: ?string, new_tour_type_name: ?string} */
     private function validatedTour(Request $request, ?Tour $tour = null): array
     {
         return app(AdminContentForms::class)->tour($request, $tour);
@@ -171,6 +177,7 @@ class TourController extends Controller
                 abort_unless(District::query()->whereKey($location->district_id)->where('state_id', $location->state_id)->where('status', 'active')->lockForUpdate()->first(), 409, 'The selected district is inactive.');
                 $communities = $locked->communities()->lockForUpdate()->get();
                 abort_unless($communities->every(fn (Community $community): bool => $community->status === 'active'), 409, 'A selected community is inactive.');
+                abort_unless(TourType::query()->where('status', 'active')->whereIn('name', $locked->types)->count() === count($locked->types), 409, 'A selected tour type is inactive.');
             }
             DB::table('tour_reviews')->insert([
                 'tour_id' => $locked->id,

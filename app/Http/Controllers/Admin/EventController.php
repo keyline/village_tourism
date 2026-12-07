@@ -6,12 +6,14 @@ use App\Http\Controllers\Controller;
 use App\Models\Category;
 use App\Models\District;
 use App\Models\Event;
+use App\Models\EventType;
 use App\Models\State;
 use App\Models\Village;
 use App\Services\AdminContentForms;
 use App\Services\AdminContentPhotos;
 use App\Services\AdminVillagerAssignments;
 use App\Services\ContentOwnership;
+use App\Services\EventTypeSelection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -44,12 +46,13 @@ class EventController extends Controller
         return view('admin.events.form', $this->formData($request));
     }
 
-    public function store(Request $request, AdminContentPhotos $photos): RedirectResponse
+    public function store(Request $request, AdminContentPhotos $photos, EventTypeSelection $typeSelection): RedirectResponse
     {
         $data = $this->validatedEvent($request);
         $photoData = $photos->validate($request);
         try {
-            $event = DB::transaction(function () use ($data, $request, $photos, $photoData): Event {
+            $event = DB::transaction(function () use ($data, $request, $photos, $photoData, $typeSelection): Event {
+                $data['attributes']['types'] = $typeSelection->types($data['attributes']['types'] ?? [], $data['new_event_type_name']);
                 $event = new Event;
                 $event->fill($data['attributes']);
                 $event->forceFill(['created_by' => $request->attributes->get('admin_identity')['user']->id])->save();
@@ -84,14 +87,15 @@ class EventController extends Controller
         return view('admin.events.form', [...$this->formData($request), 'event' => $event->load(['villages', 'villagers', 'photos'])]);
     }
 
-    public function update(Request $request, Event $event, AdminContentPhotos $photos): RedirectResponse
+    public function update(Request $request, Event $event, AdminContentPhotos $photos, EventTypeSelection $typeSelection): RedirectResponse
     {
         $data = $this->validatedEvent($request, $event);
         $photoData = $photos->validate($request, $event);
         try {
-            $removedPaths = DB::transaction(function () use ($event, $data, $request, $photos, $photoData): array {
+            $removedPaths = DB::transaction(function () use ($event, $data, $request, $photos, $photoData, $typeSelection): array {
                 $locked = Event::query()->whereKey($event->id)->lockForUpdate()->firstOrFail();
                 abort_unless($locked->version === $request->integer('version') && $locked->status !== 'deactivated', 409, 'This event has changed. Reload it before editing.');
+                $data['attributes']['types'] = $typeSelection->types($data['attributes']['types'] ?? [], $data['new_event_type_name']);
                 $locked->fill($data['attributes']);
                 $locked->forceFill(['status' => 'pending', 'reviewed_by' => null, 'reviewed_at' => null, 'version' => $locked->version + 1])->save();
                 $locked->villages()->sync($data['village_ids']);
@@ -136,12 +140,12 @@ class EventController extends Controller
             'districts' => District::query()->where('status', 'active')->orderBy('name')->get(['id', 'state_id', 'name']),
             'villages' => Village::query()->active()->whereNotNull('state_id')->whereNotNull('district_id')->orderBy('name')->get(['id', 'name', 'district_id']),
             'villagers' => app(AdminVillagerAssignments::class)->options(),
-            'types' => collect(Event::TYPES)->map(fn (string $type): object => (object) ['id' => $type, 'name' => $type]),
+            'types' => EventType::query()->where('status', 'active')->orderBy('name')->get(['name'])->map(fn (EventType $type): object => (object) ['id' => $type->name, 'name' => $type->name]),
             'admin' => $request->attributes->get('admin_identity')['user'],
         ];
     }
 
-    /** @return array{attributes: array<string, mixed>, village_ids: array<int, int|string>} */
+    /** @return array{attributes: array<string, mixed>, village_ids: array<int, int|string>, new_event_type_name: ?string} */
     private function validatedEvent(Request $request, ?Event $event = null): array
     {
         return app(AdminContentForms::class)->event($request, $event);
@@ -165,6 +169,7 @@ class EventController extends Controller
                     && $villages->every(fn (Village $village): bool => $village->state_id === $location->state_id && $village->district_id === $location->district_id), 409, 'Selected villages must share an active district.');
                 abort_unless(State::query()->whereKey($location->state_id)->where('status', 'active')->lockForUpdate()->first(), 409, 'The selected state is inactive.');
                 abort_unless(District::query()->whereKey($location->district_id)->where('state_id', $location->state_id)->where('status', 'active')->lockForUpdate()->first(), 409, 'The selected district is inactive.');
+                abort_unless(EventType::query()->where('status', 'active')->whereIn('name', $locked->types)->count() === count($locked->types), 409, 'A selected event type is inactive.');
             }
             DB::table('event_reviews')->insert([
                 'event_id' => $locked->id,

@@ -21,7 +21,7 @@
     </div>
     <dl class="registration-details">
         <div><dt>Listing category</dt><dd>{{ $offering->category->name }}</dd></div>
-        <div><dt>Offering type</dt><dd>{{ $offering->offeringType->name }}</dd></div>
+        <div><dt>Offering types</dt><dd>{{ $offering->offeringTypes->pluck('name')->join(', ') }}</dd></div>
         <div class="registration-details-full"><dt>Description</dt><dd>{{ $offering->description }}</dd></div>
         <div><dt>State</dt><dd>{{ $offering->villages->first()?->state ?? 'Not selected' }}</dd></div>
         <div><dt>District</dt><dd>{{ $offering->villages->first()?->district ?? 'Not selected' }}</dd></div>

@@ -11,18 +11,6 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 #[Fillable(['name', 'short_description', 'description', 'types', 'youtube_video_url'])]
 class Attraction extends Model
 {
-    public const TYPES = [
-        'Natural Heritage',
-        'Cultural Heritage',
-        'Museum',
-        'Cultural Heritage Area',
-        'Historical Heritage',
-        'Religious Heritage',
-        'Built Heritage',
-        'Intangible Cultural Heritage',
-        'Living Craft Heritage',
-    ];
-
     public function villages(): BelongsToMany
     {
         return $this->belongsToMany(Village::class);

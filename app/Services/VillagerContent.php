@@ -3,13 +3,16 @@
 namespace App\Services;
 
 use App\Models\AccommodationType;
+use App\Models\AttractionType;
 use App\Models\Category;
 use App\Models\Community;
 use App\Models\District;
+use App\Models\EventType;
 use App\Models\OfferingType;
 use App\Models\ProductCategory;
 use App\Models\State;
 use App\Models\Taluka;
+use App\Models\TourType;
 use App\Models\Village;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
@@ -36,7 +39,7 @@ class VillagerContent
         $this->identities->owner($request);
         $class = $this->modules->model($module);
         $this->decodeDetails($request);
-        abort_if($request->hasAny(['villager_ids', 'created_by', 'status', 'reviewed_by', 'reviewed_at', '_method', '_token']), 422, 'Unexpected content fields.');
+        abort_if($request->hasAny(['villager_ids', 'created_by', 'status', 'reviewed_by', 'reviewed_at', '_method', '_token', 'new_community_name', 'new_tour_type_name', 'new_attraction_type_name', 'new_event_type_name', 'new_offering_type_name', 'new_product_category_name']), 422, 'Unexpected content fields.');
         $photos = app(AdminContentPhotos::class);
         $removedPaths = [];
         try {
@@ -49,7 +52,7 @@ class VillagerContent
                 }
                 $data = $this->modules->validate($request, $module, $record->exists ? $record : null);
                 $photoData = $photos->validate($request, $record->exists ? $record : null);
-                $this->lockChoices($request, $data);
+                $this->lockChoices($request, $data, $module);
                 $record->fill($data['attributes']);
                 $record->forceFill(['created_by' => $owner->user_id, 'status' => 'pending',
                     'reviewed_by' => null, 'reviewed_at' => null, 'deactivated_by' => null, 'deactivated_at' => null,
@@ -58,6 +61,9 @@ class VillagerContent
                 $record->villagers()->syncWithoutDetaching([$owner->id]);
                 if ($module === 'tours') {
                     $record->communities()->sync($data['community_ids']);
+                }
+                if (in_array($module, ['offerings', 'local-businesses'], true)) {
+                    $record->offeringTypes()->sync($data['offering_type_ids']);
                 }
                 if ($module === 'local-businesses') {
                     $record->productCategories()->sync($data['product_category_ids']);
@@ -112,10 +118,10 @@ class VillagerContent
     }
 
     /** @param array<string, mixed> $data */
-    private function lockChoices(Request $request, array $data): void
+    private function lockChoices(Request $request, array $data, string $module): void
     {
         foreach (['state_id' => State::class, 'district_id' => District::class, 'category_id' => Category::class,
-            'taluka_id' => Taluka::class, 'offering_type_id' => OfferingType::class, 'accommodation_type_id' => AccommodationType::class] as $field => $model) {
+            'taluka_id' => Taluka::class, 'accommodation_type_id' => AccommodationType::class] as $field => $model) {
             if ($request->filled($field)) {
                 $choice = $model::query()->whereKey($request->input($field))->where('status', 'active')->lockForUpdate()->first();
                 abort_unless($choice, 422, 'A selected option is unavailable. Refresh options and try again.');
@@ -130,7 +136,15 @@ class VillagerContent
                 }
             }
         }
-        foreach (['village_ids' => Village::class, 'community_ids' => Community::class, 'product_category_ids' => ProductCategory::class] as $field => $model) {
+        if (in_array($module, ['tours', 'attractions', 'events'], true)) {
+            $master = match ($module) {
+                'tours' => TourType::class, 'attractions' => AttractionType::class, 'events' => EventType::class,
+            };
+            $names = $data['attributes']['types'] ?? [];
+            $active = $master::query()->whereIn('name', $names)->where('status', 'active')->lockForUpdate()->get();
+            abort_unless($names !== [] && $active->count() === count($names), 422, 'A selected type is unavailable. Refresh options and try again.');
+        }
+        foreach (['village_ids' => Village::class, 'community_ids' => Community::class, 'product_category_ids' => ProductCategory::class, 'offering_type_ids' => OfferingType::class] as $field => $model) {
             $ids = $data[$field] ?? [];
             $choices = $model::query()->whereKey($ids)->where('status', 'active')->lockForUpdate()->get();
             abort_unless($choices->count() === count($ids), 422, 'A selected option is unavailable. Refresh options and try again.');

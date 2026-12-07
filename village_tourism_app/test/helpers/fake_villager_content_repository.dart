@@ -290,11 +290,14 @@ ContentFormDefinition contentDefinition(String module) {
     ],
     if (['offerings', 'local-businesses'].contains(module))
       const ContentField(
-        name: 'offering_type_id',
-        label: 'Offering type',
-        kind: 'select',
+        name: 'offering_type_ids',
+        label: 'Offering types',
+        kind: 'multi',
         required: true,
-        options: [ContentChoice(value: '1', label: 'Handmade crafts')],
+        options: [
+          ContentChoice(value: '1', label: 'Handmade crafts'),
+          ContentChoice(value: '2', label: 'Community guiding'),
+        ],
       ),
     if (module == 'offerings') ...[
       const ContentField(

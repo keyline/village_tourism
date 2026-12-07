@@ -163,7 +163,10 @@ Future<void> fillContentFields(WidgetTester tester, String module) async {
     );
   }
   if (['offerings', 'local-businesses'].contains(module)) {
-    await chooseContent(tester, 'offering_type_id', 'Handmade crafts');
+    await chooseContentMulti(tester, 'offering_type_ids', [
+      'Handmade crafts',
+      'Community guiding',
+    ]);
   }
   if (module == 'offerings') {
     await enterRequestField(

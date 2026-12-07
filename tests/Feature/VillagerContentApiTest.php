@@ -3,13 +3,16 @@
 namespace Tests\Feature;
 
 use App\Models\AccommodationType;
+use App\Models\AttractionType;
 use App\Models\Category;
 use App\Models\Community;
 use App\Models\District;
+use App\Models\EventType;
 use App\Models\OfferingType;
 use App\Models\ProductCategory;
 use App\Models\State;
 use App\Models\Taluka;
+use App\Models\TourType;
 use App\Models\User;
 use App\Models\Village;
 use App\Models\VillagerProfile;
@@ -69,7 +72,7 @@ class VillagerContentApiTest extends TestCase
                 'contact_numbers' => ['9876543210']];
         }
         if (in_array($module, ['offerings', 'local-businesses'], true)) {
-            $data['offering_type_id'] = OfferingType::query()->create(['name' => 'Handmade crafts'])->id;
+            $data['offering_type_ids'] = [OfferingType::query()->create(['name' => 'Handmade crafts'])->id];
         }
         if ($module === 'offerings') {
             $data += ['location_text' => 'Village community centre', 'link' => 'https://example.test/crafts'];
@@ -222,6 +225,59 @@ class VillagerContentApiTest extends TestCase
         $this->assertSame([], Storage::disk('local')->allFiles());
     }
 
+    public static function typeMasters(): array
+    {
+        return ['tours' => ['tours', TourType::class], 'attractions' => ['attractions', AttractionType::class], 'events' => ['events', EventType::class]];
+    }
+
+    #[DataProvider('typeMasters')]
+    public function test_custom_master_types_are_available_and_disabled_types_block_submission_and_approval(string $module, string $model): void
+    {
+        [, $token, $data] = $this->submission($module);
+        $type = $model::factory()->create(['name' => 'Community Heritage']);
+        $model::factory()->create(['name' => 'Unavailable Heritage', 'status' => 'inactive']);
+        $path = '/api/v1/villager/content/'.$module;
+        $options = $this->withToken($token)->getJson($path.'/options')->assertOk();
+        $types = collect($options->json('data.fields'))->firstWhere('name', 'types')['options'];
+        $this->assertContains(['value' => 'Community Heritage', 'label' => 'Community Heritage'], $types);
+        $this->assertNotContains(['value' => 'Unavailable Heritage', 'label' => 'Unavailable Heritage'], $types);
+        $data['types'] = ['Community Heritage'];
+        $id = $this->postJson($path, $data)->assertCreated()->assertJsonPath('data.values.types', ['Community Heritage'])->json('data.id');
+        $type->forceFill(['status' => 'inactive'])->save();
+        $this->postJson($path, $data)->assertUnprocessable()->assertJsonValidationErrors('types.0');
+        $this->admin();
+        $this->post(route('admin.'.$module.'.approve', $id), ['version' => 1])->assertConflict();
+        $this->assertSame('pending', ContentModules::MODELS[$module]::findOrFail($id)->status);
+    }
+
+    public static function multipleOfferingModules(): array
+    {
+        return ['offerings' => ['offerings'], 'local-businesses' => ['local-businesses']];
+    }
+
+    #[DataProvider('multipleOfferingModules')]
+    public function test_multiple_offering_types_round_trip_and_disabled_choices_do_not_change_saved_types(string $module): void
+    {
+        [, $token, $data] = $this->submission($module);
+        $second = OfferingType::query()->create(['name' => 'Community guiding']);
+        $data['offering_type_ids'][] = $second->id;
+        $path = '/api/v1/villager/content/'.$module;
+        $options = $this->withToken($token)->getJson($path.'/options')->assertOk();
+        $field = collect($options->json('data.fields'))->firstWhere('name', 'offering_type_ids');
+        $this->assertSame('multi', $field['kind']);
+        $id = $this->postJson($path, $data)->assertCreated()->assertJsonPath('data.values.offering_type_ids', $data['offering_type_ids'])->json('data.id');
+        $record = ContentModules::MODELS[$module]::findOrFail($id);
+        $this->assertSame(2, $record->offeringTypes()->count());
+        $this->getJson($path.'/'.$id)->assertOk()->assertJsonPath('data.values.offering_type_ids', $data['offering_type_ids'])->assertJsonMissingPath('data.values.offering_type_id');
+        $second->forceFill(['status' => 'inactive'])->save();
+        $this->putJson($path.'/'.$id, [...$data, 'version' => 1])->assertUnprocessable()->assertJsonValidationErrors('offering_type_ids.1');
+        $this->assertSame(2, $record->offeringTypes()->count());
+        $this->assertSame(1, $record->fresh()->version);
+        $data['offering_type_ids'] = [$data['offering_type_ids'][0]];
+        $this->putJson($path.'/'.$id, [...$data, 'version' => 1])->assertOk()->assertJsonPath('data.values.offering_type_ids', $data['offering_type_ids']);
+        $this->assertSame(1, $record->offeringTypes()->count());
+    }
+
     /** @return array<string, array{string}> */
     public static function modules(): array
     {
@@ -263,7 +319,7 @@ class VillagerContentApiTest extends TestCase
     {
         [$owner, $token, $data] = $this->submission($module);
         $path = '/api/v1/villager/content/'.$module;
-        foreach (['status' => 'approved', 'created_by' => $owner->user_id, 'villager_ids' => [$owner->id], 'unexpected' => 'value'] as $field => $value) {
+        foreach (['status' => 'approved', 'created_by' => $owner->user_id, 'villager_ids' => [$owner->id], 'unexpected' => 'value', 'new_community_name' => 'Forged community', 'new_tour_type_name' => 'Forged type', 'new_attraction_type_name' => 'Forged type', 'new_event_type_name' => 'Forged type', 'new_offering_type_name' => 'Forged type', 'new_product_category_name' => 'Forged category'] as $field => $value) {
             $this->withToken($token)->postJson($path, [...$data, $field => $value])->assertUnprocessable();
         }
         $this->withToken($token)->postJson($path, [...$data, 'name' => ''])->assertUnprocessable()->assertJsonValidationErrors('name');

@@ -11,8 +11,6 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 #[Fillable(['category_id', 'name', 'description', 'types', 'time_mode', 'from_date', 'to_date', 'from_month', 'to_month', 'contact_number', 'email', 'website', 'youtube_video_url'])]
 class Event extends Model
 {
-    public const TYPES = ['Festival', 'Exibit', 'Fair', 'Cultural Event', 'Other'];
-
     public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class);

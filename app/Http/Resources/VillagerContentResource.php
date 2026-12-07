@@ -25,6 +25,9 @@ class VillagerContentResource extends JsonResource
         $values['state_id'] = $location?->state_id;
         $values['district_id'] = $location?->district_id;
         $values['village_ids'] = $this->villages->modelKeys();
+        if (in_array($module, ['offerings', 'local-businesses'], true)) {
+            $values['offering_type_ids'] = $this->offeringTypes->modelKeys();
+        }
         if ($module === 'tours') {
             $values['community_ids'] = $this->communities->modelKeys();
         }

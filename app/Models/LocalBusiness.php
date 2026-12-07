@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['category_id', 'offering_type_id', 'name', 'contact_person', 'contact_number', 'website', 'description', 'youtube_video_url'])]
+#[Fillable(['category_id', 'name', 'contact_person', 'contact_number', 'website', 'description', 'youtube_video_url'])]
 class LocalBusiness extends Model
 {
     public function category(): BelongsTo
@@ -16,9 +16,9 @@ class LocalBusiness extends Model
         return $this->belongsTo(Category::class);
     }
 
-    public function offeringType(): BelongsTo
+    public function offeringTypes(): BelongsToMany
     {
-        return $this->belongsTo(OfferingType::class);
+        return $this->belongsToMany(OfferingType::class);
     }
 
     public function productCategories(): BelongsToMany

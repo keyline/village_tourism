@@ -5,15 +5,18 @@ namespace App\Services;
 use App\Models\Accommodation;
 use App\Models\AccommodationType;
 use App\Models\Attraction;
+use App\Models\AttractionType;
 use App\Models\Category;
 use App\Models\Community;
 use App\Models\Event;
+use App\Models\EventType;
 use App\Models\LocalBusiness;
 use App\Models\Offering;
 use App\Models\OfferingType;
 use App\Models\ProductCategory;
 use App\Models\Taluka;
 use App\Models\Tour;
+use App\Models\TourType;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -64,7 +67,8 @@ class ContentModules
         return ['villages.stateRecord', 'villages.districtRecord', 'photos', ...match ($module) {
             'tours' => ['communities'],
             'accommodations' => ['contacts', 'taluka.state', 'taluka.district'],
-            'local-businesses' => ['productCategories'],
+            'local-businesses' => ['productCategories', 'offeringTypes'],
+            'offerings' => ['offeringTypes'],
             default => [],
         }];
     }
@@ -87,7 +91,10 @@ class ContentModules
             $fields[] = $this->field('community_ids', 'Communities', 'multi', options: $this->choices(Community::query()->where('status', 'active')->orderBy('name')->get()));
         }
         if (in_array($module, ['tours', 'attractions', 'events'], true)) {
-            $types = self::MODELS[$module]::TYPES;
+            $master = match ($module) {
+                'tours' => TourType::class, 'attractions' => AttractionType::class, 'events' => EventType::class,
+            };
+            $types = $master::query()->where('status', 'active')->orderBy('name')->pluck('name')->all();
             $fields[] = $this->field('types', 'Type', 'multi', true, options: array_map(fn (string $type): array => ['value' => $type, 'label' => $type], $types));
         }
         if ($module === 'tours') {
@@ -111,7 +118,7 @@ class ContentModules
             $fields[] = $this->field('contact_numbers', 'Contact numbers (one per line)', 'contacts');
         }
         if (in_array($module, ['offerings', 'local-businesses'], true)) {
-            $fields[] = $this->field('offering_type_id', 'Offering type', 'select', true, options: $this->choices(OfferingType::query()->where('status', 'active')->orderBy('name')->get()));
+            $fields[] = $this->field('offering_type_ids', 'Offering types', 'multi', true, options: $this->choices(OfferingType::query()->where('status', 'active')->orderBy('name')->get()));
         }
         if ($module === 'offerings') {
             $fields[] = $this->field('location_text', 'Location details', 'text', true, 255);

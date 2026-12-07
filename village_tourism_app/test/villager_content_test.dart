@@ -42,6 +42,10 @@ void main() {
           repository.items[module.id]!.single.status,
           ContentStatus.pending,
         );
+        if (['offerings', 'local-businesses'].contains(module.id)) {
+          expect(sent['offering_type_ids'], ['1', '2']);
+          expect(sent.containsKey('offering_type_id'), isFalse);
+        }
         if (module.id == 'accommodations') {
           expect(sent['contact_numbers'], ['9876543210', '9123456789']);
         }

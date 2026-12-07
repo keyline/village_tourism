@@ -49,7 +49,7 @@ class AdminLocalBusinessTest extends TestCase
             'contact_number' => '12345678',
             'website' => 'www.indiaheritagehaat.com',
             'category_id' => Category::factory()->create(['name' => 'Product'])->id,
-            'offering_type_id' => OfferingType::query()->where('name', 'Sabai Craft')->value('id'),
+            'offering_type_ids' => [OfferingType::query()->where('name', 'Sabai Craft')->value('id')],
             'product_category_ids' => ProductCategory::query()->pluck('id')->all(),
             'state_id' => $state->id,
             'district_id' => $district->id,
@@ -110,6 +110,47 @@ class AdminLocalBusinessTest extends TestCase
         $this->post(route('admin.local-businesses.store'), $data)->assertSessionHasErrors('product_category_ids.0');
         $this->post(route('admin.local-businesses.store'), $data + ['status' => 'approved'])->assertStatus(422);
         $this->assertDatabaseCount('local_businesses', 0);
+    }
+
+    public function test_business_can_select_multiple_offering_types_and_add_missing_master_values(): void
+    {
+        $this->signIn();
+        $data = $this->details();
+        $otherType = OfferingType::query()->create(['name' => 'Handloom']);
+
+        $this->get(route('admin.local-businesses.create'))->assertOk()
+            ->assertSee('name="offering_type_ids[]"', false)
+            ->assertSee('name="new_offering_type_name"', false)
+            ->assertSee('name="new_product_category_name"', false);
+
+        $this->post(route('admin.local-businesses.store'), [
+            ...$data,
+            'offering_type_ids' => [...$data['offering_type_ids'], $otherType->id],
+            'new_offering_type_name' => 'Woodcraft',
+            'new_product_category_name' => 'Wall hangings',
+        ])->assertRedirect()->assertSessionHasNoErrors();
+
+        $business = LocalBusiness::query()->firstOrFail();
+        $this->assertEqualsCanonicalizing(['Sabai Craft', 'Handloom', 'Woodcraft'], $business->offeringTypes->pluck('name')->all());
+        $this->assertContains('Wall hangings', $business->productCategories->pluck('name')->all());
+        $this->get(route('admin.local-businesses.edit', $business))->assertOk()->assertSee('Wall hangings');
+        $this->get(route('admin.local-businesses.index'))->assertOk()->assertSee('Woodcraft')->assertSee('Wall hangings');
+
+        $this->put(route('admin.local-businesses.update', $business), [
+            ...$data,
+            'version' => 1,
+            'offering_type_ids' => [$otherType->id],
+            'product_category_ids' => [],
+            'new_product_category_name' => 'Serving trays',
+        ])->assertRedirect()->assertSessionHasNoErrors();
+
+        $this->assertSame(['Handloom'], $business->fresh()->offeringTypes->pluck('name')->all());
+        $this->assertSame(['Serving trays'], $business->fresh()->productCategories->pluck('name')->all());
+        $this->post(route('admin.local-businesses.approve', $business), ['version' => 2])->assertRedirect();
+        $this->assertSame('approved', $business->fresh()->status);
+        $otherType->forceFill(['status' => 'disabled'])->save();
+        $this->post(route('admin.local-businesses.deapprove', $business), ['version' => 3])->assertRedirect();
+        $this->post(route('admin.local-businesses.approve', $business), ['version' => 4])->assertConflict();
     }
 
     public function test_rich_description_is_sanitized_on_save_and_display(): void

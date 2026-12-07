@@ -18,7 +18,7 @@ class AdminContentForms
 {
     public function tour(Request $request, ?Tour $tour = null): array
     {
-        abort_if(array_diff(array_keys($request->except('_token', '_method')), ['name', 'short_description', 'description', 'category_id', 'state_id', 'district_id', 'village_ids', 'villager_ids', 'community_ids', 'types', 'latitude', 'longitude', 'version', 'youtube_video_url', 'photos', 'remove_photo_ids', 'existing_photo_descriptions']) !== [], 422);
+        abort_if(array_diff(array_keys($request->except('_token', '_method')), ['name', 'short_description', 'description', 'category_id', 'state_id', 'district_id', 'village_ids', 'villager_ids', 'community_ids', 'new_community_name', 'types', 'new_tour_type_name', 'latitude', 'longitude', 'version', 'youtube_video_url', 'photos', 'remove_photo_ids', 'existing_photo_descriptions']) !== [], 422);
         $data = $request->validate([
             'youtube_video_url' => ['nullable', 'url', 'max:2048', new YouTubeVideoUrl],
             'name' => ['required', 'string', 'max:150'],
@@ -31,24 +31,28 @@ class AdminContentForms
             'village_ids.*' => ['required', 'integer', 'distinct', Rule::exists('villages', 'id')->where('state_id', $request->input('state_id'))->where('district_id', $request->input('district_id'))->where('status', 'active')],
             'community_ids' => ['sometimes', 'array', 'list'],
             'community_ids.*' => ['required', 'integer', 'distinct', Rule::exists('communities', 'id')->where('status', 'active')],
-            'types' => ['required', 'array', 'list', 'min:1'],
-            'types.*' => ['required', 'string', 'distinct', Rule::in(Tour::TYPES)],
+            'new_community_name' => ['nullable', 'string', 'min:2', 'max:150', 'not_regex:/[<>\pC]/u'],
+            'types' => [Rule::requiredIf(! $request->filled('new_tour_type_name')), 'array', 'list'],
+            'types.*' => ['required', 'string', 'distinct', Rule::exists('tour_types', 'name')->where('status', 'active')],
+            'new_tour_type_name' => ['nullable', 'string', 'min:2', 'max:100', 'not_regex:/[<>\pC]/u'],
             'latitude' => ['nullable', 'numeric', 'between:-90,90'],
             'longitude' => ['nullable', 'numeric', 'between:-180,180'],
             'version' => [$tour ? 'required' : 'prohibited', 'integer', 'min:1'],
         ]);
 
         return [
-            'attributes' => collect($data)->except(['state_id', 'district_id', 'village_ids', 'community_ids', 'version', 'photos', 'remove_photo_ids', 'existing_photo_descriptions'])->all(),
+            'attributes' => collect($data)->only(['name', 'short_description', 'description', 'category_id', 'types', 'latitude', 'longitude', 'youtube_video_url'])->all(),
             'village_ids' => $data['village_ids'],
             'villager_ids' => app(AdminVillagerAssignments::class)->validatedIds($request, $data['village_ids']),
             'community_ids' => $data['community_ids'] ?? [],
+            'new_community_name' => $data['new_community_name'] ?? null,
+            'new_tour_type_name' => $data['new_tour_type_name'] ?? null,
         ];
     }
 
     public function attraction(Request $request, ?Attraction $attraction = null): array
     {
-        abort_if(array_diff(array_keys($request->except('_token', '_method')), ['name', 'short_description', 'description', 'state_id', 'district_id', 'village_ids', 'villager_ids', 'types', 'version', 'youtube_video_url', 'photos', 'remove_photo_ids', 'existing_photo_descriptions']) !== [], 422);
+        abort_if(array_diff(array_keys($request->except('_token', '_method')), ['name', 'short_description', 'description', 'state_id', 'district_id', 'village_ids', 'villager_ids', 'types', 'new_attraction_type_name', 'version', 'youtube_video_url', 'photos', 'remove_photo_ids', 'existing_photo_descriptions']) !== [], 422);
         $data = $request->validate([
             'youtube_video_url' => ['nullable', 'url', 'max:2048', new YouTubeVideoUrl],
             'name' => ['required', 'string', 'max:150'],
@@ -58,8 +62,9 @@ class AdminContentForms
             'district_id' => ['required', 'integer', Rule::exists('districts', 'id')->where('state_id', $request->input('state_id'))->where('status', 'active')],
             'village_ids' => ['required', 'array', 'list', 'min:1'],
             'village_ids.*' => ['required', 'integer', 'distinct', Rule::exists('villages', 'id')->where('state_id', $request->input('state_id'))->where('district_id', $request->input('district_id'))->where('status', 'active')],
-            'types' => ['required', 'array', 'list', 'min:1'],
-            'types.*' => ['required', 'string', 'distinct', Rule::in(Attraction::TYPES)],
+            'types' => [Rule::requiredIf(! $request->filled('new_attraction_type_name')), 'array', 'list'],
+            'types.*' => ['required', 'string', 'distinct', Rule::exists('attraction_types', 'name')->where('status', 'active')],
+            'new_attraction_type_name' => ['nullable', 'string', 'min:2', 'max:100', 'not_regex:/[<>\pC]/u'],
             'version' => [$attraction ? 'required' : 'prohibited', 'integer', 'min:1'],
         ]);
 
@@ -67,12 +72,13 @@ class AdminContentForms
             'attributes' => collect($data)->only(['name', 'short_description', 'description', 'types', 'youtube_video_url'])->all(),
             'village_ids' => $data['village_ids'],
             'villager_ids' => app(AdminVillagerAssignments::class)->validatedIds($request, $data['village_ids']),
+            'new_attraction_type_name' => $data['new_attraction_type_name'] ?? null,
         ];
     }
 
     public function event(Request $request, ?Event $event = null): array
     {
-        abort_if(array_diff(array_keys($request->except('_token', '_method')), ['name', 'description', 'category_id', 'state_id', 'district_id', 'village_ids', 'villager_ids', 'types', 'time_mode', 'from_date', 'to_date', 'from_month', 'to_month', 'contact_number', 'email', 'website', 'version', 'youtube_video_url', 'photos', 'remove_photo_ids', 'existing_photo_descriptions']) !== [], 422);
+        abort_if(array_diff(array_keys($request->except('_token', '_method')), ['name', 'description', 'category_id', 'state_id', 'district_id', 'village_ids', 'villager_ids', 'types', 'new_event_type_name', 'time_mode', 'from_date', 'to_date', 'from_month', 'to_month', 'contact_number', 'email', 'website', 'version', 'youtube_video_url', 'photos', 'remove_photo_ids', 'existing_photo_descriptions']) !== [], 422);
         $data = $request->validate([
             'youtube_video_url' => ['nullable', 'url', 'max:2048', new YouTubeVideoUrl],
             'name' => ['required', 'string', 'max:150'],
@@ -82,8 +88,9 @@ class AdminContentForms
             'district_id' => ['required', 'integer', Rule::exists('districts', 'id')->where('state_id', $request->input('state_id'))->where('status', 'active')],
             'village_ids' => ['required', 'array', 'list', 'min:1'],
             'village_ids.*' => ['required', 'integer', 'distinct', Rule::exists('villages', 'id')->where('state_id', $request->input('state_id'))->where('district_id', $request->input('district_id'))->where('status', 'active')],
-            'types' => ['required', 'array', 'list', 'min:1'],
-            'types.*' => ['required', 'string', 'distinct', Rule::in(Event::TYPES)],
+            'types' => [Rule::requiredIf(! $request->filled('new_event_type_name')), 'array', 'list'],
+            'types.*' => ['required', 'string', 'distinct', Rule::exists('event_types', 'name')->where('status', 'active')],
+            'new_event_type_name' => ['nullable', 'string', 'min:2', 'max:100', 'not_regex:/[<>\pC]/u'],
             'time_mode' => ['required', Rule::in(['dates', 'months'])],
             'from_date' => ['required_if:time_mode,dates', 'prohibited_unless:time_mode,dates', 'date_format:Y-m-d', 'before_or_equal:to_date'],
             'to_date' => ['required_if:time_mode,dates', 'prohibited_unless:time_mode,dates', 'date_format:Y-m-d', 'after_or_equal:from_date'],
@@ -105,6 +112,7 @@ class AdminContentForms
             ],
             'village_ids' => $data['village_ids'],
             'villager_ids' => app(AdminVillagerAssignments::class)->validatedIds($request, $data['village_ids']),
+            'new_event_type_name' => $data['new_event_type_name'] ?? null,
         ];
     }
 
@@ -136,7 +144,7 @@ class AdminContentForms
 
     public function offering(Request $request, ?Offering $offering = null): array
     {
-        abort_if(array_diff(array_keys($request->except('_token', '_method')), ['name', 'description', 'location_text', 'link', 'category_id', 'offering_type_id', 'state_id', 'district_id', 'village_ids', 'villager_ids', 'version', 'youtube_video_url', 'photos', 'remove_photo_ids', 'existing_photo_descriptions']) !== [], 422);
+        abort_if(array_diff(array_keys($request->except('_token', '_method')), ['name', 'description', 'location_text', 'link', 'category_id', 'offering_type_ids', 'new_offering_type_name', 'state_id', 'district_id', 'village_ids', 'villager_ids', 'version', 'youtube_video_url', 'photos', 'remove_photo_ids', 'existing_photo_descriptions']) !== [], 422);
         $data = $request->validate([
             'youtube_video_url' => ['nullable', 'url', 'max:2048', new YouTubeVideoUrl],
             'name' => ['required', 'string', 'max:150'],
@@ -144,7 +152,9 @@ class AdminContentForms
             'location_text' => ['required', 'string', 'max:255'],
             'link' => ['nullable', 'url', 'starts_with:http://,https://', 'max:2048'],
             'category_id' => ['required', 'integer', Rule::exists('categories', 'id')->where('status', 'active')->whereIn('name', Category::LISTING_NAMES)],
-            'offering_type_id' => ['required', 'integer', Rule::exists('offering_types', 'id')->where('status', 'active')],
+            'offering_type_ids' => [Rule::requiredIf(! $request->filled('new_offering_type_name')), 'array', 'list'],
+            'offering_type_ids.*' => ['required', 'integer', 'distinct', Rule::exists('offering_types', 'id')->where('status', 'active')],
+            'new_offering_type_name' => ['nullable', 'string', 'min:2', 'max:100', 'not_regex:/[<>\pC]/u'],
             'state_id' => ['required', 'integer', Rule::exists('states', 'id')->where('status', 'active')],
             'district_id' => ['required', 'integer', Rule::exists('districts', 'id')->where('state_id', $request->input('state_id'))->where('status', 'active')],
             'village_ids' => ['required', 'array', 'list', 'min:1'],
@@ -153,7 +163,9 @@ class AdminContentForms
         ]);
 
         return [
-            'attributes' => collect($data)->only(['name', 'description', 'location_text', 'link', 'category_id', 'offering_type_id', 'youtube_video_url'])->all(),
+            'attributes' => collect($data)->only(['name', 'description', 'location_text', 'link', 'category_id', 'youtube_video_url'])->all(),
+            'offering_type_ids' => $data['offering_type_ids'] ?? [],
+            'new_offering_type_name' => $data['new_offering_type_name'] ?? null,
             'village_ids' => $data['village_ids'],
             'villager_ids' => app(AdminVillagerAssignments::class)->validatedIds($request, $data['village_ids']),
         ];
@@ -161,7 +173,7 @@ class AdminContentForms
 
     public function localBusiness(Request $request, LocalBusinessDescription $descriptions, ?LocalBusiness $localBusiness = null): array
     {
-        abort_if(array_diff(array_keys($request->except('_token', '_method')), ['name', 'description', 'contact_person', 'contact_number', 'website', 'category_id', 'offering_type_id', 'product_category_ids', 'state_id', 'district_id', 'village_ids', 'villager_ids', 'version', 'youtube_video_url', 'photos', 'remove_photo_ids', 'existing_photo_descriptions']) !== [], 422);
+        abort_if(array_diff(array_keys($request->except('_token', '_method')), ['name', 'description', 'contact_person', 'contact_number', 'website', 'category_id', 'offering_type_ids', 'new_offering_type_name', 'product_category_ids', 'new_product_category_name', 'state_id', 'district_id', 'village_ids', 'villager_ids', 'version', 'youtube_video_url', 'photos', 'remove_photo_ids', 'existing_photo_descriptions']) !== [], 422);
         $website = trim((string) $request->input('website', ''));
         if ($website !== '' && preg_match('/^[a-z0-9-]+(?:\.[a-z0-9-]+)+(?:\:[0-9]+)?(?:[\/?#].*)?$/i', $website)) {
             $request->merge(['website' => 'https://'.$website]);
@@ -174,9 +186,12 @@ class AdminContentForms
             'contact_number' => ['required', 'string', 'max:30', 'regex:/^\+?[0-9][0-9() -]{5,29}$/'],
             'website' => ['nullable', 'url', 'starts_with:http://,https://', 'max:2048'],
             'category_id' => ['required', 'integer', Rule::exists('categories', 'id')->where('status', 'active')->whereIn('name', Category::LISTING_NAMES)],
-            'offering_type_id' => ['required', 'integer', Rule::exists('offering_types', 'id')->where('status', 'active')],
-            'product_category_ids' => ['required', 'array', 'list', 'min:1'],
+            'offering_type_ids' => [Rule::requiredIf(! $request->filled('new_offering_type_name')), 'array', 'list'],
+            'offering_type_ids.*' => ['required', 'integer', 'distinct', Rule::exists('offering_types', 'id')->where('status', 'active')],
+            'new_offering_type_name' => ['nullable', 'string', 'min:2', 'max:100', 'not_regex:/[<>\pC]/u'],
+            'product_category_ids' => [Rule::requiredIf(! $request->filled('new_product_category_name')), 'array', 'list'],
             'product_category_ids.*' => ['required', 'integer', 'distinct', Rule::exists('product_categories', 'id')->where('status', 'active')],
+            'new_product_category_name' => ['nullable', 'string', 'min:2', 'max:100', 'not_regex:/[<>\pC]/u'],
             'state_id' => ['required', 'integer', Rule::exists('states', 'id')->where('status', 'active')],
             'district_id' => ['required', 'integer', Rule::exists('districts', 'id')->where('state_id', $request->input('state_id'))->where('status', 'active')],
             'village_ids' => ['required', 'array', 'list', 'min:1'],
@@ -190,10 +205,13 @@ class AdminContentForms
         $data['description'] = $description;
 
         return [
-            'attributes' => collect($data)->only(['name', 'description', 'contact_person', 'contact_number', 'website', 'category_id', 'offering_type_id', 'youtube_video_url'])->all(),
+            'attributes' => collect($data)->only(['name', 'description', 'contact_person', 'contact_number', 'website', 'category_id', 'youtube_video_url'])->all(),
             'village_ids' => $data['village_ids'],
             'villager_ids' => app(AdminVillagerAssignments::class)->validatedIds($request, $data['village_ids']),
-            'product_category_ids' => $data['product_category_ids'],
+            'offering_type_ids' => $data['offering_type_ids'] ?? [],
+            'new_offering_type_name' => $data['new_offering_type_name'] ?? null,
+            'product_category_ids' => $data['product_category_ids'] ?? [],
+            'new_product_category_name' => $data['new_product_category_name'] ?? null,
         ];
     }
 }

@@ -21,7 +21,7 @@
     </div>
     <dl class="registration-details">
         <div><dt>Listing category</dt><dd>{{ $localBusiness->category->name }}</dd></div>
-        <div><dt>Offering type</dt><dd>{{ $localBusiness->offeringType->name }}</dd></div>
+        <div><dt>Offering types</dt><dd>{{ $localBusiness->offeringTypes->pluck('name')->join(', ') }}</dd></div>
         <div><dt>Product categories</dt><dd>{{ $localBusiness->productCategories->pluck('name')->join(', ') }}</dd></div>
         <div><dt>Contact person</dt><dd>{{ $localBusiness->contact_person }}</dd></div>
         <div><dt>Contact number</dt><dd>{{ $localBusiness->contact_number }}</dd></div>

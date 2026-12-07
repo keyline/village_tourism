@@ -11,8 +11,6 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 #[Fillable(['category_id', 'name', 'short_description', 'description', 'types', 'latitude', 'longitude', 'youtube_video_url'])]
 class Tour extends Model
 {
-    public const TYPES = ['Cultural', 'Natural', 'Craft'];
-
     public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class);
