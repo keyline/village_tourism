@@ -12,6 +12,7 @@ use App\Models\Village;
 use App\Rules\YouTubeVideoUrl;
 use App\Services\AdminContentPhotos;
 use App\Services\AdminVillagerAssignments;
+use App\Services\OfferingTypeSelection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -30,7 +31,7 @@ class OfferingController extends Controller
         ]);
 
         return view('admin.offerings.index', [
-            'offerings' => Offering::query()->with(['category:id,name', 'offeringType:id,name', 'villages:id,name,district,state', 'photos'])
+            'offerings' => Offering::query()->with(['category:id,name', 'offeringTypes:id,name', 'villages:id,name,district,state', 'photos'])
                 ->when($filters['search'] ?? null, fn ($query, $search) => $query->where('name', 'like', '%'.$search.'%'))
                 ->when($filters['status'] ?? null, fn ($query, $status) => $query->where('status', $status))
                 ->latest('id')->paginate(15)->withQueryString(),
@@ -44,15 +45,16 @@ class OfferingController extends Controller
         return view('admin.offerings.form', $this->formData($request));
     }
 
-    public function store(Request $request, AdminContentPhotos $photos): RedirectResponse
+    public function store(Request $request, AdminContentPhotos $photos, OfferingTypeSelection $typeSelection): RedirectResponse
     {
         $data = $this->validatedOffering($request);
         $photoData = $photos->validate($request);
         try {
-            $offering = DB::transaction(function () use ($data, $request, $photos, $photoData): Offering {
+            $offering = DB::transaction(function () use ($data, $request, $photos, $photoData, $typeSelection): Offering {
                 $offering = new Offering;
                 $offering->fill($data['attributes']);
                 $offering->forceFill(['created_by' => $request->attributes->get('admin_identity')['user']->id])->save();
+                $offering->offeringTypes()->sync($typeSelection->ids($data['offering_type_ids'], $data['new_offering_type_name']));
                 $offering->villages()->sync($data['village_ids']);
                 $offering->villagers()->sync($data['villager_ids']);
                 $photos->save($offering, $photoData);
@@ -71,7 +73,7 @@ class OfferingController extends Controller
     public function show(Request $request, Offering $offering): View
     {
         return view('admin.offerings.show', [
-            'offering' => $offering->load(['category', 'offeringType', 'villages', 'villagers.user', 'reviewer']),
+            'offering' => $offering->load(['category', 'offeringTypes', 'villages', 'villagers.user', 'reviewer']),
             'reviews' => DB::table('offering_reviews')->where('offering_id', $offering->id)->orderByDesc('version')->get(),
             'admin' => $request->attributes->get('admin_identity')['user'],
         ]);
@@ -81,19 +83,20 @@ class OfferingController extends Controller
     {
         abort_if($offering->status === 'deactivated', 409);
 
-        return view('admin.offerings.form', [...$this->formData($request), 'offering' => $offering->load(['villages', 'villagers', 'photos'])]);
+        return view('admin.offerings.form', [...$this->formData($request), 'offering' => $offering->load(['offeringTypes', 'villages', 'villagers', 'photos'])]);
     }
 
-    public function update(Request $request, Offering $offering, AdminContentPhotos $photos): RedirectResponse
+    public function update(Request $request, Offering $offering, AdminContentPhotos $photos, OfferingTypeSelection $typeSelection): RedirectResponse
     {
         $data = $this->validatedOffering($request, $offering);
         $photoData = $photos->validate($request, $offering);
         try {
-            $removedPaths = DB::transaction(function () use ($offering, $data, $request, $photos, $photoData): array {
+            $removedPaths = DB::transaction(function () use ($offering, $data, $request, $photos, $photoData, $typeSelection): array {
                 $locked = Offering::query()->whereKey($offering->id)->lockForUpdate()->firstOrFail();
                 abort_unless($locked->version === $request->integer('version') && $locked->status !== 'deactivated', 409, 'This offering has changed. Reload it before editing.');
                 $locked->fill($data['attributes']);
                 $locked->forceFill(['status' => 'pending', 'reviewed_by' => null, 'reviewed_at' => null, 'version' => $locked->version + 1])->save();
+                $locked->offeringTypes()->sync($typeSelection->ids($data['offering_type_ids'], $data['new_offering_type_name']));
                 $locked->villages()->sync($data['village_ids']);
                 $locked->villagers()->sync($data['villager_ids']);
                 $removedPaths = $photos->updateExisting($locked->load('photos'), $photoData);
@@ -141,10 +144,10 @@ class OfferingController extends Controller
         ];
     }
 
-    /** @return array{attributes: array<string, mixed>, village_ids: array<int, int|string>} */
+    /** @return array{attributes: array<string, mixed>, village_ids: array<int, int|string>, offering_type_ids: array<int, int|string>, new_offering_type_name: ?string, villager_ids: array<int, int|string>} */
     private function validatedOffering(Request $request, ?Offering $offering = null): array
     {
-        abort_if(array_diff(array_keys($request->except('_token', '_method')), ['name', 'description', 'location_text', 'link', 'category_id', 'offering_type_id', 'state_id', 'district_id', 'village_ids', 'villager_ids', 'version', 'youtube_video_url', 'photos', 'remove_photo_ids', 'existing_photo_descriptions']) !== [], 422);
+        abort_if(array_diff(array_keys($request->except('_token', '_method')), ['name', 'description', 'location_text', 'link', 'category_id', 'offering_type_ids', 'new_offering_type_name', 'state_id', 'district_id', 'village_ids', 'villager_ids', 'version', 'youtube_video_url', 'photos', 'remove_photo_ids', 'existing_photo_descriptions']) !== [], 422);
         $data = $request->validate([
             'youtube_video_url' => ['nullable', 'url', 'max:2048', new YouTubeVideoUrl],
             'name' => ['required', 'string', 'max:150'],
@@ -152,7 +155,9 @@ class OfferingController extends Controller
             'location_text' => ['required', 'string', 'max:255'],
             'link' => ['nullable', 'url', 'starts_with:http://,https://', 'max:2048'],
             'category_id' => ['required', 'integer', Rule::exists('categories', 'id')->where('status', 'active')->whereIn('name', Category::LISTING_NAMES)],
-            'offering_type_id' => ['required', 'integer', Rule::exists('offering_types', 'id')->where('status', 'active')],
+            'offering_type_ids' => [Rule::requiredIf(! $request->filled('new_offering_type_name')), 'array', 'list'],
+            'offering_type_ids.*' => ['required', 'integer', 'distinct', Rule::exists('offering_types', 'id')->where('status', 'active')],
+            'new_offering_type_name' => ['nullable', 'string', 'min:2', 'max:100', 'not_regex:/[<>\pC]/u'],
             'state_id' => ['required', 'integer', Rule::exists('states', 'id')->where('status', 'active')],
             'district_id' => ['required', 'integer', Rule::exists('districts', 'id')->where('state_id', $request->input('state_id'))->where('status', 'active')],
             'village_ids' => ['required', 'array', 'list', 'min:1'],
@@ -161,7 +166,9 @@ class OfferingController extends Controller
         ]);
 
         return [
-            'attributes' => collect($data)->only(['name', 'description', 'location_text', 'link', 'category_id', 'offering_type_id', 'youtube_video_url'])->all(),
+            'attributes' => collect($data)->only(['name', 'description', 'location_text', 'link', 'category_id', 'youtube_video_url'])->all(),
+            'offering_type_ids' => $data['offering_type_ids'] ?? [],
+            'new_offering_type_name' => $data['new_offering_type_name'] ?? null,
             'village_ids' => $data['village_ids'],
             'villager_ids' => app(AdminVillagerAssignments::class)->validatedIds($request, $data['village_ids']),
         ];
@@ -177,7 +184,8 @@ class OfferingController extends Controller
             abort_unless($locked->version === $request->integer('version') && in_array($locked->status, $from, true), 409, 'This offering has changed. Reload it before continuing.');
             if ($to === 'approved') {
                 abort_unless(Category::query()->active()->whereKey($locked->category_id)->lockForUpdate()->first(), 409, 'The listing category is inactive.');
-                abort_unless(OfferingType::query()->where('status', 'active')->whereKey($locked->offering_type_id)->lockForUpdate()->first(), 409, 'The offering type is inactive.');
+                $types = $locked->offeringTypes()->lockForUpdate()->get();
+                abort_unless($types->isNotEmpty() && $types->every(fn (OfferingType $type): bool => $type->status === 'active'), 409, 'A selected offering type is inactive.');
                 $villages = $locked->villages()->lockForUpdate()->get();
                 abort_unless($villages->isNotEmpty() && $villages->every(fn (Village $village): bool => $village->status === 'active'), 409, 'A selected village is inactive.');
                 $location = $villages->first();

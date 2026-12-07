@@ -22,6 +22,9 @@ class DatabaseSeeder extends Seeder
         $this->call(VillageMasterSeeder::class);
         $this->call(AccommodationTypeSeeder::class);
         $this->call(OfferingTypeSeeder::class);
+        $this->call(TourTypeSeeder::class);
+        $this->call(AttractionTypeSeeder::class);
+        $this->call(EventTypeSeeder::class);
         $this->call(CommunitySeeder::class);
 
         if (config('admin.initial_password')) {

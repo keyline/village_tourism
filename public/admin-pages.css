@@ -42,6 +42,17 @@
 .village-form-full { grid-column: 1 / -1; }
 .village-map-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 17px; }
 .village-map-actions span { color: #66796b; font-size: 11px; }
+.village-map-picker { margin-top: 14px; }
+.village-map-picker[hidden] { display: none; }
+#tour-coordinate-village-field[hidden] { display: none; }
+.village-map-picker p { margin: 0 0 8px; color: #365342; font-size: 12px; }
+.village-map-controls { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 8px; }
+.village-map-controls button { min-width: 34px; min-height: 32px; border: 1px solid #bbcbbb; border-radius: 6px; background: #eef3ec; color: #285b3c; font: inherit; cursor: pointer; }
+.village-map-controls button:hover, .village-map-controls button:focus-visible { background: #dcecdc; }
+.village-map-image-wrap { position: relative; width: min(100%, 600px); border: 1px solid #bbcbbb; border-radius: 8px; overflow: hidden; }
+.village-map-image-wrap img { display: block; width: 100%; height: auto; cursor: crosshair; }
+.village-map-image-wrap span { position: absolute; width: 15px; height: 15px; border: 3px solid #fff; border-radius: 50%; background: #b02d2d; box-shadow: 0 1px 5px #0008; transform: translate(-50%, -50%); pointer-events: none; }
+.village-map-image-wrap span[hidden] { display: none; }
 @media (max-width: 680px) { .village-form-grid { grid-template-columns: 1fr; } .village-form-full { grid-column: auto; } }
 .admin-card--list { display: grid; gap: 16px; }
 .admin-card--list .admin-pagination, .admin-card--list .admin-table-hint { margin-top: 0; }
@@ -78,6 +89,9 @@
 .admin-multi-select[open] .admin-multi-select-chevron { transform: rotate(180deg); }
 .admin-multi-select-panel { position: absolute; z-index: 20; top: calc(100% - 1px); left: 0; right: 0; padding: 10px; border: 1px solid #397451; border-radius: 0 0 9px 9px; background: #fff; box-shadow: 0 14px 30px #193d2625; }
 .admin-form-field .admin-multi-select-search { width: 100%; min-height: 38px; margin: 0; padding: 8px 10px; border: 1px solid #bbcbbb; border-radius: 7px; font: inherit; }
+.admin-multi-select-add { display: block; max-width: 100%; margin: 7px 0 2px; padding: 5px 9px; border: 1px solid #c8dec9; border-radius: 6px; background: #eef6ed; color: #24503a; font: inherit; font-size: 12px; cursor: pointer; overflow-wrap: anywhere; text-align: left; }
+.admin-multi-select-add:hover, .admin-multi-select-add:focus-visible { background: #dcecdc; }
+.admin-multi-select-add[hidden] { display: none; }
 .admin-multi-select-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 9px 4px 6px; color: #657168; font-size: 11px; }
 .admin-multi-select-toolbar button { padding: 2px 4px; border: 0; background: transparent; color: #285b3c; font: inherit; font-weight: 700; cursor: pointer; }
 .admin-multi-select-options { max-height: 210px; overflow-y: auto; border-top: 1px solid #edf0eb; }

@@ -14,6 +14,8 @@ use App\Rules\YouTubeVideoUrl;
 use App\Services\AdminContentPhotos;
 use App\Services\AdminVillagerAssignments;
 use App\Services\LocalBusinessDescription;
+use App\Services\OfferingTypeSelection;
+use App\Services\ProductCategorySelection;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -33,7 +35,7 @@ class LocalBusinessController extends Controller
         ]);
 
         return view('admin.local-businesses.index', [
-            'localBusinesses' => LocalBusiness::query()->with(['category:id,name', 'offeringType:id,name', 'productCategories:id,name', 'villages:id,name,district,state', 'photos'])
+            'localBusinesses' => LocalBusiness::query()->with(['category:id,name', 'offeringTypes:id,name', 'productCategories:id,name', 'villages:id,name,district,state', 'photos'])
                 ->when($filters['search'] ?? null, fn ($query, $search) => $query->where('name', 'like', '%'.$search.'%'))
                 ->when($filters['status'] ?? null, fn ($query, $status) => $query->where('status', $status))
                 ->latest('id')->paginate(15)->withQueryString(),
@@ -47,18 +49,19 @@ class LocalBusinessController extends Controller
         return view('admin.local-businesses.form', $this->formData($request));
     }
 
-    public function store(Request $request, AdminContentPhotos $photos, LocalBusinessDescription $descriptions): RedirectResponse
+    public function store(Request $request, AdminContentPhotos $photos, LocalBusinessDescription $descriptions, OfferingTypeSelection $offeringTypes, ProductCategorySelection $productCategories): RedirectResponse
     {
         $data = $this->validatedLocalBusiness($request, $descriptions);
         $photoData = $photos->validate($request);
         try {
-            $localBusiness = DB::transaction(function () use ($data, $request, $photos, $photoData): LocalBusiness {
+            $localBusiness = DB::transaction(function () use ($data, $request, $photos, $photoData, $offeringTypes, $productCategories): LocalBusiness {
                 $localBusiness = new LocalBusiness;
                 $localBusiness->fill($data['attributes']);
                 $localBusiness->forceFill(['created_by' => $request->attributes->get('admin_identity')['user']->id])->save();
+                $localBusiness->offeringTypes()->sync($offeringTypes->ids($data['offering_type_ids'], $data['new_offering_type_name']));
                 $localBusiness->villages()->sync($data['village_ids']);
                 $localBusiness->villagers()->sync($data['villager_ids']);
-                $localBusiness->productCategories()->sync($data['product_category_ids']);
+                $localBusiness->productCategories()->sync($productCategories->ids($data['product_category_ids'], $data['new_product_category_name']));
                 $photos->save($localBusiness, $photoData);
                 Log::info('Local business added for review.', ['local_business_id' => $localBusiness->id, 'admin_id' => $localBusiness->created_by]);
 
@@ -75,7 +78,7 @@ class LocalBusinessController extends Controller
     public function show(Request $request, LocalBusiness $localBusiness, LocalBusinessDescription $descriptions): View
     {
         return view('admin.local-businesses.show', [
-            'localBusiness' => $localBusiness->load(['category', 'offeringType', 'productCategories', 'villages', 'villagers.user', 'reviewer']),
+            'localBusiness' => $localBusiness->load(['category', 'offeringTypes', 'productCategories', 'villages', 'villagers.user', 'reviewer']),
             'descriptionHtml' => $descriptions->sanitize($localBusiness->description),
             'reviews' => DB::table('local_business_reviews')->where('local_business_id', $localBusiness->id)->orderByDesc('version')->get(),
             'admin' => $request->attributes->get('admin_identity')['user'],
@@ -86,22 +89,23 @@ class LocalBusinessController extends Controller
     {
         abort_if($localBusiness->status === 'deactivated', 409);
 
-        return view('admin.local-businesses.form', [...$this->formData($request), 'localBusiness' => $localBusiness->load(['villages', 'villagers', 'productCategories', 'photos'])]);
+        return view('admin.local-businesses.form', [...$this->formData($request), 'localBusiness' => $localBusiness->load(['villages', 'villagers', 'offeringTypes', 'productCategories', 'photos'])]);
     }
 
-    public function update(Request $request, LocalBusiness $localBusiness, AdminContentPhotos $photos, LocalBusinessDescription $descriptions): RedirectResponse
+    public function update(Request $request, LocalBusiness $localBusiness, AdminContentPhotos $photos, LocalBusinessDescription $descriptions, OfferingTypeSelection $offeringTypes, ProductCategorySelection $productCategories): RedirectResponse
     {
         $data = $this->validatedLocalBusiness($request, $descriptions, $localBusiness);
         $photoData = $photos->validate($request, $localBusiness);
         try {
-            $removedPaths = DB::transaction(function () use ($localBusiness, $data, $request, $photos, $photoData): array {
+            $removedPaths = DB::transaction(function () use ($localBusiness, $data, $request, $photos, $photoData, $offeringTypes, $productCategories): array {
                 $locked = LocalBusiness::query()->whereKey($localBusiness->id)->lockForUpdate()->firstOrFail();
                 abort_unless($locked->version === $request->integer('version') && $locked->status !== 'deactivated', 409, 'This local business has changed. Reload it before editing.');
                 $locked->fill($data['attributes']);
                 $locked->forceFill(['status' => 'pending', 'reviewed_by' => null, 'reviewed_at' => null, 'version' => $locked->version + 1])->save();
+                $locked->offeringTypes()->sync($offeringTypes->ids($data['offering_type_ids'], $data['new_offering_type_name']));
                 $locked->villages()->sync($data['village_ids']);
                 $locked->villagers()->sync($data['villager_ids']);
-                $locked->productCategories()->sync($data['product_category_ids']);
+                $locked->productCategories()->sync($productCategories->ids($data['product_category_ids'], $data['new_product_category_name']));
                 $removedPaths = $photos->updateExisting($locked->load('photos'), $photoData);
                 $photos->save($locked, $photoData);
                 Log::info('Local business updated for review.', ['local_business_id' => $locked->id, 'admin_id' => $request->attributes->get('admin_identity')['user']->id, 'version' => $locked->version]);
@@ -148,10 +152,10 @@ class LocalBusinessController extends Controller
         ];
     }
 
-    /** @return array{attributes: array<string, mixed>, village_ids: array<int, int|string>, product_category_ids: array<int, int|string>} */
+    /** @return array{attributes: array<string, mixed>, village_ids: array<int, int|string>, villager_ids: array<int, int|string>, offering_type_ids: array<int, int|string>, new_offering_type_name: ?string, product_category_ids: array<int, int|string>, new_product_category_name: ?string} */
     private function validatedLocalBusiness(Request $request, LocalBusinessDescription $descriptions, ?LocalBusiness $localBusiness = null): array
     {
-        abort_if(array_diff(array_keys($request->except('_token', '_method')), ['name', 'description', 'contact_person', 'contact_number', 'website', 'category_id', 'offering_type_id', 'product_category_ids', 'state_id', 'district_id', 'village_ids', 'villager_ids', 'version', 'youtube_video_url', 'photos', 'remove_photo_ids', 'existing_photo_descriptions']) !== [], 422);
+        abort_if(array_diff(array_keys($request->except('_token', '_method')), ['name', 'description', 'contact_person', 'contact_number', 'website', 'category_id', 'offering_type_ids', 'new_offering_type_name', 'product_category_ids', 'new_product_category_name', 'state_id', 'district_id', 'village_ids', 'villager_ids', 'version', 'youtube_video_url', 'photos', 'remove_photo_ids', 'existing_photo_descriptions']) !== [], 422);
         $website = trim((string) $request->input('website', ''));
         if ($website !== '' && preg_match('/^[a-z0-9-]+(?:\.[a-z0-9-]+)+(?:\:[0-9]+)?(?:[\/?#].*)?$/i', $website)) {
             $request->merge(['website' => 'https://'.$website]);
@@ -164,9 +168,12 @@ class LocalBusinessController extends Controller
             'contact_number' => ['required', 'string', 'max:30', 'regex:/^\+?[0-9][0-9() -]{5,29}$/'],
             'website' => ['nullable', 'url', 'starts_with:http://,https://', 'max:2048'],
             'category_id' => ['required', 'integer', Rule::exists('categories', 'id')->where('status', 'active')->whereIn('name', Category::LISTING_NAMES)],
-            'offering_type_id' => ['required', 'integer', Rule::exists('offering_types', 'id')->where('status', 'active')],
-            'product_category_ids' => ['required', 'array', 'list', 'min:1'],
+            'offering_type_ids' => [Rule::requiredIf(! $request->filled('new_offering_type_name')), 'array', 'list'],
+            'offering_type_ids.*' => ['required', 'integer', 'distinct', Rule::exists('offering_types', 'id')->where('status', 'active')],
+            'new_offering_type_name' => ['nullable', 'string', 'min:2', 'max:100', 'not_regex:/[<>\pC]/u'],
+            'product_category_ids' => [Rule::requiredIf(! $request->filled('new_product_category_name')), 'array', 'list'],
             'product_category_ids.*' => ['required', 'integer', 'distinct', Rule::exists('product_categories', 'id')->where('status', 'active')],
+            'new_product_category_name' => ['nullable', 'string', 'min:2', 'max:100', 'not_regex:/[<>\pC]/u'],
             'state_id' => ['required', 'integer', Rule::exists('states', 'id')->where('status', 'active')],
             'district_id' => ['required', 'integer', Rule::exists('districts', 'id')->where('state_id', $request->input('state_id'))->where('status', 'active')],
             'village_ids' => ['required', 'array', 'list', 'min:1'],
@@ -180,10 +187,13 @@ class LocalBusinessController extends Controller
         $data['description'] = $description;
 
         return [
-            'attributes' => collect($data)->only(['name', 'description', 'contact_person', 'contact_number', 'website', 'category_id', 'offering_type_id', 'youtube_video_url'])->all(),
+            'attributes' => collect($data)->only(['name', 'description', 'contact_person', 'contact_number', 'website', 'category_id', 'youtube_video_url'])->all(),
             'village_ids' => $data['village_ids'],
             'villager_ids' => app(AdminVillagerAssignments::class)->validatedIds($request, $data['village_ids']),
-            'product_category_ids' => $data['product_category_ids'],
+            'offering_type_ids' => $data['offering_type_ids'] ?? [],
+            'new_offering_type_name' => $data['new_offering_type_name'] ?? null,
+            'product_category_ids' => $data['product_category_ids'] ?? [],
+            'new_product_category_name' => $data['new_product_category_name'] ?? null,
         ];
     }
 
@@ -197,7 +207,8 @@ class LocalBusinessController extends Controller
             abort_unless($locked->version === $request->integer('version') && in_array($locked->status, $from, true), 409, 'This local business has changed. Reload it before continuing.');
             if ($to === 'approved') {
                 abort_unless(Category::query()->active()->whereKey($locked->category_id)->lockForUpdate()->first(), 409, 'The listing category is inactive.');
-                abort_unless(OfferingType::query()->where('status', 'active')->whereKey($locked->offering_type_id)->lockForUpdate()->first(), 409, 'The offering type is inactive.');
+                $offeringTypes = $locked->offeringTypes()->lockForUpdate()->get();
+                abort_unless($offeringTypes->isNotEmpty() && $offeringTypes->every(fn (OfferingType $type): bool => $type->status === 'active'), 409, 'A selected offering type is inactive.');
                 $productCategories = $locked->productCategories()->lockForUpdate()->get();
                 abort_unless($productCategories->isNotEmpty() && $productCategories->every(fn (ProductCategory $category): bool => $category->status === 'active'), 409, 'A selected product category is inactive.');
                 $villages = $locked->villages()->lockForUpdate()->get();

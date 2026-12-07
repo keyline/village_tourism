@@ -51,7 +51,7 @@ class AdminOfferingTest extends TestCase
             'location_text' => 'Kotpad / Girla',
             'link' => 'https://example.org/handloom',
             'category_id' => $category->id,
-            'offering_type_id' => $type->id,
+            'offering_type_ids' => [$type->id],
             'state_id' => $first->state_id,
             'district_id' => $first->district_id,
             'village_ids' => [$first->id, $second->id],
@@ -105,7 +105,7 @@ class AdminOfferingTest extends TestCase
         $this->post(route('admin.offerings.store'), [...$data, 'village_ids' => [$first->id, $otherVillage->id]])->assertSessionHasErrors('village_ids.1');
         $this->post(route('admin.offerings.store'), [...$data, 'link' => 'javascript:alert(1)'])->assertSessionHasErrors('link');
         $type->forceFill(['status' => 'disabled'])->save();
-        $this->post(route('admin.offerings.store'), $data)->assertSessionHasErrors('offering_type_id');
+        $this->post(route('admin.offerings.store'), $data)->assertSessionHasErrors('offering_type_ids.0');
         $this->post(route('admin.offerings.store'), $data + ['status' => 'approved'])->assertStatus(422);
         $this->assertDatabaseCount('offerings', 0);
     }
@@ -120,6 +120,39 @@ class AdminOfferingTest extends TestCase
         $this->post(route('admin.offerings.approve', $offering), ['version' => 1])->assertConflict();
         $this->assertSame('pending', $offering->fresh()->status);
         $this->assertDatabaseCount('offering_reviews', 0);
+    }
+
+    public function test_offering_can_select_multiple_types_and_add_a_new_master_type_on_create_and_edit(): void
+    {
+        $this->signIn();
+        [$category, $type, $first, $second] = $this->masters();
+        $otherType = OfferingType::query()->create(['name' => 'Basketry']);
+        $data = $this->details($category, $type, $first, $second);
+
+        $this->post(route('admin.offerings.store'), [
+            ...$data,
+            'offering_type_ids' => [$type->id, $otherType->id],
+            'new_offering_type_name' => 'Woodcraft',
+        ])->assertRedirect()->assertSessionHasNoErrors();
+
+        $offering = Offering::query()->firstOrFail();
+        $this->assertEqualsCanonicalizing(['Handloom', 'Basketry', 'Woodcraft'], $offering->offeringTypes->pluck('name')->all());
+        $this->get(route('admin.offerings.edit', $offering))->assertOk()->assertSee('Woodcraft');
+        $this->get(route('admin.offerings.index'))->assertOk()->assertSee('Woodcraft');
+
+        $this->put(route('admin.offerings.update', $offering), [
+            ...$data,
+            'version' => 1,
+            'offering_type_ids' => [$otherType->id],
+            'new_offering_type_name' => 'Pottery',
+        ])->assertRedirect()->assertSessionHasNoErrors();
+
+        $this->assertEqualsCanonicalizing(['Basketry', 'Pottery'], $offering->fresh()->offeringTypes->pluck('name')->all());
+        $this->post(route('admin.offerings.approve', $offering), ['version' => 2])->assertRedirect();
+        $this->assertSame('approved', $offering->fresh()->status);
+        $otherType->forceFill(['status' => 'disabled'])->save();
+        $this->post(route('admin.offerings.deapprove', $offering), ['version' => 3])->assertRedirect();
+        $this->post(route('admin.offerings.approve', $offering), ['version' => 4])->assertConflict();
     }
 
     public function test_offering_photos_are_private_and_can_be_replaced(): void

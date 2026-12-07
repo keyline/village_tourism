@@ -1,4 +1,4 @@
-@props(['name', 'label', 'options', 'selected' => [], 'placeholder' => 'Select items', 'showInactive' => false, 'districtSelectId' => null, 'villageSelectName' => null])
+@props(['name', 'label', 'options', 'selected' => [], 'placeholder' => 'Select items', 'showInactive' => false, 'districtSelectId' => null, 'villageSelectName' => null, 'createName' => null, 'createValue' => null, 'createMaxlength' => 150, 'includeCoordinates' => false])
 @php($selectedIds = array_map('strval', $selected))
 <div class="admin-form-field">
     <span class="admin-multi-select-label">{{ $label }}</span>
@@ -16,10 +16,11 @@
         </summary>
         <div class="admin-multi-select-panel">
             <input type="search" class="admin-multi-select-search" placeholder="Search {{ strtolower($label) }}" aria-label="Search {{ strtolower($label) }}" data-option-search>
+            @if ($createName)<button class="admin-multi-select-add" type="button" data-add-option hidden></button>@endif
             <div class="admin-multi-select-toolbar"><span data-selection-count>0 selected</span><button type="button" data-clear-selection>Clear all</button></div>
             <div class="admin-multi-select-options">
                 @forelse ($options as $option)
-                    <label class="admin-multi-select-option" data-option @if ($districtSelectId) data-district-id="{{ $option->district_id ?? '' }}" @endif @if ($villageSelectName) data-village-ids="{{ implode(',', $option->village_ids) }}" @endif>
+                    <label class="admin-multi-select-option" data-option @if ($districtSelectId) data-district-id="{{ $option->district_id ?? '' }}" @endif @if ($villageSelectName) data-village-ids="{{ implode(',', $option->village_ids) }}" @endif @if ($includeCoordinates) data-latitude="{{ $option->latitude }}" data-longitude="{{ $option->longitude }}" @endif>
                         <input type="checkbox" name="{{ $name }}[]" value="{{ $option->id }}" @checked(in_array((string) $option->id, $selectedIds, true))>
                         <span>{{ $option->name }}{{ $showInactive && ($option->status ?? null) !== 'active' ? ' (Inactive)' : '' }}</span>
                     </label>
@@ -30,6 +31,10 @@
             </div>
         </div>
     </details>
+    @if ($createName)
+        <input type="hidden" name="{{ $createName }}" value="{{ $createValue }}" data-created-option data-max-length="{{ $createMaxlength }}">
+        @error($createName)<p role="alert">{{ $message }}</p>@enderror
+    @endif
     @error($name)<p role="alert">{{ $message }}</p>@enderror
     @error($name.'.*')<p role="alert">{{ $message }}</p>@enderror
 </div>
@@ -42,6 +47,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const placeholder = select.querySelector('[data-placeholder]');
         const search = select.querySelector('[data-option-search]');
         const count = select.querySelector('[data-selection-count]');
+        const created = select.parentElement.querySelector('[data-created-option]');
+        const add = select.querySelector('[data-add-option]');
         const options = [...select.querySelectorAll('[data-option]')];
         const district = select.dataset.districtSelect ? document.getElementById(select.dataset.districtSelect) : null;
         const villageSelect = select.dataset.villageSelect;
@@ -66,6 +73,24 @@ document.addEventListener('DOMContentLoaded', () => {
                 chip.append(text, remove);
                 tags.append(chip);
             });
+            if (created?.value.trim()) {
+                const chip = document.createElement('span');
+                chip.className = 'admin-multi-select-tag';
+                const name = document.createElement('span');
+                name.textContent = created.value.trim();
+                const remove = document.createElement('button');
+                remove.type = 'button';
+                remove.setAttribute('aria-label', 'Remove ' + name.textContent);
+                remove.textContent = '×';
+                remove.addEventListener('click', event => {
+                    event.preventDefault();
+                    event.stopPropagation();
+                    created.value = '';
+                    filter();
+                });
+                chip.append(name, remove);
+                tags.append(chip);
+            }
             placeholder.hidden = tags.childElementCount > 0;
             count.textContent = tags.childElementCount + ' selected';
         };
@@ -81,6 +106,12 @@ document.addEventListener('DOMContentLoaded', () => {
                 option.hidden = !option.textContent.toLocaleLowerCase().includes(query) || wrongDistrict || wrongVillage;
                 if (!option.hidden) visible++;
             });
+            if (add) {
+                const value = search.value.trim();
+                const exists = options.some(option => option.querySelector('span').textContent.trim().toLocaleLowerCase() === query);
+                add.hidden = !value || value.length > Number(created.dataset.maxLength) || exists || created.value.trim().toLocaleLowerCase() === query;
+                add.textContent = 'Add "' + value + '"';
+            }
             select.querySelector('[data-no-matches]').hidden = visible > 0;
             render();
         };
@@ -93,8 +124,17 @@ document.addEventListener('DOMContentLoaded', () => {
         select.addEventListener('change', render);
         select.querySelector('[data-clear-selection]').addEventListener('click', () => {
             options.forEach(option => option.querySelector('input').checked = false);
-            render();
+            if (created) created.value = '';
+            filter();
             search.focus();
+        });
+        if (add) add.addEventListener('click', () => {
+            if (add.hidden) return;
+            created.value = search.value.trim();
+            search.value = '';
+            filter();
+            select.open = false;
+            summary.focus();
         });
         search.addEventListener('input', filter);
         if (district) {

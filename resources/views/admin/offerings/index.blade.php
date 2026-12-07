@@ -15,7 +15,7 @@
     </form>
     <x-admin.table :headers="['Offering', 'Listing category', 'Offering type', 'District', 'Villages', 'Location details', 'Status', 'Photos', 'Actions']" empty-message="No offerings match these filters.">
         @foreach ($offerings as $offering)
-            <tr><td>{{ $offering->name }}</td><td>{{ $offering->category->name }}</td><td>{{ $offering->offeringType->name }}</td><td>{{ $offering->villages->first()?->district ?? '—' }}</td><td>{{ $offering->villages->pluck('name')->join(', ') }}</td><td>{{ $offering->location_text }}</td><td><span class="badge {{ $offering->status === 'deactivated' ? 'retired' : '' }}">{{ ucfirst($offering->status) }}</span></td><td>@include('admin.partials.content-photo-gallery', ['record' => $offering, 'photoRoute' => 'admin.offerings.photos.show', 'galleryId' => 'offering-photos-'.$offering->id])</td><td><a href="{{ route('admin.offerings.show', $offering) }}">View details</a></td></tr>
+            <tr><td>{{ $offering->name }}</td><td>{{ $offering->category->name }}</td><td>{{ $offering->offeringTypes->pluck('name')->join(', ') }}</td><td>{{ $offering->villages->first()?->district ?? '—' }}</td><td>{{ $offering->villages->pluck('name')->join(', ') }}</td><td>{{ $offering->location_text }}</td><td><span class="badge {{ $offering->status === 'deactivated' ? 'retired' : '' }}">{{ ucfirst($offering->status) }}</span></td><td>@include('admin.partials.content-photo-gallery', ['record' => $offering, 'photoRoute' => 'admin.offerings.photos.show', 'galleryId' => 'offering-photos-'.$offering->id])</td><td><a href="{{ route('admin.offerings.show', $offering) }}">View details</a></td></tr>
         @endforeach
     </x-admin.table>
     <x-admin.pagination :paginator="$offerings" />
