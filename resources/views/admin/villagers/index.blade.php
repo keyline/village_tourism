@@ -20,7 +20,7 @@
                 <td>{{ $registration->user->name }}</td>
                 <td>{{ $registration->address }}</td>
                 <td>{{ $registration->phone }}</td>
-                <td>{{ $registration->villages->isNotEmpty() ? $registration->villages->pluck('name')->join(', ') : $registration->village->name }}<br><span class="muted">Primary: {{ $registration->village->name }}</span></td>
+                <td>{{ $registration->village?->name ?? 'Not selected' }}</td>
                 <td><span class="badge {{ $registration->user->is_active ? '' : 'retired' }}">{{ $registration->user->is_active ? ucfirst($registration->approval_status) : 'Deactivated' }}</span></td>
                 <td><a href="{{ route('admin.villagers.show', $registration) }}">View details</a></td>
             </tr>

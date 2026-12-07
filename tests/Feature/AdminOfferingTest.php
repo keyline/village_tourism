@@ -9,6 +9,7 @@ use App\Models\OfferingType;
 use App\Models\State;
 use App\Models\User;
 use App\Models\Village;
+use App\Models\VillagerProfile;
 use App\Services\AdminToken;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -61,17 +62,23 @@ class AdminOfferingTest extends TestCase
     {
         [$category, $type, $first, $second] = $this->masters();
         $data = $this->details($category, $type, $first, $second);
+        $data['youtube_video_url'] = 'https://www.youtube.com/watch?v=dQw4w9WgXcQ';
         $this->get(route('admin.offerings.create'))->assertRedirect(route('admin.login'));
         $this->post(route('admin.offerings.store'), $data)->assertRedirect(route('admin.login'));
         $this->signIn();
+        $villager = VillagerProfile::factory()->create(['village_id' => $first->id]);
+        $data['villager_ids'] = [$villager->id];
         $this->get(route('admin.offerings.create'))->assertOk()->assertSee('value="'.$category->id.'" selected', false)
             ->assertSee('id="offering-state"', false)->assertSee('id="offering-district"', false)
             ->assertSee('data-district-id="'.$first->district_id.'"', false)->assertSee('Handloom');
         $this->post(route('admin.offerings.store'), $data)->assertRedirect()->assertSessionHasNoErrors();
         $offering = Offering::query()->firstOrFail();
         $this->assertSame('pending', $offering->status);
+        $this->assertSame($data['youtube_video_url'], $offering->youtube_video_url);
         $this->assertSame('Kotpad / Girla', $offering->location_text);
         $this->assertSame(2, $offering->villages()->count());
+        $this->assertSame([$villager->id], $offering->villagers()->pluck('villager_profiles.id')->all());
+        $this->get(route('admin.offerings.edit', $offering))->assertOk()->assertSee('value="'.$villager->id.'" checked', false);
         $this->get(route('admin.offerings.index'))->assertOk()->assertSee('Kotpad / Girla');
         $this->get(route('admin.offerings.show', $offering))->assertOk()->assertSee('https://example.org/handloom');
 

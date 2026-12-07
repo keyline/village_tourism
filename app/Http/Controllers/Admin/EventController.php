@@ -8,7 +8,9 @@ use App\Models\District;
 use App\Models\Event;
 use App\Models\State;
 use App\Models\Village;
+use App\Rules\YouTubeVideoUrl;
 use App\Services\AdminContentPhotos;
+use App\Services\AdminVillagerAssignments;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -51,6 +53,7 @@ class EventController extends Controller
                 $event->fill($data['attributes']);
                 $event->forceFill(['created_by' => $request->attributes->get('admin_identity')['user']->id])->save();
                 $event->villages()->sync($data['village_ids']);
+                $event->villagers()->sync($data['villager_ids']);
                 $photos->save($event, $photoData);
                 Log::info('Event added for review.', ['event_id' => $event->id, 'admin_id' => $event->created_by]);
 
@@ -67,7 +70,7 @@ class EventController extends Controller
     public function show(Request $request, Event $event): View
     {
         return view('admin.events.show', [
-            'event' => $event->load(['category', 'villages', 'reviewer']),
+            'event' => $event->load(['category', 'villages', 'villagers.user', 'reviewer']),
             'reviews' => DB::table('event_reviews')->where('event_id', $event->id)->orderByDesc('version')->get(),
             'admin' => $request->attributes->get('admin_identity')['user'],
         ]);
@@ -77,7 +80,7 @@ class EventController extends Controller
     {
         abort_if($event->status === 'deactivated', 409);
 
-        return view('admin.events.form', [...$this->formData($request), 'event' => $event->load(['villages', 'photos'])]);
+        return view('admin.events.form', [...$this->formData($request), 'event' => $event->load(['villages', 'villagers', 'photos'])]);
     }
 
     public function update(Request $request, Event $event, AdminContentPhotos $photos): RedirectResponse
@@ -91,6 +94,7 @@ class EventController extends Controller
                 $locked->fill($data['attributes']);
                 $locked->forceFill(['status' => 'pending', 'reviewed_by' => null, 'reviewed_at' => null, 'version' => $locked->version + 1])->save();
                 $locked->villages()->sync($data['village_ids']);
+                $locked->villagers()->sync($data['villager_ids']);
                 $removedPaths = $photos->updateExisting($locked->load('photos'), $photoData);
                 $photos->save($locked, $photoData);
                 Log::info('Event updated for review.', ['event_id' => $locked->id, 'admin_id' => $request->attributes->get('admin_identity')['user']->id, 'version' => $locked->version]);
@@ -130,6 +134,7 @@ class EventController extends Controller
             'states' => State::query()->where('status', 'active')->orderBy('name')->get(['id', 'name']),
             'districts' => District::query()->where('status', 'active')->orderBy('name')->get(['id', 'state_id', 'name']),
             'villages' => Village::query()->active()->whereNotNull('state_id')->whereNotNull('district_id')->orderBy('name')->get(['id', 'name', 'district_id']),
+            'villagers' => app(AdminVillagerAssignments::class)->options(),
             'types' => collect(Event::TYPES)->map(fn (string $type): object => (object) ['id' => $type, 'name' => $type]),
             'admin' => $request->attributes->get('admin_identity')['user'],
         ];
@@ -138,8 +143,9 @@ class EventController extends Controller
     /** @return array{attributes: array<string, mixed>, village_ids: array<int, int|string>} */
     private function validatedEvent(Request $request, ?Event $event = null): array
     {
-        abort_if(array_diff(array_keys($request->except('_token', '_method')), ['name', 'description', 'category_id', 'state_id', 'district_id', 'village_ids', 'types', 'time_mode', 'from_date', 'to_date', 'from_month', 'to_month', 'contact_number', 'email', 'website', 'version', 'photos', 'remove_photo_ids', 'existing_photo_descriptions']) !== [], 422);
+        abort_if(array_diff(array_keys($request->except('_token', '_method')), ['name', 'description', 'category_id', 'state_id', 'district_id', 'village_ids', 'villager_ids', 'types', 'time_mode', 'from_date', 'to_date', 'from_month', 'to_month', 'contact_number', 'email', 'website', 'version', 'youtube_video_url', 'photos', 'remove_photo_ids', 'existing_photo_descriptions']) !== [], 422);
         $data = $request->validate([
+            'youtube_video_url' => ['nullable', 'url', 'max:2048', new YouTubeVideoUrl],
             'name' => ['required', 'string', 'max:150'],
             'description' => ['required', 'string', 'max:10000'],
             'category_id' => ['required', 'integer', Rule::exists('categories', 'id')->where('status', 'active')->whereIn('name', Category::LISTING_NAMES)],
@@ -162,13 +168,14 @@ class EventController extends Controller
 
         return [
             'attributes' => [
-                ...collect($data)->only(['name', 'description', 'category_id', 'types', 'time_mode', 'contact_number', 'email', 'website'])->all(),
+                ...collect($data)->only(['name', 'description', 'category_id', 'types', 'time_mode', 'contact_number', 'email', 'website', 'youtube_video_url'])->all(),
                 'from_date' => $data['time_mode'] === 'dates' ? $data['from_date'] : null,
                 'to_date' => $data['time_mode'] === 'dates' ? $data['to_date'] : null,
                 'from_month' => $data['time_mode'] === 'months' ? $data['from_month'] : null,
                 'to_month' => $data['time_mode'] === 'months' ? $data['to_month'] : null,
             ],
             'village_ids' => $data['village_ids'],
+            'villager_ids' => app(AdminVillagerAssignments::class)->validatedIds($request, $data['village_ids']),
         ];
     }
 

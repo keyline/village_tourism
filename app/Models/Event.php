@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['category_id', 'name', 'description', 'types', 'time_mode', 'from_date', 'to_date', 'from_month', 'to_month', 'contact_number', 'email', 'website'])]
+#[Fillable(['category_id', 'name', 'description', 'types', 'time_mode', 'from_date', 'to_date', 'from_month', 'to_month', 'contact_number', 'email', 'website', 'youtube_video_url'])]
 class Event extends Model
 {
     public const TYPES = ['Festival', 'Exibit', 'Fair', 'Cultural Event', 'Other'];
@@ -21,6 +21,11 @@ class Event extends Model
     public function villages(): BelongsToMany
     {
         return $this->belongsToMany(Village::class);
+    }
+
+    public function villagers(): BelongsToMany
+    {
+        return $this->belongsToMany(VillagerProfile::class);
     }
 
     public function photos(): HasMany

@@ -49,7 +49,7 @@ class PendingVillagerController extends Controller
             'registration' => $villagerProfile,
             'reviews' => DB::table('villager_application_reviews')->where('villager_profile_id', $villagerProfile->id)->orderByDesc('submission_version')->get(),
             'admin' => $request->attributes->get('admin_identity')['user'],
-            'canApprove' => $villagerProfile->approval_status === 'pending' && $villagerProfile->user->is_active && $villagerProfile->village->status === 'active',
+            'canApprove' => $villagerProfile->approval_status === 'pending' && $villagerProfile->user->is_active && (! $villagerProfile->village || $villagerProfile->village->status === 'active'),
         ]);
     }
 
@@ -79,8 +79,8 @@ class PendingVillagerController extends Controller
             abort_unless($villager->role === 'villager', 404);
 
             if ($decision === 'approved') {
-                $village = $registration->village()->lockForUpdate()->firstOrFail();
-                abort_unless($villager->is_active && $village->status === 'active', 409);
+                $village = $registration->village()->lockForUpdate()->first();
+                abort_unless($villager->is_active && (! $registration->village_id || $village?->status === 'active'), 409);
             }
 
             DB::table('villager_application_reviews')->insert([

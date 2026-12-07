@@ -2,9 +2,7 @@
 
 namespace Tests\Feature;
 
-use App\Models\Category;
 use App\Models\User;
-use App\Models\Village;
 use App\Models\VillagerProfile;
 use App\Services\AdminToken;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -36,17 +34,17 @@ class AdminDirectoryPagesTest extends TestCase
             ->assertSee('class="master-menu"', false)
             ->assertDontSee('master-menu-trigger active', false)
             ->assertSee('Villagers')
-            ->assertSee('Listings')
+            ->assertSee('<span>Listing</span>', false)
             ->assertSee('Announcements')
             ->assertSee('Reports');
     }
 
-    public function test_directory_and_listings_require_super_admin(): void
+    public function test_directory_and_tours_require_super_admin(): void
     {
         VillagerProfile::factory()->create(['phone' => '9876543210']);
 
         $this->get(route('admin.villagers.index'))->assertRedirect(route('admin.login'))->assertDontSee('9876543210');
-        $this->get(route('admin.listings.index'))->assertRedirect(route('admin.login'));
+        $this->get(route('admin.tours.index'))->assertRedirect(route('admin.login'));
     }
 
     public function test_villager_directory_search_and_status_filters(): void
@@ -70,15 +68,22 @@ class AdminDirectoryPagesTest extends TestCase
         $this->get(route('admin.villagers.index', ['village' => $rejected->village_id]))->assertOk()->assertSee(route('admin.villagers.show', $rejected))->assertDontSee(route('admin.villagers.show', $inactive));
     }
 
-    public function test_listing_page_renders_filters_and_honest_empty_state(): void
+    public function test_listing_navigation_groups_the_six_modules_without_a_listing_page(): void
     {
         $this->signIn();
-        $village = Village::factory()->create(['name' => 'Demo Village']);
-        $category = Category::factory()->create(['name' => 'Demo Category']);
-        $owner = VillagerProfile::factory()->create(['user_id' => User::factory()->create(['name' => 'Demo Owner', 'role' => 'villager'])->id]);
+        $sections = ['tours', 'attractions', 'events', 'accommodations', 'offerings', 'local-businesses'];
+        foreach ($sections as $section) {
+            $response = $this->get(route('admin.'.$section.'.index'))->assertOk()
+                ->assertSee('class="master-menu listing-menu"', false)
+                ->assertSee('listing-menu-trigger active', false)
+                ->assertSee('href="'.route('admin.'.$section.'.index').'"', false);
+            $this->assertMatchesRegularExpression('/<details class="master-menu listing-menu"[^>]*\bopen\b/', $response->getContent());
+        }
 
-        $this->get(route('admin.listings.index', ['type' => 'stay', 'village' => $village->id, 'category' => $category->id, 'owner' => $owner->id, 'status' => 'pending']))
-            ->assertOk()->assertSee('Demo Village')->assertSee('Demo Category')->assertSee('Demo Owner')
-            ->assertSee('No listings yet. Listing records will appear here when listing management is added.');
+        $response = $this->get(route('admin.villagers.index'))->assertOk()
+            ->assertSee('class="master-menu listing-menu"', false)
+            ->assertSee('<span>Listing</span>', false);
+        $this->assertDoesNotMatchRegularExpression('/<details class="master-menu listing-menu"[^>]*\bopen\b/', $response->getContent());
+        $this->get('/admin/listings')->assertNotFound();
     }
 }

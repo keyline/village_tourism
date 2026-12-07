@@ -5,9 +5,10 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['category_id', 'accommodation_type_id', 'taluka_id', 'name'])]
+#[Fillable(['category_id', 'accommodation_type_id', 'taluka_id', 'name', 'youtube_video_url'])]
 class Accommodation extends Model
 {
     public function category(): BelongsTo
@@ -23,6 +24,16 @@ class Accommodation extends Model
     public function taluka(): BelongsTo
     {
         return $this->belongsTo(Taluka::class);
+    }
+
+    public function villages(): BelongsToMany
+    {
+        return $this->belongsToMany(Village::class);
+    }
+
+    public function villagers(): BelongsToMany
+    {
+        return $this->belongsToMany(VillagerProfile::class);
     }
 
     public function contacts(): HasMany

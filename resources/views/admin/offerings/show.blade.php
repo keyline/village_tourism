@@ -26,9 +26,11 @@
         <div><dt>State</dt><dd>{{ $offering->villages->first()?->state ?? 'Not selected' }}</dd></div>
         <div><dt>District</dt><dd>{{ $offering->villages->first()?->district ?? 'Not selected' }}</dd></div>
         <div><dt>Villages</dt><dd>{{ $offering->villages->pluck('name')->join(', ') }}</dd></div>
+        <div><dt>Villagers</dt><dd>{{ $offering->villagers->pluck('user.name')->join(', ') ?: 'Not selected' }}</dd></div>
         <div><dt>Location details</dt><dd>{{ $offering->location_text }}</dd></div>
         <div class="registration-details-full"><dt>Link</dt><dd>@if ($offering->link)<a href="{{ $offering->link }}" target="_blank" rel="noopener noreferrer">{{ $offering->link }}</a>@else — @endif</dd></div>
         <div><dt>Status</dt><dd>{{ ucfirst($offering->status) }}</dd></div>
+        @if ($offering->youtube_video_url)<div><dt>YouTube video</dt><dd><a href="{{ $offering->youtube_video_url }}" target="_blank" rel="noopener noreferrer">Watch on YouTube</a></dd></div>@endif
         <div><dt>Version</dt><dd>{{ $offering->version }}</dd></div>
         @if ($offering->reviewed_at)<div><dt>Last reviewed</dt><dd>{{ $offering->reviewed_at->format('d M Y, H:i') }} by {{ $offering->reviewer?->name ?? 'Former admin' }}</dd></div>@endif
     </dl>

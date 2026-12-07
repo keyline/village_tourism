@@ -7,7 +7,9 @@ use App\Models\Attraction;
 use App\Models\District;
 use App\Models\State;
 use App\Models\Village;
+use App\Rules\YouTubeVideoUrl;
 use App\Services\AdminContentPhotos;
+use App\Services\AdminVillagerAssignments;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -50,6 +52,7 @@ class AttractionController extends Controller
                 $attraction->fill($data['attributes']);
                 $attraction->forceFill(['created_by' => $request->attributes->get('admin_identity')['user']->id])->save();
                 $attraction->villages()->sync($data['village_ids']);
+                $attraction->villagers()->sync($data['villager_ids']);
                 $photos->save($attraction, $photoData);
                 $attraction->forceFill(['photo_collected_status' => $attraction->photos()->exists() ? 1 : 0])->save();
                 Log::info('Attraction added for review.', ['attraction_id' => $attraction->id, 'admin_id' => $attraction->created_by]);
@@ -67,7 +70,7 @@ class AttractionController extends Controller
     public function show(Request $request, Attraction $attraction): View
     {
         return view('admin.attractions.show', [
-            'attraction' => $attraction->load(['villages', 'reviewer']),
+            'attraction' => $attraction->load(['villages', 'villagers.user', 'reviewer']),
             'reviews' => DB::table('attraction_reviews')->where('attraction_id', $attraction->id)->orderByDesc('version')->get(),
             'admin' => $request->attributes->get('admin_identity')['user'],
         ]);
@@ -77,7 +80,7 @@ class AttractionController extends Controller
     {
         abort_if($attraction->status === 'deactivated', 409);
 
-        return view('admin.attractions.form', [...$this->formData($request), 'attraction' => $attraction->load(['villages', 'photos'])]);
+        return view('admin.attractions.form', [...$this->formData($request), 'attraction' => $attraction->load(['villages', 'villagers', 'photos'])]);
     }
 
     public function update(Request $request, Attraction $attraction, AdminContentPhotos $photos): RedirectResponse
@@ -91,6 +94,7 @@ class AttractionController extends Controller
                 $locked->fill($data['attributes']);
                 $locked->forceFill(['status' => 'pending', 'reviewed_by' => null, 'reviewed_at' => null, 'version' => $locked->version + 1])->save();
                 $locked->villages()->sync($data['village_ids']);
+                $locked->villagers()->sync($data['villager_ids']);
                 $removedPaths = $photos->updateExisting($locked->load('photos'), $photoData);
                 $photos->save($locked, $photoData);
                 $locked->forceFill(['photo_collected_status' => $locked->photos()->exists() ? 1 : 0])->save();
@@ -129,6 +133,7 @@ class AttractionController extends Controller
             'states' => State::query()->where('status', 'active')->orderBy('name')->get(['id', 'name']),
             'districts' => District::query()->where('status', 'active')->orderBy('name')->get(['id', 'state_id', 'name']),
             'villages' => Village::query()->active()->whereNotNull('state_id')->whereNotNull('district_id')->orderBy('name')->get(['id', 'name', 'district_id']),
+            'villagers' => app(AdminVillagerAssignments::class)->options(),
             'types' => collect(Attraction::TYPES)->map(fn (string $type): object => (object) ['id' => $type, 'name' => $type]),
             'admin' => $request->attributes->get('admin_identity')['user'],
         ];
@@ -137,8 +142,9 @@ class AttractionController extends Controller
     /** @return array{attributes: array<string, mixed>, village_ids: array<int, int|string>} */
     private function validatedAttraction(Request $request, ?Attraction $attraction = null): array
     {
-        abort_if(array_diff(array_keys($request->except('_token', '_method')), ['name', 'short_description', 'description', 'state_id', 'district_id', 'village_ids', 'types', 'version', 'photos', 'remove_photo_ids', 'existing_photo_descriptions']) !== [], 422);
+        abort_if(array_diff(array_keys($request->except('_token', '_method')), ['name', 'short_description', 'description', 'state_id', 'district_id', 'village_ids', 'villager_ids', 'types', 'version', 'youtube_video_url', 'photos', 'remove_photo_ids', 'existing_photo_descriptions']) !== [], 422);
         $data = $request->validate([
+            'youtube_video_url' => ['nullable', 'url', 'max:2048', new YouTubeVideoUrl],
             'name' => ['required', 'string', 'max:150'],
             'short_description' => ['required', 'string', 'max:500'],
             'description' => ['required', 'string', 'max:10000'],
@@ -152,8 +158,9 @@ class AttractionController extends Controller
         ]);
 
         return [
-            'attributes' => collect($data)->only(['name', 'short_description', 'description', 'types'])->all(),
+            'attributes' => collect($data)->only(['name', 'short_description', 'description', 'types', 'youtube_video_url'])->all(),
             'village_ids' => $data['village_ids'],
+            'villager_ids' => app(AdminVillagerAssignments::class)->validatedIds($request, $data['village_ids']),
         ];
     }
 

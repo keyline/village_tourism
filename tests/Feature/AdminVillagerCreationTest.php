@@ -35,8 +35,7 @@ class AdminVillagerCreationTest extends TestCase
         return [
             'first_name' => 'Ramesh', 'last_name' => 'Mandar', 'phone' => '8117970083',
             'state_id' => $village->state_id, 'district_id' => $village->district_id,
-            'village_ids' => $villageIds, 'villager_type' => 'Guide Tour Agency',
-            'guide_type' => 'Paraja',
+            'village_id' => $villageIds[0],
         ];
     }
 
@@ -48,7 +47,7 @@ class AdminVillagerCreationTest extends TestCase
         return Village::factory()->create([...['state_id' => $state->id, 'district_id' => $district->id, 'state' => 'Odisha', 'district' => 'Koraput'], ...$attributes]);
     }
 
-    public function test_only_super_admin_can_add_a_pending_guide_with_multiple_locations(): void
+    public function test_only_super_admin_can_add_a_pending_villager_with_one_location(): void
     {
         $first = $this->village();
         $second = $this->village();
@@ -59,7 +58,7 @@ class AdminVillagerCreationTest extends TestCase
         $this->assertDatabaseCount('villager_profiles', 0);
 
         $this->signIn();
-        $this->get(route('admin.villagers.create'))->assertOk()->assertSee('Guide Type')->assertSee('Bhatra folk music and dance guide / practitioner contact')
+        $this->get(route('admin.villagers.create'))->assertOk()->assertDontSee('Villager type')
             ->assertSee('id="villager-state"', false)->assertSee('id="villager-district"', false)
             ->assertSee('data-district-id="'.$first->district_id.'"', false);
         $this->post(route('admin.villagers.store'), $data)->assertRedirect();
@@ -67,25 +66,23 @@ class AdminVillagerCreationTest extends TestCase
         $profile = VillagerProfile::query()->firstOrFail();
         $this->assertSame('Ramesh Mandar', $profile->user->name);
         $this->assertSame('pending', $profile->approval_status);
-        $this->assertSame('Guide Tour Agency', $profile->villager_type);
-        $this->assertSame('Paraja', $profile->guide_type);
-        $this->assertSame([$first->id, $second->id], $profile->villages()->orderBy('villages.id')->pluck('villages.id')->all());
-        $this->get(route('admin.villagers.show', $profile))->assertOk()->assertSee($first->name)->assertSee($second->name);
+        $this->assertSame($first->id, $profile->village_id);
+        $this->assertSame([$first->id], $profile->villages()->orderBy('villages.id')->pluck('villages.id')->all());
+        $this->get(route('admin.villagers.show', $profile))->assertOk()->assertSee($first->name);
     }
 
-    public function test_other_type_requires_text_and_ignores_guide_type(): void
+    public function test_location_and_email_are_optional(): void
     {
         $this->signIn();
         $village = $this->village();
-        $data = $this->details([$village->id]);
-        $data['villager_type'] = 'Others';
-        unset($data['guide_type']);
-        $this->post(route('admin.villagers.store'), $data)->assertSessionHasErrors('other_type');
-        $data['other_type'] = 'Local storyteller';
+        $data = ['first_name' => 'Ramesh', 'phone' => '8117970083'];
         $this->post(route('admin.villagers.store'), $data)->assertRedirect();
         $profile = VillagerProfile::query()->firstOrFail();
-        $this->assertSame('Local storyteller', $profile->other_type);
-        $this->assertNull($profile->guide_type);
+        $this->assertNull($profile->village_id);
+        $this->assertNull($profile->user->email);
+        $this->get(route('admin.villagers.show', $profile))->assertOk()->assertSee('Not selected');
+        $this->post(route('admin.villagers.approve', $profile), ['submission_version' => 1])->assertRedirect();
+        $this->assertSame('approved', $profile->fresh()->approval_status);
     }
 
     public function test_invalid_locations_duplicate_phone_and_unexpected_fields_are_rejected(): void
@@ -93,22 +90,20 @@ class AdminVillagerCreationTest extends TestCase
         $this->signIn();
         $village = $this->village();
         $retired = $this->village(['status' => 'retired']);
-        $data = $this->details([$village->id, $retired->id]);
-        $this->post(route('admin.villagers.store'), $data)->assertSessionHasErrors('village_ids.1');
+        $data = $this->details([$retired->id]);
+        $this->post(route('admin.villagers.store'), $data)->assertSessionHasErrors('village_id');
         $otherDistrict = District::query()->create(['state_id' => $village->state_id, 'name' => 'Mayurbhanj']);
         $otherVillage = $this->village(['district_id' => $otherDistrict->id, 'district' => 'Mayurbhanj']);
-        $this->post(route('admin.villagers.store'), [...$data, 'village_ids' => [$village->id, $otherVillage->id]])->assertSessionHasErrors('village_ids.1');
-        $this->post(route('admin.villagers.store'), [...$data, 'district_id' => $otherDistrict->id, 'village_ids' => [$village->id]])->assertSessionHasErrors('village_ids.0');
-        $data['village_ids'] = [$village->id, $village->id];
-        $this->post(route('admin.villagers.store'), $data)->assertSessionHasErrors('village_ids.0');
-        $data['village_ids'] = [$village->id];
+        $this->post(route('admin.villagers.store'), [...$data, 'village_id' => $otherVillage->id])->assertSessionHasErrors('village_id');
+        $this->post(route('admin.villagers.store'), [...$data, 'district_id' => $otherDistrict->id, 'village_id' => $village->id])->assertSessionHasErrors('village_id');
+        $data['village_id'] = $village->id;
         $this->post(route('admin.villagers.store'), $data + ['role' => 'super_admin'])->assertStatus(422);
         $this->post(route('admin.villagers.store'), $data)->assertRedirect();
         $this->post(route('admin.villagers.store'), $data)->assertSessionHasErrors('phone');
         $this->assertDatabaseCount('villager_profiles', 1);
     }
 
-    public function test_admin_can_change_type_and_assigned_villages_without_approving_profile(): void
+    public function test_admin_can_change_email_and_village_without_approving_profile(): void
     {
         $this->signIn();
         $first = $this->village();
@@ -116,17 +111,25 @@ class AdminVillagerCreationTest extends TestCase
         $this->post(route('admin.villagers.store'), $this->details([$first->id]))->assertRedirect();
         $profile = VillagerProfile::query()->firstOrFail();
 
-        $this->get(route('admin.villagers.edit', $profile))->assertOk()->assertSee('Guide Type')->assertSee('name="village_ids[]"', false);
+        $this->get(route('admin.villagers.edit', $profile))->assertOk()->assertDontSee('Villager type')->assertSee('name="village_id"', false);
         $this->put(route('admin.villagers.update', $profile), [
-            'name' => 'Ramesh Mandar', 'address' => '', 'village_ids' => [$first->id, $second->id],
-            'villager_type' => 'Others', 'other_type' => 'Local storyteller', 'submission_version' => 1,
+            'name' => 'Ramesh Mandar', 'email' => 'ramesh@example.com', 'address' => '',
+            'state_id' => $second->state_id, 'district_id' => $second->district_id, 'village_id' => $second->id,
+            'submission_version' => 1,
         ])->assertRedirect();
 
         $profile->refresh();
-        $this->assertSame('Others', $profile->villager_type);
-        $this->assertSame('Local storyteller', $profile->other_type);
-        $this->assertNull($profile->guide_type);
-        $this->assertSame([$first->id, $second->id], $profile->villages()->orderBy('villages.id')->pluck('villages.id')->all());
+        $this->assertSame('ramesh@example.com', $profile->user->email);
+        $this->assertSame($second->id, $profile->village_id);
+        $this->assertSame([$second->id], $profile->villages()->orderBy('villages.id')->pluck('villages.id')->all());
         $this->assertSame('pending', $profile->approval_status);
+
+        $this->put(route('admin.villagers.update', $profile), [
+            'name' => 'Ramesh Mandar', 'email' => '', 'address' => '',
+            'state_id' => '', 'district_id' => '', 'village_id' => '', 'submission_version' => 2,
+        ])->assertRedirect();
+        $this->assertNull($profile->fresh()->village_id);
+        $this->assertNull($profile->user->fresh()->email);
+        $this->assertCount(0, $profile->villages()->get());
     }
 }

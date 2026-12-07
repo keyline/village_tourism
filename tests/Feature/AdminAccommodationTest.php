@@ -9,6 +9,8 @@ use App\Models\District;
 use App\Models\State;
 use App\Models\Taluka;
 use App\Models\User;
+use App\Models\Village;
+use App\Models\VillagerProfile;
 use App\Services\AdminToken;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -55,10 +57,34 @@ class AdminAccommodationTest extends TestCase
         ];
     }
 
+    public function test_accommodation_villagers_follow_optional_selected_villages(): void
+    {
+        $this->signIn();
+        [$category, $type, $taluka] = $this->masters();
+        $village = Village::factory()->create(['state_id' => $taluka->state_id, 'district_id' => $taluka->district_id]);
+        $otherVillage = Village::factory()->create(['state_id' => $taluka->state_id, 'district_id' => $taluka->district_id]);
+        $villager = VillagerProfile::factory()->create(['village_id' => $village->id]);
+        $data = $this->details($category, $type, $taluka);
+
+        $this->get(route('admin.accommodations.create'))->assertOk()->assertSee('Villagers (optional)');
+        $this->post(route('admin.accommodations.store'), [...$data, 'villager_ids' => [$villager->id]])->assertSessionHasErrors('villager_ids');
+        $this->post(route('admin.accommodations.store'), [...$data, 'village_ids' => [$otherVillage->id], 'villager_ids' => [$villager->id]])->assertSessionHasErrors('villager_ids');
+        $this->post(route('admin.accommodations.store'), [...$data, 'village_ids' => [$village->id], 'villager_ids' => [$villager->id]])->assertRedirect();
+        $accommodation = Accommodation::query()->firstOrFail();
+        $this->assertSame([$village->id], $accommodation->villages()->pluck('villages.id')->all());
+        $this->assertSame([$villager->id], $accommodation->villagers()->pluck('villager_profiles.id')->all());
+        $this->get(route('admin.accommodations.show', $accommodation))->assertOk()->assertSee($villager->user->name);
+
+        $this->put(route('admin.accommodations.update', $accommodation), [...$data, 'version' => 1])->assertRedirect();
+        $this->assertCount(0, $accommodation->villages()->get());
+        $this->assertCount(0, $accommodation->villagers()->get());
+    }
+
     public function test_admin_can_create_edit_and_review_accommodation_with_multiple_contacts(): void
     {
         [$category, $type, $taluka] = $this->masters();
         $data = $this->details($category, $type, $taluka);
+        $data['youtube_video_url'] = 'https://www.youtube.com/watch?v=dQw4w9WgXcQ';
         $this->get(route('admin.accommodations.create'))->assertRedirect(route('admin.login'));
         $this->post(route('admin.accommodations.store'), $data)->assertRedirect(route('admin.login'));
         $this->signIn();
@@ -68,6 +94,7 @@ class AdminAccommodationTest extends TestCase
         $this->post(route('admin.accommodations.store'), $data)->assertRedirect()->assertSessionHasNoErrors();
         $accommodation = Accommodation::query()->firstOrFail();
         $this->assertSame('pending', $accommodation->status);
+        $this->assertSame($data['youtube_video_url'], $accommodation->youtube_video_url);
         $this->assertSame($taluka->id, $accommodation->taluka_id);
         $this->assertSame(['06854 231127', '+91 9876543210'], $accommodation->contacts()->pluck('number')->all());
         $this->get(route('admin.accommodations.index'))->assertOk()->assertSee('Hotel Hello Jeypore')->assertSee('Jeypore');

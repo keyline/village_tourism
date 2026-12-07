@@ -1,0 +1,15 @@
+.admin-form-field .ck.ck-editor {
+    width: 100%;
+}
+
+.admin-form-field .ck-editor__editable_inline {
+    min-height: 180px;
+}
+
+.local-business-description > :first-child {
+    margin-top: 0;
+}
+
+.local-business-description > :last-child {
+    margin-bottom: 0;
+}

@@ -3,6 +3,8 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\District;
+use App\Models\State;
 use App\Models\Village;
 use App\Models\VillagerProfile;
 use App\Services\VillagerAdministration;
@@ -20,24 +22,32 @@ class VillagerManagementController extends Controller
 
         return view('admin.villagers.form', [
             'registration' => $villagerProfile,
-            'villages' => Village::query()->where(fn ($query) => $query->active()->orWhereIn('id', $villagerProfile->villages->pluck('id')->push($villagerProfile->village_id)))->orderBy('state')->orderBy('name')->get(),
-            'guideTypes' => VillagerProfile::GUIDE_TYPES,
+            'states' => State::query()->where(fn ($query) => $query->where('status', 'active')->orWhere('id', $villagerProfile->state_id))->orderBy('name')->get(['id', 'name']),
+            'districts' => District::query()->where(fn ($query) => $query->where('status', 'active')->orWhere('id', $villagerProfile->district_id))->orderBy('name')->get(['id', 'state_id', 'name']),
+            'villages' => Village::query()->where(fn ($query) => $query->active()->orWhere('id', $villagerProfile->village_id))->whereNotNull('state_id')->whereNotNull('district_id')->orderBy('name')->get(['id', 'name', 'state_id', 'district_id']),
             'admin' => $request->attributes->get('admin_identity')['user'],
         ]);
     }
 
     public function update(Request $request, VillagerProfile $villagerProfile, VillagerAdministration $administration): RedirectResponse
     {
-        $this->validateVersion($request, ['name', 'address', 'village_id', 'village_ids', 'villager_type', 'guide_type', 'other_type']);
+        $this->validateVersion($request, ['name', 'email', 'address', 'state_id', 'district_id', 'village_id']);
+        $districtRule = Rule::exists('districts', 'id')->where(fn ($query) => $query->where('status', 'active')->orWhere('id', $villagerProfile->district_id));
+        $villageRule = Rule::exists('villages', 'id')->where(fn ($query) => $query->where('status', 'active')->orWhere('id', $villagerProfile->village_id));
+        if ($request->filled('state_id')) {
+            $districtRule->where('state_id', $request->input('state_id'));
+            $villageRule->where('state_id', $request->input('state_id'));
+        }
+        if ($request->filled('district_id')) {
+            $villageRule->where('district_id', $request->input('district_id'));
+        }
         $data = $request->validate([
             'name' => ['required', 'string', 'max:80'],
+            'email' => ['nullable', 'email', 'max:255', Rule::unique('users', 'email')->ignore($villagerProfile->user_id)],
             'address' => ['nullable', 'string', 'min:10', 'max:300'],
-            'village_id' => ['required_without:village_ids', 'integer', Rule::exists('villages', 'id')],
-            'village_ids' => ['required_without:village_id', 'array', 'min:1'],
-            'village_ids.*' => ['required', 'integer', 'distinct', Rule::exists('villages', 'id')],
-            'villager_type' => ['sometimes', 'required', Rule::in(VillagerProfile::VILLAGER_TYPES)],
-            'guide_type' => [Rule::requiredIf($request->input('villager_type') === 'Guide Tour Agency'), 'nullable', Rule::in(VillagerProfile::GUIDE_TYPES)],
-            'other_type' => [Rule::requiredIf($request->input('villager_type') === 'Others'), 'nullable', 'string', 'max:100'],
+            'state_id' => ['nullable', 'integer', Rule::exists('states', 'id')->where(fn ($query) => $query->where('status', 'active')->orWhere('id', $villagerProfile->state_id))],
+            'district_id' => ['nullable', 'integer', $districtRule],
+            'village_id' => ['nullable', 'integer', $villageRule],
         ]);
         $administration->update($villagerProfile, $request->integer('submission_version'), $data, $request->attributes->get('admin_identity')['user']);
 

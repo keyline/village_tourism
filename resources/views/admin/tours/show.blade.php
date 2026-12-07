@@ -26,11 +26,13 @@
         <div><dt>State</dt><dd>{{ $tour->villages->first()?->state ?? 'Not selected' }}</dd></div>
         <div><dt>District</dt><dd>{{ $tour->villages->first()?->district ?? 'Not selected' }}</dd></div>
         <div><dt>Locations</dt><dd>{{ $tour->villages->pluck('name')->join(', ') ?: 'Needs village mapping' }}</dd></div>
+        <div><dt>Villagers</dt><dd>{{ $tour->villagers->pluck('user.name')->join(', ') ?: 'Not selected' }}</dd></div>
         @if ($tour->source_location)<div><dt>Source location</dt><dd>{{ $tour->source_location }}</dd></div>@endif
         <div><dt>Communities</dt><dd>{{ $tour->communities->pluck('name')->join(', ') ?: '—' }}</dd></div>
         <div><dt>Type</dt><dd>{{ implode(', ', $tour->types) }}</dd></div>
         <div><dt>GPS</dt><dd>{{ $tour->latitude !== null ? $tour->latitude.', '.$tour->longitude : 'Not set' }}</dd></div>
         <div><dt>Status</dt><dd>{{ ucfirst($tour->status) }}</dd></div>
+        @if ($tour->youtube_video_url)<div><dt>YouTube video</dt><dd><a href="{{ $tour->youtube_video_url }}" target="_blank" rel="noopener noreferrer">Watch on YouTube</a></dd></div>@endif
         <div><dt>Version</dt><dd>{{ $tour->version }}</dd></div>
         @if ($tour->reviewed_at)<div><dt>Last reviewed</dt><dd>{{ $tour->reviewed_at->format('d M Y, H:i') }} by {{ $tour->reviewer?->name ?? 'Former admin' }}</dd></div>@endif
     </dl>

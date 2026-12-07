@@ -7,6 +7,7 @@ use App\Models\District;
 use App\Models\State;
 use App\Models\User;
 use App\Models\Village;
+use App\Models\VillagerProfile;
 use App\Services\AdminToken;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -131,19 +132,25 @@ class AdminAttractionTest extends TestCase
     {
         [$first, $second] = $this->villages();
         $data = $this->details($first, $second);
+        $data['youtube_video_url'] = 'https://www.youtube.com/watch?v=dQw4w9WgXcQ';
         $this->get(route('admin.attractions.index'))->assertRedirect(route('admin.login'));
         $this->post(route('admin.attractions.store'), $data)->assertRedirect(route('admin.login'));
         $this->assertDatabaseCount('attractions', 0);
 
         $this->signIn();
+        $villager = VillagerProfile::factory()->create(['village_id' => $first->id]);
+        $data['villager_ids'] = [$villager->id];
         $this->get(route('admin.attractions.create'))->assertOk()->assertSee('Natural Heritage')->assertSee('Cultural Heritage')
             ->assertSee('id="attraction-state"', false)->assertSee('id="attraction-district"', false)
             ->assertSee('data-district-id="'.$first->district_id.'"', false);
         $this->post(route('admin.attractions.store'), $data)->assertRedirect();
         $attraction = Attraction::query()->firstOrFail();
         $this->assertSame('pending', $attraction->status);
+        $this->assertSame($data['youtube_video_url'], $attraction->youtube_video_url);
         $this->assertSame(['Cultural Heritage', 'Natural Heritage'], $attraction->types);
         $this->assertSame([$first->id, $second->id], $attraction->villages()->orderBy('villages.id')->pluck('villages.id')->all());
+        $this->assertSame([$villager->id], $attraction->villagers()->pluck('villager_profiles.id')->all());
+        $this->get(route('admin.attractions.edit', $attraction))->assertOk()->assertSee('value="'.$villager->id.'" checked', false);
         $this->get(route('admin.attractions.show', $attraction))->assertOk()->assertSee('Gupteswar Cave Temple')->assertSee('Koraput');
 
         $this->post(route('admin.attractions.approve', $attraction), ['version' => 1])->assertRedirect();

@@ -13,36 +13,35 @@
     <input type="hidden" name="submission_version" value="{{ $registration->submission_version }}">
     <div class="admin-form-grid">
         <x-admin.form-field name="name" label="Full name" :value="$registration->user->name" maxlength="80" required />
+        <x-admin.form-field name="email" label="Email (optional)" type="email" :value="$registration->user->email" autocomplete="email" maxlength="255" />
         <div class="admin-form-field"><label for="villager-phone">Verified mobile number</label><input id="villager-phone" value="{{ $registration->phone }}" readonly aria-describedby="villager-phone-help"><small class="muted" id="villager-phone-help">The verified mobile number cannot be changed here.</small></div>
         <div class="admin-form-field admin-form-full"><label for="villager-address">Address</label><textarea id="villager-address" name="address" rows="3" minlength="10" maxlength="300" aria-invalid="{{ $errors->has('address') ? 'true' : 'false' }}">{{ old('address', $registration->address) }}</textarea>@error('address')<p role="alert">{{ $message }}</p>@enderror</div>
-        <div class="admin-form-field"><label for="villager-type">Villager type</label><select id="villager-type" name="villager_type" required><option value="">Select type</option>@foreach (\App\Models\VillagerProfile::VILLAGER_TYPES as $type)<option value="{{ $type }}" @selected(old('villager_type', $registration->villager_type) === $type)>{{ $type }}</option>@endforeach</select>@error('villager_type')<p role="alert">{{ $message }}</p>@enderror</div>
-        <div class="admin-form-field admin-form-full" id="guide-type-field" hidden style="display:none"><label for="guide-type">Guide Type</label><select id="guide-type" name="guide_type"><option value="">Select guide type</option>@foreach ($guideTypes as $guideType)<option value="{{ $guideType }}" @selected(old('guide_type', $registration->guide_type) === $guideType)>{{ $guideType }}</option>@endforeach</select>@error('guide_type')<p role="alert">{{ $message }}</p>@enderror</div>
-        <div class="admin-form-field admin-form-full" id="other-type-field" hidden style="display:none"><label for="other-type">Type</label><input id="other-type" name="other_type" value="{{ old('other_type', $registration->other_type) }}" maxlength="100">@error('other_type')<p role="alert">{{ $message }}</p>@enderror</div>
-        <div class="admin-form-full"><x-admin.multi-select name="village_ids" label="Villages / locations" :options="$villages" :selected="old('village_ids', $registration->villages->pluck('id')->push($registration->village_id)->unique()->all())" placeholder="Select villages" :show-inactive="true" /></div>
-        <small class="muted admin-form-full">The current primary village remains primary while selected.</small>
+        <div class="admin-form-field"><label for="villager-state">State (optional)</label><select id="villager-state" name="state_id"><option value="">Select state</option>@foreach ($states as $state)<option value="{{ $state->id }}" @selected((string) old('state_id', $registration->state_id) === (string) $state->id)>{{ $state->name }}</option>@endforeach</select>@error('state_id')<p role="alert">{{ $message }}</p>@enderror</div>
+        <div class="admin-form-field"><label for="villager-district">District (optional)</label><select id="villager-district" name="district_id"><option value="">Select district</option>@foreach ($districts as $district)<option value="{{ $district->id }}" data-state-id="{{ $district->state_id }}" @selected((string) old('district_id', $registration->district_id) === (string) $district->id)>{{ $district->name }}</option>@endforeach</select>@error('district_id')<p role="alert">{{ $message }}</p>@enderror</div>
+        <div class="admin-form-field admin-form-full"><label for="villager-village">Village / location (optional)</label><select id="villager-village" name="village_id"><option value="">Select village</option>@foreach ($villages as $village)<option value="{{ $village->id }}" data-district-id="{{ $village->district_id }}" @selected((string) old('village_id', $registration->village_id) === (string) $village->id)>{{ $village->name }}</option>@endforeach</select>@error('village_id')<p role="alert">{{ $message }}</p>@enderror</div>
     </div>
     <div class="actions admin-form-actions"><a class="button secondary" href="{{ route('admin.villagers.show', $registration) }}">Cancel</a><button class="button" type="submit">Save changes</button></div>
 </form>
 </div>
 <script>
 document.addEventListener('DOMContentLoaded', () => {
-    const type = document.getElementById('villager-type');
-    const guideField = document.getElementById('guide-type-field');
-    const otherField = document.getElementById('other-type-field');
-    const guide = document.getElementById('guide-type');
-    const other = document.getElementById('other-type');
-    const updateType = () => {
-        guideField.hidden = type.value !== 'Guide Tour Agency';
-        otherField.hidden = type.value !== 'Others';
-        guideField.style.display = guideField.hidden ? 'none' : '';
-        otherField.style.display = otherField.hidden ? 'none' : '';
-        guide.required = !guideField.hidden;
-        other.required = !otherField.hidden;
-        guide.disabled = guideField.hidden;
-        other.disabled = otherField.hidden;
+    const state = document.getElementById('villager-state');
+    const district = document.getElementById('villager-district');
+    const village = document.getElementById('villager-village');
+    const updateVillages = () => {
+        [...village.options].forEach(option => { if (option.value) option.hidden = option.dataset.districtId !== district.value; });
+        if (village.selectedOptions[0]?.hidden) village.value = '';
+        village.disabled = !district.value;
     };
-    type.addEventListener('change', updateType);
-    updateType();
+    const updateDistricts = () => {
+        [...district.options].forEach(option => { if (option.value) option.hidden = option.dataset.stateId !== state.value; });
+        if (district.selectedOptions[0]?.hidden) district.value = '';
+        district.disabled = !state.value;
+        updateVillages();
+    };
+    state.addEventListener('change', updateDistricts);
+    district.addEventListener('change', updateVillages);
+    updateDistricts();
 });
 </script>
 @endsection

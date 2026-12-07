@@ -10,7 +10,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-#[Fillable(['user_id', 'village_id', 'address', 'phone'])]
+#[Fillable(['user_id', 'state_id', 'district_id', 'village_id', 'address', 'phone'])]
 class VillagerProfile extends Model
 {
     public const VILLAGER_TYPES = ['Guide Tour Agency', 'Others'];

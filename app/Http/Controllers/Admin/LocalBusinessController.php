@@ -10,13 +10,17 @@ use App\Models\OfferingType;
 use App\Models\ProductCategory;
 use App\Models\State;
 use App\Models\Village;
+use App\Rules\YouTubeVideoUrl;
 use App\Services\AdminContentPhotos;
+use App\Services\AdminVillagerAssignments;
+use App\Services\LocalBusinessDescription;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class LocalBusinessController extends Controller
@@ -43,9 +47,9 @@ class LocalBusinessController extends Controller
         return view('admin.local-businesses.form', $this->formData($request));
     }
 
-    public function store(Request $request, AdminContentPhotos $photos): RedirectResponse
+    public function store(Request $request, AdminContentPhotos $photos, LocalBusinessDescription $descriptions): RedirectResponse
     {
-        $data = $this->validatedLocalBusiness($request);
+        $data = $this->validatedLocalBusiness($request, $descriptions);
         $photoData = $photos->validate($request);
         try {
             $localBusiness = DB::transaction(function () use ($data, $request, $photos, $photoData): LocalBusiness {
@@ -53,6 +57,7 @@ class LocalBusinessController extends Controller
                 $localBusiness->fill($data['attributes']);
                 $localBusiness->forceFill(['created_by' => $request->attributes->get('admin_identity')['user']->id])->save();
                 $localBusiness->villages()->sync($data['village_ids']);
+                $localBusiness->villagers()->sync($data['villager_ids']);
                 $localBusiness->productCategories()->sync($data['product_category_ids']);
                 $photos->save($localBusiness, $photoData);
                 Log::info('Local business added for review.', ['local_business_id' => $localBusiness->id, 'admin_id' => $localBusiness->created_by]);
@@ -67,10 +72,11 @@ class LocalBusinessController extends Controller
         return redirect()->route('admin.local-businesses.show', $localBusiness)->with('status', 'Local business added for review.');
     }
 
-    public function show(Request $request, LocalBusiness $localBusiness): View
+    public function show(Request $request, LocalBusiness $localBusiness, LocalBusinessDescription $descriptions): View
     {
         return view('admin.local-businesses.show', [
-            'localBusiness' => $localBusiness->load(['category', 'offeringType', 'productCategories', 'villages', 'reviewer']),
+            'localBusiness' => $localBusiness->load(['category', 'offeringType', 'productCategories', 'villages', 'villagers.user', 'reviewer']),
+            'descriptionHtml' => $descriptions->sanitize($localBusiness->description),
             'reviews' => DB::table('local_business_reviews')->where('local_business_id', $localBusiness->id)->orderByDesc('version')->get(),
             'admin' => $request->attributes->get('admin_identity')['user'],
         ]);
@@ -80,12 +86,12 @@ class LocalBusinessController extends Controller
     {
         abort_if($localBusiness->status === 'deactivated', 409);
 
-        return view('admin.local-businesses.form', [...$this->formData($request), 'localBusiness' => $localBusiness->load(['villages', 'productCategories', 'photos'])]);
+        return view('admin.local-businesses.form', [...$this->formData($request), 'localBusiness' => $localBusiness->load(['villages', 'villagers', 'productCategories', 'photos'])]);
     }
 
-    public function update(Request $request, LocalBusiness $localBusiness, AdminContentPhotos $photos): RedirectResponse
+    public function update(Request $request, LocalBusiness $localBusiness, AdminContentPhotos $photos, LocalBusinessDescription $descriptions): RedirectResponse
     {
-        $data = $this->validatedLocalBusiness($request, $localBusiness);
+        $data = $this->validatedLocalBusiness($request, $descriptions, $localBusiness);
         $photoData = $photos->validate($request, $localBusiness);
         try {
             $removedPaths = DB::transaction(function () use ($localBusiness, $data, $request, $photos, $photoData): array {
@@ -94,6 +100,7 @@ class LocalBusinessController extends Controller
                 $locked->fill($data['attributes']);
                 $locked->forceFill(['status' => 'pending', 'reviewed_by' => null, 'reviewed_at' => null, 'version' => $locked->version + 1])->save();
                 $locked->villages()->sync($data['village_ids']);
+                $locked->villagers()->sync($data['villager_ids']);
                 $locked->productCategories()->sync($data['product_category_ids']);
                 $removedPaths = $photos->updateExisting($locked->load('photos'), $photoData);
                 $photos->save($locked, $photoData);
@@ -134,6 +141,7 @@ class LocalBusinessController extends Controller
             'states' => State::query()->where('status', 'active')->orderBy('name')->get(['id', 'name']),
             'districts' => District::query()->where('status', 'active')->orderBy('name')->get(['id', 'state_id', 'name']),
             'villages' => Village::query()->active()->whereNotNull('state_id')->whereNotNull('district_id')->orderBy('name')->get(['id', 'name', 'district_id']),
+            'villagers' => app(AdminVillagerAssignments::class)->options(),
             'offeringTypes' => OfferingType::query()->where('status', 'active')->orderBy('name')->get(['id', 'name']),
             'productCategories' => ProductCategory::query()->where('status', 'active')->orderBy('name')->get(['id', 'name']),
             'admin' => $request->attributes->get('admin_identity')['user'],
@@ -141,14 +149,15 @@ class LocalBusinessController extends Controller
     }
 
     /** @return array{attributes: array<string, mixed>, village_ids: array<int, int|string>, product_category_ids: array<int, int|string>} */
-    private function validatedLocalBusiness(Request $request, ?LocalBusiness $localBusiness = null): array
+    private function validatedLocalBusiness(Request $request, LocalBusinessDescription $descriptions, ?LocalBusiness $localBusiness = null): array
     {
-        abort_if(array_diff(array_keys($request->except('_token', '_method')), ['name', 'description', 'contact_person', 'contact_number', 'website', 'category_id', 'offering_type_id', 'product_category_ids', 'state_id', 'district_id', 'village_ids', 'version', 'photos', 'remove_photo_ids', 'existing_photo_descriptions']) !== [], 422);
+        abort_if(array_diff(array_keys($request->except('_token', '_method')), ['name', 'description', 'contact_person', 'contact_number', 'website', 'category_id', 'offering_type_id', 'product_category_ids', 'state_id', 'district_id', 'village_ids', 'villager_ids', 'version', 'youtube_video_url', 'photos', 'remove_photo_ids', 'existing_photo_descriptions']) !== [], 422);
         $website = trim((string) $request->input('website', ''));
         if ($website !== '' && preg_match('/^[a-z0-9-]+(?:\.[a-z0-9-]+)+(?:\:[0-9]+)?(?:[\/?#].*)?$/i', $website)) {
             $request->merge(['website' => 'https://'.$website]);
         }
         $data = $request->validate([
+            'youtube_video_url' => ['nullable', 'url', 'max:2048', new YouTubeVideoUrl],
             'name' => ['required', 'string', 'max:150'],
             'description' => ['required', 'string', 'max:10000'],
             'contact_person' => ['required', 'string', 'max:150'],
@@ -164,10 +173,16 @@ class LocalBusinessController extends Controller
             'village_ids.*' => ['required', 'integer', 'distinct', Rule::exists('villages', 'id')->where('state_id', $request->input('state_id'))->where('district_id', $request->input('district_id'))->where('status', 'active')],
             'version' => [$localBusiness ? 'required' : 'prohibited', 'integer', 'min:1'],
         ]);
+        $description = $descriptions->sanitize($data['description']);
+        if (preg_replace('/[\s\x{00A0}]+/u', '', html_entity_decode(strip_tags($description), ENT_QUOTES | ENT_HTML5, 'UTF-8')) === '') {
+            throw ValidationException::withMessages(['description' => 'Enter a description with text.']);
+        }
+        $data['description'] = $description;
 
         return [
-            'attributes' => collect($data)->only(['name', 'description', 'contact_person', 'contact_number', 'website', 'category_id', 'offering_type_id'])->all(),
+            'attributes' => collect($data)->only(['name', 'description', 'contact_person', 'contact_number', 'website', 'category_id', 'offering_type_id', 'youtube_video_url'])->all(),
             'village_ids' => $data['village_ids'],
+            'villager_ids' => app(AdminVillagerAssignments::class)->validatedIds($request, $data['village_ids']),
             'product_category_ids' => $data['product_category_ids'],
         ];
     }

@@ -9,7 +9,9 @@ use App\Models\Offering;
 use App\Models\OfferingType;
 use App\Models\State;
 use App\Models\Village;
+use App\Rules\YouTubeVideoUrl;
 use App\Services\AdminContentPhotos;
+use App\Services\AdminVillagerAssignments;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -52,6 +54,7 @@ class OfferingController extends Controller
                 $offering->fill($data['attributes']);
                 $offering->forceFill(['created_by' => $request->attributes->get('admin_identity')['user']->id])->save();
                 $offering->villages()->sync($data['village_ids']);
+                $offering->villagers()->sync($data['villager_ids']);
                 $photos->save($offering, $photoData);
                 Log::info('Offering added for review.', ['offering_id' => $offering->id, 'admin_id' => $offering->created_by]);
 
@@ -68,7 +71,7 @@ class OfferingController extends Controller
     public function show(Request $request, Offering $offering): View
     {
         return view('admin.offerings.show', [
-            'offering' => $offering->load(['category', 'offeringType', 'villages', 'reviewer']),
+            'offering' => $offering->load(['category', 'offeringType', 'villages', 'villagers.user', 'reviewer']),
             'reviews' => DB::table('offering_reviews')->where('offering_id', $offering->id)->orderByDesc('version')->get(),
             'admin' => $request->attributes->get('admin_identity')['user'],
         ]);
@@ -78,7 +81,7 @@ class OfferingController extends Controller
     {
         abort_if($offering->status === 'deactivated', 409);
 
-        return view('admin.offerings.form', [...$this->formData($request), 'offering' => $offering->load(['villages', 'photos'])]);
+        return view('admin.offerings.form', [...$this->formData($request), 'offering' => $offering->load(['villages', 'villagers', 'photos'])]);
     }
 
     public function update(Request $request, Offering $offering, AdminContentPhotos $photos): RedirectResponse
@@ -92,6 +95,7 @@ class OfferingController extends Controller
                 $locked->fill($data['attributes']);
                 $locked->forceFill(['status' => 'pending', 'reviewed_by' => null, 'reviewed_at' => null, 'version' => $locked->version + 1])->save();
                 $locked->villages()->sync($data['village_ids']);
+                $locked->villagers()->sync($data['villager_ids']);
                 $removedPaths = $photos->updateExisting($locked->load('photos'), $photoData);
                 $photos->save($locked, $photoData);
                 Log::info('Offering updated for review.', ['offering_id' => $locked->id, 'admin_id' => $request->attributes->get('admin_identity')['user']->id, 'version' => $locked->version]);
@@ -131,6 +135,7 @@ class OfferingController extends Controller
             'states' => State::query()->where('status', 'active')->orderBy('name')->get(['id', 'name']),
             'districts' => District::query()->where('status', 'active')->orderBy('name')->get(['id', 'state_id', 'name']),
             'villages' => Village::query()->active()->whereNotNull('state_id')->whereNotNull('district_id')->orderBy('name')->get(['id', 'name', 'district_id']),
+            'villagers' => app(AdminVillagerAssignments::class)->options(),
             'offeringTypes' => OfferingType::query()->where('status', 'active')->orderBy('name')->get(['id', 'name']),
             'admin' => $request->attributes->get('admin_identity')['user'],
         ];
@@ -139,8 +144,9 @@ class OfferingController extends Controller
     /** @return array{attributes: array<string, mixed>, village_ids: array<int, int|string>} */
     private function validatedOffering(Request $request, ?Offering $offering = null): array
     {
-        abort_if(array_diff(array_keys($request->except('_token', '_method')), ['name', 'description', 'location_text', 'link', 'category_id', 'offering_type_id', 'state_id', 'district_id', 'village_ids', 'version', 'photos', 'remove_photo_ids', 'existing_photo_descriptions']) !== [], 422);
+        abort_if(array_diff(array_keys($request->except('_token', '_method')), ['name', 'description', 'location_text', 'link', 'category_id', 'offering_type_id', 'state_id', 'district_id', 'village_ids', 'villager_ids', 'version', 'youtube_video_url', 'photos', 'remove_photo_ids', 'existing_photo_descriptions']) !== [], 422);
         $data = $request->validate([
+            'youtube_video_url' => ['nullable', 'url', 'max:2048', new YouTubeVideoUrl],
             'name' => ['required', 'string', 'max:150'],
             'description' => ['required', 'string', 'max:10000'],
             'location_text' => ['required', 'string', 'max:255'],
@@ -155,8 +161,9 @@ class OfferingController extends Controller
         ]);
 
         return [
-            'attributes' => collect($data)->only(['name', 'description', 'location_text', 'link', 'category_id', 'offering_type_id'])->all(),
+            'attributes' => collect($data)->only(['name', 'description', 'location_text', 'link', 'category_id', 'offering_type_id', 'youtube_video_url'])->all(),
             'village_ids' => $data['village_ids'],
+            'villager_ids' => app(AdminVillagerAssignments::class)->validatedIds($request, $data['village_ids']),
         ];
     }
 

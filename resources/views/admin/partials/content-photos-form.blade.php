@@ -1,6 +1,6 @@
 <fieldset class="content-photos-fieldset" data-photo-editor>
-    <legend>Photos</legend>
-    <p class="muted">Add up to 10 JPEG, PNG, or WebP photos. Maximum 40 MB and 40 megapixels per photo. Descriptions are optional.</p>
+    <legend>Photos (optional)</legend>
+    <p class="muted">Add up to 10 JPEG, PNG, or WebP photos, or leave this empty. Maximum 40 MB and 40 megapixels per photo. Descriptions are optional.</p>
     @if (isset($record))
         @foreach ($record->photos as $photo)
             <div class="content-photo-existing" data-existing-photo>

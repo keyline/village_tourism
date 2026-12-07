@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['category_id', 'name', 'short_description', 'description', 'types', 'latitude', 'longitude'])]
+#[Fillable(['category_id', 'name', 'short_description', 'description', 'types', 'latitude', 'longitude', 'youtube_video_url'])]
 class Tour extends Model
 {
     public const TYPES = ['Cultural', 'Natural', 'Craft'];
@@ -21,6 +21,11 @@ class Tour extends Model
     public function villages(): BelongsToMany
     {
         return $this->belongsToMany(Village::class);
+    }
+
+    public function villagers(): BelongsToMany
+    {
+        return $this->belongsToMany(VillagerProfile::class);
     }
 
     public function communities(): BelongsToMany

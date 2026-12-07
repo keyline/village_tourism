@@ -19,7 +19,7 @@
                 <td>{{ $registration->user->name }}</td>
                 <td>{{ $registration->address }}</td>
                 <td>{{ $registration->phone }}</td>
-                <td>{{ $registration->village->name }}<br><span class="muted">{{ $registration->village->district }}, {{ $registration->village->state }}</span></td>
+                <td>{{ $registration->village?->name ?? 'Not selected' }}@if ($registration->village)<br><span class="muted">{{ $registration->village->district }}, {{ $registration->village->state }}</span>@endif</td>
                 <td><span class="badge record-status {{ $registration->approval_status }}">{{ ucfirst($registration->approval_status) }}</span></td>
                 <td><span class="badge record-status {{ $registration->user->is_active ? '' : 'inactive' }}">{{ $registration->user->is_active ? 'Active' : 'Inactive' }}</span></td>
                 <td><x-admin.villager-actions :registration="$registration" /></td>

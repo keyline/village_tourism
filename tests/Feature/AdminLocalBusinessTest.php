@@ -10,6 +10,7 @@ use App\Models\ProductCategory;
 use App\Models\State;
 use App\Models\User;
 use App\Models\Village;
+use App\Models\VillagerProfile;
 use App\Services\AdminToken;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
@@ -60,8 +61,11 @@ class AdminLocalBusinessTest extends TestCase
     {
         Storage::fake('local');
         $data = $this->details();
+        $data['youtube_video_url'] = 'https://www.youtube.com/watch?v=dQw4w9WgXcQ';
         $this->get(route('admin.local-businesses.create'))->assertRedirect(route('admin.login'));
         $this->signIn();
+        $villager = VillagerProfile::factory()->create(['village_id' => $data['village_ids'][0]]);
+        $data['villager_ids'] = [$villager->id];
         $this->get(route('admin.local-businesses.create'))->assertOk()->assertSee('Product categories')->assertSee('value="'.$data['category_id'].'" selected', false);
         $this->post(route('admin.local-businesses.store'), [...$data, 'photos' => [
             ['file' => UploadedFile::fake()->image('basket.jpg'), 'description' => 'Basket'],
@@ -69,8 +73,11 @@ class AdminLocalBusinessTest extends TestCase
         ]])->assertRedirect()->assertSessionHasNoErrors();
         $business = LocalBusiness::query()->firstOrFail();
         $this->assertSame('pending', $business->status);
+        $this->assertSame($data['youtube_video_url'], $business->youtube_video_url);
         $this->assertSame('https://www.indiaheritagehaat.com', $business->website);
         $this->assertSame(2, $business->villages()->count());
+        $this->assertSame([$villager->id], $business->villagers()->pluck('villager_profiles.id')->all());
+        $this->get(route('admin.local-businesses.edit', $business))->assertOk()->assertSee('value="'.$villager->id.'" checked', false);
         $this->assertSame(3, $business->productCategories()->count());
         $this->get(route('admin.local-businesses.index'))->assertOk()->assertSee('Show Photos (2)')->assertSee('Basket');
         [$photo, $otherPhoto] = $business->photos()->get()->all();
@@ -103,5 +110,31 @@ class AdminLocalBusinessTest extends TestCase
         $this->post(route('admin.local-businesses.store'), $data)->assertSessionHasErrors('product_category_ids.0');
         $this->post(route('admin.local-businesses.store'), $data + ['status' => 'approved'])->assertStatus(422);
         $this->assertDatabaseCount('local_businesses', 0);
+    }
+
+    public function test_rich_description_is_sanitized_on_save_and_display(): void
+    {
+        $this->signIn();
+        $data = $this->details();
+        $data['description'] = '<h2>Sabai craft</h2><p><strong>Handwoven</strong> baskets <a href="javascript:alert(1)" onclick="alert(1)">unsafe link</a> <a href="https://example.test/craft">safe link</a><img src=x onerror="alert(1)"><script>alert(1)</script></p>';
+
+        $this->get(route('admin.local-businesses.create'))->assertOk()->assertSee('local-business-editor', false);
+        $this->post(route('admin.local-businesses.store'), $data)->assertRedirect()->assertSessionHasNoErrors();
+        $business = LocalBusiness::query()->firstOrFail();
+        $this->assertStringContainsString('<h2>Sabai craft</h2>', $business->description);
+        $this->assertStringContainsString('<strong>Handwoven</strong>', $business->description);
+        $this->assertStringContainsString('href="https://example.test/craft"', $business->description);
+        foreach (['javascript:', 'onclick', '<script', '<img', 'onerror'] as $unsafe) {
+            $this->assertStringNotContainsString($unsafe, $business->description);
+        }
+        $this->get(route('admin.local-businesses.show', $business))->assertOk()->assertSee('<h2>Sabai craft</h2>', false)->assertDontSee('javascript:');
+        $this->get(route('admin.local-businesses.edit', $business))->assertOk()->assertSee('local-business-editor', false);
+        $this->put(route('admin.local-businesses.update', $business), [...$data, 'version' => 1, 'description' => '<p>Updated <em>craft</em></p>'])->assertRedirect()->assertSessionHasNoErrors();
+        $this->assertSame('<p>Updated <em>craft</em></p>', $business->fresh()->description);
+        $this->put(route('admin.local-businesses.update', $business), [...$data, 'version' => 2, 'description' => '<script>alert(1)</script>'])->assertSessionHasErrors('description');
+        $this->put(route('admin.local-businesses.update', $business), [...$data, 'version' => 2, 'description' => '<p>&nbsp;</p>'])->assertSessionHasErrors('description');
+
+        $business->forceFill(['description' => '<img src=x onerror="alert(1)"><p>Legacy description</p>'])->save();
+        $this->get(route('admin.local-businesses.show', $business))->assertOk()->assertSee('Legacy description')->assertDontSee('onerror');
     }
 }

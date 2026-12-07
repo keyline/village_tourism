@@ -3,7 +3,6 @@
 namespace App\Services;
 
 use App\Models\User;
-use App\Models\Village;
 use App\Models\VillagerProfile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
@@ -15,21 +14,19 @@ class VillagerAdministration
     {
         DB::transaction(function () use ($profile, $version, $data, $admin): void {
             $registration = $this->lock($profile, $version);
-            $villageIds = $data['village_ids'] ?? [$data['village_id']];
-            $primaryVillageId = in_array($registration->village_id, array_map('intval', $villageIds), true) ? $registration->village_id : $villageIds[0];
-            $existingIds = $registration->villages()->pluck('villages.id')->push($registration->village_id)->all();
-            $villages = Village::query()->whereKey($villageIds)->lockForUpdate()->get();
-            abort_unless($villages->count() === count($villageIds), 422, 'Choose valid villages.');
-            abort_if($villages->contains(fn (Village $village): bool => $village->status !== 'active' && ! in_array($village->id, $existingIds, true)), 422, 'Choose active villages.');
-            $registration->user->update(['name' => $data['name']]);
+            $villageId = $data['village_id'] ?? null;
+            $registration->user->update(['name' => $data['name'], 'email' => $data['email'] ?? null]);
             $registration->forceFill([
-                'address' => $data['address'] ?? null, 'village_id' => $primaryVillageId,
-                'villager_type' => $data['villager_type'] ?? $registration->villager_type,
-                'guide_type' => isset($data['villager_type']) ? ($data['villager_type'] === 'Guide Tour Agency' ? $data['guide_type'] : null) : $registration->guide_type,
-                'other_type' => isset($data['villager_type']) ? ($data['villager_type'] === 'Others' ? $data['other_type'] : null) : $registration->other_type,
+                'address' => $data['address'] ?? null,
+                'state_id' => $data['state_id'] ?? null,
+                'district_id' => $data['district_id'] ?? null,
+                'village_id' => $villageId,
+                'villager_type' => null,
+                'guide_type' => null,
+                'other_type' => null,
                 'submission_version' => $registration->submission_version + 1,
             ])->save();
-            $registration->villages()->sync($villageIds);
+            $registration->villages()->sync($villageId ? [$villageId] : []);
             $this->audit('updated', $registration, $admin);
         }, 3);
     }

@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['name', 'short_description', 'description', 'types'])]
+#[Fillable(['name', 'short_description', 'description', 'types', 'youtube_video_url'])]
 class Attraction extends Model
 {
     public const TYPES = [
@@ -26,6 +26,11 @@ class Attraction extends Model
     public function villages(): BelongsToMany
     {
         return $this->belongsToMany(Village::class);
+    }
+
+    public function villagers(): BelongsToMany
+    {
+        return $this->belongsToMany(VillagerProfile::class);
     }
 
     public function reviewer(): BelongsTo

@@ -23,47 +23,40 @@ class VillagerController extends Controller
             'states' => State::query()->where('status', 'active')->orderBy('name')->get(['id', 'name']),
             'districts' => District::query()->where('status', 'active')->orderBy('name')->get(['id', 'state_id', 'name']),
             'villages' => Village::query()->active()->whereNotNull('state_id')->whereNotNull('district_id')->orderBy('name')->get(['id', 'name', 'state_id', 'district_id']),
-            'guideTypes' => VillagerProfile::GUIDE_TYPES,
             'admin' => $request->attributes->get('admin_identity')['user'],
         ]);
     }
 
     public function store(Request $request): RedirectResponse
     {
-        abort_if(array_diff(array_keys($request->except('_token')), ['first_name', 'last_name', 'phone', 'state_id', 'district_id', 'village_ids', 'villager_type', 'guide_type', 'other_type']) !== [], 422);
+        abort_if(array_diff(array_keys($request->except('_token')), ['first_name', 'last_name', 'phone', 'email', 'state_id', 'district_id', 'village_id']) !== [], 422);
         $data = $request->validate([
             'first_name' => ['required', 'string', 'max:40'],
             'last_name' => ['nullable', 'string', 'max:40'],
             'phone' => ['required', 'regex:/^[6-9][0-9]{9}$/', Rule::unique('villager_profiles', 'phone')],
-            'state_id' => ['required', 'integer', Rule::exists('states', 'id')->where('status', 'active')],
-            'district_id' => ['required', 'integer', Rule::exists('districts', 'id')->where('state_id', $request->input('state_id'))->where('status', 'active')],
-            'village_ids' => ['required', 'array', 'list', 'min:1'],
-            'village_ids.*' => ['required', 'integer', 'distinct', Rule::exists('villages', 'id')->where('state_id', $request->input('state_id'))->where('district_id', $request->input('district_id'))->where('status', 'active')],
-            'villager_type' => ['required', Rule::in(VillagerProfile::VILLAGER_TYPES)],
-            'guide_type' => [Rule::requiredIf($request->input('villager_type') === 'Guide Tour Agency'), 'nullable', Rule::in(VillagerProfile::GUIDE_TYPES)],
-            'other_type' => [Rule::requiredIf($request->input('villager_type') === 'Others'), 'nullable', 'string', 'max:100'],
+            'email' => ['nullable', 'email', 'max:255', Rule::unique('users', 'email')],
+            'state_id' => ['nullable', 'required_with:district_id,village_id', 'integer', Rule::exists('states', 'id')->where('status', 'active')],
+            'district_id' => ['nullable', 'required_with:village_id', 'integer', Rule::exists('districts', 'id')->where('state_id', $request->input('state_id'))->where('status', 'active')],
+            'village_id' => ['nullable', 'integer', Rule::exists('villages', 'id')->where('state_id', $request->input('state_id'))->where('district_id', $request->input('district_id'))->where('status', 'active')],
         ]);
 
         $profile = DB::transaction(function () use ($data): VillagerProfile {
             $user = User::create([
                 'name' => trim($data['first_name'].' '.($data['last_name'] ?? '')),
-                'email' => null,
+                'email' => $data['email'] ?? null,
                 'password' => Str::random(64),
             ]);
             $user->forceFill(['role' => 'villager'])->save();
             $profile = VillagerProfile::create([
                 'user_id' => $user->id,
-                'village_id' => $data['village_ids'][0],
+                'state_id' => $data['state_id'] ?? null,
+                'district_id' => $data['district_id'] ?? null,
+                'village_id' => $data['village_id'] ?? null,
                 'address' => null,
                 'phone' => $data['phone'],
             ]);
-            $profile->forceFill([
-                'villager_type' => $data['villager_type'],
-                'guide_type' => $data['villager_type'] === 'Guide Tour Agency' ? $data['guide_type'] : null,
-                'other_type' => $data['villager_type'] === 'Others' ? $data['other_type'] : null,
-                'submitted_at' => now(),
-            ])->save();
-            $profile->villages()->sync($data['village_ids']);
+            $profile->forceFill(['submitted_at' => now()])->save();
+            $profile->villages()->sync(isset($data['village_id']) ? [$data['village_id']] : []);
 
             return $profile;
         }, 3);

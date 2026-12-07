@@ -12,7 +12,6 @@ use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\DistrictController;
 use App\Http\Controllers\Admin\EventController;
 use App\Http\Controllers\Admin\HeadquarterController;
-use App\Http\Controllers\Admin\ListingController;
 use App\Http\Controllers\Admin\LocalBusinessController;
 use App\Http\Controllers\Admin\LoginController;
 use App\Http\Controllers\Admin\OfferingController;
@@ -122,7 +121,6 @@ Route::middleware(AuthenticateSuperAdmin::class)->group(function (): void {
     Route::get('/admin/villagers/create', [VillagerController::class, 'create'])->name('admin.villagers.create');
     Route::post('/admin/villagers', [VillagerController::class, 'store'])->name('admin.villagers.store');
     Route::get('/admin/villagers/pending', [PendingVillagerController::class, 'index'])->name('admin.villagers.pending');
-    Route::get('/admin/listings', [ListingController::class, 'index'])->name('admin.listings.index');
     Route::get('/admin/tours', [TourController::class, 'index'])->name('admin.tours.index');
     Route::get('/admin/tours/create', [TourController::class, 'create'])->name('admin.tours.create');
     Route::post('/admin/tours', [TourController::class, 'store'])->name('admin.tours.store');

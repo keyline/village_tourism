@@ -9,7 +9,9 @@ use App\Models\District;
 use App\Models\State;
 use App\Models\Tour;
 use App\Models\Village;
+use App\Rules\YouTubeVideoUrl;
 use App\Services\AdminContentPhotos;
+use App\Services\AdminVillagerAssignments;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -52,6 +54,7 @@ class TourController extends Controller
                 $tour->fill($data['attributes']);
                 $tour->forceFill(['created_by' => $request->attributes->get('admin_identity')['user']->id])->save();
                 $tour->villages()->sync($data['village_ids']);
+                $tour->villagers()->sync($data['villager_ids']);
                 $tour->communities()->sync($data['community_ids']);
                 $photos->save($tour, $photoData);
                 Log::info('Tour added for review.', ['tour_id' => $tour->id, 'admin_id' => $tour->created_by]);
@@ -69,7 +72,7 @@ class TourController extends Controller
     public function show(Request $request, Tour $tour): View
     {
         return view('admin.tours.show', [
-            'tour' => $tour->load(['category', 'villages', 'communities', 'reviewer']),
+            'tour' => $tour->load(['category', 'villages', 'communities', 'villagers.user', 'reviewer']),
             'reviews' => DB::table('tour_reviews')->where('tour_id', $tour->id)->orderByDesc('version')->get(),
             'admin' => $request->attributes->get('admin_identity')['user'],
         ]);
@@ -79,7 +82,7 @@ class TourController extends Controller
     {
         abort_if($tour->status === 'deactivated', 409);
 
-        return view('admin.tours.form', [...$this->formData($request), 'tour' => $tour->load(['villages', 'communities', 'photos'])]);
+        return view('admin.tours.form', [...$this->formData($request), 'tour' => $tour->load(['villages', 'villagers', 'communities', 'photos'])]);
     }
 
     public function update(Request $request, Tour $tour, AdminContentPhotos $photos): RedirectResponse
@@ -93,6 +96,7 @@ class TourController extends Controller
                 $locked->fill($data['attributes']);
                 $locked->forceFill(['status' => 'pending', 'reviewed_by' => null, 'reviewed_at' => null, 'version' => $locked->version + 1])->save();
                 $locked->villages()->sync($data['village_ids']);
+                $locked->villagers()->sync($data['villager_ids']);
                 $locked->communities()->sync($data['community_ids']);
                 $removedPaths = $photos->updateExisting($locked->load('photos'), $photoData);
                 $photos->save($locked, $photoData);
@@ -133,6 +137,7 @@ class TourController extends Controller
             'states' => State::query()->where('status', 'active')->orderBy('name')->get(['id', 'name']),
             'districts' => District::query()->where('status', 'active')->orderBy('name')->get(['id', 'state_id', 'name']),
             'villages' => Village::query()->active()->whereNotNull('state_id')->whereNotNull('district_id')->orderBy('name')->get(['id', 'name', 'state_id', 'district_id']),
+            'villagers' => app(AdminVillagerAssignments::class)->options(),
             'communities' => Community::query()->where('status', 'active')->orderBy('name')->get(),
             'types' => collect(Tour::TYPES)->map(fn (string $type): object => (object) ['id' => $type, 'name' => $type]),
             'admin' => $request->attributes->get('admin_identity')['user'],
@@ -142,8 +147,9 @@ class TourController extends Controller
     /** @return array{attributes: array<string, mixed>, village_ids: array<int, int|string>, community_ids: array<int, int|string>} */
     private function validatedTour(Request $request, ?Tour $tour = null): array
     {
-        abort_if(array_diff(array_keys($request->except('_token', '_method')), ['name', 'short_description', 'description', 'category_id', 'state_id', 'district_id', 'village_ids', 'community_ids', 'types', 'latitude', 'longitude', 'version', 'photos', 'remove_photo_ids', 'existing_photo_descriptions']) !== [], 422);
+        abort_if(array_diff(array_keys($request->except('_token', '_method')), ['name', 'short_description', 'description', 'category_id', 'state_id', 'district_id', 'village_ids', 'villager_ids', 'community_ids', 'types', 'latitude', 'longitude', 'version', 'youtube_video_url', 'photos', 'remove_photo_ids', 'existing_photo_descriptions']) !== [], 422);
         $data = $request->validate([
+            'youtube_video_url' => ['nullable', 'url', 'max:2048', new YouTubeVideoUrl],
             'name' => ['required', 'string', 'max:150'],
             'short_description' => ['required', 'string', 'max:500'],
             'description' => ['required', 'string', 'max:10000'],
@@ -164,6 +170,7 @@ class TourController extends Controller
         return [
             'attributes' => collect($data)->except(['state_id', 'district_id', 'village_ids', 'community_ids', 'version', 'photos', 'remove_photo_ids', 'existing_photo_descriptions'])->all(),
             'village_ids' => $data['village_ids'],
+            'villager_ids' => app(AdminVillagerAssignments::class)->validatedIds($request, $data['village_ids']),
             'community_ids' => $data['community_ids'] ?? [],
         ];
     }

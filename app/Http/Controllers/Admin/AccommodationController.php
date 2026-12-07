@@ -9,7 +9,10 @@ use App\Models\Category;
 use App\Models\District;
 use App\Models\State;
 use App\Models\Taluka;
+use App\Models\Village;
+use App\Rules\YouTubeVideoUrl;
 use App\Services\AdminContentPhotos;
+use App\Services\AdminVillagerAssignments;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -52,6 +55,8 @@ class AccommodationController extends Controller
                 $accommodation->fill($data['attributes']);
                 $accommodation->forceFill(['created_by' => $request->attributes->get('admin_identity')['user']->id])->save();
                 $accommodation->contacts()->createMany(array_map(fn (string $number): array => ['number' => $number], $data['contact_numbers']));
+                $accommodation->villages()->sync($data['village_ids']);
+                $accommodation->villagers()->sync($data['villager_ids']);
                 $photos->save($accommodation, $photoData);
                 Log::info('Accommodation added for review.', ['accommodation_id' => $accommodation->id, 'admin_id' => $accommodation->created_by]);
 
@@ -68,7 +73,7 @@ class AccommodationController extends Controller
     public function show(Request $request, Accommodation $accommodation): View
     {
         return view('admin.accommodations.show', [
-            'accommodation' => $accommodation->load(['category', 'accommodationType', 'taluka.district', 'taluka.state', 'contacts', 'reviewer']),
+            'accommodation' => $accommodation->load(['category', 'accommodationType', 'taluka.district', 'taluka.state', 'villages', 'contacts', 'villagers.user', 'reviewer']),
             'reviews' => DB::table('accommodation_reviews')->where('accommodation_id', $accommodation->id)->orderByDesc('version')->get(),
             'admin' => $request->attributes->get('admin_identity')['user'],
         ]);
@@ -78,7 +83,7 @@ class AccommodationController extends Controller
     {
         abort_if($accommodation->status === 'deactivated', 409);
 
-        return view('admin.accommodations.form', [...$this->formData($request), 'accommodation' => $accommodation->load(['taluka', 'contacts', 'photos'])]);
+        return view('admin.accommodations.form', [...$this->formData($request), 'accommodation' => $accommodation->load(['taluka', 'villages', 'villagers', 'contacts', 'photos'])]);
     }
 
     public function update(Request $request, Accommodation $accommodation, AdminContentPhotos $photos): RedirectResponse
@@ -93,6 +98,8 @@ class AccommodationController extends Controller
                 $locked->forceFill(['status' => 'pending', 'reviewed_by' => null, 'reviewed_at' => null, 'version' => $locked->version + 1])->save();
                 $locked->contacts()->delete();
                 $locked->contacts()->createMany(array_map(fn (string $number): array => ['number' => $number], $data['contact_numbers']));
+                $locked->villages()->sync($data['village_ids']);
+                $locked->villagers()->sync($data['villager_ids']);
                 $removedPaths = $photos->updateExisting($locked->load('photos'), $photoData);
                 $photos->save($locked, $photoData);
                 Log::info('Accommodation updated for review.', ['accommodation_id' => $locked->id, 'admin_id' => $request->attributes->get('admin_identity')['user']->id, 'version' => $locked->version]);
@@ -132,6 +139,8 @@ class AccommodationController extends Controller
             'states' => State::query()->where('status', 'active')->orderBy('name')->get(['id', 'name']),
             'districts' => District::query()->where('status', 'active')->orderBy('name')->get(['id', 'state_id', 'name']),
             'talukas' => Taluka::query()->where('status', 'active')->orderBy('name')->get(['id', 'state_id', 'district_id', 'name']),
+            'villages' => Village::query()->active()->whereNotNull('state_id')->whereNotNull('district_id')->orderBy('name')->get(['id', 'name', 'district_id']),
+            'villagers' => app(AdminVillagerAssignments::class)->options(),
             'accommodationTypes' => AccommodationType::query()->where('status', 'active')->orderBy('name')->get(['id', 'name']),
             'admin' => $request->attributes->get('admin_identity')['user'],
         ];
@@ -140,22 +149,27 @@ class AccommodationController extends Controller
     /** @return array{attributes: array<string, mixed>, contact_numbers: list<string>} */
     private function validatedAccommodation(Request $request, ?Accommodation $accommodation = null): array
     {
-        abort_if(array_diff(array_keys($request->except('_token', '_method')), ['name', 'category_id', 'accommodation_type_id', 'state_id', 'district_id', 'taluka_id', 'contact_numbers', 'version', 'photos', 'remove_photo_ids', 'existing_photo_descriptions']) !== [], 422);
+        abort_if(array_diff(array_keys($request->except('_token', '_method')), ['name', 'category_id', 'accommodation_type_id', 'state_id', 'district_id', 'taluka_id', 'village_ids', 'villager_ids', 'contact_numbers', 'version', 'youtube_video_url', 'photos', 'remove_photo_ids', 'existing_photo_descriptions']) !== [], 422);
         $data = $request->validate([
+            'youtube_video_url' => ['nullable', 'url', 'max:2048', new YouTubeVideoUrl],
             'name' => ['required', 'string', 'max:150'],
             'category_id' => ['required', 'integer', Rule::exists('categories', 'id')->where('status', 'active')->whereIn('name', Category::LISTING_NAMES)],
             'accommodation_type_id' => ['required', 'integer', Rule::exists('accommodation_types', 'id')->where('status', 'active')],
             'state_id' => ['required', 'integer', Rule::exists('states', 'id')->where('status', 'active')],
             'district_id' => ['required', 'integer', Rule::exists('districts', 'id')->where('state_id', $request->input('state_id'))->where('status', 'active')],
             'taluka_id' => ['required', 'integer', Rule::exists('talukas', 'id')->where('state_id', $request->input('state_id'))->where('district_id', $request->input('district_id'))->where('status', 'active')],
+            'village_ids' => ['sometimes', 'array', 'list'],
+            'village_ids.*' => ['required', 'integer', 'distinct', Rule::exists('villages', 'id')->where('state_id', $request->input('state_id'))->where('district_id', $request->input('district_id'))->where('status', 'active')],
             'contact_numbers' => ['sometimes', 'array', 'list', 'max:10'],
             'contact_numbers.*' => ['required', 'string', 'distinct', 'regex:/^\+?[0-9][0-9() -]{5,24}$/'],
             'version' => [$accommodation ? 'required' : 'prohibited', 'integer', 'min:1'],
         ]);
 
         return [
-            'attributes' => collect($data)->only(['name', 'category_id', 'accommodation_type_id', 'taluka_id'])->all(),
+            'attributes' => collect($data)->only(['name', 'category_id', 'accommodation_type_id', 'taluka_id', 'youtube_video_url'])->all(),
             'contact_numbers' => $data['contact_numbers'] ?? [],
+            'village_ids' => $data['village_ids'] ?? [],
+            'villager_ids' => app(AdminVillagerAssignments::class)->validatedIds($request, $data['village_ids'] ?? []),
         ];
     }
 
