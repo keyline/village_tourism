@@ -35,14 +35,16 @@
     </section>
     <section class="village-form-section"><div class="village-section-heading"><span>03</span><div><h2>Map coordinates</h2><p>Coordinates are looked up from the selected location. Check the result before saving.</p></div></div>
         <div class="village-map-actions"><button id="village-geocode" class="button secondary" type="button" data-url="{{ route('admin.villages.geocode') }}">Fetch coordinates</button><span id="village-geocode-status" role="status" aria-live="polite">Enter a village name and choose its state and district.</span></div>
-        <div class="village-map-actions"><a id="village-map-link" class="button secondary" href="https://www.google.com/maps" target="_blank" rel="noopener noreferrer">Find in Google Maps ↗</a><span>Search uses the selected area and location name. Check the pin before saving.</span></div>
+        <div class="village-map-actions"><button id="village-map-open" class="button secondary" type="button" data-center-url="{{ route('admin.villages.map-center') }}" aria-controls="village-map-picker" aria-expanded="false">Find in Google Maps</button><span>Open the map, then click the village's location to fill both coordinates.</span></div>
         <div class="village-form-grid">
             <div class="admin-form-field"><label for="village-latitude">Latitude</label><input id="village-latitude" type="number" name="latitude" min="-90" max="90" step="any" value="{{ old('latitude', $village->latitude ?? '') }}" placeholder="e.g. 21.932234">@error('latitude')<p role="alert">{{ $message }}</p>@enderror</div>
             <div class="admin-form-field"><label for="village-longitude">Longitude</label><input id="village-longitude" type="number" name="longitude" min="-180" max="180" step="any" value="{{ old('longitude', $village->longitude ?? '') }}" placeholder="e.g. 86.751694">@error('longitude')<p role="alert">{{ $message }}</p>@enderror</div>
         </div>
-        <div id="village-map-picker" class="village-map-picker" data-url="{{ route('admin.villages.map') }}" hidden>
-            <p>Google could not verify this village's exact point. Click its location on the map to fill the coordinates. Use the arrows and zoom controls to find it.</p>
+        <div id="village-map-picker" class="village-map-picker" data-url="{{ route('admin.villages.map') }}" role="region" aria-label="Choose village coordinates on Google map" hidden>
+            <p>Click the village's location on the map to fill Latitude and Longitude. Use the arrows and zoom controls to find it. Check the point before saving.</p>
+            <p id="village-map-selection-status" role="status" aria-live="polite"></p>
             <div class="village-map-controls" aria-label="Map controls">
+                <button id="village-map-close" type="button">Close map</button>
                 <button type="button" data-map-pan="north" aria-label="Pan north">↑</button>
                 <button type="button" data-map-pan="west" aria-label="Pan west">←</button>
                 <button type="button" data-map-pan="south" aria-label="Pan south">↓</button>
@@ -67,7 +69,9 @@
     const district = document.getElementById('village-district');
     const taluka = document.getElementById('village-taluka');
     const name = document.getElementById('field-name');
-    const mapLink = document.getElementById('village-map-link');
+    const mapButton = document.getElementById('village-map-open');
+    const mapClose = document.getElementById('village-map-close');
+    const mapSelectionStatus = document.getElementById('village-map-selection-status');
     const geocodeButton = document.getElementById('village-geocode');
     const geocodeStatus = document.getElementById('village-geocode-status');
     const latitude = document.getElementById('village-latitude');
@@ -81,6 +85,8 @@
     let mapCenter;
     let selectedPoint;
     let mapZoom = 13;
+    let centerController;
+    let centerVersion = 0;
     let lookupTimer;
     let lookupController;
     let lookupVersion = 0;
@@ -127,9 +133,15 @@
         if (select.selectedOptions[0]?.hidden) select.value = '';
         select.disabled = !Array.from(select.options).some(option => option.value && !option.hidden);
     };
-    const updateMapLink = () => {
-        const parts = [name?.value, taluka.selectedOptions[0]?.textContent, district.selectedOptions[0]?.textContent, state.selectedOptions[0]?.textContent, 'India'].filter(part => part && !part.startsWith('Select'));
-        mapLink.href = 'https://www.google.com/maps/search/?api=1&query=' + encodeURIComponent(parts.join(', '));
+    const closeMap = () => {
+        centerController?.abort();
+        centerVersion++;
+        lookupController?.abort();
+        lookupVersion++;
+        geocodeButton.disabled = false;
+        mapPicker.hidden = true;
+        mapButton.setAttribute('aria-expanded', 'false');
+        mapButton.textContent = 'Find in Google Maps';
     };
     const worldSize = () => 256 * 2 ** mapZoom;
     const project = (lat, lng) => {
@@ -154,24 +166,85 @@
     const renderMap = () => {
         if (!mapCenter) return;
         mapPicker.hidden = false;
+        mapButton.setAttribute('aria-expanded', 'true');
+        mapButton.textContent = 'Close Google map';
         const params = new URLSearchParams({ latitude: mapCenter.lat, longitude: mapCenter.lng, zoom: mapZoom });
         mapImage.src = mapPicker.dataset.url + '?' + params;
         positionMarker();
     };
+    const openMap = async () => {
+        if (!mapPicker.hidden) { closeMap(); return; }
+        if (!state.value || !district.value) {
+            geocodeStatus.textContent = 'Select a state and district before opening the map.';
+            (!state.value ? state : district).focus();
+            return;
+        }
+        lookupController?.abort();
+        lookupVersion++;
+        clearTimeout(lookupTimer);
+        geocodeButton.disabled = false;
+        mapPicker.hidden = false;
+        mapButton.setAttribute('aria-expanded', 'true');
+        mapButton.textContent = 'Close Google map';
+        mapSelectionStatus.textContent = 'Loading the selected area…';
+        mapPicker.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        const enteredLatitude = Number(latitude.value);
+        const enteredLongitude = Number(longitude.value);
+        if (latitude.value !== '' && longitude.value !== '' && Math.abs(enteredLatitude) <= 90 && Math.abs(enteredLongitude) <= 180) {
+            mapCenter = { lat: enteredLatitude, lng: enteredLongitude };
+            selectedPoint = mapCenter;
+            mapZoom = 15;
+            renderMap();
+            mapSelectionStatus.textContent = 'Click a point to replace the current coordinates.';
+            return;
+        }
+        if (mapCenter) {
+            renderMap();
+            mapSelectionStatus.textContent = 'Click the village’s location to fill the coordinate fields.';
+            return;
+        }
+        centerController?.abort();
+        centerController = new AbortController();
+        const version = ++centerVersion;
+        const params = new URLSearchParams({ state_id: state.value, district_id: district.value });
+        if (taluka.value) params.set('taluka_id', taluka.value);
+        try {
+            const response = await fetch(mapButton.dataset.centerUrl + '?' + params, { signal: centerController.signal, headers: { Accept: 'application/json' }, credentials: 'same-origin' });
+            const result = await response.json();
+            if (version !== centerVersion || mapPicker.hidden) return;
+            if (!response.ok) throw new Error(result.message || 'The selected area could not be located.');
+            mapCenter = { lat: Number(result.latitude), lng: Number(result.longitude) };
+            mapZoom = Number(result.zoom);
+            selectedPoint = null;
+            renderMap();
+            mapSelectionStatus.textContent = result.source === 'nearby_village'
+                ? 'Map centered near another village in this district. Find and click the correct point.'
+                : 'Map centered on the selected area. Find and click the village’s location.';
+        } catch (error) {
+            if (error.name === 'AbortError' || version !== centerVersion || mapPicker.hidden) return;
+            mapCenter = { lat: 20.5937, lng: 78.9629 };
+            mapZoom = 5;
+            selectedPoint = null;
+            renderMap();
+            mapSelectionStatus.textContent = 'The selected area could not be located. Navigate the map to the village, then click its point.';
+        }
+    };
     mapImage.addEventListener('click', event => {
-        if (!mapCenter) return;
+        if (!mapCenter || !mapImage.complete || !mapImage.naturalWidth) return;
         const rect = mapImage.getBoundingClientRect();
         const center = project(mapCenter.lat, mapCenter.lng);
         selectedPoint = unproject(center.x + (event.clientX - rect.left - rect.width / 2) * 600 / rect.width, center.y + (event.clientY - rect.top - rect.height / 2) * 400 / rect.height);
         latitude.value = selectedPoint.lat.toFixed(7);
         longitude.value = selectedPoint.lng.toFixed(7);
+        mapSelectionStatus.textContent = 'Selected coordinates: ' + latitude.value + ', ' + longitude.value + '. The form fields above are filled.';
         scheduleDistance();
         manuallyEdited = true;
         positionMarker();
         geocodeStatus.textContent = 'Map point selected. Check the pin and save the village.';
     });
-    mapImage.addEventListener('error', () => { geocodeStatus.textContent = 'Map image is unavailable. Open Google Maps or enter coordinates manually.'; });
+    mapImage.addEventListener('error', () => { mapSelectionStatus.textContent = 'Google map image is unavailable. Check the Maps API configuration or enter coordinates manually.'; });
     mapPicker.querySelectorAll('[data-map-pan]').forEach(button => button.addEventListener('click', () => {
+        if (!mapCenter) return;
         const center = project(mapCenter.lat, mapCenter.lng);
         const moves = { north: [0, -150], south: [0, 150], west: [-150, 0], east: [150, 0] };
         const [dx, dy] = moves[button.dataset.mapPan];
@@ -179,6 +252,7 @@
         renderMap();
     }));
     mapPicker.querySelectorAll('[data-map-zoom]').forEach(button => button.addEventListener('click', () => {
+        if (!mapCenter) return;
         mapZoom = Math.max(5, Math.min(19, mapZoom + (button.dataset.mapZoom === 'in' ? 1 : -1)));
         renderMap();
     }));
@@ -223,12 +297,11 @@
         latitude.value = '';
         longitude.value = '';
         scheduleDistance();
-        mapPicker.hidden = true;
+        closeMap();
         mapCenter = null;
         selectedPoint = null;
         manuallyEdited = false;
         geocodeStatus.textContent = 'Enter a village name and choose its state and district.';
-        updateMapLink();
         if (name?.value.trim() && state.value && district.value) lookupTimer = setTimeout(() => lookup(), 650);
     };
     const updateTalukas = () => { updateOptions(taluka, option => option.dataset.district === district.value && option.dataset.state === state.value); locationChanged(); };
@@ -240,9 +313,10 @@
     headquarter.addEventListener('change', scheduleDistance);
     distance.addEventListener('input', () => { clearTimeout(distanceTimer); distanceController?.abort(); distanceVersion++; distanceStatus.textContent = 'Manual distance entered.'; });
     geocodeButton.addEventListener('click', () => lookup(true));
+    mapButton.addEventListener('click', openMap);
+    mapClose.addEventListener('click', () => { closeMap(); mapButton.focus(); });
     updateOptions(district, option => option.dataset.state === state.value);
     updateOptions(taluka, option => option.dataset.district === district.value && option.dataset.state === state.value);
-    updateMapLink();
     if (headquarter.value && !distance.value && ((latitude.value && longitude.value) || name?.value.trim())) scheduleDistance();
 })();
 </script>

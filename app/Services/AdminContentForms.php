@@ -19,7 +19,7 @@ class AdminContentForms
     public function tour(Request $request, ?Tour $tour = null): array
     {
         $this->assignCategory($request, 'Service', $tour?->category_id);
-        abort_if(array_diff(array_keys($request->except('_token', '_method')), ['name', 'short_description', 'description', 'category_id', 'state_id', 'district_id', 'village_ids', 'villager_ids', 'community_ids', 'new_community_name', 'types', 'new_tour_type_name', 'latitude', 'longitude', 'version', 'youtube_video_urls', 'photos', 'remove_photo_ids', 'existing_photo_descriptions']) !== [], 422);
+        abort_if(array_diff(array_keys($request->except('_token', '_method')), ['name', 'short_description', 'description', 'category_id', 'state_id', 'district_id', 'village_ids', 'villager_ids', 'community_ids', 'new_community_name', 'types', 'new_tour_type_name', 'version', 'youtube_video_urls', 'photos', 'remove_photo_ids', 'existing_photo_descriptions']) !== [], 422);
         $data = $request->validate([
             'youtube_video_urls' => ['nullable', 'array', 'list', 'max:5'],
             'youtube_video_urls.*' => ['required', 'string', 'url', 'max:2048', 'distinct', new YouTubeVideoUrl],
@@ -37,13 +37,11 @@ class AdminContentForms
             'types' => [Rule::requiredIf(! $request->filled('new_tour_type_name')), 'array', 'list'],
             'types.*' => ['required', 'string', 'distinct', Rule::exists('tour_types', 'name')->where('status', 'active')],
             'new_tour_type_name' => ['nullable', 'string', 'min:2', 'max:100', 'not_regex:/[<>\pC]/u'],
-            'latitude' => ['nullable', 'numeric', 'between:-90,90'],
-            'longitude' => ['nullable', 'numeric', 'between:-180,180'],
             'version' => [$tour ? 'required' : 'prohibited', 'integer', 'min:1'],
         ]);
 
         return [
-            'attributes' => collect($data)->only(['name', 'short_description', 'description', 'category_id', 'types', 'latitude', 'longitude', 'youtube_video_urls'])->all(),
+            'attributes' => collect($data)->only(['name', 'short_description', 'description', 'category_id', 'types', 'youtube_video_urls'])->all(),
             'village_ids' => $data['village_ids'],
             'villager_ids' => app(AdminVillagerAssignments::class)->validatedIds($request, $data['village_ids']),
             'community_ids' => $data['community_ids'] ?? [],

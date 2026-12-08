@@ -41,7 +41,10 @@ class AdminTourTest extends TestCase
         $district = District::query()->firstOrCreate(['state_id' => $state->id, 'name' => 'Koraput']);
         $attributes = ['state_id' => $state->id, 'district_id' => $district->id, 'state' => $state->name, 'district' => $district->name];
 
-        return [Village::factory()->create($attributes), Village::factory()->create($attributes)];
+        return [
+            Village::factory()->create([...$attributes, 'latitude' => '19.1612320', 'longitude' => '82.3438550']),
+            Village::factory()->create([...$attributes, 'latitude' => '18.8234538', 'longitude' => '82.1666042']),
+        ];
     }
 
     /** @return array<string, mixed> */
@@ -57,8 +60,6 @@ class AdminTourTest extends TestCase
             'village_ids' => [$first->id, $second->id],
             'community_ids' => [$community->id],
             'types' => ['Cultural', 'Craft'],
-            'latitude' => '19.161232',
-            'longitude' => '82.343855',
         ];
     }
 
@@ -148,7 +149,7 @@ class AdminTourTest extends TestCase
         $this->assertDatabaseCount('tours', 0);
 
         $this->signIn();
-        $this->get(route('admin.tours.create'))->assertOk()->assertDontSee('Listing category type')->assertSee('Google Maps')->assertSee('Cultural')
+        $this->get(route('admin.tours.create'))->assertOk()->assertDontSee('Listing category type')->assertSee('Village coordinates')->assertSee('Cultural')
             ->assertDontSee('name="category_id"', false);
         $this->post(route('admin.tours.store'), $data)->assertRedirect();
         $tour = Tour::query()->firstOrFail();
@@ -175,7 +176,7 @@ class AdminTourTest extends TestCase
         $this->post(route('admin.tours.approve', $tour), ['version' => 5])->assertConflict();
     }
 
-    public function test_tour_rejects_invalid_selection_coordinates_and_unexpected_fields(): void
+    public function test_tour_rejects_invalid_selection_and_unexpected_fields(): void
     {
         $this->signIn();
         $category = Category::factory()->create(['name' => 'Service']);
@@ -184,31 +185,35 @@ class AdminTourTest extends TestCase
         $community = Community::factory()->create();
         $data = $this->details($category, $first, $second, $community);
         $data['types'] = ['Cultural', 'Unknown'];
-        $data['latitude'] = '95';
-        $this->post(route('admin.tours.store'), $data)->assertSessionHasErrors(['village_ids.1', 'types.1', 'latitude']);
+        $this->post(route('admin.tours.store'), $data)->assertSessionHasErrors(['village_ids.1', 'types.1']);
         $data['village_ids'] = [$first->id];
         $data['types'] = ['Natural'];
-        $data['latitude'] = null;
-        $data['longitude'] = null;
         $this->post(route('admin.tours.store'), $data + ['status' => 'approved'])->assertStatus(422);
         $this->assertDatabaseCount('tours', 0);
     }
 
-    public function test_tour_coordinates_are_independently_optional(): void
+    public function test_tour_uses_selected_village_coordinates_without_separate_tour_coordinates(): void
     {
         $this->signIn();
         $category = Category::factory()->create(['name' => 'Service']);
         [$first, $second] = $this->villages();
         $data = $this->details($category, $first, $second, Community::factory()->create());
 
-        $this->post(route('admin.tours.store'), [...$data, 'latitude' => '-3', 'longitude' => ''])->assertRedirect()->assertSessionHasNoErrors();
+        $this->get(route('admin.tours.create'))->assertOk()
+            ->assertSee('data-latitude="19.161232"', false)
+            ->assertSee('data-longitude="82.343855"', false)
+            ->assertSee('data-latitude="18.8234538"', false)
+            ->assertDontSee('name="latitude"', false)
+            ->assertDontSee('Fetch coordinates');
+        $this->post(route('admin.tours.store'), [...$data, 'latitude' => '-3'])->assertStatus(422);
+        $this->post(route('admin.tours.store'), $data)->assertRedirect()->assertSessionHasNoErrors();
         $tour = Tour::query()->firstOrFail();
-        $this->assertEquals(-3, $tour->latitude);
-        $this->assertNull($tour->longitude);
-
-        $this->put(route('admin.tours.update', $tour), [...$data, 'version' => $tour->version, 'latitude' => '', 'longitude' => '82.343855'])->assertRedirect()->assertSessionHasNoErrors();
-        $this->assertNull($tour->fresh()->latitude);
-        $this->assertEquals(82.343855, $tour->fresh()->longitude);
+        $this->get(route('admin.tours.show', $tour))->assertOk()
+            ->assertSee('19.161232, 18.8234538')
+            ->assertSee('82.343855, 82.1666042');
+        $this->get(route('admin.tours.edit', $tour))->assertOk()->assertSee('Village coordinates')->assertDontSee('name="longitude"', false);
+        $this->put(route('admin.tours.update', $tour), [...$data, 'version' => $tour->version, 'longitude' => '82.343855'])->assertStatus(422);
+        $this->put(route('admin.tours.update', $tour), [...$data, 'version' => $tour->version])->assertRedirect()->assertSessionHasNoErrors();
     }
 
     public function test_approved_tour_returns_to_pending_after_edit_and_inactive_master_blocks_approval(): void
