@@ -1,8 +1,8 @@
-@props(['name', 'label', 'options', 'selected' => [], 'placeholder' => 'Select items', 'showInactive' => false, 'districtSelectId' => null, 'villageSelectName' => null, 'createName' => null, 'createValue' => null, 'createMaxlength' => 150, 'includeCoordinates' => false])
+@props(['name', 'label', 'options', 'selected' => [], 'placeholder' => 'Select items', 'showInactive' => false, 'districtSelectId' => null, 'villageSelectName' => null, 'eventSelectId' => null, 'createName' => null, 'createValue' => null, 'createMaxlength' => 150, 'includeCoordinates' => false])
 @php($selectedIds = array_map('strval', $selected))
 <div class="admin-form-field">
     <span class="admin-multi-select-label">{{ $label }}</span>
-    <details class="admin-multi-select" data-multi-select @if ($districtSelectId) data-district-select="{{ $districtSelectId }}" @endif @if ($villageSelectName) data-village-select="{{ $villageSelectName }}" @endif>
+    <details class="admin-multi-select" data-multi-select @if ($districtSelectId) data-district-select="{{ $districtSelectId }}" @endif @if ($villageSelectName) data-village-select="{{ $villageSelectName }}" @endif @if ($eventSelectId) data-event-select="{{ $eventSelectId }}" @endif>
         <summary aria-label="{{ $label }}: choose multiple" aria-expanded="false">
             <span class="admin-multi-select-tags" data-selected-tags>
                 @foreach ($options as $option)
@@ -20,7 +20,7 @@
             <div class="admin-multi-select-toolbar"><span data-selection-count>0 selected</span><button type="button" data-clear-selection>Clear all</button></div>
             <div class="admin-multi-select-options">
                 @forelse ($options as $option)
-                    <label class="admin-multi-select-option" data-option @if ($districtSelectId) data-district-id="{{ $option->district_id ?? '' }}" @endif @if ($villageSelectName) data-village-ids="{{ implode(',', $option->village_ids) }}" @endif @if ($includeCoordinates) data-latitude="{{ $option->latitude }}" data-longitude="{{ $option->longitude }}" @endif>
+                    <label class="admin-multi-select-option" data-option @if ($districtSelectId) data-district-id="{{ $option->district_id ?? '' }}" @endif @if ($villageSelectName || $eventSelectId) data-village-ids="{{ implode(',', $option->village_ids) }}" @endif @if ($includeCoordinates) data-latitude="{{ $option->latitude }}" data-longitude="{{ $option->longitude }}" @endif>
                         <input type="checkbox" name="{{ $name }}[]" value="{{ $option->id }}" @checked(in_array((string) $option->id, $selectedIds, true))>
                         <span>{{ $option->name }}{{ $showInactive && ($option->status ?? null) !== 'active' ? ' (Inactive)' : '' }}</span>
                     </label>
@@ -52,7 +52,9 @@ document.addEventListener('DOMContentLoaded', () => {
         const options = [...select.querySelectorAll('[data-option]')];
         const district = select.dataset.districtSelect ? document.getElementById(select.dataset.districtSelect) : null;
         const villageSelect = select.dataset.villageSelect;
+        const eventSelect = select.dataset.eventSelect ? document.getElementById(select.dataset.eventSelect) : null;
         const selectedVillages = () => [...select.closest('form').querySelectorAll('input[name="' + villageSelect + '[]"]:checked')].map(input => input.value);
+        const eventVillages = () => eventSelect?.selectedOptions[0]?.dataset.villageIds?.split(',').filter(Boolean) ?? [];
         const render = () => {
             tags.replaceChildren();
             options.filter(option => option.querySelector('input').checked).forEach(option => {
@@ -100,10 +102,12 @@ document.addEventListener('DOMContentLoaded', () => {
             options.forEach(option => {
                 const wrongDistrict = district && option.dataset.districtId !== district.value;
                 const wrongVillage = villageSelect && !option.dataset.villageIds.split(',').some(id => selectedVillages().includes(id));
+                const wrongEvent = eventSelect && !option.dataset.villageIds.split(',').some(id => eventVillages().includes(id));
+                const inactive = Boolean(select.closest('[hidden]'));
                 const checkbox = option.querySelector('input');
-                if (wrongDistrict || wrongVillage) checkbox.checked = false;
-                checkbox.disabled = Boolean(wrongDistrict || wrongVillage);
-                option.hidden = !option.textContent.toLocaleLowerCase().includes(query) || wrongDistrict || wrongVillage;
+                if (wrongDistrict || wrongVillage || wrongEvent) checkbox.checked = false;
+                checkbox.disabled = Boolean(inactive || wrongDistrict || wrongVillage || wrongEvent);
+                option.hidden = !option.textContent.toLocaleLowerCase().includes(query) || wrongDistrict || wrongVillage || wrongEvent;
                 if (!option.hidden) visible++;
             });
             if (add) {
@@ -118,10 +122,12 @@ document.addEventListener('DOMContentLoaded', () => {
         select.addEventListener('toggle', () => {
             if (district && !district.value) select.open = false;
             if (villageSelect && selectedVillages().length === 0) select.open = false;
+            if (eventSelect && eventVillages().length === 0) select.open = false;
             summary.setAttribute('aria-expanded', select.open ? 'true' : 'false');
             if (select.open) search.focus();
         });
         select.addEventListener('change', render);
+        select.addEventListener('refresh', filter);
         select.querySelector('[data-clear-selection]').addEventListener('click', () => {
             options.forEach(option => option.querySelector('input').checked = false);
             if (created) created.value = '';
@@ -155,6 +161,11 @@ document.addEventListener('DOMContentLoaded', () => {
                     filter();
                 }
             });
+            select.closest('form').addEventListener('submit', filter);
+        }
+        if (eventSelect) {
+            summary.addEventListener('click', event => { if (eventVillages().length === 0) event.preventDefault(); });
+            eventSelect.addEventListener('change', () => { select.open = false; filter(); });
             select.closest('form').addEventListener('submit', filter);
         }
         search.addEventListener('keydown', event => {

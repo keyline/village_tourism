@@ -231,7 +231,10 @@ Route::middleware(AuthenticateSuperAdmin::class)->group(function (): void {
     Route::get('/admin/tourists/{tourist}', [TouristController::class, 'show'])->name('admin.tourists.show');
     Route::get('/admin/reports', [ReportController::class, 'index'])->name('admin.reports.index');
     Route::get('/admin/reports/{report}', [ReportController::class, 'show'])->name('admin.reports.show');
+    Route::get('/admin/announcements', [AnnouncementController::class, 'index'])->name('admin.announcements.index');
     Route::get('/admin/announcements/create', [AnnouncementController::class, 'create'])->name('admin.announcements.create');
+    Route::post('/admin/announcements', [AnnouncementController::class, 'store'])->name('admin.announcements.store');
+    Route::get('/admin/announcements/{announcement}', [AnnouncementController::class, 'show'])->name('admin.announcements.show');
     Route::get('/admin/villagers/{villagerProfile}/edit', [VillagerManagementController::class, 'edit'])->name('admin.villagers.edit');
     Route::put('/admin/villagers/{villagerProfile}', [VillagerManagementController::class, 'update'])->name('admin.villagers.update');
     Route::post('/admin/villagers/{villagerProfile}/disable', [VillagerManagementController::class, 'disable'])->name('admin.villagers.disable');

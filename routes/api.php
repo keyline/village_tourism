@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\V1\CategoryController;
 use App\Http\Controllers\Api\V1\StateController;
 use App\Http\Controllers\Api\V1\VillageController;
+use App\Http\Controllers\Api\V1\VillagerAnnouncementController;
 use App\Http\Controllers\Api\V1\VillagerApplicationController;
 use App\Http\Controllers\Api\V1\VillagerContentController;
 use App\Http\Controllers\Api\V1\VillagerListingController;
@@ -25,6 +26,7 @@ Route::prefix('v1/villager')->name('api.v1.villager.')->group(function (): void 
     Route::middleware(AuthenticateVillager::class)->group(function (): void {
         Route::get('/registration-options', [VillagerRegistrationOptionsController::class, 'index'])->name('registration-options');
         Route::get('/me', [VillagerApplicationController::class, 'show'])->name('me');
+        Route::get('/announcements', VillagerAnnouncementController::class)->name('announcements.index');
         Route::post('/application', [VillagerApplicationController::class, 'store'])->middleware('throttle:10,1')->name('application');
         Route::delete('/session', [VillagerApplicationController::class, 'destroy'])->name('logout');
         Route::get('/content/modules', [VillagerContentController::class, 'modules'])->name('content.modules');

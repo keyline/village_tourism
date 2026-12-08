@@ -46,5 +46,5 @@
     @if ($pendingReviews['counts']['local-businesses'] > 0)<span class="nav-count" data-pending-count="local-businesses" aria-label="{{ $pendingReviews['counts']['local-businesses'] }} pending requests">{{ $pendingReviews['counts']['local-businesses'] }}</span>@endif</a>
     </div>
 </details>
-<a class="nav-item {{ $active === 'announcements' ? 'active' : '' }}" href="{{ route('admin.announcements.create') }}" @if ($active === 'announcements') aria-current="page" @endif><svg class="icon" aria-hidden="true"><use href="#i-megaphone"/></svg>Announcements</a>
+<a class="nav-item {{ $active === 'announcements' ? 'active' : '' }}" href="{{ route('admin.announcements.index') }}" @if ($active === 'announcements') aria-current="page" @endif><svg class="icon" aria-hidden="true"><use href="#i-megaphone"/></svg>Announcements</a>
 <a class="nav-item {{ $active === 'reports' ? 'active' : '' }}" href="{{ route('admin.reports.index') }}" @if ($active === 'reports') aria-current="page" @endif><svg class="icon" aria-hidden="true"><use href="#i-chart"/></svg>Reports</a>

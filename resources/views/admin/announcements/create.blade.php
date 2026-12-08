@@ -1,27 +1,94 @@
 @extends('admin.layout')
-@section('title', 'New announcement')
+@section('title', 'Add announcement')
 @section('section-key', 'announcements')
 @section('section-title', 'Announcements')
 @section('content')
-<x-admin.page-heading>
-    <p class="eyebrow">Announcements</p><h1>New announcement</h1><p class="muted">Compose a message for villagers. Sending will be added in a later step.</p>
+<x-admin.page-heading :back-url="route('admin.announcements.index')" back-label="Back to announcements">
+    <h1>Add announcement</h1>
+    <p class="muted">Publish an in-app message now or during a scheduled date range. Phone push can be connected later.</p>
 </x-admin.page-heading>
-<div class="announcement-layout">
-    <div class="admin-card admin-card--compact">
-        <div class="announcement-form" role="group" aria-label="Announcement draft">
-            <label for="announcement-title">Title <span aria-hidden="true">*</span></label>
-            <input id="announcement-title" name="title" type="text" maxlength="150" placeholder="Announcement title" autocomplete="off" required>
-            <label for="announcement-message">Message <span aria-hidden="true">*</span></label>
-            <textarea id="announcement-message" name="message" rows="5" maxlength="5000" placeholder="Write the announcement message" required></textarea>
-            <fieldset class="recipient-fieldset">
-                <legend>Intended recipients</legend>
-                <label class="recipient-choice"><input type="radio" name="recipients" value="approved_active_villagers" checked> All approved, active villagers</label>
-                <p class="muted">Pending, rejected, and deactivated villagers are excluded.</p>
-            </fieldset>
-            <div class="actions"><button class="button" type="button" disabled aria-describedby="send-unavailable">Send announcement</button><span id="send-unavailable" class="muted">Sending is unavailable in this UI preview.</span></div>
+<div class="admin-card admin-card--compact">
+    <form class="form admin-form--compact" method="post" action="{{ route('admin.announcements.store') }}">
+        @csrf
+        @if ($errors->any())<div class="admin-form-errors" role="alert"><strong>Announcement was not saved.</strong> Correct the fields below.</div>@endif
+        <div class="admin-form-grid">
+            <div class="admin-form-field admin-form-full"><label for="announcement-title">Notification Title</label><input id="announcement-title" name="title" type="text" maxlength="150" value="{{ old('title') }}" required>@error('title')<p role="alert">{{ $message }}</p>@enderror</div>
+            <div class="admin-form-field admin-form-full"><label for="announcement-message">Notification Message</label><textarea id="announcement-message" name="message" rows="5" maxlength="5000" required>{{ old('message') }}</textarea>@error('message')<p role="alert">{{ $message }}</p>@enderror</div>
+            <div class="admin-form-field"><label for="announcement-state">State</label><select id="announcement-state" name="state_id"><option value="">Select state</option>@foreach ($states as $state)<option value="{{ $state->id }}" @selected((string) old('state_id') === (string) $state->id)>{{ $state->name }}</option>@endforeach</select>@error('state_id')<p role="alert">{{ $message }}</p>@enderror</div>
+            <div class="admin-form-field"><label for="announcement-district">District</label><select id="announcement-district" name="district_id"><option value="">Select district</option>@foreach ($districts as $district)<option value="{{ $district->id }}" data-state-id="{{ $district->state_id }}" @selected((string) old('district_id') === (string) $district->id)>{{ $district->name }}</option>@endforeach</select>@error('district_id')<p role="alert">{{ $message }}</p>@enderror</div>
+            <div class="admin-form-full"><x-admin.multi-select name="village_ids" label="Village / Location" :options="$villages" :selected="old('village_ids', [])" placeholder="Select villages" district-select-id="announcement-district" /></div>
+            <div class="admin-form-field"><label for="announcement-event">Event (optional)</label><select id="announcement-event" name="event_id"><option value="">Select event</option>@foreach ($events as $event)<option value="{{ $event->id }}" data-village-ids="{{ implode(',', $event->villages->modelKeys()) }}" @selected((string) old('event_id') === (string) $event->id)>{{ $event->name }}</option>@endforeach</select>@error('event_id')<p role="alert">{{ $message }}</p>@enderror</div>
+            <div class="admin-form-field"><label for="announcement-priority">Notification Priority</label><select id="announcement-priority" name="priority" required><option value="normal" @selected(old('priority', 'normal') === 'normal')>Normal</option><option value="high" @selected(old('priority') === 'high')>High (urgent updates only)</option></select>@error('priority')<p role="alert">{{ $message }}</p>@enderror</div>
+            <div class="admin-form-full" id="announcement-audience"><x-admin.multi-select name="target_audiences" label="Target Audience" :options="$audiences" :selected="old('target_audiences', ['all_users'])" placeholder="Select audiences" /></div>
+            <div class="admin-form-full" id="announcement-selected-villagers"><x-admin.multi-select name="selected_villager_ids" label="Selected Users" :options="$villagers" :selected="old('selected_villager_ids', [])" placeholder="Select villagers from the chosen villages" village-select-name="village_ids" /></div>
+            <div class="admin-form-field"><label for="announcement-sending-type">Sending Type</label><select id="announcement-sending-type" name="sending_type" required><option value="send_now" @selected(old('sending_type', 'send_now') === 'send_now')>Send Now</option><option value="schedule_later" @selected(old('sending_type') === 'schedule_later')>Schedule for Later</option></select>@error('sending_type')<p role="alert">{{ $message }}</p>@enderror</div>
+            <div class="admin-form-field" id="announcement-from-field"><label for="announcement-from">From Date</label><input id="announcement-from" name="from_date" type="date" min="{{ now('Asia/Kolkata')->addDay()->toDateString() }}" value="{{ old('from_date') }}">@error('from_date')<p role="alert">{{ $message }}</p>@enderror</div>
+            <div class="admin-form-field" id="announcement-to-field"><label for="announcement-to">To Date</label><input id="announcement-to" name="to_date" type="date" value="{{ old('to_date') }}">@error('to_date')<p role="alert">{{ $message }}</p>@enderror</div>
+            <div class="admin-form-field"><label for="announcement-expiry">Notification Expiry Date &amp; Time</label><input id="announcement-expiry" name="expires_at" type="datetime-local" value="{{ old('expires_at') }}" required><small>Times use India Standard Time. For scheduled announcements, expiry must be after the To Date.</small>@error('expires_at')<p role="alert">{{ $message }}</p>@enderror</div>
         </div>
-    </div>
-    <aside class="admin-card announcement-guidance" aria-label="Recipient rule"><h2>Recipient rule</h2><p>When sending is implemented, this announcement is intended for villagers with approved registrations and active accounts.</p><p>Recipients will be determined when the announcement is sent. This preview does not save a draft or notify anyone.</p></aside>
+        <div class="actions admin-form-actions"><a class="button secondary" href="{{ route('admin.announcements.index') }}">Cancel</a><button class="button" type="submit">Save announcement</button></div>
+    </form>
 </div>
-<style>.announcement-layout{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(240px,.7fr);gap:18px;align-items:start}.announcement-form{display:grid;gap:10px}.announcement-form>label,.recipient-fieldset legend{color:#365342;font-weight:700}.announcement-form input[type=text],.announcement-form textarea{width:100%;padding:11px 12px;border:1px solid #bbcbbb;border-radius:8px;background:#fff;color:#24382f;font:inherit}.announcement-form textarea{resize:vertical}.recipient-fieldset{margin:10px 0 12px;padding:17px;border:1px solid #dce6db;border-radius:10px}.recipient-fieldset legend{padding:0 5px}.recipient-choice{display:flex;align-items:center;gap:9px;font-weight:600}.recipient-fieldset p{margin:9px 0 0 24px;font-size:.85rem}.announcement-form button:disabled{opacity:.55;cursor:not-allowed}.announcement-guidance h2{margin:0 0 12px;font-size:17px;color:#1c3b2b}.announcement-guidance p{color:#647368;line-height:1.6}.announcement-guidance p:last-child{margin-bottom:0}@media(max-width:850px){.announcement-layout{grid-template-columns:1fr}}</style>
+<script>
+(() => {
+    const state = document.getElementById('announcement-state');
+    const district = document.getElementById('announcement-district');
+    const audience = document.getElementById('announcement-audience');
+    const eventSelect = document.getElementById('announcement-event');
+    const selectedVillagers = document.getElementById('announcement-selected-villagers');
+    const sendingType = document.getElementById('announcement-sending-type');
+    const fromField = document.getElementById('announcement-from-field');
+    const toField = document.getElementById('announcement-to-field');
+    const from = document.getElementById('announcement-from');
+    const to = document.getElementById('announcement-to');
+    const villageInputs = [...document.querySelectorAll('input[name="village_ids[]"]')];
+    const selectedVillagerSelect = selectedVillagers.querySelector('[data-multi-select]');
+    const updateDistricts = () => {
+        [...district.options].forEach(option => { if (option.value) option.hidden = option.dataset.stateId !== state.value; });
+        if (district.selectedOptions[0]?.hidden) district.value = '';
+        district.disabled = !state.value;
+        district.dispatchEvent(new Event('change'));
+    };
+    const updateEvents = () => {
+        const villageIds = villageInputs.filter(input => input.checked && !input.disabled).map(input => input.value);
+        [...eventSelect.options].forEach(option => {
+            if (!option.value) return;
+            const matches = option.dataset.villageIds.split(',').some(id => villageIds.includes(id));
+            option.hidden = !matches;
+            option.disabled = !matches;
+        });
+        if (eventSelect.selectedOptions[0]?.disabled) eventSelect.value = '';
+        eventSelect.disabled = villageIds.length === 0;
+    };
+    const updateAudience = () => {
+        const individuallySelected = [...audience.querySelectorAll('input[name="target_audiences[]"]:checked')].some(input => input.value === 'selected_users');
+        selectedVillagers.hidden = !individuallySelected;
+        selectedVillagers.querySelectorAll('input[name="selected_villager_ids[]"]').forEach(input => { input.disabled = !individuallySelected; });
+        selectedVillagerSelect.dispatchEvent(new Event('refresh'));
+    };
+    const updateTiming = () => {
+        const scheduled = sendingType.value === 'schedule_later';
+        fromField.hidden = !scheduled;
+        toField.hidden = !scheduled;
+        from.disabled = !scheduled;
+        to.disabled = !scheduled;
+        from.required = scheduled;
+        to.required = scheduled;
+    };
+    state.addEventListener('change', updateDistricts);
+    district.addEventListener('change', () => queueMicrotask(() => {
+        updateEvents();
+        selectedVillagerSelect.dispatchEvent(new Event('refresh'));
+    }));
+    villageInputs.forEach(input => input.addEventListener('change', () => queueMicrotask(updateEvents)));
+    audience.addEventListener('change', updateAudience);
+    sendingType.addEventListener('change', updateTiming);
+    updateDistricts();
+    queueMicrotask(updateEvents);
+    document.addEventListener('DOMContentLoaded', updateEvents);
+    updateAudience();
+    updateTiming();
+})();
+</script>
+<style>#announcement-selected-villagers[hidden],#announcement-from-field[hidden],#announcement-to-field[hidden]{display:none}</style>
 @endsection
