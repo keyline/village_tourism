@@ -28,7 +28,7 @@
         <div><dt>Villagers</dt><dd>{{ $attraction->villagers->pluck('user.name')->join(', ') ?: 'Not selected' }}</dd></div>
         <div><dt>Type</dt><dd>{{ implode(', ', $attraction->types) }}</dd></div>
         <div><dt>Status</dt><dd>{{ ucfirst($attraction->status) }}</dd></div>
-        @if ($attraction->youtube_video_url)<div><dt>YouTube video</dt><dd><a href="{{ $attraction->youtube_video_url }}" target="_blank" rel="noopener noreferrer">Watch on YouTube</a></dd></div>@endif
+        @include('admin.partials.content-videos-gallery', ['record' => $attraction])
         <div><dt>Version</dt><dd>{{ $attraction->version }}</dd></div>
         @if ($attraction->reviewed_at)<div><dt>Last reviewed</dt><dd>{{ $attraction->reviewed_at->format('d M Y, H:i') }} by {{ $attraction->reviewer?->name ?? 'Former admin' }}</dd></div>@endif
     </dl>

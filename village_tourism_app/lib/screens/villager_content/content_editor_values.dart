@@ -7,7 +7,7 @@ class ContentEditorValues {
   ContentEditorValues(this.definition, this.original) {
     selections.addAll({...definition.defaults, ...?original?.values});
     for (final field in definition.fields) {
-      if (!['multi', 'select'].contains(field.kind)) {
+      if (!['multi', 'select', 'videos'].contains(field.kind)) {
         final value = selections[field.name];
         controllers[field.name] = TextEditingController(
           text: field.kind == 'contacts'
@@ -32,6 +32,12 @@ class ContentEditorValues {
   List<String> photos = [];
   final emptyController = TextEditingController();
 
+  Iterable<ContentField> get fields => definition.fields.where(
+    (field) =>
+        !['tours', 'events', 'offerings'].contains(definition.module) ||
+        field.name != 'category_id',
+  );
+
   Map<String, dynamic> get current => {
     ...selections,
     for (final entry in controllers.entries) entry.key: entry.value.text,
@@ -53,11 +59,9 @@ class ContentEditorValues {
   Map<String, dynamic> payload(VillageDirectoryProvider directory) {
     final values = current;
     return {
-      for (final field in definition.fields.where(
-        (field) => field.visible(values),
-      ))
+      for (final field in fields.where((field) => field.visible(values)))
         field.name: switch (field.kind) {
-          'multi' => selections[field.name] ?? [],
+          'multi' || 'videos' => selections[field.name] ?? [],
           'select' =>
             selections[field.name]?.toString().isEmpty == true
                 ? null

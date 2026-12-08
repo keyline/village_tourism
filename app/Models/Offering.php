@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['category_id', 'name', 'description', 'location_text', 'link', 'youtube_video_url'])]
+#[Fillable(['category_id', 'name', 'description', 'location_text', 'link', 'youtube_video_urls'])]
 class Offering extends Model
 {
     public function category(): BelongsTo
@@ -43,6 +43,6 @@ class Offering extends Model
 
     protected function casts(): array
     {
-        return ['reviewed_at' => 'datetime', 'deactivated_at' => 'datetime', 'version' => 'integer'];
+        return ['youtube_video_urls' => 'array', 'reviewed_at' => 'datetime', 'deactivated_at' => 'datetime', 'version' => 'integer'];
     }
 }

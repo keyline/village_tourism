@@ -62,19 +62,19 @@ class AdminOfferingTest extends TestCase
     {
         [$category, $type, $first, $second] = $this->masters();
         $data = $this->details($category, $type, $first, $second);
-        $data['youtube_video_url'] = 'https://www.youtube.com/watch?v=dQw4w9WgXcQ';
+        $data['youtube_video_urls'] = ['https://www.youtube.com/watch?v=dQw4w9WgXcQ'];
         $this->get(route('admin.offerings.create'))->assertRedirect(route('admin.login'));
         $this->post(route('admin.offerings.store'), $data)->assertRedirect(route('admin.login'));
         $this->signIn();
         $villager = VillagerProfile::factory()->create(['village_id' => $first->id]);
         $data['villager_ids'] = [$villager->id];
-        $this->get(route('admin.offerings.create'))->assertOk()->assertSee('value="'.$category->id.'" selected', false)
+        $this->get(route('admin.offerings.create'))->assertOk()->assertDontSee('name="category_id"', false)
             ->assertSee('id="offering-state"', false)->assertSee('id="offering-district"', false)
             ->assertSee('data-district-id="'.$first->district_id.'"', false)->assertSee('Handloom');
         $this->post(route('admin.offerings.store'), $data)->assertRedirect()->assertSessionHasNoErrors();
         $offering = Offering::query()->firstOrFail();
         $this->assertSame('pending', $offering->status);
-        $this->assertSame($data['youtube_video_url'], $offering->youtube_video_url);
+        $this->assertSame($data['youtube_video_urls'], $offering->youtube_video_urls);
         $this->assertSame('Kotpad / Girla', $offering->location_text);
         $this->assertSame(2, $offering->villages()->count());
         $this->assertSame([$villager->id], $offering->villagers()->pluck('villager_profiles.id')->all());

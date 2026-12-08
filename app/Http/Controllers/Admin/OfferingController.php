@@ -32,7 +32,7 @@ class OfferingController extends Controller
         ]);
 
         return view('admin.offerings.index', [
-            'offerings' => Offering::query()->with(['category:id,name', 'offeringTypes:id,name', 'villages:id,name,district,state', 'photos'])
+            'offerings' => Offering::query()->with(['offeringTypes:id,name', 'villages:id,name,district,state', 'photos'])
                 ->when($filters['search'] ?? null, fn ($query, $search) => $query->where('name', 'like', '%'.$search.'%'))
                 ->when($filters['status'] ?? null, fn ($query, $status) => $query->where('status', $status))
                 ->latest('id')->paginate(15)->withQueryString(),
@@ -74,7 +74,7 @@ class OfferingController extends Controller
     public function show(Request $request, Offering $offering): View
     {
         return view('admin.offerings.show', [
-            'offering' => $offering->load(['category', 'offeringTypes', 'villages', 'villagers.user', 'reviewer']),
+            'offering' => $offering->load(['offeringTypes', 'villages', 'villagers.user', 'reviewer']),
             'reviews' => DB::table('offering_reviews')->where('offering_id', $offering->id)->orderByDesc('version')->get(),
             'admin' => $request->attributes->get('admin_identity')['user'],
         ]);
@@ -134,8 +134,6 @@ class OfferingController extends Controller
     private function formData(Request $request): array
     {
         return [
-            'categories' => Category::query()->active()->whereIn('name', Category::LISTING_NAMES)->orderBy('name')->get(),
-            'defaultCategoryId' => Category::query()->active()->where('name', 'Service')->value('id'),
             'states' => State::query()->where('status', 'active')->orderBy('name')->get(['id', 'name']),
             'districts' => District::query()->where('status', 'active')->orderBy('name')->get(['id', 'state_id', 'name']),
             'villages' => Village::query()->active()->whereNotNull('state_id')->whereNotNull('district_id')->orderBy('name')->get(['id', 'name', 'district_id']),

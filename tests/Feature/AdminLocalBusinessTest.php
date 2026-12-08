@@ -61,7 +61,7 @@ class AdminLocalBusinessTest extends TestCase
     {
         Storage::fake('local');
         $data = $this->details();
-        $data['youtube_video_url'] = 'https://www.youtube.com/watch?v=dQw4w9WgXcQ';
+        $data['youtube_video_urls'] = ['https://www.youtube.com/watch?v=dQw4w9WgXcQ'];
         $this->get(route('admin.local-businesses.create'))->assertRedirect(route('admin.login'));
         $this->signIn();
         $villager = VillagerProfile::factory()->create(['village_id' => $data['village_ids'][0]]);
@@ -73,7 +73,7 @@ class AdminLocalBusinessTest extends TestCase
         ]])->assertRedirect()->assertSessionHasNoErrors();
         $business = LocalBusiness::query()->firstOrFail();
         $this->assertSame('pending', $business->status);
-        $this->assertSame($data['youtube_video_url'], $business->youtube_video_url);
+        $this->assertSame($data['youtube_video_urls'], $business->youtube_video_urls);
         $this->assertSame('https://www.indiaheritagehaat.com', $business->website);
         $this->assertSame(2, $business->villages()->count());
         $this->assertSame([$villager->id], $business->villagers()->pluck('villager_profiles.id')->all());

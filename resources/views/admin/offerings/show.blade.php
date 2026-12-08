@@ -20,7 +20,6 @@
         @endif
     </div>
     <dl class="registration-details">
-        <div><dt>Listing category</dt><dd>{{ $offering->category->name }}</dd></div>
         <div><dt>Offering types</dt><dd>{{ $offering->offeringTypes->pluck('name')->join(', ') }}</dd></div>
         <div class="registration-details-full"><dt>Description</dt><dd>{{ $offering->description }}</dd></div>
         <div><dt>State</dt><dd>{{ $offering->villages->first()?->state ?? 'Not selected' }}</dd></div>
@@ -30,7 +29,7 @@
         <div><dt>Location details</dt><dd>{{ $offering->location_text }}</dd></div>
         <div class="registration-details-full"><dt>Link</dt><dd>@if ($offering->link)<a href="{{ $offering->link }}" target="_blank" rel="noopener noreferrer">{{ $offering->link }}</a>@else — @endif</dd></div>
         <div><dt>Status</dt><dd>{{ ucfirst($offering->status) }}</dd></div>
-        @if ($offering->youtube_video_url)<div><dt>YouTube video</dt><dd><a href="{{ $offering->youtube_video_url }}" target="_blank" rel="noopener noreferrer">Watch on YouTube</a></dd></div>@endif
+        @include('admin.partials.content-videos-gallery', ['record' => $offering])
         <div><dt>Version</dt><dd>{{ $offering->version }}</dd></div>
         @if ($offering->reviewed_at)<div><dt>Last reviewed</dt><dd>{{ $offering->reviewed_at->format('d M Y, H:i') }} by {{ $offering->reviewer?->name ?? 'Former admin' }}</dd></div>@endif
     </dl>

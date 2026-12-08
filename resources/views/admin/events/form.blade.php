@@ -15,11 +15,10 @@
 </x-admin.page-heading>
 <div class="admin-card admin-card--compact"><form class="form admin-form--compact" method="post" enctype="multipart/form-data" action="{{ isset($event) ? route('admin.events.update', $event) : route('admin.events.store') }}">
     @csrf
-    @if ($errors->any())<div class="admin-form-errors" role="alert"><strong>Changes were not saved.</strong> Please correct the highlighted fields below.</div>@endif
+    @if ($errors->any())<div class="admin-form-errors" role="alert"><strong>Changes were not saved.</strong> Please correct the highlighted fields below. @error('category_id')<p>{{ $message }}</p>@enderror</div>@endif
     @if (isset($event)) @method('PUT')<input type="hidden" name="version" value="{{ $event->version }}"> @endif
     <div class="admin-form-grid">
-        <x-admin.form-field name="name" label="Event name" :value="$event->name ?? null" maxlength="150" required />
-        <div class="admin-form-field"><label for="event-category">Listing category type</label><select id="event-category" name="category_id" required><option value="">Select category</option>@foreach ($categories as $category)<option value="{{ $category->id }}" @selected((string) old('category_id', $event->category_id ?? $defaultCategoryId) === (string) $category->id)>{{ $category->name }}</option>@endforeach</select>@error('category_id')<p role="alert">{{ $message }}</p>@enderror</div>
+        <div class="admin-form-full"><x-admin.form-field name="name" label="Event name" :value="$event->name ?? null" maxlength="150" required /></div>
         <div class="admin-form-field admin-form-full"><label for="event-description">Description</label><textarea id="event-description" name="description" rows="4" maxlength="10000" required>{{ old('description', $event->description ?? '') }}</textarea>@error('description')<p role="alert">{{ $message }}</p>@enderror</div>
         <div class="admin-form-field"><label for="event-state">State</label><select id="event-state" name="state_id" required><option value="">Select state</option>@foreach ($states as $state)<option value="{{ $state->id }}" @selected((string) $selectedState === (string) $state->id)>{{ $state->name }}</option>@endforeach</select>@error('state_id')<p role="alert">{{ $message }}</p>@enderror</div>
         <div class="admin-form-field"><label for="event-district">District</label><select id="event-district" name="district_id" required><option value="">Select district</option>@foreach ($districts as $district)<option value="{{ $district->id }}" data-state-id="{{ $district->state_id }}" @selected((string) $selectedDistrict === (string) $district->id)>{{ $district->name }}</option>@endforeach</select>@error('district_id')<p role="alert">{{ $message }}</p>@enderror</div>
@@ -40,7 +39,7 @@
         <div class="admin-form-field"><label for="event-email">Email ID (optional)</label><input id="event-email" type="email" name="email" maxlength="254" value="{{ old('email', $event->email ?? '') }}">@error('email')<p role="alert">{{ $message }}</p>@enderror</div>
         <div class="admin-form-field admin-form-full"><label for="event-website">Website (optional)</label><input id="event-website" type="url" name="website" maxlength="2048" placeholder="https://example.com" value="{{ old('website', $event->website ?? '') }}">@error('website')<p role="alert">{{ $message }}</p>@enderror</div>
         <div class="admin-form-full">@include('admin.partials.content-photos-form', ['record' => $event ?? null, 'photoRoute' => 'admin.events.photos.show'])</div>
-        <div class="admin-form-full"><x-admin.form-field name="youtube_video_url" label="YouTube video link (optional)" type="url" :value="$event->youtube_video_url ?? null" maxlength="2048" placeholder="https://www.youtube.com/watch?v=..." /></div>
+        <div class="admin-form-full">@include('admin.partials.content-videos-form', ['record' => $event ?? null])</div>
     </div>
     <div class="actions admin-form-actions"><a class="button secondary" href="{{ route('admin.events.index') }}">Cancel</a><button class="button" type="submit">{{ isset($event) ? 'Save changes' : 'Add event' }}</button></div>
 </form></div>

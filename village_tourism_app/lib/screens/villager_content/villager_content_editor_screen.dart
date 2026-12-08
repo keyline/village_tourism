@@ -260,7 +260,7 @@ class _VillagerContentEditorScreenState
         districtId: int.tryParse(_directory.district ?? ''),
         stateId: _directory.state?.databaseId,
         onChanged: (value) {
-          if (field.kind == 'select' || field.kind == 'multi') {
+          if (['select', 'multi', 'videos'].contains(field.kind)) {
             _values!.selections[field.name] = value;
           }
           _changed();
@@ -273,7 +273,7 @@ class _VillagerContentEditorScreenState
   Widget build(BuildContext context) {
     final values = _values;
     final fields =
-        values?.definition.fields
+        values?.fields
             .where((field) => field.visible(values.current))
             .toList() ??
         const <ContentField>[];
@@ -336,7 +336,7 @@ class _VillagerContentEditorScreenState
                       for (final field in fields.where(
                         (field) =>
                             !_common.contains(field.name) &&
-                            field.name != 'youtube_video_url',
+                            field.name != 'youtube_video_urls',
                       ))
                         _field(field),
                       ContentPhotoFields(
@@ -348,7 +348,7 @@ class _VillagerContentEditorScreenState
                       ),
                       const SizedBox(height: 16),
                       for (final field in fields.where(
-                        (field) => field.name == 'youtube_video_url',
+                        (field) => field.name == 'youtube_video_urls',
                       ))
                         _field(field),
                       if (_error != null)

@@ -32,7 +32,7 @@
             @error('contact_numbers')<p role="alert">{{ $message }}</p>@enderror @error('contact_numbers.*')<p role="alert">{{ $message }}</p>@enderror
         </div>
         <div class="admin-form-full">@include('admin.partials.content-photos-form', ['record' => $accommodation ?? null, 'photoRoute' => 'admin.accommodations.photos.show'])</div>
-        <div class="admin-form-full"><x-admin.form-field name="youtube_video_url" label="YouTube video link (optional)" type="url" :value="$accommodation->youtube_video_url ?? null" maxlength="2048" placeholder="https://www.youtube.com/watch?v=..." /></div>
+        <div class="admin-form-full">@include('admin.partials.content-videos-form', ['record' => $accommodation ?? null])</div>
     </div>
     <div class="actions admin-form-actions"><a class="button secondary" href="{{ route('admin.accommodations.index') }}">Cancel</a><button class="button" type="submit">{{ isset($accommodation) ? 'Save changes' : 'Add accommodation' }}</button></div>
 </form></div>

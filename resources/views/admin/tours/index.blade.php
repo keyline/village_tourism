@@ -13,9 +13,9 @@
         <label>Status<select name="status"><option value="">All statuses</option>@foreach (['pending' => 'Pending', 'approved' => 'Approved', 'deapproved' => 'Deapproved', 'deactivated' => 'Deactivated'] as $value => $label)<option value="{{ $value }}" @selected(($filters['status'] ?? '') === $value)>{{ $label }}</option>@endforeach</select></label>
         <button class="button" type="submit">Apply filters</button><a href="{{ route('admin.tours.index') }}">Clear</a>
     </form>
-    <x-admin.table :headers="['Tour', 'Listing category', 'Type', 'Locations', 'Communities', 'Status', 'Photos', 'Actions']" empty-message="No tours match these filters.">
+    <x-admin.table :headers="['Tour', 'Type', 'Locations', 'Communities', 'Status', 'Photos', 'Actions']" empty-message="No tours match these filters.">
         @foreach ($tours as $tour)
-            <tr><td>{{ $tour->name }}</td><td>{{ $tour->category->name }}</td><td>{{ implode(', ', $tour->types) }}</td><td>{{ $tour->villages->pluck('name')->join(', ') ?: 'Needs village mapping' }}</td><td>{{ $tour->communities->pluck('name')->join(', ') ?: '—' }}</td><td><span class="badge {{ $tour->status === 'deactivated' ? 'retired' : '' }}">{{ ucfirst($tour->status) }}</span></td><td>@include('admin.partials.content-photo-gallery', ['record' => $tour, 'photoRoute' => 'admin.tours.photos.show', 'galleryId' => 'tour-photos-'.$tour->id])</td><td><a href="{{ route('admin.tours.show', $tour) }}">View details</a></td></tr>
+            <tr><td>{{ $tour->name }}</td><td>{{ implode(', ', $tour->types) }}</td><td>{{ $tour->villages->pluck('name')->join(', ') ?: 'Needs village mapping' }}</td><td>{{ $tour->communities->pluck('name')->join(', ') ?: '—' }}</td><td><span class="badge {{ $tour->status === 'deactivated' ? 'retired' : '' }}">{{ ucfirst($tour->status) }}</span></td><td>@include('admin.partials.content-photo-gallery', ['record' => $tour, 'photoRoute' => 'admin.tours.photos.show', 'galleryId' => 'tour-photos-'.$tour->id])</td><td><a href="{{ route('admin.tours.show', $tour) }}">View details</a></td></tr>
         @endforeach
     </x-admin.table>
     <x-admin.pagination :paginator="$tours" />

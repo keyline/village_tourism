@@ -132,7 +132,7 @@ class AdminAttractionTest extends TestCase
     {
         [$first, $second] = $this->villages();
         $data = $this->details($first, $second);
-        $data['youtube_video_url'] = 'https://www.youtube.com/watch?v=dQw4w9WgXcQ';
+        $data['youtube_video_urls'] = ['https://www.youtube.com/watch?v=dQw4w9WgXcQ'];
         $this->get(route('admin.attractions.index'))->assertRedirect(route('admin.login'));
         $this->post(route('admin.attractions.store'), $data)->assertRedirect(route('admin.login'));
         $this->assertDatabaseCount('attractions', 0);
@@ -146,7 +146,7 @@ class AdminAttractionTest extends TestCase
         $this->post(route('admin.attractions.store'), $data)->assertRedirect();
         $attraction = Attraction::query()->firstOrFail();
         $this->assertSame('pending', $attraction->status);
-        $this->assertSame($data['youtube_video_url'], $attraction->youtube_video_url);
+        $this->assertSame($data['youtube_video_urls'], $attraction->youtube_video_urls);
         $this->assertSame(['Cultural Heritage', 'Natural Heritage'], $attraction->types);
         $this->assertSame([$first->id, $second->id], $attraction->villages()->orderBy('villages.id')->pluck('villages.id')->all());
         $this->assertSame([$villager->id], $attraction->villagers()->pluck('villager_profiles.id')->all());

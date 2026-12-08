@@ -32,7 +32,7 @@ class EventController extends Controller
         ]);
 
         return view('admin.events.index', [
-            'events' => Event::query()->with(['category:id,name', 'villages:id,name,district,state', 'photos'])
+            'events' => Event::query()->with(['villages:id,name,district,state', 'photos'])
                 ->when($filters['search'] ?? null, fn ($query, $search) => $query->where('name', 'like', '%'.$search.'%'))
                 ->when($filters['status'] ?? null, fn ($query, $status) => $query->where('status', $status))
                 ->latest('id')->paginate(15)->withQueryString(),
@@ -74,7 +74,7 @@ class EventController extends Controller
     public function show(Request $request, Event $event): View
     {
         return view('admin.events.show', [
-            'event' => $event->load(['category', 'villages', 'villagers.user', 'reviewer']),
+            'event' => $event->load(['villages', 'villagers.user', 'reviewer']),
             'reviews' => DB::table('event_reviews')->where('event_id', $event->id)->orderByDesc('version')->get(),
             'admin' => $request->attributes->get('admin_identity')['user'],
         ]);
@@ -134,8 +134,6 @@ class EventController extends Controller
     private function formData(Request $request): array
     {
         return [
-            'categories' => Category::query()->active()->whereIn('name', Category::LISTING_NAMES)->orderBy('name')->get(),
-            'defaultCategoryId' => Category::query()->active()->where('name', 'Event')->value('id'),
             'states' => State::query()->where('status', 'active')->orderBy('name')->get(['id', 'name']),
             'districts' => District::query()->where('status', 'active')->orderBy('name')->get(['id', 'state_id', 'name']),
             'villages' => Village::query()->active()->whereNotNull('state_id')->whereNotNull('district_id')->orderBy('name')->get(['id', 'name', 'district_id']),

@@ -84,7 +84,7 @@ class AdminAccommodationTest extends TestCase
     {
         [$category, $type, $taluka] = $this->masters();
         $data = $this->details($category, $type, $taluka);
-        $data['youtube_video_url'] = 'https://www.youtube.com/watch?v=dQw4w9WgXcQ';
+        $data['youtube_video_urls'] = ['https://www.youtube.com/watch?v=dQw4w9WgXcQ'];
         $this->get(route('admin.accommodations.create'))->assertRedirect(route('admin.login'));
         $this->post(route('admin.accommodations.store'), $data)->assertRedirect(route('admin.login'));
         $this->signIn();
@@ -94,7 +94,7 @@ class AdminAccommodationTest extends TestCase
         $this->post(route('admin.accommodations.store'), $data)->assertRedirect()->assertSessionHasNoErrors();
         $accommodation = Accommodation::query()->firstOrFail();
         $this->assertSame('pending', $accommodation->status);
-        $this->assertSame($data['youtube_video_url'], $accommodation->youtube_video_url);
+        $this->assertSame($data['youtube_video_urls'], $accommodation->youtube_video_urls);
         $this->assertSame($taluka->id, $accommodation->taluka_id);
         $this->assertSame(['06854 231127', '+91 9876543210'], $accommodation->contacts()->pluck('number')->all());
         $this->get(route('admin.accommodations.index'))->assertOk()->assertSee('Hotel Hello Jeypore')->assertSee('Jeypore');

@@ -20,7 +20,6 @@
         @endif
     </div>
     <dl class="registration-details">
-        <div><dt>Listing category</dt><dd>{{ $event->category->name }}</dd></div>
         <div><dt>Description</dt><dd>{{ $event->description }}</dd></div>
         <div><dt>State</dt><dd>{{ $event->villages->first()?->state ?? 'Not selected' }}</dd></div>
         <div><dt>District</dt><dd>{{ $event->villages->first()?->district ?? 'Not selected' }}</dd></div>
@@ -32,7 +31,7 @@
         <div><dt>Email ID</dt><dd>{{ $event->email ?: '—' }}</dd></div>
         <div><dt>Website</dt><dd>@if ($event->website)<a href="{{ $event->website }}" target="_blank" rel="noopener noreferrer">{{ $event->website }}</a>@else — @endif</dd></div>
         <div><dt>Status</dt><dd>{{ ucfirst($event->status) }}</dd></div>
-        @if ($event->youtube_video_url)<div><dt>YouTube video</dt><dd><a href="{{ $event->youtube_video_url }}" target="_blank" rel="noopener noreferrer">Watch on YouTube</a></dd></div>@endif
+        @include('admin.partials.content-videos-gallery', ['record' => $event])
         <div><dt>Version</dt><dd>{{ $event->version }}</dd></div>
         @if ($event->reviewed_at)<div><dt>Last reviewed</dt><dd>{{ $event->reviewed_at->format('d M Y, H:i') }} by {{ $event->reviewer?->name ?? 'Former admin' }}</dd></div>@endif
     </dl>

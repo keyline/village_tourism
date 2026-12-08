@@ -69,17 +69,17 @@ class AdminTourTest extends TestCase
         [$first, $second] = $this->villages();
         $data = $this->details($category, $first, $second, Community::factory()->create());
 
-        $this->post(route('admin.tours.store'), [...$data, 'youtube_video_url' => 'https://youtube.com.evil.example/watch?v=dQw4w9WgXcQ'])
-            ->assertSessionHasErrors('youtube_video_url');
-        $this->post(route('admin.tours.store'), [...$data, 'youtube_video_url' => 'https://youtu.be/dQw4w9WgXcQ'])->assertRedirect();
+        $this->post(route('admin.tours.store'), [...$data, 'youtube_video_urls' => ['https://youtube.com.evil.example/watch?v=dQw4w9WgXcQ']])
+            ->assertSessionHasErrors('youtube_video_urls.0');
+        $this->post(route('admin.tours.store'), [...$data, 'youtube_video_urls' => ['https://youtu.be/dQw4w9WgXcQ']])->assertRedirect();
         $tour = Tour::query()->firstOrFail();
         $this->assertSame(0, $tour->photos()->count());
         $this->get(route('admin.tours.edit', $tour))->assertOk()->assertSee('https://youtu.be/dQw4w9WgXcQ');
 
-        $this->put(route('admin.tours.update', $tour), [...$data, 'youtube_video_url' => 'https://www.youtube.com/shorts/dQw4w9WgXcQ', 'version' => 1])->assertRedirect();
-        $this->assertSame('https://www.youtube.com/shorts/dQw4w9WgXcQ', $tour->fresh()->youtube_video_url);
-        $this->put(route('admin.tours.update', $tour), [...$data, 'youtube_video_url' => '', 'version' => 2])->assertRedirect();
-        $this->assertNull($tour->fresh()->youtube_video_url);
+        $this->put(route('admin.tours.update', $tour), [...$data, 'youtube_video_urls' => ['https://www.youtube.com/shorts/dQw4w9WgXcQ'], 'version' => 1])->assertRedirect();
+        $this->assertSame(['https://www.youtube.com/shorts/dQw4w9WgXcQ'], $tour->fresh()->youtube_video_urls);
+        $this->put(route('admin.tours.update', $tour), [...$data, 'youtube_video_urls' => [], 'version' => 2])->assertRedirect();
+        $this->assertSame([], $tour->fresh()->youtube_video_urls);
     }
 
     public function test_villagers_can_be_assigned_only_from_selected_tour_villages(): void
@@ -141,20 +141,20 @@ class AdminTourTest extends TestCase
         [$first, $second] = $this->villages();
         $community = Community::factory()->create();
         $data = $this->details($category, $first, $second, $community);
-        $data['youtube_video_url'] = 'https://www.youtube.com/watch?v=dQw4w9WgXcQ';
+        $data['youtube_video_urls'] = ['https://www.youtube.com/watch?v=dQw4w9WgXcQ'];
 
         $this->get(route('admin.tours.index'))->assertRedirect(route('admin.login'));
         $this->post(route('admin.tours.store'), $data)->assertRedirect(route('admin.login'));
         $this->assertDatabaseCount('tours', 0);
 
         $this->signIn();
-        $this->get(route('admin.tours.create'))->assertOk()->assertSee('Service')->assertSee('Google Maps')->assertSee('Cultural')
-            ->assertSee('value="'.$category->id.'" selected', false);
+        $this->get(route('admin.tours.create'))->assertOk()->assertDontSee('Listing category type')->assertSee('Google Maps')->assertSee('Cultural')
+            ->assertDontSee('name="category_id"', false);
         $this->post(route('admin.tours.store'), $data)->assertRedirect();
         $tour = Tour::query()->firstOrFail();
         $this->assertSame('pending', $tour->status);
-        $this->assertSame($data['youtube_video_url'], $tour->youtube_video_url);
-        $this->get(route('admin.tours.show', $tour))->assertOk()->assertSee('Watch on YouTube');
+        $this->assertSame($data['youtube_video_urls'], $tour->youtube_video_urls);
+        $this->get(route('admin.tours.show', $tour))->assertOk()->assertSee('Open on YouTube');
         $this->assertSame(['Cultural', 'Craft'], $tour->types);
         $this->assertSame(2, $tour->villages()->count());
         $this->assertSame(1, $tour->communities()->count());

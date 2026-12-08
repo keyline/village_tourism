@@ -32,7 +32,7 @@
         <div><dt>Villagers</dt><dd>{{ $localBusiness->villagers->pluck('user.name')->join(', ') ?: 'Not selected' }}</dd></div>
         <div><dt>Website</dt><dd>@if ($localBusiness->website)<a href="{{ $localBusiness->website }}" target="_blank" rel="noopener noreferrer">{{ $localBusiness->website }}</a>@else — @endif</dd></div>
         <div><dt>Status</dt><dd>{{ ucfirst($localBusiness->status) }}</dd></div>
-        @if ($localBusiness->youtube_video_url)<div><dt>YouTube video</dt><dd><a href="{{ $localBusiness->youtube_video_url }}" target="_blank" rel="noopener noreferrer">Watch on YouTube</a></dd></div>@endif
+        @include('admin.partials.content-videos-gallery', ['record' => $localBusiness])
         <div><dt>Version</dt><dd>{{ $localBusiness->version }}</dd></div>
         @if ($localBusiness->reviewed_at)<div><dt>Last reviewed</dt><dd>{{ $localBusiness->reviewed_at->format('d M Y, H:i') }} by {{ $localBusiness->reviewer?->name ?? 'Former admin' }}</dd></div>@endif
     </dl>

@@ -20,6 +20,12 @@ void main() {
         final repository = await openContentWorkspace(tester);
         await openContentEditor(tester, module.id);
         expect(find.byType(VillagerContentEditorScreen), findsOneWidget);
+        expect(
+          find.byKey(const Key('content-category_id')),
+          ['tours', 'attractions', 'events', 'offerings'].contains(module.id)
+              ? findsNothing
+              : findsOneWidget,
+        );
         expect(find.text('Villagers (optional)'), findsNothing);
         expect(find.byKey(const Key('listing-price')), findsNothing);
         await fillContentFields(tester, module.id);
@@ -31,6 +37,7 @@ void main() {
         expect(sent['module'], module.id);
         expect(sent['state_id'], 21);
         expect(sent['district_id'], 42);
+        expect(sent['youtube_video_urls'], isEmpty);
         expect(
           sent['village_ids'],
           module.id == 'accommodations' ? [] : [41, 42],
@@ -38,6 +45,10 @@ void main() {
         expect(sent.containsKey('villager_ids'), isFalse);
         expect(sent.containsKey('created_by'), isFalse);
         expect(sent.containsKey('status'), isFalse);
+        expect(
+          sent.containsKey('category_id'),
+          !['tours', 'attractions', 'events', 'offerings'].contains(module.id),
+        );
         expect(
           repository.items[module.id]!.single.status,
           ContentStatus.pending,
@@ -57,6 +68,38 @@ void main() {
       },
     );
   }
+
+  testWidgets(
+    'event video links survive saving and editing and can all be removed',
+    (tester) async {
+      final repository = await openContentWorkspace(tester);
+      await openContentEditor(tester, 'events');
+      await fillContentFields(tester, 'events');
+      await tapVisible(tester, find.byKey(const Key('add-youtube-link')));
+      await tester.enterText(
+        find.byKey(const Key('youtube-link-0')),
+        'https://youtu.be/dQw4w9WgXcQ',
+      );
+      await tester.pumpAndSettle();
+      await tapVisible(tester, find.byKey(const Key('add-youtube-link')));
+      await tester.enterText(
+        find.byKey(const Key('youtube-link-1')),
+        'https://youtu.be/aqz-KE-bpKQ',
+      );
+      await tester.pumpAndSettle();
+      await tapVisible(tester, find.byKey(const Key('submit-content')));
+      expect(repository.submissions.single['youtube_video_urls'], [
+        'https://youtu.be/dQw4w9WgXcQ',
+        'https://youtu.be/aqz-KE-bpKQ',
+      ]);
+      await tapVisible(tester, find.text('View / edit'));
+      await tapVisible(tester, find.byTooltip('Remove video 1'));
+      await tapVisible(tester, find.byTooltip('Remove video 1'));
+      await tapVisible(tester, find.byKey(const Key('submit-content')));
+      expect(repository.submissions.last['youtube_video_urls'], isEmpty);
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   testWidgets(
     'events can switch to months without sending hidden date fields',
@@ -121,6 +164,7 @@ void main() {
         ContentStatus.deactivated,
       );
       await tapVisible(tester, find.text('Reactivate for review'));
+      expect(find.byKey(const Key('content-category_id')), findsNothing);
       expect(find.text('Community experience'), findsOneWidget);
       await tapVisible(tester, find.byKey(const Key('submit-content')));
       expect(repository.items['tours']!.single.status, ContentStatus.pending);

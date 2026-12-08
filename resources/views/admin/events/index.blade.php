@@ -13,10 +13,10 @@
         <label>Status<select name="status"><option value="">All statuses</option>@foreach (['pending' => 'Pending', 'approved' => 'Approved', 'deapproved' => 'Deapproved', 'deactivated' => 'Deactivated'] as $value => $label)<option value="{{ $value }}" @selected(($filters['status'] ?? '') === $value)>{{ $label }}</option>@endforeach</select></label>
         <button class="button" type="submit">Apply filters</button><a href="{{ route('admin.events.index') }}">Clear</a>
     </form>
-    <x-admin.table :headers="['Event', 'Listing category', 'Type', 'Time range', 'District', 'Locations', 'Status', 'Photos', 'Actions']" empty-message="No events match these filters.">
+    <x-admin.table :headers="['Event', 'Type', 'Time range', 'District', 'Locations', 'Status', 'Photos', 'Actions']" empty-message="No events match these filters.">
         @foreach ($events as $event)
             <tr>
-                <td>{{ $event->name }}</td><td>{{ $event->category->name }}</td><td>{{ implode(', ', $event->types) }}</td>
+                <td>{{ $event->name }}</td><td>{{ implode(', ', $event->types) }}</td>
                 <td>{{ $event->timeLabel() }}</td><td>{{ $event->villages->first()?->district ?? '—' }}</td><td>{{ $event->villages->pluck('name')->join(', ') }}</td>
                 <td><span class="badge {{ $event->status === 'deactivated' ? 'retired' : '' }}">{{ ucfirst($event->status) }}</span></td>
                 <td>@include('admin.partials.content-photo-gallery', ['record' => $event, 'photoRoute' => 'admin.events.photos.show', 'galleryId' => 'event-photos-'.$event->id])</td>

@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../models/villager_content.dart';
 import '../../widgets/app_dropdown_field.dart';
 import 'content_multi_select_field.dart';
+import 'content_video_fields.dart';
 
 class ContentFormField extends StatelessWidget {
   const ContentFormField({
@@ -59,6 +60,13 @@ class ContentFormField extends StatelessWidget {
       ))
         item.value: item.label,
     };
+    if (field.kind == 'videos') {
+      return ContentVideoFields(
+        urls: List<String>.from(value as List? ?? const []),
+        limit: field.maxLength ?? 5,
+        onChanged: onChanged,
+      );
+    }
     if (field.kind == 'multi') {
       return ContentMultiSelectField(
         label: field.label,

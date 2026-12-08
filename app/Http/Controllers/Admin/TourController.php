@@ -33,7 +33,7 @@ class TourController extends Controller
         ]);
 
         return view('admin.tours.index', [
-            'tours' => Tour::query()->with(['category:id,name', 'villages:id,name', 'communities:id,name', 'photos'])
+            'tours' => Tour::query()->with(['villages:id,name', 'communities:id,name', 'photos'])
                 ->when($filters['search'] ?? null, fn ($query, $search) => $query->where('name', 'like', '%'.$search.'%'))
                 ->when($filters['status'] ?? null, fn ($query, $status) => $query->where('status', $status))
                 ->latest('id')->paginate(15)->withQueryString(),
@@ -77,7 +77,7 @@ class TourController extends Controller
     public function show(Request $request, Tour $tour): View
     {
         return view('admin.tours.show', [
-            'tour' => $tour->load(['category', 'villages', 'communities', 'villagers.user', 'reviewer']),
+            'tour' => $tour->load(['villages', 'communities', 'villagers.user', 'reviewer']),
             'reviews' => DB::table('tour_reviews')->where('tour_id', $tour->id)->orderByDesc('version')->get(),
             'admin' => $request->attributes->get('admin_identity')['user'],
         ]);
@@ -139,8 +139,6 @@ class TourController extends Controller
     private function formData(Request $request): array
     {
         return [
-            'categories' => Category::query()->active()->whereIn('name', Category::LISTING_NAMES)->orderBy('name')->get(),
-            'defaultCategoryId' => Category::query()->active()->where('name', 'Service')->value('id'),
             'states' => State::query()->where('status', 'active')->orderBy('name')->get(['id', 'name']),
             'districts' => District::query()->where('status', 'active')->orderBy('name')->get(['id', 'state_id', 'name']),
             'villages' => Village::query()->active()->whereNotNull('state_id')->whereNotNull('district_id')->orderBy('name')->get(['id', 'name', 'state_id', 'district_id', 'latitude', 'longitude']),

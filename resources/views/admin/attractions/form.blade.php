@@ -25,7 +25,7 @@
         <div class="admin-form-full"><x-admin.multi-select name="villager_ids" label="Villagers (optional)" :options="$villagers" :selected="old('villager_ids', isset($attraction) ? $attraction->villagers->modelKeys() : [])" placeholder="Select villagers" village-select-name="village_ids" /></div>
         <x-admin.multi-select name="types" label="Type" :options="$types" :selected="old('types', $attraction->types ?? [])" placeholder="Select attraction types" create-name="new_attraction_type_name" :create-value="old('new_attraction_type_name')" :create-maxlength="100" />
         <div class="admin-form-full">@include('admin.partials.content-photos-form', ['record' => $attraction ?? null, 'photoRoute' => 'admin.attractions.photos.show'])</div>
-        <div class="admin-form-full"><x-admin.form-field name="youtube_video_url" label="YouTube video link (optional)" type="url" :value="$attraction->youtube_video_url ?? null" maxlength="2048" placeholder="https://www.youtube.com/watch?v=..." /></div>
+        <div class="admin-form-full">@include('admin.partials.content-videos-form', ['record' => $attraction ?? null])</div>
     </div>
     <div class="actions admin-form-actions"><a class="button secondary" href="{{ route('admin.attractions.index') }}">Cancel</a><button class="button" type="submit">{{ isset($attraction) ? 'Save changes' : 'Add attraction' }}</button></div>
 </form></div>

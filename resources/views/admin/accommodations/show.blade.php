@@ -29,7 +29,7 @@
         <div><dt>Villagers</dt><dd>{{ $accommodation->villagers->pluck('user.name')->join(', ') ?: 'Not selected' }}</dd></div>
         <div><dt>Contact numbers</dt><dd>{{ $accommodation->contacts->pluck('number')->join(', ') ?: '—' }}</dd></div>
         <div><dt>Status</dt><dd>{{ ucfirst($accommodation->status) }}</dd></div>
-        @if ($accommodation->youtube_video_url)<div><dt>YouTube video</dt><dd><a href="{{ $accommodation->youtube_video_url }}" target="_blank" rel="noopener noreferrer">Watch on YouTube</a></dd></div>@endif
+        @include('admin.partials.content-videos-gallery', ['record' => $accommodation])
         <div><dt>Version</dt><dd>{{ $accommodation->version }}</dd></div>
         @if ($accommodation->reviewed_at)<div><dt>Last reviewed</dt><dd>{{ $accommodation->reviewed_at->format('d M Y, H:i') }} by {{ $accommodation->reviewer?->name ?? 'Former admin' }}</dd></div>@endif
     </dl>

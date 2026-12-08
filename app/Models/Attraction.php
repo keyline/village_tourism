@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['name', 'short_description', 'description', 'types', 'youtube_video_url'])]
+#[Fillable(['name', 'short_description', 'description', 'types', 'youtube_video_urls'])]
 class Attraction extends Model
 {
     public function villages(): BelongsToMany
@@ -33,6 +33,6 @@ class Attraction extends Model
 
     protected function casts(): array
     {
-        return ['types' => 'array', 'photo_collected_status' => 'integer', 'reviewed_at' => 'datetime', 'deactivated_at' => 'datetime', 'version' => 'integer'];
+        return ['youtube_video_urls' => 'array', 'types' => 'array', 'photo_collected_status' => 'integer', 'reviewed_at' => 'datetime', 'deactivated_at' => 'datetime', 'version' => 'integer'];
     }
 }

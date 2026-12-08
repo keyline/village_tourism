@@ -156,7 +156,7 @@ ContentFormDefinition contentDefinition(String module) {
       required: true,
       maxLength: 150,
     ),
-    if (module != 'attractions')
+    if (!['tours', 'attractions', 'events', 'offerings'].contains(module))
       const ContentField(
         name: 'category_id',
         label: 'Listing category type',
@@ -333,9 +333,10 @@ ContentFormDefinition contentDefinition(String module) {
     if (['events', 'local-businesses'].contains(module))
       const ContentField(name: 'website', label: 'Website', kind: 'url'),
     const ContentField(
-      name: 'youtube_video_url',
-      label: 'YouTube video link',
-      kind: 'url',
+      name: 'youtube_video_urls',
+      label: 'YouTube videos',
+      kind: 'videos',
+      maxLength: 5,
     ),
   ];
   return ContentFormDefinition(
@@ -344,13 +345,14 @@ ContentFormDefinition contentDefinition(String module) {
     fields: fields,
     villageRequired: module != 'accommodations',
     defaults: {
-      'category_id': module == 'events'
-          ? 1
-          : module == 'accommodations'
-          ? 4
-          : ['tours', 'offerings'].contains(module)
-          ? 3
-          : 2,
+      if (!['tours', 'attractions', 'events', 'offerings'].contains(module))
+        'category_id': module == 'events'
+            ? 1
+            : module == 'accommodations'
+            ? 4
+            : ['tours', 'offerings'].contains(module)
+            ? 3
+            : 2,
       'time_mode': 'dates',
     },
   );

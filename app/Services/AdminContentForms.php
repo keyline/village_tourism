@@ -18,9 +18,11 @@ class AdminContentForms
 {
     public function tour(Request $request, ?Tour $tour = null): array
     {
-        abort_if(array_diff(array_keys($request->except('_token', '_method')), ['name', 'short_description', 'description', 'category_id', 'state_id', 'district_id', 'village_ids', 'villager_ids', 'community_ids', 'new_community_name', 'types', 'new_tour_type_name', 'latitude', 'longitude', 'version', 'youtube_video_url', 'photos', 'remove_photo_ids', 'existing_photo_descriptions']) !== [], 422);
+        $this->assignCategory($request, 'Service', $tour?->category_id);
+        abort_if(array_diff(array_keys($request->except('_token', '_method')), ['name', 'short_description', 'description', 'category_id', 'state_id', 'district_id', 'village_ids', 'villager_ids', 'community_ids', 'new_community_name', 'types', 'new_tour_type_name', 'latitude', 'longitude', 'version', 'youtube_video_urls', 'photos', 'remove_photo_ids', 'existing_photo_descriptions']) !== [], 422);
         $data = $request->validate([
-            'youtube_video_url' => ['nullable', 'url', 'max:2048', new YouTubeVideoUrl],
+            'youtube_video_urls' => ['nullable', 'array', 'list', 'max:5'],
+            'youtube_video_urls.*' => ['required', 'string', 'url', 'max:2048', 'distinct', new YouTubeVideoUrl],
             'name' => ['required', 'string', 'max:150'],
             'short_description' => ['required', 'string', 'max:500'],
             'description' => ['required', 'string', 'max:10000'],
@@ -41,7 +43,7 @@ class AdminContentForms
         ]);
 
         return [
-            'attributes' => collect($data)->only(['name', 'short_description', 'description', 'category_id', 'types', 'latitude', 'longitude', 'youtube_video_url'])->all(),
+            'attributes' => collect($data)->only(['name', 'short_description', 'description', 'category_id', 'types', 'latitude', 'longitude', 'youtube_video_urls'])->all(),
             'village_ids' => $data['village_ids'],
             'villager_ids' => app(AdminVillagerAssignments::class)->validatedIds($request, $data['village_ids']),
             'community_ids' => $data['community_ids'] ?? [],
@@ -52,9 +54,10 @@ class AdminContentForms
 
     public function attraction(Request $request, ?Attraction $attraction = null): array
     {
-        abort_if(array_diff(array_keys($request->except('_token', '_method')), ['name', 'short_description', 'description', 'state_id', 'district_id', 'village_ids', 'villager_ids', 'types', 'new_attraction_type_name', 'version', 'youtube_video_url', 'photos', 'remove_photo_ids', 'existing_photo_descriptions']) !== [], 422);
+        abort_if(array_diff(array_keys($request->except('_token', '_method')), ['name', 'short_description', 'description', 'state_id', 'district_id', 'village_ids', 'villager_ids', 'types', 'new_attraction_type_name', 'version', 'youtube_video_urls', 'photos', 'remove_photo_ids', 'existing_photo_descriptions']) !== [], 422);
         $data = $request->validate([
-            'youtube_video_url' => ['nullable', 'url', 'max:2048', new YouTubeVideoUrl],
+            'youtube_video_urls' => ['nullable', 'array', 'list', 'max:5'],
+            'youtube_video_urls.*' => ['required', 'string', 'url', 'max:2048', 'distinct', new YouTubeVideoUrl],
             'name' => ['required', 'string', 'max:150'],
             'short_description' => ['required', 'string', 'max:500'],
             'description' => ['required', 'string', 'max:10000'],
@@ -69,7 +72,7 @@ class AdminContentForms
         ]);
 
         return [
-            'attributes' => collect($data)->only(['name', 'short_description', 'description', 'types', 'youtube_video_url'])->all(),
+            'attributes' => collect($data)->only(['name', 'short_description', 'description', 'types', 'youtube_video_urls'])->all(),
             'village_ids' => $data['village_ids'],
             'villager_ids' => app(AdminVillagerAssignments::class)->validatedIds($request, $data['village_ids']),
             'new_attraction_type_name' => $data['new_attraction_type_name'] ?? null,
@@ -78,9 +81,11 @@ class AdminContentForms
 
     public function event(Request $request, ?Event $event = null): array
     {
-        abort_if(array_diff(array_keys($request->except('_token', '_method')), ['name', 'description', 'category_id', 'state_id', 'district_id', 'village_ids', 'villager_ids', 'types', 'new_event_type_name', 'time_mode', 'from_date', 'to_date', 'from_month', 'to_month', 'contact_number', 'email', 'website', 'version', 'youtube_video_url', 'photos', 'remove_photo_ids', 'existing_photo_descriptions']) !== [], 422);
+        $this->assignCategory($request, 'Event', $event?->category_id);
+        abort_if(array_diff(array_keys($request->except('_token', '_method')), ['name', 'description', 'category_id', 'state_id', 'district_id', 'village_ids', 'villager_ids', 'types', 'new_event_type_name', 'time_mode', 'from_date', 'to_date', 'from_month', 'to_month', 'contact_number', 'email', 'website', 'version', 'youtube_video_urls', 'photos', 'remove_photo_ids', 'existing_photo_descriptions']) !== [], 422);
         $data = $request->validate([
-            'youtube_video_url' => ['nullable', 'url', 'max:2048', new YouTubeVideoUrl],
+            'youtube_video_urls' => ['nullable', 'array', 'list', 'max:5'],
+            'youtube_video_urls.*' => ['required', 'string', 'url', 'max:2048', 'distinct', new YouTubeVideoUrl],
             'name' => ['required', 'string', 'max:150'],
             'description' => ['required', 'string', 'max:10000'],
             'category_id' => ['required', 'integer', Rule::exists('categories', 'id')->where('status', 'active')->whereIn('name', Category::LISTING_NAMES)],
@@ -104,7 +109,7 @@ class AdminContentForms
 
         return [
             'attributes' => [
-                ...collect($data)->only(['name', 'description', 'category_id', 'types', 'time_mode', 'contact_number', 'email', 'website', 'youtube_video_url'])->all(),
+                ...collect($data)->only(['name', 'description', 'category_id', 'types', 'time_mode', 'contact_number', 'email', 'website', 'youtube_video_urls'])->all(),
                 'from_date' => $data['time_mode'] === 'dates' ? $data['from_date'] : null,
                 'to_date' => $data['time_mode'] === 'dates' ? $data['to_date'] : null,
                 'from_month' => $data['time_mode'] === 'months' ? $data['from_month'] : null,
@@ -118,9 +123,10 @@ class AdminContentForms
 
     public function accommodation(Request $request, ?Accommodation $accommodation = null): array
     {
-        abort_if(array_diff(array_keys($request->except('_token', '_method')), ['name', 'category_id', 'accommodation_type_id', 'state_id', 'district_id', 'taluka_id', 'village_ids', 'villager_ids', 'contact_numbers', 'version', 'youtube_video_url', 'photos', 'remove_photo_ids', 'existing_photo_descriptions']) !== [], 422);
+        abort_if(array_diff(array_keys($request->except('_token', '_method')), ['name', 'category_id', 'accommodation_type_id', 'state_id', 'district_id', 'taluka_id', 'village_ids', 'villager_ids', 'contact_numbers', 'version', 'youtube_video_urls', 'photos', 'remove_photo_ids', 'existing_photo_descriptions']) !== [], 422);
         $data = $request->validate([
-            'youtube_video_url' => ['nullable', 'url', 'max:2048', new YouTubeVideoUrl],
+            'youtube_video_urls' => ['nullable', 'array', 'list', 'max:5'],
+            'youtube_video_urls.*' => ['required', 'string', 'url', 'max:2048', 'distinct', new YouTubeVideoUrl],
             'name' => ['required', 'string', 'max:150'],
             'category_id' => ['required', 'integer', Rule::exists('categories', 'id')->where('status', 'active')->whereIn('name', Category::LISTING_NAMES)],
             'accommodation_type_id' => ['required', 'integer', Rule::exists('accommodation_types', 'id')->where('status', 'active')],
@@ -135,7 +141,7 @@ class AdminContentForms
         ]);
 
         return [
-            'attributes' => collect($data)->only(['name', 'category_id', 'accommodation_type_id', 'taluka_id', 'youtube_video_url'])->all(),
+            'attributes' => collect($data)->only(['name', 'category_id', 'accommodation_type_id', 'taluka_id', 'youtube_video_urls'])->all(),
             'contact_numbers' => $data['contact_numbers'] ?? [],
             'village_ids' => $data['village_ids'] ?? [],
             'villager_ids' => app(AdminVillagerAssignments::class)->validatedIds($request, $data['village_ids'] ?? []),
@@ -144,9 +150,11 @@ class AdminContentForms
 
     public function offering(Request $request, ?Offering $offering = null): array
     {
-        abort_if(array_diff(array_keys($request->except('_token', '_method')), ['name', 'description', 'location_text', 'link', 'category_id', 'offering_type_ids', 'new_offering_type_name', 'state_id', 'district_id', 'village_ids', 'villager_ids', 'version', 'youtube_video_url', 'photos', 'remove_photo_ids', 'existing_photo_descriptions']) !== [], 422);
+        $this->assignCategory($request, 'Service', $offering?->category_id);
+        abort_if(array_diff(array_keys($request->except('_token', '_method')), ['name', 'description', 'location_text', 'link', 'category_id', 'offering_type_ids', 'new_offering_type_name', 'state_id', 'district_id', 'village_ids', 'villager_ids', 'version', 'youtube_video_urls', 'photos', 'remove_photo_ids', 'existing_photo_descriptions']) !== [], 422);
         $data = $request->validate([
-            'youtube_video_url' => ['nullable', 'url', 'max:2048', new YouTubeVideoUrl],
+            'youtube_video_urls' => ['nullable', 'array', 'list', 'max:5'],
+            'youtube_video_urls.*' => ['required', 'string', 'url', 'max:2048', 'distinct', new YouTubeVideoUrl],
             'name' => ['required', 'string', 'max:150'],
             'description' => ['required', 'string', 'max:10000'],
             'location_text' => ['required', 'string', 'max:255'],
@@ -163,7 +171,7 @@ class AdminContentForms
         ]);
 
         return [
-            'attributes' => collect($data)->only(['name', 'description', 'location_text', 'link', 'category_id', 'youtube_video_url'])->all(),
+            'attributes' => collect($data)->only(['name', 'description', 'location_text', 'link', 'category_id', 'youtube_video_urls'])->all(),
             'offering_type_ids' => $data['offering_type_ids'] ?? [],
             'new_offering_type_name' => $data['new_offering_type_name'] ?? null,
             'village_ids' => $data['village_ids'],
@@ -173,13 +181,14 @@ class AdminContentForms
 
     public function localBusiness(Request $request, LocalBusinessDescription $descriptions, ?LocalBusiness $localBusiness = null): array
     {
-        abort_if(array_diff(array_keys($request->except('_token', '_method')), ['name', 'description', 'contact_person', 'contact_number', 'website', 'category_id', 'offering_type_ids', 'new_offering_type_name', 'product_category_ids', 'new_product_category_name', 'state_id', 'district_id', 'village_ids', 'villager_ids', 'version', 'youtube_video_url', 'photos', 'remove_photo_ids', 'existing_photo_descriptions']) !== [], 422);
+        abort_if(array_diff(array_keys($request->except('_token', '_method')), ['name', 'description', 'contact_person', 'contact_number', 'website', 'category_id', 'offering_type_ids', 'new_offering_type_name', 'product_category_ids', 'new_product_category_name', 'state_id', 'district_id', 'village_ids', 'villager_ids', 'version', 'youtube_video_urls', 'photos', 'remove_photo_ids', 'existing_photo_descriptions']) !== [], 422);
         $website = trim((string) $request->input('website', ''));
         if ($website !== '' && preg_match('/^[a-z0-9-]+(?:\.[a-z0-9-]+)+(?:\:[0-9]+)?(?:[\/?#].*)?$/i', $website)) {
             $request->merge(['website' => 'https://'.$website]);
         }
         $data = $request->validate([
-            'youtube_video_url' => ['nullable', 'url', 'max:2048', new YouTubeVideoUrl],
+            'youtube_video_urls' => ['nullable', 'array', 'list', 'max:5'],
+            'youtube_video_urls.*' => ['required', 'string', 'url', 'max:2048', 'distinct', new YouTubeVideoUrl],
             'name' => ['required', 'string', 'max:150'],
             'description' => ['required', 'string', 'max:10000'],
             'contact_person' => ['required', 'string', 'max:150'],
@@ -205,7 +214,7 @@ class AdminContentForms
         $data['description'] = $description;
 
         return [
-            'attributes' => collect($data)->only(['name', 'description', 'contact_person', 'contact_number', 'website', 'category_id', 'youtube_video_url'])->all(),
+            'attributes' => collect($data)->only(['name', 'description', 'contact_person', 'contact_number', 'website', 'category_id', 'youtube_video_urls'])->all(),
             'village_ids' => $data['village_ids'],
             'villager_ids' => app(AdminVillagerAssignments::class)->validatedIds($request, $data['village_ids']),
             'offering_type_ids' => $data['offering_type_ids'] ?? [],
@@ -213,5 +222,14 @@ class AdminContentForms
             'product_category_ids' => $data['product_category_ids'] ?? [],
             'new_product_category_name' => $data['new_product_category_name'] ?? null,
         ];
+    }
+
+    private function assignCategory(Request $request, string $name, ?int $existingId): void
+    {
+        $id = $existingId ?? Category::query()->where('name', $name)->value('id');
+        if ($id === null || ! Category::query()->active()->whereKey($id)->whereIn('name', Category::LISTING_NAMES)->exists()) {
+            throw ValidationException::withMessages(['category_id' => 'The assigned listing category is unavailable. Enable it in Master > Categories before submitting.']);
+        }
+        $request->merge(['category_id' => $id]);
     }
 }

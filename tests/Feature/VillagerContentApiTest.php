@@ -21,6 +21,7 @@ use App\Services\ContentModules;
 use App\Services\VillagerSession;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
@@ -167,7 +168,11 @@ class VillagerContentApiTest extends TestCase
             ->assertJsonPath('data.module', $module)->assertJsonPath('data.village_required', $module !== 'accommodations');
         $fields = collect($response->json('data.fields'))->keyBy('name');
         $this->assertArrayHasKey('name', $fields);
-        if ($module !== 'attractions') {
+        if (in_array($module, ['tours', 'attractions', 'events', 'offerings'], true)) {
+            $this->assertArrayNotHasKey('category_id', $fields);
+            $response->assertJsonMissingPath('data.defaults.category_id');
+        } else {
+            $this->assertArrayHasKey('category_id', $fields);
             $this->assertSame($data['category_id'], $response->json('data.defaults.category_id'));
         }
         $this->assertArrayNotHasKey('villager_ids', $fields);
@@ -179,7 +184,11 @@ class VillagerContentApiTest extends TestCase
         if (isset($data['category_id'])) {
             Category::findOrFail($data['category_id'])->forceFill(['status' => 'retired'])->save();
             $options = $this->withToken($token)->getJson($path.'/options')->assertOk()->json('data.fields');
-            $this->assertSame([], collect($options)->firstWhere('name', 'category_id')['options']);
+            if (in_array($module, ['tours', 'events', 'offerings'], true)) {
+                $this->assertNull(collect($options)->firstWhere('name', 'category_id'));
+            } else {
+                $this->assertSame([], collect($options)->firstWhere('name', 'category_id')['options']);
+            }
             $this->withToken($token)->postJson($path, $data)->assertUnprocessable()->assertJsonValidationErrors('category_id');
         }
     }
@@ -223,6 +232,41 @@ class VillagerContentApiTest extends TestCase
         ])->assertUnprocessable();
         $this->assertDatabaseCount('local_businesses', 0);
         $this->assertSame([], Storage::disk('local')->allFiles());
+    }
+
+    public static function modulesWithoutCategorySelector(): array
+    {
+        return ['tours' => ['tours'], 'events' => ['events'], 'offerings' => ['offerings']];
+    }
+
+    #[DataProvider('modulesWithoutCategorySelector')]
+    public function test_category_is_not_exposed_in_forms_lists_details_or_api(string $module): void
+    {
+        [, $token, $data] = $this->submission($module);
+        $expected = $data['category_id'];
+        unset($data['category_id']);
+        $path = '/api/v1/villager/content/'.$module;
+        $created = $this->withToken($token)->postJson($path, $data)->assertCreated()->assertJsonMissingPath('data.values.category_id');
+        $record = ContentModules::MODELS[$module]::findOrFail($created->json('data.id'));
+        $this->assertSame($expected, $record->category_id);
+        $other = Category::factory()->create(['name' => 'Product']);
+        $this->postJson($path, [...$data, 'category_id' => $other->id])->assertCreated()->assertJsonMissingPath('data.values.category_id');
+        $this->putJson($path.'/'.$record->id, [...$data, 'version' => 1, 'category_id' => $other->id])->assertOk()->assertJsonMissingPath('data.values.category_id');
+        $this->assertSame($expected, $record->fresh()->category_id);
+        $record->forceFill(['category_id' => $other->id])->save();
+        $this->putJson($path.'/'.$record->id, [...$data, 'version' => 2])->assertOk()->assertJsonMissingPath('data.values.category_id');
+        $this->admin();
+        $this->get(route('admin.'.$module.'.create'))->assertOk()->assertDontSee('Listing category type')->assertDontSee('name="category_id"', false);
+        $this->get(route('admin.'.$module.'.edit', $record->id))->assertOk()->assertDontSee('Listing category type')->assertDontSee('name="category_id"', false);
+        $this->get(route('admin.'.$module.'.index'))->assertOk()->assertDontSee('Listing category');
+        $this->get(route('admin.'.$module.'.show', $record->id))->assertOk()->assertDontSee('Listing category');
+        $this->assertSame($other->id, $record->fresh()->category_id);
+        $this->post(route('admin.'.$module.'.store'), $data)->assertSessionHasNoErrors()->assertRedirect();
+        $adminRecord = ContentModules::MODELS[$module]::query()->latest('id')->firstOrFail();
+        $this->assertSame($expected, $adminRecord->category_id);
+        $adminRecord->forceFill(['category_id' => $other->id])->save();
+        $this->put(route('admin.'.$module.'.update', $adminRecord), [...$data, 'version' => 1])->assertSessionHasNoErrors()->assertRedirect();
+        $this->assertSame($other->id, $adminRecord->fresh()->category_id);
     }
 
     public static function typeMasters(): array
@@ -324,7 +368,7 @@ class VillagerContentApiTest extends TestCase
         }
         $this->withToken($token)->postJson($path, [...$data, 'name' => ''])->assertUnprocessable()->assertJsonValidationErrors('name');
         $this->withToken($token)->postJson($path, [...$data, 'district_id' => 99999])->assertUnprocessable()->assertJsonValidationErrors('district_id');
-        $this->withToken($token)->postJson($path, [...$data, 'youtube_video_url' => 'https://example.test/not-youtube'])->assertUnprocessable()->assertJsonValidationErrors('youtube_video_url');
+        $this->withToken($token)->postJson($path, [...$data, 'youtube_video_urls' => ['https://example.test/not-youtube']])->assertUnprocessable()->assertJsonValidationErrors('youtube_video_urls.0');
         $owner->village->forceFill(['status' => 'retired'])->save();
         $this->withToken($token)->postJson($path, $data)->assertUnprocessable()->assertJsonValidationErrors('village_ids.0');
         $this->assertDatabaseCount((new (ContentModules::MODELS[$module]))->getTable(), 0);
@@ -347,5 +391,82 @@ class VillagerContentApiTest extends TestCase
         $this->withToken($token)->putJson($path.'/'.$id, [...$data, 'version' => 1, 'remove_photo_ids' => [99999]])->assertUnprocessable();
         $this->withToken($token)->putJson($path.'/'.$id, [...$data, 'version' => 1, 'remove_photo_ids' => [$photo]])->assertOk()->assertJsonCount(0, 'data.photos');
         $this->assertSame([], Storage::disk('local')->allFiles());
+    }
+
+    #[DataProvider('modules')]
+    public function test_multiple_youtube_videos_are_saved_previewed_and_removed_in_web_and_api(string $module): void
+    {
+        [$owner, $token, $data] = $this->submission($module);
+        $urls = ['https://youtu.be/dQw4w9WgXcQ', 'https://www.youtube.com/shorts/aqz-KE-bpKQ'];
+        $path = '/api/v1/villager/content/'.$module;
+        $id = $this->withToken($token)->postJson($path, [...$data, 'youtube_video_urls' => $urls])
+            ->assertCreated()->assertJsonPath('data.values.youtube_video_urls', $urls)->json('data.id');
+        $record = ContentModules::MODELS[$module]::findOrFail($id);
+        $this->assertSame($urls, $record->youtube_video_urls);
+        $this->admin();
+        $this->get(route('admin.'.$module.'.edit', $id))->assertOk()->assertSee('data-youtube-editor', false)->assertSee($urls[0]);
+        $this->get(route('admin.'.$module.'.show', $id))->assertOk()
+            ->assertSee('https://i.ytimg.com/vi/dQw4w9WgXcQ/hqdefault.jpg', false)
+            ->assertSee('https://www.youtube.com/watch?v=aqz-KE-bpKQ', false);
+        $this->put(route('admin.'.$module.'.update', $id), [...$data, 'youtube_video_urls' => [$urls[1]], 'version' => 1])->assertSessionHasNoErrors()->assertRedirect();
+        $this->assertSame([$urls[1]], $record->fresh()->youtube_video_urls);
+        $this->withToken($token)->getJson($path.'/'.$id)->assertOk()->assertJsonPath('data.values.youtube_video_urls', [$urls[1]]);
+        $this->withToken($token)->putJson($path.'/'.$id, [...$data, 'youtube_video_urls' => [], 'version' => 2])
+            ->assertOk()->assertJsonPath('data.values.youtube_video_urls', []);
+        $this->assertSame([], $record->fresh()->youtube_video_urls);
+        $this->get(route('admin.'.$module.'.show', $id))->assertOk()->assertDontSee('hqdefault.jpg');
+        $this->post(route('admin.'.$module.'.store'), [...$data, 'youtube_video_urls' => $urls])->assertSessionHasNoErrors()->assertRedirect();
+        $created = ContentModules::MODELS[$module]::latest('id')->firstOrFail();
+        $this->assertSame($urls, $created->youtube_video_urls);
+        $this->put(route('admin.'.$module.'.update', $created), [...$data, 'youtube_video_urls' => '', 'version' => 1])->assertSessionHasNoErrors()->assertRedirect();
+        $this->assertEmpty($created->fresh()->youtube_video_urls);
+    }
+
+    #[DataProvider('modules')]
+    public function test_video_lists_reject_invalid_values_with_422_without_saving(string $module): void
+    {
+        [, $token, $data] = $this->submission($module);
+        $url = 'https://youtu.be/dQw4w9WgXcQ';
+        $invalid = [
+            [$url, 'youtube_video_urls'],
+            [['video' => $url], 'youtube_video_urls'],
+            [[null], 'youtube_video_urls.0'],
+            [[['url' => $url]], 'youtube_video_urls.0'],
+            [[$url, $url], 'youtube_video_urls.0'],
+            [['javascript:alert(1)'], 'youtube_video_urls.0'],
+            [['https://youtube.com.evil.test/watch?v=dQw4w9WgXcQ'], 'youtube_video_urls.0'],
+            [[...array_fill(0, 6, $url)], 'youtube_video_urls'],
+        ];
+        foreach ($invalid as [$videos, $field]) {
+            $this->withToken($token)->postJson('/api/v1/villager/content/'.$module, [...$data, 'youtube_video_urls' => $videos])
+                ->assertUnprocessable()->assertJsonValidationErrors($field);
+        }
+        $this->assertDatabaseCount((new (ContentModules::MODELS[$module]))->getTable(), 0);
+        $fiveVideos = array_map(fn (int $index): string => 'https://youtu.be/AAAAAAAAAA'.$index, range(1, 5));
+        $path = '/api/v1/villager/content/'.$module;
+        $id = $this->withToken($token)->postJson($path, [...$data, 'youtube_video_urls' => $fiveVideos])
+            ->assertCreated()->assertJsonPath('data.values.youtube_video_urls', $fiveVideos)->json('data.id');
+        $sixVideos = [...$fiveVideos, 'https://youtu.be/AAAAAAAAAA6'];
+        $this->withToken($token)->putJson($path.'/'.$id, [...$data, 'youtube_video_urls' => $sixVideos, 'version' => 1])
+            ->assertUnprocessable()->assertJsonValidationErrors('youtube_video_urls');
+        $this->assertSame($fiveVideos, ContentModules::MODELS[$module]::findOrFail($id)->youtube_video_urls);
+        $this->admin();
+        $this->post(route('admin.'.$module.'.store'), [...$data, 'youtube_video_urls' => $sixVideos])
+            ->assertSessionHasErrors('youtube_video_urls');
+    }
+
+    #[DataProvider('modules')]
+    public function test_existing_single_youtube_link_is_preserved_when_migrating_to_multiple_links(string $module): void
+    {
+        [, $token, $data] = $this->submission($module);
+        $id = $this->withToken($token)->postJson('/api/v1/villager/content/'.$module, $data)->assertCreated()->json('data.id');
+        $table = (new (ContentModules::MODELS[$module]))->getTable();
+        DB::table($table)->where('id', $id)->update(['youtube_video_url' => 'https://youtu.be/dQw4w9WgXcQ']);
+        $migration = require database_path('migrations/2026_12_07_152101_add_youtube_video_urls_to_content_tables.php');
+        $migration->down();
+        $migration->up();
+        $record = ContentModules::MODELS[$module]::findOrFail($id);
+        $this->assertSame(['https://youtu.be/dQw4w9WgXcQ'], $record->youtube_video_urls);
+        $this->assertDatabaseCount($table, 1);
     }
 }

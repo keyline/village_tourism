@@ -20,7 +20,6 @@
         @endif
     </div>
     <dl class="registration-details">
-        <div><dt>Listing category</dt><dd>{{ $tour->category->name }}</dd></div>
         <div><dt>Short description</dt><dd>{{ $tour->short_description }}</dd></div>
         <div><dt>Description</dt><dd>{{ $tour->description }}</dd></div>
         <div><dt>State</dt><dd>{{ $tour->villages->first()?->state ?? 'Not selected' }}</dd></div>
@@ -32,7 +31,7 @@
         <div><dt>Type</dt><dd>{{ implode(', ', $tour->types) }}</dd></div>
         <div><dt>GPS</dt><dd>{{ $tour->latitude !== null ? $tour->latitude.', '.$tour->longitude : 'Not set' }}</dd></div>
         <div><dt>Status</dt><dd>{{ ucfirst($tour->status) }}</dd></div>
-        @if ($tour->youtube_video_url)<div><dt>YouTube video</dt><dd><a href="{{ $tour->youtube_video_url }}" target="_blank" rel="noopener noreferrer">Watch on YouTube</a></dd></div>@endif
+        @include('admin.partials.content-videos-gallery', ['record' => $tour])
         <div><dt>Version</dt><dd>{{ $tour->version }}</dd></div>
         @if ($tour->reviewed_at)<div><dt>Last reviewed</dt><dd>{{ $tour->reviewed_at->format('d M Y, H:i') }} by {{ $tour->reviewer?->name ?? 'Former admin' }}</dd></div>@endif
     </dl>
