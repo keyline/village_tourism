@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-#[Fillable(['category_id', 'name', 'short_description', 'description', 'types', 'latitude', 'longitude', 'youtube_video_urls'])]
+#[Fillable(['category_id', 'name', 'short_description', 'description', 'types', 'youtube_video_urls'])]
 class Tour extends Model
 {
     public function category(): BelongsTo

@@ -29,7 +29,8 @@
         @if ($tour->source_location)<div><dt>Source location</dt><dd>{{ $tour->source_location }}</dd></div>@endif
         <div><dt>Communities</dt><dd>{{ $tour->communities->pluck('name')->join(', ') ?: '—' }}</dd></div>
         <div><dt>Type</dt><dd>{{ implode(', ', $tour->types) }}</dd></div>
-        <div><dt>GPS</dt><dd>{{ $tour->latitude !== null ? $tour->latitude.', '.$tour->longitude : 'Not set' }}</dd></div>
+        <div><dt>Latitudes</dt><dd>{{ $tour->villages->map(fn ($village) => $village->latitude ?? 'Not set')->join(', ') ?: 'Not selected' }}</dd></div>
+        <div><dt>Longitudes</dt><dd>{{ $tour->villages->map(fn ($village) => $village->longitude ?? 'Not set')->join(', ') ?: 'Not selected' }}</dd></div>
         <div><dt>Status</dt><dd><span class="badge {{ $tour->status === 'deactivated' ? 'retired' : $tour->status }}">{{ ucfirst($tour->status) }}</span></dd></div>
         @include('admin.partials.content-videos-gallery', ['record' => $tour])
         <div><dt>Version</dt><dd>{{ $tour->version }}</dd></div>

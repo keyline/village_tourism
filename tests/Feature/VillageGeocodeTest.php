@@ -4,7 +4,9 @@ namespace Tests\Feature;
 
 use App\Models\District;
 use App\Models\State;
+use App\Models\Taluka;
 use App\Models\User;
+use App\Models\Village;
 use App\Services\AdminToken;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Http;
@@ -126,6 +128,74 @@ class VillageGeocodeTest extends TestCase
         Http::fake(['maps.googleapis.com/*' => Http::response('map-image', 200, ['Content-Type' => 'image/png'])]);
         $this->get(route('admin.villages.map', $query))->assertOk()->assertHeader('Content-Type', 'image/png')->assertSee('map-image');
         Http::assertSentCount(1);
+    }
+
+    public function test_map_picker_is_available_on_add_and_edit_forms(): void
+    {
+        $this->signIn();
+        $data = $this->lookupData();
+        $this->get(route('admin.villages.create'))->assertOk()
+            ->assertSee('id="village-map-open"', false)
+            ->assertSee('data-center-url="'.route('admin.villages.map-center').'"', false)
+            ->assertSee('id="village-map-picker"', false)
+            ->assertSee('id="village-map-selection-status"', false);
+
+        $village = Village::factory()->create(['state_id' => $data['state_id'], 'district_id' => $data['district_id']]);
+        $this->get(route('admin.villages.edit', $village))->assertOk()->assertSee('id="village-map-open"', false);
+    }
+
+    public function test_map_center_requires_admin_and_matching_area(): void
+    {
+        $data = $this->lookupData();
+        $this->get(route('admin.villages.map-center', $data))->assertRedirect(route('admin.login'));
+
+        $this->signIn();
+        Http::fake();
+        $this->get(route('admin.villages.map-center', [...$data, 'district_id' => 99999]), ['Accept' => 'application/json'])->assertUnprocessable();
+        Http::assertNothingSent();
+    }
+
+    public function test_map_centers_on_selected_taluka_when_village_name_is_unknown(): void
+    {
+        $this->signIn();
+        $data = $this->lookupData();
+        $taluka = Taluka::query()->create(['name' => 'Baipariguda', 'state_id' => $data['state_id'], 'district_id' => $data['district_id']]);
+        Http::fake(['maps.googleapis.com/*' => Http::response([
+            'status' => 'OK',
+            'results' => [[
+                'address_components' => [
+                    ['long_name' => 'Baipariguda'], ['long_name' => 'Koraput'],
+                    ['long_name' => 'Odisha'], ['long_name' => 'India'],
+                ],
+                'geometry' => ['location' => ['lat' => 18.82, 'lng' => 82.17]],
+            ]],
+        ])]);
+
+        $this->get(route('admin.villages.map-center', [
+            'state_id' => $data['state_id'], 'district_id' => $data['district_id'], 'taluka_id' => $taluka->id,
+        ]), ['Accept' => 'application/json'])->assertOk()
+            ->assertJsonPath('latitude', 18.82)
+            ->assertJsonPath('longitude', 82.17)
+            ->assertJsonPath('source', 'area');
+        Http::assertSent(fn ($request): bool => str_contains($request->url(), 'Baipariguda'));
+    }
+
+    public function test_map_uses_existing_district_village_when_area_lookup_has_no_result(): void
+    {
+        $this->signIn();
+        $data = $this->lookupData();
+        Village::factory()->create([
+            'state_id' => $data['state_id'], 'district_id' => $data['district_id'],
+            'latitude' => 18.9233461, 'longitude' => 82.4360075,
+        ]);
+        Http::fake(['maps.googleapis.com/*' => Http::response(['status' => 'ZERO_RESULTS', 'results' => []])]);
+
+        $this->get(route('admin.villages.map-center', [
+            'state_id' => $data['state_id'], 'district_id' => $data['district_id'],
+        ]), ['Accept' => 'application/json'])->assertOk()
+            ->assertJsonPath('source', 'nearby_village')
+            ->assertJsonPath('latitude', 18.9233461)
+            ->assertJsonPath('longitude', 82.4360075);
     }
 
     public function test_lookup_rejects_wrong_area_match(): void

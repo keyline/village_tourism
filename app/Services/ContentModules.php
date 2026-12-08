@@ -93,10 +93,6 @@ class ContentModules
             $types = $master::query()->where('status', 'active')->orderBy('name')->pluck('name')->all();
             $fields[] = $this->field('types', 'Type', 'multi', true, options: array_map(fn (string $type): array => ['value' => $type, 'label' => $type], $types));
         }
-        if ($module === 'tours') {
-            $fields[] = $this->field('latitude', 'Latitude', 'number');
-            $fields[] = $this->field('longitude', 'Longitude', 'number');
-        }
         if ($module === 'events') {
             $fields[] = $this->field('time_mode', 'Event schedule', 'select', true, options: [['value' => 'dates', 'label' => 'Dates'], ['value' => 'months', 'label' => 'Months']]);
             $fields[] = $this->field('from_date', 'From date', 'date', true, when: ['time_mode' => 'dates']);
