@@ -74,7 +74,7 @@ class AttractionController extends Controller
     public function show(Request $request, Attraction $attraction): View
     {
         return view('admin.attractions.show', [
-            'attraction' => $attraction->load(['villages', 'villagers.user', 'reviewer']),
+            'attraction' => $attraction->load(['villages', 'villagers.user', 'reviewer', 'photos']),
             'reviews' => DB::table('attraction_reviews')->where('attraction_id', $attraction->id)->orderByDesc('version')->get(),
             'admin' => $request->attributes->get('admin_identity')['user'],
         ]);

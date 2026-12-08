@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Models\TouristProfile;
 use App\Models\User;
 use App\Models\VillagerProfile;
 use App\Services\AdminToken;
@@ -60,6 +61,26 @@ class AdminVillagerOverviewTest extends TestCase
                 ->assertSee('No applications awaiting review')->assertDontSee('Awaiting villager records');
         }
         $this->get(route('admin.villagers.pending'))->assertOk()->assertSee($registration->user->name);
+    }
+
+    public function test_dashboard_counts_registered_tourists_and_links_to_current_management_pages(): void
+    {
+        $this->signIn();
+        $admin = User::query()->where('role', 'super_admin')->firstOrFail();
+        foreach (['active', 'deactivated'] as $status) {
+            $profile = new TouristProfile(['user_id' => User::factory()->create(['role' => 'tourist'])->id, 'phone' => '9000000001', 'address' => 'Test address']);
+            $profile->forceFill(['created_by' => $admin->id, 'status' => $status])->save();
+        }
+        $otherRole = new TouristProfile(['user_id' => User::factory()->create(['role' => 'user'])->id, 'phone' => '9000000002', 'address' => 'Other profile']);
+        $otherRole->forceFill(['created_by' => $admin->id])->save();
+
+        foreach (['home', 'admin.dashboard'] as $name) {
+            $this->get(route($name))->assertOk()->assertViewHas('registeredTouristCount', 2)
+                ->assertViewHas('pendingListingCount', 0)->assertSee('No listings awaiting review')
+                ->assertSee(route('admin.tourists.index'))->assertSee(route('admin.reports.index'))
+                ->assertSee('Refresh the page to update counts.')
+                ->assertDontSee('Awaiting tourist records')->assertDontSee('Upcoming');
+        }
     }
 
     public function test_navigation_badge_counts_only_pending_villagers_across_admin_pages(): void

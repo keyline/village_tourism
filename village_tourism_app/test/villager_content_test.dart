@@ -21,6 +21,15 @@ void main() {
         await openContentEditor(tester, module.id);
         expect(find.byType(VillagerContentEditorScreen), findsOneWidget);
         expect(find.byKey(const Key('content-category_id')), findsNothing);
+        if (module.id == 'accommodations') {
+          expect(find.text('Taluka/Block'), findsOneWidget);
+          expect(
+            tester.getTopLeft(find.byKey(const Key('content-taluka_id'))).dy,
+            lessThan(
+              tester.getTopLeft(find.byKey(const Key('content-villages'))).dy,
+            ),
+          );
+        }
         expect(find.text('Villagers (optional)'), findsNothing);
         expect(find.byKey(const Key('listing-price')), findsNothing);
         await fillContentFields(tester, module.id);
@@ -270,6 +279,16 @@ void main() {
     tester.view.viewInsets = const FakeViewPadding(bottom: 180);
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
+    await tester.scrollUntilVisible(
+      find.widgetWithText(CheckboxListTile, 'Craft'),
+      60,
+      scrollable: find
+          .descendant(
+            of: find.byType(ListView).last,
+            matching: find.byType(Scrollable),
+          )
+          .first,
+    );
     await tapVisible(tester, find.widgetWithText(CheckboxListTile, 'Craft'));
     await tapVisible(tester, find.byKey(const Key('confirm-content-choices')));
     expect(tester.takeException(), isNull);

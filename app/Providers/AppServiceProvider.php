@@ -4,7 +4,7 @@ namespace App\Providers;
 
 use App\Models\User;
 use App\Models\VillagerProfile;
-use Illuminate\Database\Eloquent\Builder;
+use App\Services\AdminPendingReviews;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
@@ -35,17 +35,10 @@ class AppServiceProvider extends ServiceProvider
                     ->exists();
         });
 
-        View::composer('components.admin.navigation', function (BladeView $view): void {
-            $attributes = request()->attributes;
-
-            if (! $attributes->has('pendingVillagerNavigationCount')) {
-                $attributes->set('pendingVillagerNavigationCount', VillagerProfile::query()
-                    ->where('approval_status', 'pending')
-                    ->whereHas('user', fn (Builder $query): Builder => $query->where('role', 'villager'))
-                    ->count());
-            }
-
-            $view->with('pendingVillagerNavigationCount', $attributes->get('pendingVillagerNavigationCount'));
+        View::composer(['components.admin.navigation', 'admin.partials.pending-reviews'], function (BladeView $view): void {
+            $summary = app(AdminPendingReviews::class)->summary(request());
+            $view->with('pendingReviews', $summary);
+            $view->with('pendingVillagerNavigationCount', $summary['counts']['villagers']);
         });
     }
 }

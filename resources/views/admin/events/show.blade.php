@@ -6,7 +6,7 @@
 <x-admin.page-heading class="admin-heading--details" :back-url="route('admin.events.index')" back-label="Back to events">
     <h1>{{ $event->name }}</h1><p class="muted">Review event details and status.</p>
 </x-admin.page-heading>
-<div class="admin-card admin-card--details">
+<div class="admin-card admin-card--details admin-card--listing">
     <div class="actions">
         @if ($event->status !== 'deactivated')<a class="button secondary" href="{{ route('admin.events.edit', $event) }}">Edit</a>@endif
         @if (in_array($event->status, ['pending', 'deapproved'], true))
@@ -30,13 +30,15 @@
         <div><dt>Contact number</dt><dd>{{ $event->contact_number ?: '—' }}</dd></div>
         <div><dt>Email ID</dt><dd>{{ $event->email ?: '—' }}</dd></div>
         <div><dt>Website</dt><dd>@if ($event->website)<a href="{{ $event->website }}" target="_blank" rel="noopener noreferrer">{{ $event->website }}</a>@else — @endif</dd></div>
-        <div><dt>Status</dt><dd>{{ ucfirst($event->status) }}</dd></div>
+        <div><dt>Status</dt><dd><span class="badge {{ $event->status === 'deactivated' ? 'retired' : $event->status }}">{{ ucfirst($event->status) }}</span></dd></div>
         @include('admin.partials.content-videos-gallery', ['record' => $event])
         <div><dt>Version</dt><dd>{{ $event->version }}</dd></div>
-        @if ($event->reviewed_at)<div><dt>Last reviewed</dt><dd>{{ $event->reviewed_at->format('d M Y, H:i') }} by {{ $event->reviewer?->name ?? 'Former admin' }}</dd></div>@endif
+        @if ($event->reviewed_at)<div><dt>Last reviewed</dt><dd>{{ $event->reviewed_at->copy()->timezone('Asia/Kolkata')->format('d M Y, h:i A T') }} by {{ $event->reviewer?->name ?? 'Former admin' }}</dd></div>@endif
     </dl>
+    @include('admin.partials.content-timestamps', ['record' => $event])
+    @include('admin.partials.content-photo-previews', ['record' => $event, 'photoRoute' => 'admin.events.photos.show'])
 </div>
 @if ($reviews->isNotEmpty())
-<div class="admin-card admin-card--details"><h2>Review history</h2><dl class="registration-details">@foreach ($reviews as $review)<div><dt>Version {{ $review->version }}</dt><dd>{{ ucfirst($review->decision) }} · {{ $review->created_at }}</dd></div>@endforeach</dl></div>
+<div class="admin-card admin-card--details"><h2>Review history</h2><dl class="registration-details">@foreach ($reviews as $review)<div><dt>Version {{ $review->version }}</dt><dd>{{ ucfirst($review->decision) }} · {{ \Illuminate\Support\Carbon::parse($review->created_at)->timezone('Asia/Kolkata')->format('d M Y, h:i A T') }}</dd></div>@endforeach</dl></div>
 @endif
 @endsection

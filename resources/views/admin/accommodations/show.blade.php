@@ -6,7 +6,7 @@
 <x-admin.page-heading class="admin-heading--details" :back-url="route('admin.accommodations.index')" back-label="Back to accommodations">
     <h1>{{ $accommodation->name }}</h1><p class="muted">Review accommodation details and status.</p>
 </x-admin.page-heading>
-<div class="admin-card admin-card--details">
+<div class="admin-card admin-card--details admin-card--listing">
     <div class="actions">
         @if ($accommodation->status !== 'deactivated')<a class="button secondary" href="{{ route('admin.accommodations.edit', $accommodation) }}">Edit</a>@endif
         @if (in_array($accommodation->status, ['pending', 'deapproved'], true))
@@ -23,17 +23,19 @@
         <div><dt>Accommodation type</dt><dd>{{ $accommodation->accommodationType->name }}</dd></div>
         <div><dt>State</dt><dd>{{ $accommodation->taluka->state?->name ?? '—' }}</dd></div>
         <div><dt>District</dt><dd>{{ $accommodation->taluka->district?->name ?? '—' }}</dd></div>
-        <div><dt>Taluka / Block</dt><dd>{{ $accommodation->taluka->name }}</dd></div>
+        <div><dt>Taluka/Block</dt><dd>{{ $accommodation->taluka->name }}</dd></div>
         <div><dt>Locations</dt><dd>{{ $accommodation->villages->pluck('name')->join(', ') ?: 'Not selected' }}</dd></div>
         <div><dt>Villagers</dt><dd>{{ $accommodation->villagers->pluck('user.name')->join(', ') ?: 'Not selected' }}</dd></div>
         <div><dt>Contact numbers</dt><dd>{{ $accommodation->contacts->pluck('number')->join(', ') ?: '—' }}</dd></div>
-        <div><dt>Status</dt><dd>{{ ucfirst($accommodation->status) }}</dd></div>
+        <div><dt>Status</dt><dd><span class="badge {{ $accommodation->status === 'deactivated' ? 'retired' : $accommodation->status }}">{{ ucfirst($accommodation->status) }}</span></dd></div>
         @include('admin.partials.content-videos-gallery', ['record' => $accommodation])
         <div><dt>Version</dt><dd>{{ $accommodation->version }}</dd></div>
-        @if ($accommodation->reviewed_at)<div><dt>Last reviewed</dt><dd>{{ $accommodation->reviewed_at->format('d M Y, H:i') }} by {{ $accommodation->reviewer?->name ?? 'Former admin' }}</dd></div>@endif
+        @if ($accommodation->reviewed_at)<div><dt>Last reviewed</dt><dd>{{ $accommodation->reviewed_at->copy()->timezone('Asia/Kolkata')->format('d M Y, h:i A T') }} by {{ $accommodation->reviewer?->name ?? 'Former admin' }}</dd></div>@endif
     </dl>
+    @include('admin.partials.content-timestamps', ['record' => $accommodation])
+    @include('admin.partials.content-photo-previews', ['record' => $accommodation, 'photoRoute' => 'admin.accommodations.photos.show'])
 </div>
 @if ($reviews->isNotEmpty())
-<div class="admin-card admin-card--details"><h2>Review history</h2><dl class="registration-details">@foreach ($reviews as $review)<div><dt>Version {{ $review->version }}</dt><dd>{{ ucfirst($review->decision) }} · {{ $review->created_at }}</dd></div>@endforeach</dl></div>
+<div class="admin-card admin-card--details"><h2>Review history</h2><dl class="registration-details">@foreach ($reviews as $review)<div><dt>Version {{ $review->version }}</dt><dd>{{ ucfirst($review->decision) }} · {{ \Illuminate\Support\Carbon::parse($review->created_at)->timezone('Asia/Kolkata')->format('d M Y, h:i A T') }}</dd></div>@endforeach</dl></div>
 @endif
 @endsection

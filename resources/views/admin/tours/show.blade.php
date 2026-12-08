@@ -6,7 +6,7 @@
 <x-admin.page-heading class="admin-heading--details" :back-url="route('admin.tours.index')" back-label="Back to tours">
     <h1>{{ $tour->name }}</h1><p class="muted">Review tour details and status.</p>
 </x-admin.page-heading>
-<div class="admin-card admin-card--details">
+<div class="admin-card admin-card--details admin-card--listing">
     <div class="actions">
         @if ($tour->status !== 'deactivated')<a class="button secondary" href="{{ route('admin.tours.edit', $tour) }}">Edit</a>@endif
         @if (in_array($tour->status, ['pending', 'deapproved'], true))
@@ -30,13 +30,15 @@
         <div><dt>Communities</dt><dd>{{ $tour->communities->pluck('name')->join(', ') ?: '—' }}</dd></div>
         <div><dt>Type</dt><dd>{{ implode(', ', $tour->types) }}</dd></div>
         <div><dt>GPS</dt><dd>{{ $tour->latitude !== null ? $tour->latitude.', '.$tour->longitude : 'Not set' }}</dd></div>
-        <div><dt>Status</dt><dd>{{ ucfirst($tour->status) }}</dd></div>
+        <div><dt>Status</dt><dd><span class="badge {{ $tour->status === 'deactivated' ? 'retired' : $tour->status }}">{{ ucfirst($tour->status) }}</span></dd></div>
         @include('admin.partials.content-videos-gallery', ['record' => $tour])
         <div><dt>Version</dt><dd>{{ $tour->version }}</dd></div>
-        @if ($tour->reviewed_at)<div><dt>Last reviewed</dt><dd>{{ $tour->reviewed_at->format('d M Y, H:i') }} by {{ $tour->reviewer?->name ?? 'Former admin' }}</dd></div>@endif
+        @if ($tour->reviewed_at)<div><dt>Last reviewed</dt><dd>{{ $tour->reviewed_at->copy()->timezone('Asia/Kolkata')->format('d M Y, h:i A T') }} by {{ $tour->reviewer?->name ?? 'Former admin' }}</dd></div>@endif
     </dl>
+    @include('admin.partials.content-timestamps', ['record' => $tour])
+    @include('admin.partials.content-photo-previews', ['record' => $tour, 'photoRoute' => 'admin.tours.photos.show'])
 </div>
 @if ($reviews->isNotEmpty())
-<div class="admin-card admin-card--details"><h2>Review history</h2><dl class="registration-details">@foreach ($reviews as $review)<div><dt>Version {{ $review->version }}</dt><dd>{{ ucfirst($review->decision) }} · {{ $review->created_at }}</dd></div>@endforeach</dl></div>
+<div class="admin-card admin-card--details"><h2>Review history</h2><dl class="registration-details">@foreach ($reviews as $review)<div><dt>Version {{ $review->version }}</dt><dd>{{ ucfirst($review->decision) }} · {{ \Illuminate\Support\Carbon::parse($review->created_at)->timezone('Asia/Kolkata')->format('d M Y, h:i A T') }}</dd></div>@endforeach</dl></div>
 @endif
 @endsection

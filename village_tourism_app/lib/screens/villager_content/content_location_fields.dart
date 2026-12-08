@@ -10,12 +10,14 @@ class ContentLocationFields extends StatelessWidget {
     required this.villageRequired,
     required this.onChanged,
     required this.onParentChanged,
+    this.talukaField,
     super.key,
   });
   final VillageDirectoryProvider directory;
   final bool villageRequired;
   final VoidCallback onChanged;
   final VoidCallback onParentChanged;
+  final Widget? talukaField;
 
   @override
   Widget build(BuildContext context) => Column(
@@ -59,6 +61,7 @@ class ContentLocationFields extends StatelessWidget {
               },
       ),
       const SizedBox(height: 12),
+      ?talukaField,
       ContentMultiSelectField(
         key: const Key('content-villages'),
         label: 'Locations / villages',

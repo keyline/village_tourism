@@ -21,6 +21,7 @@ use App\Services\ContentModules;
 use App\Services\VillagerSession;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -169,6 +170,9 @@ class VillagerContentApiTest extends TestCase
         $fields = collect($response->json('data.fields'))->keyBy('name');
         $this->assertArrayHasKey('name', $fields);
         $this->assertArrayNotHasKey('category_id', $fields);
+        if ($module === 'accommodations') {
+            $this->assertSame('Taluka/Block', $fields['taluka_id']['label']);
+        }
         $response->assertJsonMissingPath('data.defaults.category_id');
         $this->assertArrayNotHasKey('villager_ids', $fields);
         $this->assertArrayNotHasKey('created_by', $fields);
@@ -382,6 +386,123 @@ class VillagerContentApiTest extends TestCase
         $this->withToken($token)->putJson($path.'/'.$id, [...$data, 'version' => 1, 'remove_photo_ids' => [99999]])->assertUnprocessable();
         $this->withToken($token)->putJson($path.'/'.$id, [...$data, 'version' => 1, 'remove_photo_ids' => [$photo]])->assertOk()->assertJsonCount(0, 'data.photos');
         $this->assertSame([], Storage::disk('local')->allFiles());
+    }
+
+    #[DataProvider('modules')]
+    public function test_pending_review_badges_update_on_page_load_after_review_and_resubmission(string $module): void
+    {
+        [, $token, $data] = $this->submission($module);
+        $path = '/api/v1/villager/content/'.$module;
+        $id = $this->withToken($token)->postJson($path, $data)->assertCreated()->json('data.id');
+        $this->admin();
+        $page = $this->get(route('admin.'.$module.'.index'))->assertOk()
+            ->assertSee('data-pending-count="'.$module.'"', false)
+            ->assertSee('data-pending-count="listings"', false)
+            ->assertSee('Refresh the page to update counts.')
+            ->assertSee(route('admin.'.$module.'.index', ['status' => 'pending']));
+        $this->assertSame(2, substr_count($page->getContent(), 'data-pending-count="'.$module.'"'));
+
+        $this->post(route('admin.'.$module.'.approve', $id), ['version' => 1])->assertRedirect();
+        $this->get(route('admin.'.$module.'.index'))->assertOk()->assertDontSee('data-pending-count="'.$module.'"', false);
+
+        $this->withToken($token)->putJson($path.'/'.$id, [...$data, 'version' => 2])->assertOk();
+        $this->get(route('admin.'.$module.'.index'))->assertOk()->assertSee('data-pending-count="'.$module.'"', false);
+    }
+
+    #[DataProvider('modules')]
+    public function test_dashboard_includes_each_listing_queue_and_updates_after_approval(string $module): void
+    {
+        [, $token, $data] = $this->submission($module);
+        $id = $this->withToken($token)->postJson('/api/v1/villager/content/'.$module, $data)->assertCreated()->json('data.id');
+        $this->admin();
+        foreach (['home', 'admin.dashboard'] as $name) {
+            $this->get(route($name))->assertOk()->assertViewHas('pendingListingCount', 1)
+                ->assertViewHas('pendingReviewCount', 1)->assertViewHas('pendingListingCounts.'.$module, 1)
+                ->assertSee(route('admin.'.$module.'.index', ['status' => 'pending']))
+                ->assertSee(route('admin.pending-listings.index'))->assertSee('data-pending-reviews', false)->assertDontSee('Upcoming')->assertDontSee('Awaiting listings module');
+        }
+
+        $this->get(route('admin.pending-listings.index'))->assertOk()
+            ->assertViewHas('listings', fn ($listings): bool => $listings->total() === 1 && $listings->first()->module === $module)
+            ->assertSee(route('admin.'.$module.'.show', $id));
+
+        $this->post(route('admin.'.$module.'.approve', $id), ['version' => 1])->assertRedirect();
+        $this->get(route('admin.pending-listings.index'))->assertOk()->assertSee('No pending listings match these filters.');
+        foreach (['home', 'admin.dashboard'] as $name) {
+            $this->get(route($name))->assertOk()->assertViewHas('pendingListingCount', 0)
+                ->assertViewHas('pendingReviewCount', 0)->assertSee('No listings awaiting review');
+        }
+    }
+
+    public function test_combined_pending_listings_can_be_searched_filtered_and_paginated(): void
+    {
+        [, $tourToken, $tourData] = $this->submission('tours');
+        $tourId = $this->withToken($tourToken)->postJson('/api/v1/villager/content/tours', [...$tourData, 'name' => 'Village walking tour'])->assertCreated()->json('data.id');
+        [, $eventToken, $eventData] = $this->submission('events');
+        $this->withToken($eventToken)->postJson('/api/v1/villager/content/events', [...$eventData, 'name' => 'Harvest festival'])->assertCreated();
+        $this->admin();
+        $route = 'admin.pending-listings.index';
+        $tour = ContentModules::MODELS['tours']::findOrFail($tourId);
+        $tour->replicate()->forceFill(['name' => 'Already reviewed', 'status' => 'approved'])->save();
+        $this->get(route($route))->assertOk()->assertViewHas('listings', fn ($listings): bool => $listings->total() === 2)
+            ->assertSee('Village walking tour')->assertSee('Harvest festival')->assertDontSee('Already reviewed');
+        $this->get(route($route, ['search' => 'walking']))->assertOk()->assertSee('Village walking tour')->assertDontSee('Harvest festival');
+        $this->get(route($route, ['type' => 'events']))->assertOk()->assertSee('Harvest festival')->assertDontSee('Village walking tour');
+        $this->get(route($route, ['type' => 'events', 'search' => 'walking']))->assertOk()->assertSee('No pending listings match these filters.');
+        $this->get(route($route, ['type' => 'invalid']), ['Accept' => 'application/json'])->assertUnprocessable();
+
+        for ($index = 1; $index <= 15; $index++) {
+            $tour->replicate()->forceFill(['name' => 'Another walking tour '.$index])->save();
+        }
+        $this->get(route($route, ['type' => 'tours']))->assertOk()
+            ->assertViewHas('listings', fn ($listings): bool => $listings->total() === 16 && $listings->count() === 15)
+            ->assertSee('type=tours&amp;page=2', false);
+        $this->get(route($route, ['type' => 'tours', 'page' => 2]))->assertOk()
+            ->assertViewHas('listings', fn ($listings): bool => $listings->count() === 1)->assertDontSee('Harvest festival');
+    }
+
+    #[DataProvider('modules')]
+    public function test_web_listing_photos_and_timestamps_show_in_details_and_directory(string $module): void
+    {
+        Storage::fake('local');
+        $this->travelTo(Carbon::parse('2026-12-08 01:15:00', 'UTC'));
+        [, $token, $data] = $this->submission($module);
+        $path = '/api/v1/villager/content/'.$module;
+        $id = $this->withToken($token)->post($path, [
+            'details' => json_encode($data),
+            'photos' => [['file' => UploadedFile::fake()->image('craft.png'), 'description' => '<script>alert("photo")</script>']],
+        ])->assertCreated()->json('data.id');
+        $record = ContentModules::MODELS[$module]::findOrFail($id);
+        $photo = $record->photos()->firstOrFail();
+        $admin = User::factory()->create(['role' => 'super_admin', 'is_active' => true]);
+        $this->withCookie('admin_token', app(AdminToken::class)->issue($admin));
+
+        $this->get(route('admin.'.$module.'.show', $record))->assertOk()
+            ->assertSee('Photos (1)')
+            ->assertSee('src="'.route('admin.'.$module.'.photos.show', [$record, $photo, 'thumbnail']).'"', false)
+            ->assertSee('href="'.route('admin.'.$module.'.photos.show', [$record, $photo, 'original']).'"', false)
+            ->assertSee('<script>alert("photo")</script>')
+            ->assertDontSee('<script>alert("photo")</script>', false)
+            ->assertSee('08 Dec 2026, 06:45 AM IST')->assertSee('Not currently approved');
+        $this->get(route('admin.'.$module.'.photos.show', [$record, $photo, 'thumbnail']))->assertOk()->assertHeader('Content-Type', 'image/jpeg');
+        $this->get(route('admin.'.$module.'.photos.show', [$record, $photo, 'original']))->assertOk()->assertHeader('Content-Type', 'image/png');
+
+        $this->travelTo(Carbon::parse('2026-12-08 02:20:00', 'UTC'));
+        $this->withCookie('admin_token', app(AdminToken::class)->issue($admin));
+        $this->withToken($token)->putJson($path.'/'.$id, [...$data, 'version' => 1])->assertOk();
+        foreach (['index' => [], 'show' => $record] as $page => $parameters) {
+            $this->get(route('admin.'.$module.'.'.$page, $parameters))->assertOk()
+                ->assertSeeInOrder(['Created', '08 Dec 2026, 06:45 AM IST', 'Last updated', '08 Dec 2026, 07:50 AM IST', 'Approved', 'Not currently approved']);
+        }
+
+        $this->travelTo(Carbon::parse('2026-12-08 03:25:00', 'UTC'));
+        $this->withCookie('admin_token', app(AdminToken::class)->issue($admin));
+        $this->post(route('admin.'.$module.'.approve', $record), ['version' => 2])->assertRedirect();
+        foreach (['index' => [], 'show' => $record] as $page => $parameters) {
+            $this->get(route('admin.'.$module.'.'.$page, $parameters))->assertOk()
+                ->assertSeeInOrder(['Created', '08 Dec 2026, 06:45 AM IST', 'Last updated', '08 Dec 2026, 08:55 AM IST', 'Approved', '08 Dec 2026, 08:55 AM IST'])
+                ->assertDontSee('Not currently approved');
+        }
     }
 
     #[DataProvider('modules')]

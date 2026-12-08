@@ -19,6 +19,7 @@ use App\Http\Controllers\Admin\LoginController;
 use App\Http\Controllers\Admin\OfferingController;
 use App\Http\Controllers\Admin\OfferingTypeController;
 use App\Http\Controllers\Admin\OtpController;
+use App\Http\Controllers\Admin\PendingListingReviewController;
 use App\Http\Controllers\Admin\PendingVillagerController;
 use App\Http\Controllers\Admin\ProductCategoryController;
 use App\Http\Controllers\Admin\RailStationController;
@@ -50,6 +51,7 @@ Route::post('/admin/refresh', [RefreshController::class, 'store'])->middleware('
 Route::post('/admin/logout', [DashboardController::class, 'destroy'])->name('admin.logout');
 
 Route::middleware(AuthenticateSuperAdmin::class)->group(function (): void {
+    Route::get('/admin/pending-listings', PendingListingReviewController::class)->name('admin.pending-listings.index');
     Route::get('/admin/event-types', [EventTypeController::class, 'index'])->name('admin.event-types.index');
     Route::get('/admin/event-types/create', [EventTypeController::class, 'create'])->name('admin.event-types.create');
     Route::post('/admin/event-types', [EventTypeController::class, 'store'])->name('admin.event-types.store');

@@ -90,7 +90,8 @@ class AdminAccommodationTest extends TestCase
         $this->signIn();
         $this->get(route('admin.accommodations.create'))->assertOk()->assertDontSee('name="category_id"', false)
             ->assertSee('id="accommodation-state"', false)->assertSee('id="accommodation-district"', false)
-            ->assertSee('data-district-id="'.$taluka->district_id.'"', false)->assertSee('Hotel');
+            ->assertSee('data-district-id="'.$taluka->district_id.'"', false)->assertSee('Hotel')
+            ->assertSeeInOrder(['Taluka/Block', 'Locations / villages (optional)']);
         $this->post(route('admin.accommodations.store'), $data)->assertRedirect()->assertSessionHasNoErrors();
         $accommodation = Accommodation::query()->firstOrFail();
         $this->assertSame('pending', $accommodation->status);

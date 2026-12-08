@@ -77,7 +77,7 @@ class TourController extends Controller
     public function show(Request $request, Tour $tour): View
     {
         return view('admin.tours.show', [
-            'tour' => $tour->load(['villages', 'communities', 'villagers.user', 'reviewer']),
+            'tour' => $tour->load(['villages', 'communities', 'villagers.user', 'reviewer', 'photos']),
             'reviews' => DB::table('tour_reviews')->where('tour_id', $tour->id)->orderByDesc('version')->get(),
             'admin' => $request->attributes->get('admin_identity')['user'],
         ]);

@@ -74,7 +74,7 @@ class EventController extends Controller
     public function show(Request $request, Event $event): View
     {
         return view('admin.events.show', [
-            'event' => $event->load(['villages', 'villagers.user', 'reviewer']),
+            'event' => $event->load(['villages', 'villagers.user', 'reviewer', 'photos']),
             'reviews' => DB::table('event_reviews')->where('event_id', $event->id)->orderByDesc('version')->get(),
             'admin' => $request->attributes->get('admin_identity')['user'],
         ]);

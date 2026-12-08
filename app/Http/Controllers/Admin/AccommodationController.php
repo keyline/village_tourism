@@ -74,7 +74,7 @@ class AccommodationController extends Controller
     public function show(Request $request, Accommodation $accommodation): View
     {
         return view('admin.accommodations.show', [
-            'accommodation' => $accommodation->load(['accommodationType', 'taluka.district', 'taluka.state', 'villages', 'contacts', 'villagers.user', 'reviewer']),
+            'accommodation' => $accommodation->load(['accommodationType', 'taluka.district', 'taluka.state', 'villages', 'contacts', 'villagers.user', 'reviewer', 'photos']),
             'reviews' => DB::table('accommodation_reviews')->where('accommodation_id', $accommodation->id)->orderByDesc('version')->get(),
             'admin' => $request->attributes->get('admin_identity')['user'],
         ]);

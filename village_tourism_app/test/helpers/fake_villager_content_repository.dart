@@ -256,7 +256,7 @@ ContentFormDefinition contentDefinition(String module) {
       ),
       const ContentField(
         name: 'taluka_id',
-        label: 'Taluka',
+        label: 'Taluka/Block',
         kind: 'select',
         required: true,
         options: [

@@ -13,7 +13,7 @@
         <label>Status<select name="status"><option value="">All statuses</option>@foreach (['pending' => 'Pending', 'approved' => 'Approved', 'deapproved' => 'Deapproved', 'deactivated' => 'Deactivated'] as $value => $label)<option value="{{ $value }}" @selected(($filters['status'] ?? '') === $value)>{{ $label }}</option>@endforeach</select></label>
         <button class="button" type="submit">Apply filters</button><a href="{{ route('admin.attractions.index') }}">Clear</a>
     </form>
-    <x-admin.table :headers="['Attraction', 'Type', 'District', 'Locations', 'Status', 'Photos', 'Actions']" empty-message="No attractions match these filters.">
+    <x-admin.table :headers="['Attraction', 'Type', 'District', 'Locations', 'Status', 'Photos', 'Timeline (IST)', 'Actions']" empty-message="No attractions match these filters.">
         @foreach ($attractions as $attraction)
             <tr>
                 <td>{{ $attraction->name }}</td>
@@ -21,7 +21,7 @@
                 <td>{{ $attraction->villages->first()?->district ?? '—' }}</td>
                 <td>{{ $attraction->villages->pluck('name')->join(', ') }}</td>
                 <td><span class="badge {{ $attraction->status === 'deactivated' ? 'retired' : '' }}">{{ ucfirst($attraction->status) }}</span></td>
-                <td>@include('admin.partials.content-photo-gallery', ['record' => $attraction, 'photoRoute' => 'admin.attractions.photos.show', 'galleryId' => 'attraction-photos-'.$attraction->id])</td><td><a href="{{ route('admin.attractions.show', $attraction) }}">View details</a></td>
+                <td>@include('admin.partials.content-photo-gallery', ['record' => $attraction, 'photoRoute' => 'admin.attractions.photos.show', 'galleryId' => 'attraction-photos-'.$attraction->id])</td><td>@include('admin.partials.content-timestamps', ['record' => $attraction])</td><td><a href="{{ route('admin.attractions.show', $attraction) }}">View details</a></td>
             </tr>
         @endforeach
     </x-admin.table>

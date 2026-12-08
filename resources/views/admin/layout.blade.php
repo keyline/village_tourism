@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>@yield('title') | {{ config('app.name') }}</title>
     <x-brand-head />
 @include('admin.partials.styles')
-<link rel="stylesheet" href="{{ asset('admin-pages.css') }}">
+<link rel="stylesheet" href="{{ asset('admin-pages.css') }}?v={{ filemtime(public_path('admin-pages.css')) }}">
 </head><body>
 @include('admin.partials.icons')
 <div class="shell">
@@ -14,6 +14,7 @@
                 <div class="mobile-brand"><x-brand compact /></div>
                 <div class="breadcrumb"><span>Workspace</span><span aria-hidden="true">/</span><strong>@yield('section-title')</strong></div>
                 <div class="top-actions">
+                    @include('admin.partials.pending-reviews')
                     <span class="secure-pill"><svg class="icon" aria-hidden="true"><use href="#i-shield"/></svg>Secure session</span>
                     <x-admin.confirm-dialog :action="route('admin.logout')" title="Log out?" message="You will need to sign in again to access the dashboard." confirm-label="Log out">
                         <x-slot:trigger><button class="logout" type="button" aria-label="Log out"><svg class="icon" aria-hidden="true"><use href="#i-logout"/></svg><span>Log out</span></button></x-slot:trigger>
@@ -21,5 +22,5 @@
                 </div>
                 </div>
             </header>
-<main class="content"><x-admin.flash />@yield('content')</main></div></div></body></html>
+<main class="content"><x-admin.flash />@yield('content')</main></div></div><script src="{{ asset('admin-pending-reviews.js') }}?v={{ filemtime(public_path('admin-pending-reviews.js')) }}" defer></script></body></html>
 

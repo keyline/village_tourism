@@ -74,7 +74,7 @@ class OfferingController extends Controller
     public function show(Request $request, Offering $offering): View
     {
         return view('admin.offerings.show', [
-            'offering' => $offering->load(['offeringTypes', 'villages', 'villagers.user', 'reviewer']),
+            'offering' => $offering->load(['offeringTypes', 'villages', 'villagers.user', 'reviewer', 'photos']),
             'reviews' => DB::table('offering_reviews')->where('offering_id', $offering->id)->orderByDesc('version')->get(),
             'admin' => $request->attributes->get('admin_identity')['user'],
         ]);

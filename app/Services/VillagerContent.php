@@ -114,7 +114,7 @@ class VillagerContent
         if (! is_array($details) || array_is_list($details) || array_key_exists('photos', $details) || array_key_exists('details', $details)) {
             throw ValidationException::withMessages(['details' => 'Invalid submission details.']);
         }
-        $request->replace($details);
+        $request->replace([...$details, 'photos' => $request->input('photos', [])]);
     }
 
     /** @param array<string, mixed> $data */

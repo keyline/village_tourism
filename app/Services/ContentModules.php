@@ -110,7 +110,7 @@ class ContentModules
         if ($module === 'accommodations') {
             $fields[] = $this->field('accommodation_type_id', 'Accommodation type', 'select', true, options: $this->choices(AccommodationType::query()->where('status', 'active')->orderBy('name')->get()));
             $talukas = Taluka::query()->where('status', 'active')->whereHas('state', fn ($query) => $query->where('status', 'active'))->whereHas('district', fn ($query) => $query->where('status', 'active')->whereColumn('districts.state_id', 'talukas.state_id'))->orderBy('name')->get();
-            $fields[] = $this->field('taluka_id', 'Taluka', 'select', true, options: $talukas->map(fn (Taluka $taluka): array => ['value' => (string) $taluka->id, 'label' => $taluka->name, 'district_id' => $taluka->district_id, 'state_id' => $taluka->state_id])->all());
+            $fields[] = $this->field('taluka_id', 'Taluka/Block', 'select', true, options: $talukas->map(fn (Taluka $taluka): array => ['value' => (string) $taluka->id, 'label' => $taluka->name, 'district_id' => $taluka->district_id, 'state_id' => $taluka->state_id])->all());
             $fields[] = $this->field('contact_numbers', 'Contact numbers (one per line)', 'contacts');
         }
         if (in_array($module, ['offerings', 'local-businesses'], true)) {

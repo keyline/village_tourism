@@ -13,14 +13,14 @@
         <label>Status<select name="status"><option value="">All statuses</option>@foreach (['pending' => 'Pending', 'approved' => 'Approved', 'deapproved' => 'Deapproved', 'deactivated' => 'Deactivated'] as $value => $label)<option value="{{ $value }}" @selected(($filters['status'] ?? '') === $value)>{{ $label }}</option>@endforeach</select></label>
         <button class="button" type="submit">Apply filters</button><a href="{{ route('admin.accommodations.index') }}">Clear</a>
     </form>
-    <x-admin.table :headers="['Accommodation', 'Type', 'District', 'Taluka / Block', 'Contacts', 'Status', 'Photos', 'Actions']" empty-message="No accommodations match these filters.">
+    <x-admin.table :headers="['Accommodation', 'Type', 'District', 'Taluka/Block', 'Contacts', 'Status', 'Photos', 'Timeline (IST)', 'Actions']" empty-message="No accommodations match these filters.">
         @foreach ($accommodations as $accommodation)
             <tr>
                 <td>{{ $accommodation->name }}</td><td>{{ $accommodation->accommodationType->name }}</td>
                 <td>{{ $accommodation->taluka->district?->name ?? '—' }}</td><td>{{ $accommodation->taluka->name }}</td><td>{{ $accommodation->contacts->pluck('number')->join(', ') ?: '—' }}</td>
                 <td><span class="badge {{ $accommodation->status === 'deactivated' ? 'retired' : '' }}">{{ ucfirst($accommodation->status) }}</span></td>
                 <td>@include('admin.partials.content-photo-gallery', ['record' => $accommodation, 'photoRoute' => 'admin.accommodations.photos.show', 'galleryId' => 'accommodation-photos-'.$accommodation->id])</td>
-                <td><a href="{{ route('admin.accommodations.show', $accommodation) }}">View details</a></td>
+                <td>@include('admin.partials.content-timestamps', ['record' => $accommodation])</td><td><a href="{{ route('admin.accommodations.show', $accommodation) }}">View details</a></td>
             </tr>
         @endforeach
     </x-admin.table>

@@ -78,7 +78,7 @@ class LocalBusinessController extends Controller
     public function show(Request $request, LocalBusiness $localBusiness, LocalBusinessDescription $descriptions): View
     {
         return view('admin.local-businesses.show', [
-            'localBusiness' => $localBusiness->load(['offeringTypes', 'productCategories', 'villages', 'villagers.user', 'reviewer']),
+            'localBusiness' => $localBusiness->load(['offeringTypes', 'productCategories', 'villages', 'villagers.user', 'reviewer', 'photos']),
             'descriptionHtml' => $descriptions->sanitize($localBusiness->description),
             'reviews' => DB::table('local_business_reviews')->where('local_business_id', $localBusiness->id)->orderByDesc('version')->get(),
             'admin' => $request->attributes->get('admin_identity')['user'],

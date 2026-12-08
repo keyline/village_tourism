@@ -277,6 +277,9 @@ class _VillagerContentEditorScreenState
             .where((field) => field.visible(values.current))
             .toList() ??
         const <ContentField>[];
+    final talukaField = fields
+        .where((field) => field.name == 'taluka_id')
+        .firstOrNull;
     return PopScope(
       canPop: !_dirty && !_saving && !_photoBusy,
       onPopInvokedWithResult: (didPop, _) {
@@ -325,6 +328,9 @@ class _VillagerContentEditorScreenState
                       ))
                         _field(field),
                       ContentLocationFields(
+                        talukaField: talukaField == null
+                            ? null
+                            : _field(talukaField),
                         directory: _directory,
                         villageRequired: values.definition.villageRequired,
                         onChanged: _changed,
@@ -336,6 +342,7 @@ class _VillagerContentEditorScreenState
                       for (final field in fields.where(
                         (field) =>
                             !_common.contains(field.name) &&
+                            field.name != 'taluka_id' &&
                             field.name != 'youtube_video_urls',
                       ))
                         _field(field),

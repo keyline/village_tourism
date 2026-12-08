@@ -6,7 +6,7 @@
 <x-admin.page-heading class="admin-heading--details" :back-url="route('admin.local-businesses.index')" back-label="Back to local businesses">
     <h1>{{ $localBusiness->name }}</h1><p class="muted">Review business details and status.</p>
 </x-admin.page-heading>
-<div class="admin-card admin-card--details">
+<div class="admin-card admin-card--details admin-card--listing">
     <div class="actions">
         @if ($localBusiness->status !== 'deactivated')<a class="button secondary" href="{{ route('admin.local-businesses.edit', $localBusiness) }}">Edit</a>@endif
         @if (in_array($localBusiness->status, ['pending', 'deapproved'], true))
@@ -30,14 +30,16 @@
         <div><dt>Villages</dt><dd>{{ $localBusiness->villages->pluck('name')->join(', ') }}</dd></div>
         <div><dt>Villagers</dt><dd>{{ $localBusiness->villagers->pluck('user.name')->join(', ') ?: 'Not selected' }}</dd></div>
         <div><dt>Website</dt><dd>@if ($localBusiness->website)<a href="{{ $localBusiness->website }}" target="_blank" rel="noopener noreferrer">{{ $localBusiness->website }}</a>@else — @endif</dd></div>
-        <div><dt>Status</dt><dd>{{ ucfirst($localBusiness->status) }}</dd></div>
+        <div><dt>Status</dt><dd><span class="badge {{ $localBusiness->status === 'deactivated' ? 'retired' : $localBusiness->status }}">{{ ucfirst($localBusiness->status) }}</span></dd></div>
         @include('admin.partials.content-videos-gallery', ['record' => $localBusiness])
         <div><dt>Version</dt><dd>{{ $localBusiness->version }}</dd></div>
-        @if ($localBusiness->reviewed_at)<div><dt>Last reviewed</dt><dd>{{ $localBusiness->reviewed_at->format('d M Y, H:i') }} by {{ $localBusiness->reviewer?->name ?? 'Former admin' }}</dd></div>@endif
+        @if ($localBusiness->reviewed_at)<div><dt>Last reviewed</dt><dd>{{ $localBusiness->reviewed_at->copy()->timezone('Asia/Kolkata')->format('d M Y, h:i A T') }} by {{ $localBusiness->reviewer?->name ?? 'Former admin' }}</dd></div>@endif
     </dl>
+    @include('admin.partials.content-timestamps', ['record' => $localBusiness])
+    @include('admin.partials.content-photo-previews', ['record' => $localBusiness, 'photoRoute' => 'admin.local-businesses.photos.show'])
 </div>
 @if ($reviews->isNotEmpty())
-<div class="admin-card admin-card--details"><h2>Review history</h2><dl class="registration-details">@foreach ($reviews as $review)<div><dt>Version {{ $review->version }}</dt><dd>{{ ucfirst($review->decision) }} · {{ $review->created_at }}</dd></div>@endforeach</dl></div>
+<div class="admin-card admin-card--details"><h2>Review history</h2><dl class="registration-details">@foreach ($reviews as $review)<div><dt>Version {{ $review->version }}</dt><dd>{{ ucfirst($review->decision) }} · {{ \Illuminate\Support\Carbon::parse($review->created_at)->timezone('Asia/Kolkata')->format('d M Y, h:i A T') }}</dd></div>@endforeach</dl></div>
 @endif
 <style>.local-business-description{overflow-wrap:anywhere}.local-business-description> :first-child{margin-top:0}.local-business-description> :last-child{margin-bottom:0}</style>
 @endsection
