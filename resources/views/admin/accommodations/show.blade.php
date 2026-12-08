@@ -20,7 +20,6 @@
         @endif
     </div>
     <dl class="registration-details">
-        <div><dt>Listing category</dt><dd>{{ $accommodation->category->name }}</dd></div>
         <div><dt>Accommodation type</dt><dd>{{ $accommodation->accommodationType->name }}</dd></div>
         <div><dt>State</dt><dd>{{ $accommodation->taluka->state?->name ?? '—' }}</dd></div>
         <div><dt>District</dt><dd>{{ $accommodation->taluka->district?->name ?? '—' }}</dd></div>

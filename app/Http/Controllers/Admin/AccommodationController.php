@@ -32,7 +32,7 @@ class AccommodationController extends Controller
         ]);
 
         return view('admin.accommodations.index', [
-            'accommodations' => Accommodation::query()->with(['category:id,name', 'accommodationType:id,name', 'taluka:id,name,state_id,district_id', 'taluka.district:id,name', 'taluka.state:id,name', 'contacts', 'photos'])
+            'accommodations' => Accommodation::query()->with(['accommodationType:id,name', 'taluka:id,name,state_id,district_id', 'taluka.district:id,name', 'taluka.state:id,name', 'contacts', 'photos'])
                 ->when($filters['search'] ?? null, fn ($query, $search) => $query->where('name', 'like', '%'.$search.'%'))
                 ->when($filters['status'] ?? null, fn ($query, $status) => $query->where('status', $status))
                 ->latest('id')->paginate(15)->withQueryString(),
@@ -74,7 +74,7 @@ class AccommodationController extends Controller
     public function show(Request $request, Accommodation $accommodation): View
     {
         return view('admin.accommodations.show', [
-            'accommodation' => $accommodation->load(['category', 'accommodationType', 'taluka.district', 'taluka.state', 'villages', 'contacts', 'villagers.user', 'reviewer']),
+            'accommodation' => $accommodation->load(['accommodationType', 'taluka.district', 'taluka.state', 'villages', 'contacts', 'villagers.user', 'reviewer']),
             'reviews' => DB::table('accommodation_reviews')->where('accommodation_id', $accommodation->id)->orderByDesc('version')->get(),
             'admin' => $request->attributes->get('admin_identity')['user'],
         ]);
@@ -135,8 +135,6 @@ class AccommodationController extends Controller
     private function formData(Request $request): array
     {
         return [
-            'categories' => Category::query()->active()->whereIn('name', Category::LISTING_NAMES)->orderBy('name')->get(),
-            'defaultCategoryId' => Category::query()->active()->where('name', 'Accommodation')->value('id'),
             'states' => State::query()->where('status', 'active')->orderBy('name')->get(['id', 'name']),
             'districts' => District::query()->where('status', 'active')->orderBy('name')->get(['id', 'state_id', 'name']),
             'talukas' => Taluka::query()->where('status', 'active')->orderBy('name')->get(['id', 'state_id', 'district_id', 'name']),

@@ -168,13 +168,8 @@ class VillagerContentApiTest extends TestCase
             ->assertJsonPath('data.module', $module)->assertJsonPath('data.village_required', $module !== 'accommodations');
         $fields = collect($response->json('data.fields'))->keyBy('name');
         $this->assertArrayHasKey('name', $fields);
-        if (in_array($module, ['tours', 'attractions', 'events', 'offerings'], true)) {
-            $this->assertArrayNotHasKey('category_id', $fields);
-            $response->assertJsonMissingPath('data.defaults.category_id');
-        } else {
-            $this->assertArrayHasKey('category_id', $fields);
-            $this->assertSame($data['category_id'], $response->json('data.defaults.category_id'));
-        }
+        $this->assertArrayNotHasKey('category_id', $fields);
+        $response->assertJsonMissingPath('data.defaults.category_id');
         $this->assertArrayNotHasKey('villager_ids', $fields);
         $this->assertArrayNotHasKey('created_by', $fields);
         $this->assertArrayNotHasKey('price', $fields);
@@ -184,11 +179,7 @@ class VillagerContentApiTest extends TestCase
         if (isset($data['category_id'])) {
             Category::findOrFail($data['category_id'])->forceFill(['status' => 'retired'])->save();
             $options = $this->withToken($token)->getJson($path.'/options')->assertOk()->json('data.fields');
-            if (in_array($module, ['tours', 'events', 'offerings'], true)) {
-                $this->assertNull(collect($options)->firstWhere('name', 'category_id'));
-            } else {
-                $this->assertSame([], collect($options)->firstWhere('name', 'category_id')['options']);
-            }
+            $this->assertNull(collect($options)->firstWhere('name', 'category_id'));
             $this->withToken($token)->postJson($path, $data)->assertUnprocessable()->assertJsonValidationErrors('category_id');
         }
     }
@@ -236,7 +227,7 @@ class VillagerContentApiTest extends TestCase
 
     public static function modulesWithoutCategorySelector(): array
     {
-        return ['tours' => ['tours'], 'events' => ['events'], 'offerings' => ['offerings']];
+        return ['tours' => ['tours'], 'events' => ['events'], 'offerings' => ['offerings'], 'local-businesses' => ['local-businesses'], 'accommodations' => ['accommodations']];
     }
 
     #[DataProvider('modulesWithoutCategorySelector')]
@@ -249,7 +240,7 @@ class VillagerContentApiTest extends TestCase
         $created = $this->withToken($token)->postJson($path, $data)->assertCreated()->assertJsonMissingPath('data.values.category_id');
         $record = ContentModules::MODELS[$module]::findOrFail($created->json('data.id'));
         $this->assertSame($expected, $record->category_id);
-        $other = Category::factory()->create(['name' => 'Product']);
+        $other = Category::factory()->create(['name' => $module === 'local-businesses' ? 'Service' : 'Product']);
         $this->postJson($path, [...$data, 'category_id' => $other->id])->assertCreated()->assertJsonMissingPath('data.values.category_id');
         $this->putJson($path.'/'.$record->id, [...$data, 'version' => 1, 'category_id' => $other->id])->assertOk()->assertJsonMissingPath('data.values.category_id');
         $this->assertSame($expected, $record->fresh()->category_id);

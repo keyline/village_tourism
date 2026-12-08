@@ -20,12 +20,7 @@ void main() {
         final repository = await openContentWorkspace(tester);
         await openContentEditor(tester, module.id);
         expect(find.byType(VillagerContentEditorScreen), findsOneWidget);
-        expect(
-          find.byKey(const Key('content-category_id')),
-          ['tours', 'attractions', 'events', 'offerings'].contains(module.id)
-              ? findsNothing
-              : findsOneWidget,
-        );
+        expect(find.byKey(const Key('content-category_id')), findsNothing);
         expect(find.text('Villagers (optional)'), findsNothing);
         expect(find.byKey(const Key('listing-price')), findsNothing);
         await fillContentFields(tester, module.id);
@@ -45,10 +40,7 @@ void main() {
         expect(sent.containsKey('villager_ids'), isFalse);
         expect(sent.containsKey('created_by'), isFalse);
         expect(sent.containsKey('status'), isFalse);
-        expect(
-          sent.containsKey('category_id'),
-          !['tours', 'attractions', 'events', 'offerings'].contains(module.id),
-        );
+        expect(sent.containsKey('category_id'), isFalse);
         expect(
           repository.items[module.id]!.single.status,
           ContentStatus.pending,

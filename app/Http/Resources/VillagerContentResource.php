@@ -14,9 +14,7 @@ class VillagerContentResource extends JsonResource
         $module = array_search($this->resource::class, ContentModules::MODELS, true);
         $values = $this->resource->only($this->resource->getFillable());
         $values['youtube_video_urls'] ??= [];
-        if (in_array($module, ['tours', 'events', 'offerings'], true)) {
-            unset($values['category_id']);
-        }
+        unset($values['category_id']);
         foreach (['from_date', 'to_date'] as $date) {
             if (isset($values[$date])) {
                 $values[$date] = $this->resource->getAttribute($date)->format('Y-m-d');

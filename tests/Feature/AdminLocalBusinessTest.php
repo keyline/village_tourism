@@ -66,7 +66,7 @@ class AdminLocalBusinessTest extends TestCase
         $this->signIn();
         $villager = VillagerProfile::factory()->create(['village_id' => $data['village_ids'][0]]);
         $data['villager_ids'] = [$villager->id];
-        $this->get(route('admin.local-businesses.create'))->assertOk()->assertSee('Product categories')->assertSee('value="'.$data['category_id'].'" selected', false);
+        $this->get(route('admin.local-businesses.create'))->assertOk()->assertSee('Product categories')->assertDontSee('name="category_id"', false);
         $this->post(route('admin.local-businesses.store'), [...$data, 'photos' => [
             ['file' => UploadedFile::fake()->image('basket.jpg'), 'description' => 'Basket'],
             ['file' => UploadedFile::fake()->image('tray.png')],

@@ -32,11 +32,8 @@ class ContentEditorValues {
   List<String> photos = [];
   final emptyController = TextEditingController();
 
-  Iterable<ContentField> get fields => definition.fields.where(
-    (field) =>
-        !['tours', 'events', 'offerings'].contains(definition.module) ||
-        field.name != 'category_id',
-  );
+  Iterable<ContentField> get fields =>
+      definition.fields.where((field) => field.name != 'category_id');
 
   Map<String, dynamic> get current => {
     ...selections,

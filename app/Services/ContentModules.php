@@ -6,7 +6,6 @@ use App\Models\Accommodation;
 use App\Models\AccommodationType;
 use App\Models\Attraction;
 use App\Models\AttractionType;
-use App\Models\Category;
 use App\Models\Community;
 use App\Models\Event;
 use App\Models\EventType;
@@ -78,9 +77,6 @@ class ContentModules
     {
         $this->model($module);
         $fields = [$this->field('name', 'Name', 'text', true, 150)];
-        if (! in_array($module, ['tours', 'attractions', 'events', 'offerings'], true)) {
-            $fields[] = $this->field('category_id', 'Listing category type', 'select', true, options: $this->choices(Category::query()->active()->whereIn('name', Category::LISTING_NAMES)->orderBy('name')->get()));
-        }
         if (in_array($module, ['tours', 'attractions'], true)) {
             $fields[] = $this->field('short_description', 'Short description', 'textarea', true, 500);
         }
@@ -133,18 +129,10 @@ class ContentModules
             $fields[] = $this->field('website', 'Website', 'url', maxLength: 2048);
         }
         $fields[] = $this->field('youtube_video_urls', 'YouTube videos', 'videos', maxLength: 5);
-        $category = match ($module) {
-            'tours', 'offerings' => 'Service', 'events' => 'Event', 'accommodations' => 'Accommodation', default => 'Product',
-        };
-
-        $defaults = ['time_mode' => 'dates'];
-        if (! in_array($module, ['tours', 'attractions', 'events', 'offerings'], true)) {
-            $defaults['category_id'] = Category::query()->active()->where('name', $category)->value('id');
-        }
 
         return ['module' => $module, 'label' => self::LABELS[$module], 'singular_label' => Str::singular(self::LABELS[$module]), 'fields' => $fields,
             'village_required' => $module !== 'accommodations',
-            'defaults' => $defaults];
+            'defaults' => ['time_mode' => 'dates']];
     }
 
     /** @return array<string, mixed> */

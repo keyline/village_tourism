@@ -142,12 +142,6 @@ class FakeVillagerContentRepository extends VillagerContentRepository {
 
 ContentFormDefinition contentDefinition(String module) {
   final label = contentSections.firstWhere((item) => item.id == module).label;
-  const categories = [
-    ContentChoice(value: '1', label: 'Event'),
-    ContentChoice(value: '2', label: 'Product'),
-    ContentChoice(value: '3', label: 'Service'),
-    ContentChoice(value: '4', label: 'Accommodation'),
-  ];
   final fields = <ContentField>[
     const ContentField(
       name: 'name',
@@ -156,14 +150,6 @@ ContentFormDefinition contentDefinition(String module) {
       required: true,
       maxLength: 150,
     ),
-    if (!['tours', 'attractions', 'events', 'offerings'].contains(module))
-      const ContentField(
-        name: 'category_id',
-        label: 'Listing category type',
-        kind: 'select',
-        required: true,
-        options: categories,
-      ),
     if (['tours', 'attractions'].contains(module))
       const ContentField(
         name: 'short_description',
@@ -344,16 +330,6 @@ ContentFormDefinition contentDefinition(String module) {
     label: label,
     fields: fields,
     villageRequired: module != 'accommodations',
-    defaults: {
-      if (!['tours', 'attractions', 'events', 'offerings'].contains(module))
-        'category_id': module == 'events'
-            ? 1
-            : module == 'accommodations'
-            ? 4
-            : ['tours', 'offerings'].contains(module)
-            ? 3
-            : 2,
-      'time_mode': 'dates',
-    },
+    defaults: {'time_mode': 'dates'},
   );
 }

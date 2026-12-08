@@ -123,6 +123,7 @@ class AdminContentForms
 
     public function accommodation(Request $request, ?Accommodation $accommodation = null): array
     {
+        $this->assignCategory($request, 'Accommodation', $accommodation?->category_id);
         abort_if(array_diff(array_keys($request->except('_token', '_method')), ['name', 'category_id', 'accommodation_type_id', 'state_id', 'district_id', 'taluka_id', 'village_ids', 'villager_ids', 'contact_numbers', 'version', 'youtube_video_urls', 'photos', 'remove_photo_ids', 'existing_photo_descriptions']) !== [], 422);
         $data = $request->validate([
             'youtube_video_urls' => ['nullable', 'array', 'list', 'max:5'],
@@ -181,6 +182,7 @@ class AdminContentForms
 
     public function localBusiness(Request $request, LocalBusinessDescription $descriptions, ?LocalBusiness $localBusiness = null): array
     {
+        $this->assignCategory($request, 'Product', $localBusiness?->category_id);
         abort_if(array_diff(array_keys($request->except('_token', '_method')), ['name', 'description', 'contact_person', 'contact_number', 'website', 'category_id', 'offering_type_ids', 'new_offering_type_name', 'product_category_ids', 'new_product_category_name', 'state_id', 'district_id', 'village_ids', 'villager_ids', 'version', 'youtube_video_urls', 'photos', 'remove_photo_ids', 'existing_photo_descriptions']) !== [], 422);
         $website = trim((string) $request->input('website', ''));
         if ($website !== '' && preg_match('/^[a-z0-9-]+(?:\.[a-z0-9-]+)+(?:\:[0-9]+)?(?:[\/?#].*)?$/i', $website)) {

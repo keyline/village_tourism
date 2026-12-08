@@ -88,7 +88,7 @@ class AdminAccommodationTest extends TestCase
         $this->get(route('admin.accommodations.create'))->assertRedirect(route('admin.login'));
         $this->post(route('admin.accommodations.store'), $data)->assertRedirect(route('admin.login'));
         $this->signIn();
-        $this->get(route('admin.accommodations.create'))->assertOk()->assertSee('value="'.$category->id.'" selected', false)
+        $this->get(route('admin.accommodations.create'))->assertOk()->assertDontSee('name="category_id"', false)
             ->assertSee('id="accommodation-state"', false)->assertSee('id="accommodation-district"', false)
             ->assertSee('data-district-id="'.$taluka->district_id.'"', false)->assertSee('Hotel');
         $this->post(route('admin.accommodations.store'), $data)->assertRedirect()->assertSessionHasNoErrors();

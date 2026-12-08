@@ -35,7 +35,7 @@ class LocalBusinessController extends Controller
         ]);
 
         return view('admin.local-businesses.index', [
-            'localBusinesses' => LocalBusiness::query()->with(['category:id,name', 'offeringTypes:id,name', 'productCategories:id,name', 'villages:id,name,district,state', 'photos'])
+            'localBusinesses' => LocalBusiness::query()->with(['offeringTypes:id,name', 'productCategories:id,name', 'villages:id,name,district,state', 'photos'])
                 ->when($filters['search'] ?? null, fn ($query, $search) => $query->where('name', 'like', '%'.$search.'%'))
                 ->when($filters['status'] ?? null, fn ($query, $status) => $query->where('status', $status))
                 ->latest('id')->paginate(15)->withQueryString(),
@@ -78,7 +78,7 @@ class LocalBusinessController extends Controller
     public function show(Request $request, LocalBusiness $localBusiness, LocalBusinessDescription $descriptions): View
     {
         return view('admin.local-businesses.show', [
-            'localBusiness' => $localBusiness->load(['category', 'offeringTypes', 'productCategories', 'villages', 'villagers.user', 'reviewer']),
+            'localBusiness' => $localBusiness->load(['offeringTypes', 'productCategories', 'villages', 'villagers.user', 'reviewer']),
             'descriptionHtml' => $descriptions->sanitize($localBusiness->description),
             'reviews' => DB::table('local_business_reviews')->where('local_business_id', $localBusiness->id)->orderByDesc('version')->get(),
             'admin' => $request->attributes->get('admin_identity')['user'],
@@ -140,8 +140,6 @@ class LocalBusinessController extends Controller
     private function formData(Request $request): array
     {
         return [
-            'categories' => Category::query()->active()->whereIn('name', Category::LISTING_NAMES)->orderBy('name')->get(),
-            'defaultCategoryId' => Category::query()->active()->where('name', 'Product')->value('id'),
             'states' => State::query()->where('status', 'active')->orderBy('name')->get(['id', 'name']),
             'districts' => District::query()->where('status', 'active')->orderBy('name')->get(['id', 'state_id', 'name']),
             'villages' => Village::query()->active()->whereNotNull('state_id')->whereNotNull('district_id')->orderBy('name')->get(['id', 'name', 'district_id']),
