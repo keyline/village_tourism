@@ -29,7 +29,9 @@ class VillagerDashboardScreen extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final content = context.watch<VillagerContentProvider>();
     return WorkspaceBody(
-      onRefresh: provider.refresh,
+      onRefresh: () async {
+        await Future.wait([provider.refresh(), content.loadModules()]);
+      },
       children: [
         const WorkspaceLoadStatus(),
         Text('Hello, ${registration.name}', style: text.titleLarge),

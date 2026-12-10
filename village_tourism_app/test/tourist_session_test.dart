@@ -1,9 +1,11 @@
+import 'helpers/fake_tourist_repository.dart';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:setu/models/tourist_profile.dart';
 import 'package:setu/providers/tourist_session_provider.dart';
 
-void main() {
-  test('email is required and optional profile fields validate without forcing a phone', () {
+void main() async {
+  test('email is required and optional profile fields validate without forcing a phone', () async {
     for (final email in [
       '',
       'no-email',
@@ -28,80 +30,89 @@ void main() {
     }
   });
 
-  test('request and verification validate input and normalize the email', () {
-    final session = TouristSessionProvider();
-    addTearDown(session.dispose);
-    expect(session.isSignedIn, isFalse);
-    expect(session.requestCode('invalid'), isNotNull);
-    expect(session.pendingEmail, isNull);
-    expect(session.verifyCode('123456'), isNotNull);
-    expect(session.requestCode(' Traveller@Example.com '), isNull);
-    expect(session.pendingEmail, 'traveller@example.com');
-    expect(session.verifyCode('123'), isNotNull);
-    expect(session.verifyCode('000000'), contains('Incorrect'));
-    expect(session.profile, isNull);
-    expect(session.verifyCode('123456'), isNull);
-    expect(session.isSignedIn, isTrue);
-    expect(session.profile!.email, 'traveller@example.com');
-    expect(session.profile!.displayName, 'Traveller');
-    expect(session.profile!.phone, isEmpty);
-    expect(session.pendingEmail, isNull);
-    expect(session.verifyCode('123456'), isNotNull);
-    expect(session.resendCode(), isFalse);
-    expect(session.requestCode('other@example.com'), isNotNull);
-  });
+  test(
+    'request and verification validate input and normalize the email',
+    () async {
+      final session = testTouristProvider();
+      addTearDown(session.dispose);
+      expect(session.isSignedIn, isFalse);
+      expect(await session.requestCode('invalid'), isNotNull);
+      expect(session.pendingEmail, isNull);
+      expect(await session.verifyCode('123456'), isNotNull);
+      expect(await session.requestCode(' Traveller@Example.com '), isNull);
+      expect(session.pendingEmail, 'traveller@example.com');
+      expect(await session.verifyCode('123'), isNotNull);
+      expect(await session.verifyCode('000000'), contains('Incorrect'));
+      expect(session.profile, isNull);
+      expect(await session.verifyCode('123456'), isNull);
+      expect(session.isSignedIn, isTrue);
+      expect(session.profile!.email, 'traveller@example.com');
+      expect(session.profile!.displayName, 'Traveller');
+      expect(session.profile!.phone, isEmpty);
+      expect(session.pendingEmail, isNull);
+      expect(await session.verifyCode('123456'), isNotNull);
+      expect(await session.resendCode(), isFalse);
+      expect(await session.requestCode('other@example.com'), isNotNull);
+    },
+  );
 
-  test('resend cooldown cannot be reset by returning to the same email', () {
-    var now = DateTime(2026, 12, 3, 10);
-    final session = TouristSessionProvider(now: () => now);
-    addTearDown(session.dispose);
-    session.requestCode('traveller@example.com');
-    expect(session.resendSeconds, 30);
-    expect(session.resendCode(), isFalse);
-    now = now.add(const Duration(seconds: 10));
-    session.requestCode('Traveller@Example.com');
-    expect(session.resendSeconds, 20);
-    now = now.add(const Duration(seconds: 20));
-    expect(session.resendSeconds, 0);
-    expect(session.resendCode(), isTrue);
-    expect(session.resendSeconds, 30);
-  });
+  test(
+    'resend cooldown cannot be reset by returning to the same email',
+    () async {
+      var now = DateTime(2026, 12, 3, 10);
+      final session = testTouristProvider(now: () => now);
+      addTearDown(session.dispose);
+      await session.requestCode('traveller@example.com');
+      expect(session.resendSeconds, 30);
+      expect(await session.resendCode(), isFalse);
+      now = now.add(const Duration(seconds: 10));
+      await session.requestCode('Traveller@Example.com');
+      expect(session.resendSeconds, 20);
+      now = now.add(const Duration(seconds: 20));
+      expect(session.resendSeconds, 0);
+      expect(await session.resendCode(), isTrue);
+      expect(session.resendSeconds, 30);
+    },
+  );
 
-  test('expired codes are rejected and a refreshed code can verify', () {
+  test('expired codes are rejected and a refreshed code can verify', () async {
     var now = DateTime(2026, 12, 3, 10);
-    final session = TouristSessionProvider(now: () => now);
+    final session = testTouristProvider(now: () => now);
     addTearDown(session.dispose);
-    session.requestCode('traveller@example.com');
+    await session.requestCode('traveller@example.com');
     now = now.add(TouristSessionProvider.codeLifetime);
     expect(session.codeExpired, isTrue);
-    expect(session.verifyCode('123456'), contains('expired'));
+    expect(await session.verifyCode('123456'), contains('expired'));
     expect(session.isSignedIn, isFalse);
-    expect(session.resendCode(), isTrue);
+    expect(await session.resendCode(), isTrue);
     expect(session.codeExpired, isFalse);
-    expect(session.verifyCode('123456'), isNull);
+    expect(await session.verifyCode('123456'), isNull);
   });
 
-  test('editing preserves email, validates input and signing out clears the demo session', () {
-    final session = TouristSessionProvider();
+  test('editing preserves email, validates input and signing out clears the demo session', () async {
+    final session = testTouristProvider();
     addTearDown(session.dispose);
-    expect(session.updateProfile(name: 'Arun', phone: ''), isNotNull);
-    session.requestCode('traveller@example.com');
-    session.verifyCode('123456');
+    expect(await session.updateProfile(name: 'Arun', phone: ''), isNotNull);
+    await session.requestCode('traveller@example.com');
+    await session.verifyCode('123456');
     expect(
-      session.updateProfile(name: ' Arun ', phone: ' +91 98765 43210 '),
+      await session.updateProfile(name: ' Arun ', phone: ' +91 98765 43210 '),
       isNull,
     );
     expect(session.profile!.name, 'Arun');
     expect(session.profile!.email, 'traveller@example.com');
-    expect(session.updateProfile(name: 'Changed', phone: 'invalid'), isNotNull);
+    expect(
+      await session.updateProfile(name: 'Changed', phone: 'invalid'),
+      isNotNull,
+    );
     expect(session.profile!.name, 'Arun');
-    expect(session.updateProfile(name: '', phone: ''), isNull);
+    expect(await session.updateProfile(name: '', phone: ''), isNull);
     expect(session.profile!.displayName, 'Traveller');
     session.signOut();
     expect(session.profile, isNull);
     expect(session.pendingEmail, isNull);
     expect(session.isSignedIn, isFalse);
-    expect(session.verifyCode('123456'), isNotNull);
-    expect(TouristSessionProvider().profile, isNull);
+    expect(await session.verifyCode('123456'), isNotNull);
+    expect(testTouristProvider().profile, isNull);
   });
 }

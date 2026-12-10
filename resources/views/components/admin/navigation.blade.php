@@ -48,3 +48,8 @@
 </details>
 <a class="nav-item {{ $active === 'announcements' ? 'active' : '' }}" href="{{ route('admin.announcements.index') }}" @if ($active === 'announcements') aria-current="page" @endif><svg class="icon" aria-hidden="true"><use href="#i-megaphone"/></svg>Announcements</a>
 <a class="nav-item {{ $active === 'reports' ? 'active' : '' }}" href="{{ route('admin.reports.index') }}" @if ($active === 'reports') aria-current="page" @endif><svg class="icon" aria-hidden="true"><use href="#i-chart"/></svg>Reports</a>
+
+<details class="master-menu" @if ($active === 'app-banners') open @endif>
+    <summary class="nav-item master-menu-trigger {{ $active === 'app-banners' ? 'active' : '' }}"><svg class="icon" aria-hidden="true"><use href="#i-layers"/></svg><span>App Settings</span><svg class="icon master-menu-chevron" aria-hidden="true" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></summary>
+    <div class="master-menu-links"><a class="nav-item {{ $active === 'app-banners' ? 'active' : '' }}" href="{{ route('admin.app-banners.index') }}" @if ($active === 'app-banners') aria-current="page" @endif><svg class="icon" aria-hidden="true"><use href="#i-map"/></svg>Banners</a></div>
+</details>

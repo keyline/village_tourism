@@ -1,8 +1,14 @@
+import 'package:setu/screens/listing_details/tourist_listing_details_screen.dart';
+import 'package:setu/widgets/tourist_listing_card.dart';
+
+import 'helpers/catalog_test_helpers.dart';
+import 'helpers/fake_location_repository.dart';
+import 'helpers/fake_tourist_catalog_repository.dart';
+import 'helpers/fake_tourist_repository.dart';
 import 'helpers/fake_villager_content_repository.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:setu/app.dart';
 import 'package:setu/data/demo_listings.dart';
@@ -33,7 +39,12 @@ void main() {
           '/listings/${listing.id}';
       addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
       await tester.pumpWidget(
-        TourismApp(contentRepository: FakeVillagerContentRepository()),
+        TourismApp(
+          catalogRepository: FakeTouristCatalogRepository(),
+          locationRepository: FakeLocationRepository(),
+          touristRepository: FakeTouristRepository(),
+          contentRepository: FakeVillagerContentRepository(),
+        ),
       );
       await tester.pumpAndSettle();
 
@@ -84,7 +95,12 @@ void main() {
           '/listings/homestay';
       addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
       await tester.pumpWidget(
-        TourismApp(contentRepository: FakeVillagerContentRepository()),
+        TourismApp(
+          catalogRepository: FakeTouristCatalogRepository(),
+          locationRepository: FakeLocationRepository(),
+          touristRepository: FakeTouristRepository(),
+          contentRepository: FakeVillagerContentRepository(),
+        ),
       );
       await tester.pumpAndSettle();
       final gallery = find.byType(ListingPhotoGallery);
@@ -106,58 +122,28 @@ void main() {
     },
   );
 
-  testWidgets(
-    'preview opens full details and Back restores Explore filters and scroll',
-    (tester) async {
-      await tester.pumpWidget(
-        TourismApp(contentRepository: FakeVillagerContentRepository()),
-      );
-      await tester.pumpAndSettle();
-      await tester.enterText(find.byType(TextField), 'applique');
-      await tester.pumpAndSettle();
-      await tester.scrollUntilVisible(
-        find.text('Pipili applique, made by hand'),
-        150,
-        scrollable: find.byType(Scrollable).first,
-      );
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Pipili applique, made by hand'));
-      await tester.pumpAndSettle();
-      final explorePosition = tester
-          .state<ScrollableState>(find.byType(Scrollable).first)
-          .position;
-      final savedOffset = explorePosition.pixels;
-      await tester.scrollUntilVisible(
-        find.text('View full details'),
-        100,
-        scrollable: find.byType(Scrollable).last,
-      );
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('View full details'));
-      await tester.pumpAndSettle();
-      expect(find.byType(ListingPreviewSheet), findsNothing);
-      final screen = find.byType(ListingDetailsScreen);
-      expect(screen, findsOneWidget);
-      expect(
-        GoRouterState.of(tester.element(screen)).uri.path,
-        '/listings/pipili-applique',
-      );
-      await tester.tap(find.byTooltip('Back'));
-      await tester.pumpAndSettle();
-      expect(explorePosition.pixels, closeTo(savedOffset, 0.1));
-      await tester.scrollUntilVisible(
-        find.byType(TextField),
-        -150,
-        scrollable: find.byType(Scrollable).first,
-      );
-      await tester.pumpAndSettle();
-      expect(
-        tester.widget<TextField>(find.byType(TextField)).controller!.text,
-        'applique',
-      );
-      expect(find.byType(ListingPreviewSheet), findsNothing);
-    },
-  );
+  testWidgets('database listing opens full details and Back restores filters', (
+    tester,
+  ) async {
+    await pumpCatalog(tester, FakeTouristCatalogRepository());
+    await searchCatalog(tester, 'craft trail');
+    await tester.scrollUntilVisible(
+      find.byType(TouristListingCard),
+      160,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.tap(find.byType(TouristListingCard));
+    await tester.pumpAndSettle();
+    expect(find.byType(TouristListingDetailsScreen), findsOneWidget);
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<TextField>(find.byType(TextField)).controller!.text,
+      'craft trail',
+    );
+    expect(find.text('1 listing'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets('full listing details return to their originating attraction', (
     tester,
@@ -166,7 +152,12 @@ void main() {
         '/attractions/dalma-wildlife-sanctuary';
     addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
     await tester.pumpWidget(
-      TourismApp(contentRepository: FakeVillagerContentRepository()),
+      TourismApp(
+        catalogRepository: FakeTouristCatalogRepository(),
+        locationRepository: FakeLocationRepository(),
+        touristRepository: FakeTouristRepository(),
+        contentRepository: FakeVillagerContentRepository(),
+      ),
     );
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(
@@ -197,7 +188,12 @@ void main() {
     tester.platformDispatcher.defaultRouteNameTestValue = '/listings/missing';
     addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
     await tester.pumpWidget(
-      TourismApp(contentRepository: FakeVillagerContentRepository()),
+      TourismApp(
+        catalogRepository: FakeTouristCatalogRepository(),
+        locationRepository: FakeLocationRepository(),
+        touristRepository: FakeTouristRepository(),
+        contentRepository: FakeVillagerContentRepository(),
+      ),
     );
     await tester.pumpAndSettle();
     expect(find.text('Page not found'), findsOneWidget);
@@ -225,6 +221,9 @@ void main() {
         tester.platformDispatcher.textScaleFactorTestValue = scale;
         await tester.pumpWidget(
           TourismApp(
+            catalogRepository: FakeTouristCatalogRepository(),
+            locationRepository: FakeLocationRepository(),
+            touristRepository: FakeTouristRepository(),
             contentRepository: FakeVillagerContentRepository(),
             key: ValueKey(scale),
           ),

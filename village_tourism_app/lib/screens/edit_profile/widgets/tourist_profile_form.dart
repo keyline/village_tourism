@@ -24,21 +24,27 @@ class _TouristProfileFormState extends State<TouristProfileForm> {
   late final _phoneController = TextEditingController(
     text: widget.profile.phone,
   );
+  late final _addressController = TextEditingController(
+    text: widget.profile.address,
+  );
   String? _error;
 
   @override
   void dispose() {
     _nameController.dispose();
     _phoneController.dispose();
+    _addressController.dispose();
     super.dispose();
   }
 
-  void _save() {
+  Future<void> _save() async {
     if (!_formKey.currentState!.validate()) return;
-    final error = context.read<TouristSessionProvider>().updateProfile(
+    final error = await context.read<TouristSessionProvider>().updateProfile(
       name: _nameController.text,
       phone: _phoneController.text,
+      address: _addressController.text,
     );
+    if (!mounted) return;
     if (error != null) {
       setState(() => _error = error);
       return;
@@ -49,6 +55,7 @@ class _TouristProfileFormState extends State<TouristProfileForm> {
 
   @override
   Widget build(BuildContext context) {
+    final busy = context.watch<TouristSessionProvider>().isBusy;
     return Form(
       key: _formKey,
       child: AutofillGroup(
@@ -101,6 +108,16 @@ class _TouristProfileFormState extends State<TouristProfileForm> {
               'Include your country code for an international number.',
               style: Theme.of(context).textTheme.bodySmall,
             ),
+            const SizedBox(height: 16),
+            TextFormField(
+              key: const Key('profile-address'),
+              controller: _addressController,
+              maxLines: 2,
+              maxLength: 1000,
+              decoration: const InputDecoration(
+                labelText: 'Address (optional)',
+              ),
+            ),
             if (_error != null) ...[
               const SizedBox(height: 8),
               Text(
@@ -112,7 +129,10 @@ class _TouristProfileFormState extends State<TouristProfileForm> {
               ),
             ],
             const SizedBox(height: 18),
-            FilledButton(onPressed: _save, child: const Text('Save profile')),
+            FilledButton(
+              onPressed: busy ? null : _save,
+              child: const Text('Save profile'),
+            ),
           ],
         ),
       ),

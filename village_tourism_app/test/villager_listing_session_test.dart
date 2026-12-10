@@ -1,3 +1,5 @@
+import 'helpers/fake_tourist_repository.dart';
+
 import 'dart:async';
 
 import 'package:dio/dio.dart';
@@ -21,7 +23,7 @@ void main() {
   late VillagerWorkspaceProvider workspace;
   setUp(() {
     session = testVillagerProvider(repository: FakeVillagerRepository());
-    tourist = TouristSessionProvider();
+    tourist = testTouristProvider();
     activities = TouristActivityProvider(tourist);
     repository = FakeListingRepository();
     workspace = VillagerWorkspaceProvider(

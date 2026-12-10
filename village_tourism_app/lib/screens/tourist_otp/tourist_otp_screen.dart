@@ -8,7 +8,6 @@ import '../../navigator/app_routes.dart';
 import '../../navigator/tourist_destination.dart';
 import '../../providers/tourist_session_provider.dart';
 import '../../widgets/account_page_layout.dart';
-import '../../widgets/demo_auth_notice.dart';
 import 'widgets/otp_code_form.dart';
 
 class TouristOtpScreen extends StatefulWidget {
@@ -68,8 +67,13 @@ class _TouristOtpScreenState extends State<TouristOtpScreen> {
               child: const Text('Change email'),
             ),
           ),
-          const DemoAuthNotice(showCode: true),
-          const SizedBox(height: 16),
+          if (session.localCode != null) ...[
+            Text(
+              'Local test code: ${session.localCode}',
+              style: Theme.of(context).textTheme.bodySmall,
+            ),
+            const SizedBox(height: 12),
+          ],
           OtpCodeForm(
             returnTo: widget.returnTo,
             resendSeconds: session.resendSeconds,

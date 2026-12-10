@@ -7,10 +7,12 @@ import '../providers/app_session_provider.dart';
 import '../data/demo_attractions.dart';
 import '../data/demo_listings.dart';
 import '../models/listing.dart';
+import '../models/tourist_listing.dart';
 import '../screens/activity/activity_screen.dart';
 import '../screens/attraction_details/attraction_details_screen.dart';
 import '../screens/explore/explore_screen.dart';
 import '../screens/listing_details/listing_details_screen.dart';
+import '../screens/listing_details/tourist_listing_details_screen.dart';
 import '../screens/main_layout/main_layout.dart';
 import '../screens/not_found/not_found_screen.dart';
 import '../screens/profile/profile_screen.dart';
@@ -30,6 +32,15 @@ GoRouter createAppRouter(AppSessionProvider session) {
     refreshListenable: session,
     redirect: (context, state) => roleRedirect(session, state),
     routes: [
+      GoRoute(
+        path: AppRoutes.touristListingDetailsPath,
+        name: AppRoutes.touristListingDetails,
+        builder: (context, state) => TouristListingDetailsScreen(
+          key: state.pageKey,
+          module: state.pathParameters['module']!,
+          id: int.tryParse(state.pathParameters['contentId'] ?? '') ?? 0,
+        ),
+      ),
       GoRoute(
         path: AppRoutes.rootPath,
         redirect: (context, state) => AppRoutes.explorePath,
@@ -63,6 +74,12 @@ GoRouter createAppRouter(AppSessionProvider session) {
         path: AppRoutes.searchPath,
         name: AppRoutes.search,
         builder: (context, state) => SearchScreen(
+          initialModule:
+              touristListingModules.containsKey(
+                state.uri.queryParameters['module'],
+              )
+              ? state.uri.queryParameters['module']
+              : null,
           initialNearestFirst:
               state.uri.queryParameters[AppRoutes.sortQueryParameter] ==
               AppRoutes.nearestSort,

@@ -10,6 +10,7 @@
 @endphp
 <x-admin.page-heading :back-url="isset($offering) ? route('admin.offerings.show', $offering) : route('admin.offerings.index')" back-label="Back to offerings">
     <h1>{{ isset($offering) ? 'Edit offering' : 'Add offering' }}</h1><p class="muted">Enter the offering details. Approval is a separate review step.</p>
+    @if (isset($offering) && $offering->status === 'deactivated')<p class="muted">Saving changes keeps this listing deactivated until you reactivate it.</p>@endif
 </x-admin.page-heading>
 <div class="admin-card admin-card--compact"><form class="form admin-form--compact" method="post" enctype="multipart/form-data" action="{{ isset($offering) ? route('admin.offerings.update', $offering) : route('admin.offerings.store') }}">
     @csrf

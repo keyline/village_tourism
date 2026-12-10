@@ -165,7 +165,7 @@ void main() {
     client.httpClientAdapter = CaptureContentAdapter((request, body) async {
       requests++;
       expect(request.uri.path, '/api/v1/villager/content/tours/7/photos/8');
-      expect(request.queryParameters['thumbnail'], 1);
+      expect(request.queryParameters['thumbnail'], requests == 1 ? 1 : 0);
       expect(request.headers['Authorization'], 'Bearer test-token');
       return ResponseBody.fromBytes(
         png,
@@ -176,6 +176,10 @@ void main() {
       );
     });
     expect(await repository.photo('test-token', 'tours', 7, 8), png);
+    expect(
+      await repository.photo('test-token', 'tours', 7, 8, thumbnail: false),
+      png,
+    );
     await expectLater(
       repository.save(
         'test-token',
@@ -185,7 +189,7 @@ void main() {
       ),
       throwsFormatException,
     );
-    expect(requests, 1);
+    expect(requests, 2);
   });
 }
 

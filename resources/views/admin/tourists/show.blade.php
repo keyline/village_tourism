@@ -4,7 +4,7 @@
 @section('section-title', 'Tourists')
 @section('content')
 <x-admin.page-heading class="admin-heading--details" :back-url="route('admin.tourists.index')" back-label="Back to tourists">
-    <h1>{{ $tourist->user->name }}</h1><p class="muted">Tourist details and account status.</p>
+    <h1>{{ $tourist->user->name ?: 'Traveller' }}</h1><p class="muted">Tourist details and account status.</p>
 </x-admin.page-heading>
 <div class="admin-card admin-card--details">
     <div class="actions">

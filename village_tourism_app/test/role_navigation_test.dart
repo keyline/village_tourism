@@ -1,3 +1,5 @@
+import 'helpers/fake_tourist_catalog_repository.dart';
+import 'helpers/fake_tourist_repository.dart';
 import 'helpers/fake_villager_content_repository.dart';
 import 'helpers/fake_listing_repository.dart';
 import 'helpers/fake_villager_repository.dart';
@@ -57,6 +59,8 @@ void main() {
         addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
         await tester.pumpWidget(
           TourismApp(
+            catalogRepository: FakeTouristCatalogRepository(),
+            touristRepository: FakeTouristRepository(),
             contentRepository: FakeVillagerContentRepository(),
             villagerRepository: FakeVillagerRepository(),
             listingRepository: FakeListingRepository(),
@@ -121,6 +125,8 @@ void main() {
       addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
       await tester.pumpWidget(
         TourismApp(
+          catalogRepository: FakeTouristCatalogRepository(),
+          touristRepository: FakeTouristRepository(),
           contentRepository: FakeVillagerContentRepository(),
           villagerRepository: FakeVillagerRepository(),
           listingRepository: FakeListingRepository(),
@@ -151,7 +157,7 @@ void main() {
         expect(find.text('My workspace'), findsNothing);
       }
       await tapVisible(tester, find.text('Explore'));
-      expect(find.text('Nearby Attraction'), findsOneWidget);
+      expect(find.text('Discover local experiences'), findsOneWidget);
       await tapVisible(tester, find.text('My Activity'));
       expect(
         find.text('Your registrations and enquiries, in one place.'),
@@ -168,6 +174,8 @@ void main() {
       addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
       await tester.pumpWidget(
         TourismApp(
+          catalogRepository: FakeTouristCatalogRepository(),
+          touristRepository: FakeTouristRepository(),
           contentRepository: FakeVillagerContentRepository(),
           villagerRepository: FakeVillagerRepository(),
           listingRepository: FakeListingRepository(),

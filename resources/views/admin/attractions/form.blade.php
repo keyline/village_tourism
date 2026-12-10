@@ -10,6 +10,7 @@
 @endphp
 <x-admin.page-heading :back-url="isset($attraction) ? route('admin.attractions.show', $attraction) : route('admin.attractions.index')" back-label="Back to attractions">
     <h1>{{ isset($attraction) ? 'Edit attraction' : 'Add attraction' }}</h1><p class="muted">Enter the attraction details. Approval is a separate review step.</p>
+    @if (isset($attraction) && $attraction->status === 'deactivated')<p class="muted">Saving changes keeps this listing deactivated until you reactivate it.</p>@endif
 </x-admin.page-heading>
 <div class="admin-card admin-card--compact"><form class="form admin-form--compact" method="post" enctype="multipart/form-data" action="{{ isset($attraction) ? route('admin.attractions.update', $attraction) : route('admin.attractions.store') }}">
     @csrf

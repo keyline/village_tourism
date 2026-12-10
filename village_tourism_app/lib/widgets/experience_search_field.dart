@@ -9,6 +9,7 @@ class ExperienceSearchField extends StatelessWidget {
     required this.onChanged,
     this.onSubmitted,
     this.onOpenResults,
+    this.maxLength,
     super.key,
   });
 
@@ -17,11 +18,13 @@ class ExperienceSearchField extends StatelessWidget {
   final ValueChanged<String> onChanged;
   final ValueChanged<String>? onSubmitted;
   final VoidCallback? onOpenResults;
+  final int? maxLength;
 
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     return TextField(
+      maxLength: maxLength,
       controller: controller,
       onChanged: onChanged,
       onSubmitted: (value) {
@@ -31,6 +34,7 @@ class ExperienceSearchField extends StatelessWidget {
       textInputAction: TextInputAction.search,
       style: text.bodyMedium,
       decoration: InputDecoration(
+        counterText: maxLength == null ? null : '',
         hintText: hintText,
         prefixIcon: onOpenResults == null
             ? const Icon(Icons.search_rounded, size: 21, color: AppColors.muted)

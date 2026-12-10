@@ -21,6 +21,8 @@ abstract final class AppRoutes {
   static const attractionIdParameter = 'attractionId';
   static const attractionDetailsPath = '/attractions/:$attractionIdParameter';
   static const listingDetails = 'listing-details';
+  static const touristListingDetails = 'tourist-listing-details';
+  static const touristListingDetailsPath = '/discover/:module/:contentId';
   static const listingIdParameter = 'listingId';
   static const listingDetailsPath = '/listings/:$listingIdParameter';
   static const activity = 'activity';
@@ -72,6 +74,9 @@ abstract final class AppRoutes {
   static const villagerCreateContent = 'villager-create-content';
   static const villagerCreateContentPath = '$villagerContentSectionPath/new';
   static const villagerEditContent = 'villager-edit-content';
+  static const villagerViewContent = 'villager-view-content';
+  static const villagerViewContentPath =
+      '$villagerContentSectionPath/:contentId';
   static const villagerEditContentPath =
       '$villagerContentSectionPath/:contentId/edit';
   static const villagerCreateListingPath = '$villagerListingsPath/new';

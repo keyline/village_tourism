@@ -1,3 +1,6 @@
+import 'fake_tourist_catalog_repository.dart';
+import 'fake_tourist_repository.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:setu/app.dart';
@@ -51,6 +54,8 @@ Future<FakeVillagerContentRepository> openContentWorkspace(
   final content = repository ?? FakeVillagerContentRepository();
   await tester.pumpWidget(
     TourismApp(
+      catalogRepository: FakeTouristCatalogRepository(),
+      touristRepository: FakeTouristRepository(),
       contentRepository: content,
       villagerRepository: FakeVillagerRepository(),
       listingRepository: FakeListingRepository(),
@@ -146,8 +151,6 @@ Future<void> fillContentFields(WidgetTester tester, String module) async {
   }
   if (module == 'tours') {
     await chooseContentMulti(tester, 'community_ids', ['Community artisans']);
-    await enterRequestField(tester, 'content-latitude', '19.16');
-    await enterRequestField(tester, 'content-longitude', '82.34');
   }
   if (module == 'events') {
     await enterRequestField(tester, 'content-from_date', '2027-01-01');

@@ -15,7 +15,7 @@
     </form>
     <x-admin.table :headers="['Tourist', 'Email', 'Phone', 'Address', 'Status', 'Account', 'Actions']" empty-message="No tourists match these filters.">
         @foreach ($tourists as $tourist)
-            <tr><td>{{ $tourist->user->name }}</td><td>{{ $tourist->user->email }}</td><td>{{ $tourist->phone }}</td><td>{{ $tourist->address }}</td><td><span class="badge {{ $tourist->status === 'deactivated' ? 'retired' : '' }}">{{ ucfirst($tourist->status) }}</span></td><td>{{ $tourist->user->is_active ? 'Active' : 'Inactive' }}</td><td><a href="{{ route('admin.tourists.show', $tourist) }}">View details</a></td></tr>
+            <tr><td>{{ $tourist->user->name ?: 'Traveller' }}</td><td>{{ $tourist->user->email }}</td><td>{{ $tourist->phone }}</td><td>{{ $tourist->address }}</td><td><span class="badge {{ $tourist->status === 'deactivated' ? 'retired' : '' }}">{{ ucfirst($tourist->status) }}</span></td><td>{{ $tourist->user->is_active ? 'Active' : 'Inactive' }}</td><td><a href="{{ route('admin.tourists.show', $tourist) }}">View details</a></td></tr>
         @endforeach
     </x-admin.table>
     <x-admin.pagination :paginator="$tourists" />

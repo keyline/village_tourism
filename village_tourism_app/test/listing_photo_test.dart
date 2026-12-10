@@ -1,3 +1,4 @@
+import 'helpers/fake_tourist_repository.dart';
 import 'helpers/fake_listing_repository.dart';
 import 'helpers/fake_villager_repository.dart';
 
@@ -12,7 +13,6 @@ import 'package:setu/data/demo_villager_accounts.dart';
 import 'package:setu/models/listing_photo.dart';
 import 'package:setu/models/villager_listing.dart';
 import 'package:setu/providers/tourist_activity_provider.dart';
-import 'package:setu/providers/tourist_session_provider.dart';
 import 'package:setu/screens/villager_listing_editor/listing_editor_values.dart';
 import 'package:setu/providers/listing_photo_provider.dart';
 import 'package:setu/providers/villager_onboarding_provider.dart';
@@ -140,7 +140,7 @@ void main() async {
         .id
         .toString();
     values.photos = await photos.pick(ImageSource.gallery, 4);
-    final tourists = TouristSessionProvider();
+    final tourists = testTouristProvider();
     final activity = TouristActivityProvider(tourists);
     final workspace = testWorkspaceProvider(session, activity);
     await workspace.refresh();

@@ -151,7 +151,7 @@
     };
     const unproject = (x, y) => ({
         lat: Math.atan(Math.sinh(Math.PI * (1 - 2 * y / worldSize()))) * 180 / Math.PI,
-        lng: (x / worldSize() * 360 + 540) % 360 - 180,
+        lng: ((x / worldSize() * 360) % 360 + 360) % 360 - 180,
     });
     const positionMarker = () => {
         if (!selectedPoint || !mapCenter) { mapMarker.hidden = true; return; }

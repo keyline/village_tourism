@@ -83,7 +83,9 @@ class _ListingPhotoPickerState extends State<ListingPhotoPicker> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            '${widget.label} (${widget.photos.length}/${widget.maximumPhotos})',
+            widget.photoRequired
+                ? '${widget.label} (${widget.photos.length}/${widget.maximumPhotos})'
+                : '${widget.label} (optional) · ${widget.photos.length}/${widget.maximumPhotos}',
             style: text.titleSmall,
           ),
           const SizedBox(height: 3),

@@ -1,3 +1,5 @@
+import 'helpers/fake_tourist_repository.dart';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:setu/data/demo_listings.dart';
 import 'package:setu/models/listing.dart';
@@ -6,70 +8,80 @@ import 'package:setu/navigator/tourist_destination.dart';
 import 'package:setu/providers/tourist_activity_provider.dart';
 import 'package:setu/providers/tourist_session_provider.dart';
 
-void main() {
+void main() async {
   late TouristSessionProvider session;
   late TouristActivityProvider activities;
   final event = listingById('gotipua-evening')!;
   final stay = listingById('homestay')!;
 
-  void signIn([String email = 'one@example.com']) {
-    session.requestCode(email);
-    session.verifyCode('123456');
+  Future<void> signIn([String email = 'one@example.com']) async {
+    await session.requestCode(email);
+    await session.verifyCode('123456');
   }
 
-  setUp(() {
-    session = TouristSessionProvider();
+  setUp(() async {
+    session = testTouristProvider();
     activities = TouristActivityProvider(
       session,
       now: () => DateTime(2026, 12, 3),
     );
   });
-  tearDown(() {
+  tearDown(() async {
     activities.dispose();
     session.dispose();
   });
 
-  test('submission requires authentication and valid contact details', () {
-    expect(
-      activities.submit(listing: event, name: 'Arun', phone: '').error,
-      isNotNull,
-    );
-    signIn();
-    expect(
-      activities.submit(listing: event, name: '  ', phone: '').error,
-      isNotNull,
-    );
-    expect(
-      activities.submit(listing: event, name: 'Arun', phone: 'bad').error,
-      isNotNull,
-    );
-    expect(activities.activities, isEmpty);
-    final result = activities.submit(listing: event, name: ' Arun ', phone: '');
-    expect(result.error, isNull);
-    expect(result.activity!.status, ActivityStatus.registered);
-    expect(result.activity!.name, 'Arun');
-    expect(result.activity!.email, 'one@example.com');
-    expect(session.profile!.name, 'Arun');
-    expect(session.profile!.phone, isEmpty);
-  });
+  test(
+    'submission requires authentication and valid contact details',
+    () async {
+      expect(
+        activities.submit(listing: event, name: 'Arun', phone: '').error,
+        isNotNull,
+      );
+      await signIn();
+      expect(
+        activities.submit(listing: event, name: '  ', phone: '').error,
+        isNotNull,
+      );
+      expect(
+        activities.submit(listing: event, name: 'Arun', phone: 'bad').error,
+        isNotNull,
+      );
+      expect(activities.activities, isEmpty);
+      final result = activities.submit(
+        listing: event,
+        name: ' Arun ',
+        phone: '',
+      );
+      expect(result.error, isNull);
+      expect(result.activity!.status, ActivityStatus.registered);
+      expect(result.activity!.name, 'Arun');
+      expect(result.activity!.email, 'one@example.com');
+      expect(session.profile!.name, isEmpty);
+      expect(session.profile!.phone, isEmpty);
+    },
+  );
 
-  test('RSVP is unique per tourist and preserves the original reference', () {
-    signIn();
-    final first = activities
-        .submit(listing: event, name: 'Arun', phone: '')
-        .activity;
-    final second = activities
-        .submit(listing: event, name: 'Arun', phone: '')
-        .activity;
-    expect(second, same(first));
-    expect(activities.activities, hasLength(1));
-    expect(activities.registrationFor(event), first);
-  });
+  test(
+    'RSVP is unique per tourist and preserves the original reference',
+    () async {
+      await signIn();
+      final first = activities
+          .submit(listing: event, name: 'Arun', phone: '')
+          .activity;
+      final second = activities
+          .submit(listing: event, name: 'Arun', phone: '')
+          .activity;
+      expect(second, same(first));
+      expect(activities.activities, hasLength(1));
+      expect(activities.registrationFor(event), first);
+    },
+  );
 
   test(
     'enquiries validate trimmed length and support every non-event type',
-    () {
-      signIn();
+    () async {
+      await signIn();
       for (final listing in demoListings.where(
         (item) => item.type != ListingType.event,
       )) {
@@ -109,8 +121,8 @@ void main() {
     },
   );
 
-  test('events cannot be registered at or after their start time', () {
-    signIn();
+  test('events cannot be registered at or after their start time', () async {
+    await signIn();
     final closed = TouristActivityProvider(
       session,
       now: () => event.eventDate!,
@@ -126,8 +138,8 @@ void main() {
 
   test(
     'records are private to the verified email and reset with app storage',
-    () {
-      signIn();
+    () async {
+      await signIn();
       final first = activities
           .submit(
             listing: stay,
@@ -139,7 +151,7 @@ void main() {
       session.signOut();
       expect(activities.activities, isEmpty);
       expect(activities.activityById(first.id), isNull);
-      signIn('two@example.com');
+      await signIn('two@example.com');
       expect(activities.activityById(first.id), isNull);
       activities.loadSamples();
       final second = activities
@@ -147,7 +159,7 @@ void main() {
           .activity!;
       expect(second.id, isNot(first.id));
       session.signOut();
-      signIn();
+      await signIn();
       expect(activities.activities, [first]);
       expect(activities.activityById(second.id), isNull);
       final restarted = TouristActivityProvider(session);
@@ -158,10 +170,10 @@ void main() {
 
   test(
     'samples are opt-in, labelled, idempotent and do not block a real RSVP',
-    () {
+    () async {
       activities.loadSamples();
       expect(activities.activities, isEmpty);
-      signIn();
+      await signIn();
       expect(activities.activities, isEmpty);
       activities.loadSamples();
       activities.loadSamples();
@@ -179,7 +191,7 @@ void main() {
 
   test(
     'sign-in return destinations reject external and unrelated locations',
-    () {
+    () async {
       for (final value in [
         '/activity',
         '/activity/SETU-0001',

@@ -87,10 +87,148 @@ class VillagerContentApiTest extends TestCase
         return [$owner, app(VillagerSession::class)->issue($owner->phone), $data];
     }
 
+    #[DataProvider('modules')]
+    public function test_owner_preview_includes_readable_location_and_master_names(string $module): void
+    {
+        [$owner, $token, $data] = $this->submission($module);
+        $path = '/api/v1/villager/content/'.$module;
+        $created = $this->withToken($token)->postJson($path, $data)->assertCreated();
+        $id = $created->json('data.id');
+        $response = $this->getJson($path.'/'.$id)->assertOk()
+            ->assertJsonPath('data.display_values.state_id', 'Odisha')
+            ->assertJsonPath('data.display_values.district_id', 'Koraput')
+            ->assertJsonPath('data.display_values.village_ids', $owner->village->name);
+
+        if ($module === 'tours') {
+            $response->assertJsonPath('data.display_values.community_ids', 'Community artisans');
+        }
+        if (in_array($module, ['offerings', 'local-businesses'], true)) {
+            OfferingType::query()->whereKey($data['offering_type_ids'])->update(['status' => 'inactive']);
+            $this->getJson($path.'/'.$id)->assertOk()->assertJsonPath('data.display_values.offering_type_ids', 'Handmade crafts');
+        }
+        if ($module === 'local-businesses') {
+            $response->assertJsonPath('data.display_values.product_category_ids', 'Handloom');
+        }
+        if ($module === 'accommodations') {
+            $response->assertJsonPath('data.display_values.taluka_id', 'Jeypore')
+                ->assertJsonPath('data.display_values.accommodation_type_id', 'Homestay');
+        }
+    }
+
     private function admin(): void
     {
         $admin = User::factory()->create(['role' => 'super_admin', 'is_active' => true]);
         $this->withCookie('admin_token', app(AdminToken::class)->issue($admin));
+    }
+
+    #[DataProvider('modules')]
+    public function test_admin_can_reactivate_and_approve_each_listing_with_history_and_fresh_app_counts(string $module): void
+    {
+        $this->travelTo(Carbon::parse('2026-12-09 10:30:00', 'UTC'));
+        [, $token, $data] = $this->submission($module);
+        $path = '/api/v1/villager/content/'.$module;
+        $id = $this->withToken($token)->postJson($path, $data)->assertCreated()->json('data.id');
+        $route = 'admin.'.$module.'.reactivate';
+        $this->post(route($route, $id), ['version' => 1])->assertRedirect(route('admin.login'));
+        $this->admin();
+        $this->get(route('admin.'.$module.'.show', $id))->assertOk()->assertDontSee('Reactivate');
+        $this->post(route('admin.'.$module.'.approve', $id), ['version' => 1])->assertRedirect();
+        $this->post(route('admin.'.$module.'.deactivate', $id), ['version' => 2])->assertRedirect();
+        $this->get(route('admin.'.$module.'.index', ['status' => 'deactivated']))->assertOk()->assertSee(route('admin.'.$module.'.show', $id));
+        $this->get(route('admin.'.$module.'.show', $id))->assertOk()->assertSee('Reactivate')->assertSee(route($route, $id));
+        $this->post(route($route, $id), ['version' => 2])->assertConflict();
+        $this->post(route($route, $id), ['version' => 3, 'status' => 'approved'])->assertUnprocessable();
+        $this->post(route($route, $id), [])->assertSessionHasErrors('version');
+        $this->travel(1)->seconds();
+
+        $this->post(route($route, $id), ['version' => 3])->assertRedirect(route('admin.'.$module.'.show', $id))->assertSessionHas('status', match ($module) {
+            'local-businesses' => 'Local business', default => ucfirst(rtrim($module, 's'))
+        }.' reactivated.');
+
+        $record = ContentModules::MODELS[$module]::findOrFail($id);
+        $this->assertSame('approved', $record->status);
+        $this->assertSame(4, $record->version);
+        $this->assertTrue($record->reviewed_at->equalTo(now()));
+        $this->assertNull($record->deactivated_by);
+        $this->assertNull($record->deactivated_at);
+        $this->assertNotNull($record->reviewed_by);
+        $foreignKey = ($module === 'local-businesses' ? 'local_business' : rtrim($module, 's')).'_id';
+        $reviewTable = ($module === 'local-businesses' ? 'local_business' : rtrim($module, 's')).'_reviews';
+        $this->assertDatabaseCount($reviewTable, 3);
+        $this->assertDatabaseHas($reviewTable, [$foreignKey => $id, 'version' => 1, 'decision' => 'approved']);
+        $this->assertDatabaseHas($reviewTable, [$foreignKey => $id, 'version' => 2, 'decision' => 'deactivated']);
+        $this->assertDatabaseHas($reviewTable, [$foreignKey => $id, 'version' => 3, 'decision' => 'approved', 'reviewed_by' => $record->reviewed_by]);
+        $this->post(route($route, $id), ['version' => 3])->assertConflict();
+        $this->post(route($route, $id), ['version' => 4])->assertConflict();
+        $this->assertDatabaseCount($reviewTable, 3);
+        $this->get(route('admin.'.$module.'.show', $id))->assertOk()->assertDontSee('Reactivate')->assertSee(route('admin.'.$module.'.edit', $id));
+        $this->withToken($token)->getJson($path.'/'.$id)->assertOk()->assertJsonPath('data.status', 'approved')->assertJsonPath('data.version', 4);
+        $module = collect($this->getJson('/api/v1/villager/content/modules')->assertOk()->json('data'))->firstWhere('id', $module);
+        $this->assertSame(['approved' => 1], $module['counts']);
+    }
+
+    #[DataProvider('modules')]
+    public function test_admin_can_edit_deactivated_listings_without_reactivating_or_losing_history(string $module): void
+    {
+        [, $token, $data] = $this->submission($module);
+        $path = '/api/v1/villager/content/'.$module;
+        $id = $this->withToken($token)->postJson($path, $data)->assertCreated()->json('data.id');
+        $this->admin();
+        $this->post(route('admin.'.$module.'.approve', $id), ['version' => 1])->assertRedirect();
+        $this->post(route('admin.'.$module.'.deactivate', $id), ['version' => 2])->assertRedirect();
+        $record = ContentModules::MODELS[$module]::findOrFail($id);
+        $deactivatedAt = $record->deactivated_at;
+        $deactivatedBy = $record->deactivated_by;
+        $this->get(route('admin.'.$module.'.show', $id))->assertOk()
+            ->assertSee(route('admin.'.$module.'.edit', $id))->assertSee('Reactivate')->assertDontSee('Reactivate and approve');
+        $this->get(route('admin.'.$module.'.edit', $id))->assertOk()->assertSee('Saving changes keeps this listing deactivated');
+        unset($data['category_id']);
+        $updated = [...$data, 'name' => 'Updated inactive listing', 'version' => 3];
+        $this->put(route('admin.'.$module.'.update', $id), [...$updated, 'version' => 2])->assertConflict();
+
+        $this->put(route('admin.'.$module.'.update', $id), $updated)->assertRedirect(route('admin.'.$module.'.show', $id))->assertSessionHasNoErrors();
+
+        $record->refresh();
+        $this->assertSame('Updated inactive listing', $record->name);
+        $this->assertSame('deactivated', $record->status);
+        $this->assertSame(4, $record->version);
+        $this->assertSame($deactivatedBy, $record->deactivated_by);
+        $this->assertTrue($record->deactivated_at->equalTo($deactivatedAt));
+        $this->assertNull($record->reviewed_by);
+        $this->assertNull($record->reviewed_at);
+        $reviewTable = ($module === 'local-businesses' ? 'local_business' : rtrim($module, 's')).'_reviews';
+        $this->assertDatabaseCount($reviewTable, 2);
+        $this->withToken($token)->getJson($path.'/'.$id)->assertOk()->assertJsonPath('data.status', 'deactivated')->assertJsonPath('data.version', 4)->assertJsonPath('data.name', 'Updated inactive listing');
+        $this->post(route('admin.'.$module.'.reactivate', $id), ['version' => 3])->assertConflict();
+        $this->post(route('admin.'.$module.'.reactivate', $id), ['version' => 4])->assertRedirect();
+        $this->assertSame('approved', $record->fresh()->status);
+        $this->assertDatabaseCount($reviewTable, 3);
+    }
+
+    #[DataProvider('modules')]
+    public function test_admin_reactivation_enforces_active_location_and_approved_active_owner(string $module): void
+    {
+        [$owner, $token, $data] = $this->submission($module);
+        $id = $this->withToken($token)->postJson('/api/v1/villager/content/'.$module, $data)->assertCreated()->json('data.id');
+        $this->admin();
+        $this->post(route('admin.'.$module.'.deactivate', $id), ['version' => 1])->assertRedirect();
+        $route = route('admin.'.$module.'.reactivate', $id);
+        $state = State::query()->findOrFail($data['state_id']);
+        $state->forceFill(['status' => 'disabled'])->save();
+        $this->post($route, ['version' => 2])->assertConflict();
+        $state->forceFill(['status' => 'active'])->save();
+        $owner->forceFill(['approval_status' => 'pending'])->save();
+        $this->post($route, ['version' => 2])->assertConflict();
+        $owner->forceFill(['approval_status' => 'approved'])->save();
+        $owner->user->forceFill(['is_active' => false])->save();
+        $this->post($route, ['version' => 2])->assertConflict();
+        $record = ContentModules::MODELS[$module]::findOrFail($id);
+        $this->assertSame('deactivated', $record->status);
+        $this->assertSame(2, $record->version);
+        $this->assertNull($record->reviewed_at);
+        $this->assertNotNull($record->deactivated_at);
+        $reviewTable = ($module === 'local-businesses' ? 'local_business' : rtrim($module, 's')).'_reviews';
+        $this->assertDatabaseCount($reviewTable, 1);
     }
 
     private function workflow(string $module): void

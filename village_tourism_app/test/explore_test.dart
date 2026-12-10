@@ -1,17 +1,15 @@
-import 'helpers/fake_villager_content_repository.dart';
-
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:go_router/go_router.dart';
-import 'package:setu/app.dart';
+import 'package:provider/provider.dart';
 import 'package:setu/data/demo_attractions.dart';
 import 'package:setu/data/demo_listings.dart';
-import 'package:setu/widgets/listing_preview_sheet.dart';
 import 'package:setu/data/demo_locations.dart';
 import 'package:setu/models/listing.dart';
-import 'package:setu/screens/explore/widgets/nearby_attractions_section.dart';
-import 'package:setu/screens/explore/widgets/village_hero.dart';
-import 'package:setu/widgets/listing_card.dart';
+import 'package:setu/providers/tourist_catalog_provider.dart';
+import 'package:setu/widgets/tourist_listing_card.dart';
+
+import 'helpers/catalog_test_helpers.dart';
+import 'helpers/fake_tourist_catalog_repository.dart';
 
 void main() {
   test('nearby attractions follow the selected state and village', () {
@@ -41,45 +39,6 @@ void main() {
       }
     }
   });
-
-  testWidgets(
-    'nearby attractions sit below the banner and scroll horizontally',
-    (tester) async {
-      tester.view.physicalSize = const Size(390, 844);
-      tester.view.devicePixelRatio = 1;
-      addTearDown(tester.view.resetPhysicalSize);
-      addTearDown(tester.view.resetDevicePixelRatio);
-      await tester.pumpWidget(
-        TourismApp(contentRepository: FakeVillagerContentRepository()),
-      );
-      await tester.pumpAndSettle();
-      final section = find.byType(NearbyAttractionsSection);
-      expect(
-        tester.getBottomLeft(find.byType(VillageHero)).dy,
-        lessThan(tester.getTopLeft(section).dy),
-      );
-      expect(
-        tester.getBottomLeft(section).dy,
-        lessThan(tester.getTopLeft(find.text('Find your kind of escape')).dy),
-      );
-      await tester.ensureVisible(section);
-      await tester.pumpAndSettle();
-      final carousel = find.descendant(
-        of: section,
-        matching: find.byType(SingleChildScrollView),
-      );
-      final firstPosition = tester
-          .getTopLeft(find.text('Konark Sun Temple'))
-          .dx;
-      await tester.drag(carousel, const Offset(-300, 0));
-      await tester.pumpAndSettle();
-      expect(
-        tester.getTopLeft(find.text('Konark Sun Temple')).dx,
-        lessThan(firstPosition),
-      );
-      expect(tester.takeException(), isNull);
-    },
-  );
 
   test('discovery combines keyword, village and listing type', () {
     final results = filterListings(
@@ -118,342 +77,178 @@ void main() {
     );
   });
 
-  testWidgets(
-    'state and village controls apply independently and reset within a state',
-    (tester) async {
-      await tester.pumpWidget(
-        TourismApp(contentRepository: FakeVillagerContentRepository()),
-      );
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('state-picker')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const ValueKey('location-option-jharkhand')));
-      await tester.pumpAndSettle();
-      expect(
-        find.text('Discover Jharkhand.\nMeet the makers. Feel the rhythm.'),
-        findsOneWidget,
-      );
-      await tester.tap(find.byKey(const Key('village-picker')));
-      await tester.pumpAndSettle();
-      expect(find.widgetWithText(ListTile, 'Pipili'), findsNothing);
-      await tester.tap(find.widgetWithText(ListTile, 'Amadubi'));
-      await tester.pumpAndSettle();
-      await tester.scrollUntilVisible(
-        find.text('2 experiences to explore'),
-        150,
-        scrollable: find.byType(Scrollable).first,
-      );
-      await tester.pumpAndSettle();
-      await tester.ensureVisible(find.text('Reset'));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Reset'));
-      await tester.pumpAndSettle();
-      expect(find.text('Worth the detour'), findsOneWidget);
-      await tester.scrollUntilVisible(
-        find.byKey(const Key('state-picker')),
-        -150,
-        scrollable: find.byType(Scrollable).first,
-      );
-      await tester.pumpAndSettle();
-      expect(find.text('Jharkhand'), findsOneWidget);
-      expect(find.text('All villages'), findsOneWidget);
-    },
-  );
-
-  testWidgets('search has an empty state and can reset all discoveries', (
+  testWidgets('module filters follow the search field and show approved data', (
     tester,
   ) async {
-    await tester.pumpWidget(
-      TourismApp(contentRepository: FakeVillagerContentRepository()),
+    await pumpCatalog(tester, FakeTouristCatalogRepository());
+    expect(
+      tester.getBottomLeft(find.byType(TextField)).dy,
+      lessThan(tester.getTopLeft(find.widgetWithText(ChoiceChip, 'Tours')).dy),
     );
-    await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField), 'not-a-village');
-    await tester.pumpAndSettle();
+    expect(find.text('6 listings'), findsOneWidget);
+    expect(find.text('Nearby Attraction'), findsNothing);
+  });
 
-    await tester.scrollUntilVisible(
-      find.text('A different path, perhaps?'),
-      150,
-      scrollable: find.byType(Scrollable).first,
-    );
-    expect(find.text('A different path, perhaps?'), findsOneWidget);
-    await tester.scrollUntilVisible(
-      find.text('Reset'),
-      -100,
-      scrollable: find.byType(Scrollable).first,
-    );
+  testWidgets('compact filters keep the results button fixed at the bottom', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(320, 650);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await pumpCatalog(tester, FakeTouristCatalogRepository());
+    await searchCatalog(tester, 'craft');
+    await tester.tap(find.byTooltip('Filters'));
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Reset'));
-    await tester.pumpAndSettle();
-
-    await tester.scrollUntilVisible(
-      find.byType(TextField),
-      -150,
-      scrollable: find.byType(Scrollable).first,
+    final footer = find.byKey(const Key('catalog-show-listings'));
+    final bottom = tester.getBottomLeft(footer).dy;
+    expect(bottom, greaterThan(600));
+    expect(bottom, lessThanOrEqualTo(650));
+    expect(
+      tester
+          .widget<ListTile>(find.byKey(const Key('catalog-district')))
+          .enabled,
+      isFalse,
     );
+    await chooseCatalogLocation(tester, 'state', 'odisha');
+    await tester.drag(find.byType(ListView).last, const Offset(0, -250));
+    await tester.pumpAndSettle();
+    expect(tester.getBottomLeft(footer).dy, bottom);
+    await tester.tap(footer);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('catalog-state')), findsNothing);
     expect(
       tester.widget<TextField>(find.byType(TextField)).controller!.text,
-      isEmpty,
+      'craft',
     );
-    await tester.scrollUntilVisible(
-      find.text('Worth the detour'),
-      150,
-      scrollable: find.byType(Scrollable).first,
-    );
-    expect(find.text('Worth the detour'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
   testWidgets(
-    'village selection and listing types filter the visible results',
+    'state district and village selections combine and clear child filters',
     (tester) async {
-      await tester.pumpWidget(
-        TourismApp(contentRepository: FakeVillagerContentRepository()),
-      );
-      await tester.pumpAndSettle();
-      await tester.tap(find.byKey(const Key('village-picker')));
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Pipili'));
-      await tester.pumpAndSettle();
-
-      await tester.scrollUntilVisible(
-        find.text('1 experience to explore'),
-        150,
-        scrollable: find.byType(Scrollable).first,
-      );
-      expect(find.text('1 experience to explore'), findsOneWidget);
-      await tester.scrollUntilVisible(
-        find.text('Events'),
-        -100,
-        scrollable: find.byType(Scrollable).first,
-      );
-      await tester.pumpAndSettle();
-      await tester.tap(find.text('Events'));
-      await tester.pumpAndSettle();
-
-      expect(find.text('0 experiences to explore'), findsOneWidget);
-      expect(find.text('A different path, perhaps?'), findsOneWidget);
+      await pumpCatalog(tester, FakeTouristCatalogRepository());
+      await chooseCatalogLocation(tester, 'state', 'odisha');
+      await chooseCatalogLocation(tester, 'district', '42');
+      await chooseCatalogLocation(tester, 'village', '41');
+      expect(find.text('3 listings'), findsOneWidget);
+      await chooseCatalogLocation(tester, 'state', '');
+      final catalog = tester
+          .element(find.byType(Scaffold).first)
+          .read<TouristCatalogProvider>();
+      expect(catalog.directory.district, isNull);
+      expect(catalog.directory.village, isNull);
+      expect(find.text('6 listings'), findsOneWidget);
     },
   );
 
-  testWidgets('listing opens a dismissible preview', (tester) async {
-    await tester.pumpWidget(
-      TourismApp(contentRepository: FakeVillagerContentRepository()),
-    );
-    await tester.pumpAndSettle();
-    await tester.enterText(find.byType(TextField), 'applique');
-    await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(
-      find.text('Pipili applique, made by hand'),
-      150,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Pipili applique, made by hand'));
-    await tester.pumpAndSettle();
-
-    expect(find.byType(ListingPreviewSheet), findsOneWidget);
-    await tester.scrollUntilVisible(
-      find.text('Hosted by Pipili Craft Collective'),
-      100,
-      scrollable: find.byType(Scrollable).last,
-    );
-    expect(find.text('Hosted by Pipili Craft Collective'), findsOneWidget);
-    await tester.scrollUntilVisible(
-      find.byTooltip('Close preview'),
-      -100,
-      scrollable: find.byType(Scrollable).last,
-    );
-    await tester.tap(find.byTooltip('Close preview'));
-    await tester.pumpAndSettle();
-    expect(find.text('Hosted by Pipili Craft Collective'), findsNothing);
-  });
-
-  testWidgets('nearest-first orders discoveries by sample distance', (
+  testWidgets('empty search can clear filters and recover all listings', (
     tester,
   ) async {
-    await tester.pumpWidget(
-      TourismApp(contentRepository: FakeVillagerContentRepository()),
-    );
+    await pumpCatalog(tester, FakeTouristCatalogRepository());
+    await searchCatalog(tester, 'missing village');
+    expect(find.text('No listings found'), findsOneWidget);
+    await tester.tap(find.byTooltip('Clear filters'));
     await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(
-      find.text('Local favourites'),
-      150,
-      scrollable: find.byType(Scrollable).first,
-    );
-    await tester.tap(find.text('Local favourites'));
-    await tester.pumpAndSettle();
-    await tester.scrollUntilVisible(find.byType(ListingCard).first, 100);
-
-    expect(find.text('Nearest first'), findsOneWidget);
+    expect(find.text('6 listings'), findsOneWidget);
     expect(
-      tester.widget<ListingCard>(find.byType(ListingCard).first).listing.id,
-      'pipili-applique',
+      tester.widget<TextField>(find.byType(TextField)).controller!.text,
+      isEmpty,
     );
   });
 
-  testWidgets('bottom navigation preserves discovery state', (tester) async {
-    await tester.pumpWidget(
-      TourismApp(contentRepository: FakeVillagerContentRepository()),
-    );
+  testWidgets('module selection combines with village filters', (tester) async {
+    await pumpCatalog(tester, FakeTouristCatalogRepository());
+    await chooseCatalogLocation(tester, 'state', 'odisha');
+    await chooseCatalogLocation(tester, 'district', '42');
+    await chooseCatalogLocation(tester, 'village', '41');
+    await chooseCatalogModule(tester, 'Events');
     await tester.pumpAndSettle();
-    final router =
-        tester.widget<MaterialApp>(find.byType(MaterialApp)).routerConfig!
-            as GoRouter;
-    expect(router.routeInformationProvider.value.uri.path, '/explore');
-    await tester.enterText(find.byType(TextField), 'applique');
+    expect(find.text('0 listings'), findsOneWidget);
+    expect(find.byType(TouristListingCard), findsNothing);
+  });
+
+  testWidgets(
+    'a listing opens fresh public details and Back restores results',
+    (tester) async {
+      await pumpCatalog(tester, FakeTouristCatalogRepository());
+      await searchCatalog(tester, 'Sabai');
+      await tester.scrollUntilVisible(
+        find.byType(TouristListingCard),
+        160,
+        scrollable: find.byType(Scrollable).first,
+      );
+      await tester.tap(find.byType(TouristListingCard));
+      await tester.pumpAndSettle();
+      expect(find.text('Handwoven baskets made locally.'), findsOneWidget);
+      await tester.tap(find.byTooltip('Back'));
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<TextField>(find.byType(TextField)).controller!.text,
+        'Sabai',
+      );
+    },
+  );
+
+  testWidgets(
+    'name sorting uses actual listing names without fabricated distances',
+    (tester) async {
+      await pumpCatalog(tester, FakeTouristCatalogRepository());
+      await tester.ensureVisible(find.byTooltip('Sort listings'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Sort listings'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Name (A-Z)'));
+      await tester.pumpAndSettle();
+      final catalog = tester
+          .element(find.byType(Scaffold).first)
+          .read<TouristCatalogProvider>();
+      expect(catalog.items.first.name, 'Community Homestay');
+      expect(find.textContaining('km away'), findsNothing);
+    },
+  );
+
+  testWidgets('bottom navigation preserves discovery query and module', (
+    tester,
+  ) async {
+    await pumpCatalog(tester, FakeTouristCatalogRepository());
+    await searchCatalog(tester, 'craft');
+    await chooseCatalogModule(tester, 'Tours');
     await tester.pumpAndSettle();
     await tester.tap(find.text('My Activity'));
     await tester.pumpAndSettle();
-    expect(find.text('Make room for a new story'), findsOneWidget);
-    expect(router.routeInformationProvider.value.uri.path, '/activity');
-    await tester.tap(find.text('Profile'));
-    await tester.pumpAndSettle();
-    expect(find.text('Welcome, traveller'), findsOneWidget);
-    expect(router.routeInformationProvider.value.uri.path, '/profile');
     await tester.tap(find.text('Explore'));
     await tester.pumpAndSettle();
     expect(
       tester.widget<TextField>(find.byType(TextField)).controller!.text,
-      'applique',
-    );
-    await tester.scrollUntilVisible(
-      find.text('1 experience to explore'),
-      150,
-      scrollable: find.byType(Scrollable).first,
-    );
-    expect(find.text('1 experience to explore'), findsOneWidget);
-    expect(router.routeInformationProvider.value.uri.path, '/explore');
-
-    await tester.tap(find.text('Profile'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Explore villages'));
-    await tester.pumpAndSettle();
-    expect(router.routeInformationProvider.value.uri.path, '/explore');
-    await tester.scrollUntilVisible(
-      find.byType(TextField),
-      -150,
-      scrollable: find.byType(Scrollable).first,
+      'craft',
     );
     expect(
-      tester.widget<TextField>(find.byType(TextField)).controller!.text,
-      'applique',
+      tester
+          .widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'Tours'))
+          .selected,
+      isTrue,
     );
   });
 
-  for (final entry in {
-    '/activity': 'Make room for a new story',
-    '/profile': 'Welcome, traveller',
-  }.entries) {
-    testWidgets('opens directly at ${entry.key} with the correct active tab', (
+  for (final width in [320.0, 390.0, 1024.0]) {
+    testWidgets('database discovery fits ${width}px width and large text', (
       tester,
     ) async {
-      tester.platformDispatcher.defaultRouteNameTestValue = entry.key;
-      addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
-      await tester.pumpWidget(
-        TourismApp(contentRepository: FakeVillagerContentRepository()),
-      );
-      await tester.pumpAndSettle();
-
-      expect(find.text(entry.value), findsOneWidget);
-      expect(
-        tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
-        entry.key == '/activity' ? 1 : 2,
-      );
-      await tester.tap(find.text('Explore villages'));
-      await tester.pumpAndSettle();
-      expect(find.byType(TextField), findsOneWidget);
-      expect(
-        tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
-        0,
-      );
-    });
-  }
-
-  testWidgets('unknown routes recover to Explore and root redirects there', (
-    tester,
-  ) async {
-    tester.platformDispatcher.defaultRouteNameTestValue = '/missing';
-    addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
-    await tester.pumpWidget(
-      TourismApp(contentRepository: FakeVillagerContentRepository()),
-    );
-    await tester.pumpAndSettle();
-
-    expect(find.text('Page not found'), findsOneWidget);
-    await tester.tap(find.text('Explore villages'));
-    await tester.pumpAndSettle();
-    expect(find.byType(TextField), findsOneWidget);
-
-    final router =
-        tester.widget<MaterialApp>(find.byType(MaterialApp)).routerConfig!
-            as GoRouter;
-    router.go('/');
-    await tester.pumpAndSettle();
-    expect(router.routeInformationProvider.value.uri.path, '/explore');
-    expect(find.byType(TextField), findsOneWidget);
-  });
-
-  for (final size in [
-    const Size(320, 700),
-    const Size(390, 844),
-    const Size(1024, 768),
-  ]) {
-    testWidgets('Explore fits ${size.width.toInt()}px width and large text', (
-      tester,
-    ) async {
-      tester.view.physicalSize = size;
+      tester.view.physicalSize = Size(width, 850);
       tester.view.devicePixelRatio = 1;
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
       addTearDown(tester.view.resetPhysicalSize);
       addTearDown(tester.view.resetDevicePixelRatio);
-
-      for (final scale in [1.0, 2.0]) {
-        await tester.pumpWidget(
-          TourismApp(
-            contentRepository: FakeVillagerContentRepository(),
-            key: ValueKey(scale),
-          ),
-        );
-        await tester.pumpAndSettle();
-        tester.platformDispatcher.textScaleFactorTestValue = scale;
-        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-        await tester.pumpAndSettle();
-        expect(tester.takeException(), isNull);
-        await tester.tap(find.byKey(const Key('state-picker')));
-        await tester.pumpAndSettle();
-        await tester.tap(
-          find.byKey(const ValueKey('location-option-jharkhand')),
-        );
-        await tester.pumpAndSettle();
-        await tester.tap(find.byKey(const Key('village-picker')));
-        await tester.pumpAndSettle();
-        await tester.scrollUntilVisible(
-          find.widgetWithText(ListTile, 'Maluti'),
-          150,
-          scrollable: find.byType(Scrollable).last,
-        );
-        await tester.pumpAndSettle();
-        await tester.tap(find.widgetWithText(ListTile, 'Maluti'));
-        await tester.pumpAndSettle();
-        expect(find.text('Jharkhand'), findsOneWidget);
-        expect(tester.takeException(), isNull);
-        await tester.tap(find.byKey(const Key('village-picker')));
-        await tester.pumpAndSettle();
-        await tester.tap(find.widgetWithText(ListTile, 'All villages'));
-        await tester.pumpAndSettle();
-
-        await tester.drag(
-          find.byType(CustomScrollView).first,
-          const Offset(0, -600),
-        );
-        await tester.pumpAndSettle();
-        expect(tester.takeException(), isNull);
-        await tester.drag(
-          find.byType(CustomScrollView).first,
-          const Offset(0, -1000),
-        );
-        await tester.pumpAndSettle();
-        expect(tester.takeException(), isNull);
-      }
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await pumpCatalog(tester, FakeTouristCatalogRepository());
+      await tester.fling(
+        find.byType(CustomScrollView).first,
+        const Offset(0, -700),
+        1000,
+      );
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull);
     });
   }
 }

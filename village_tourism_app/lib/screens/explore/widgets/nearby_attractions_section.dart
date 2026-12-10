@@ -1,73 +1,129 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
 
-import '../../../data/demo_attractions.dart';
-import '../../../models/attraction.dart';
-import '../../../models/tourism_state.dart';
-import '../../../models/village.dart';
+import '../../../models/tourist_listing.dart';
 import '../../../navigator/app_routes.dart';
+import '../../../providers/tourist_catalog_provider.dart';
 import '../../../theme/app_theme.dart';
 import '../../../widgets/app_image.dart';
 
 class NearbyAttractionsSection extends StatelessWidget {
-  const NearbyAttractionsSection({
-    required this.state,
-    this.village,
-    super.key,
-  });
+  const NearbyAttractionsSection({required this.onChooseArea, super.key});
 
-  final TourismState state;
-  final Village? village;
+  final VoidCallback onChooseArea;
 
   @override
   Widget build(BuildContext context) {
+    final catalog = context.watch<TouristCatalogProvider>();
+    final directory = catalog.directory;
+    final area =
+        directory.village?.name ??
+        directory.districtRecord?.name ??
+        directory.state?.label;
     final text = Theme.of(context).textTheme;
-    final attractions = nearbyAttractions(state: state, village: village);
-
     return Column(
+      key: const Key('nearby-attractions'),
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Text('Nearby Attraction', style: text.titleMedium),
-        const SizedBox(height: 4),
+        Row(
+          children: [
+            Expanded(
+              child: Text('Nearby attractions', style: text.titleMedium),
+            ),
+            if (catalog.attractions.isNotEmpty)
+              TextButton(
+                onPressed: () => context.pushNamed(
+                  AppRoutes.search,
+                  queryParameters: {'module': 'attractions', 'q': ''},
+                ),
+                child: const Text('View all'),
+              ),
+          ],
+        ),
         Text(
-          village != null
-              ? 'Places to explore around ${village!.name}.'
-              : 'Discover more in ${state.label}.',
+          area == null ? 'Discover more around your next stop.' : 'In $area',
           style: text.bodySmall,
         ),
-        const SizedBox(height: 10),
-        if (attractions.isEmpty)
+        const SizedBox(height: 12),
+        if (area == null ||
+            catalog.attractionsError != null ||
+            (!catalog.isLoadingAttractions && catalog.attractions.isEmpty))
           Container(
             width: double.infinity,
-            constraints: const BoxConstraints(minHeight: 140),
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
               color: AppColors.sage,
-              borderRadius: BorderRadius.circular(12),
+              borderRadius: BorderRadius.circular(16),
             ),
-            alignment: Alignment.centerLeft,
-            child: Text(
-              'More places to discover here soon.',
-              style: text.bodySmall,
+            child: Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Padding(
+                  padding: EdgeInsets.only(top: 4),
+                  child: Icon(
+                    Icons.landscape_outlined,
+                    color: AppColors.forest,
+                    size: 26,
+                  ),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        area == null
+                            ? 'Where would you like to explore?'
+                            : catalog.attractionsError ??
+                                  'No attractions listed in $area yet.',
+                        style: text.titleSmall,
+                      ),
+                      if (area == null) ...[
+                        const SizedBox(height: 4),
+                        Text(
+                          'Choose a state, district or village to get started.',
+                          style: text.bodySmall,
+                        ),
+                      ],
+                      TextButton(
+                        onPressed: catalog.attractionsError != null
+                            ? () => catalog.loadAttractions(force: true)
+                            : onChooseArea,
+                        child: Text(
+                          catalog.attractionsError != null
+                              ? 'Retry attractions'
+                              : 'Choose area',
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
             ),
+          )
+        else if (catalog.isLoadingAttractions)
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 30),
+            child: Center(child: CircularProgressIndicator()),
           )
         else
           LayoutBuilder(
             builder: (context, constraints) {
-              final cardWidth = (constraints.maxWidth * 0.55)
-                  .clamp(168.0, 200.0)
-                  .toDouble();
+              final width = catalog.attractions.length == 1
+                  ? constraints.maxWidth.clamp(220.0, 420.0)
+                  : (constraints.maxWidth * .74).clamp(220.0, 280.0);
               return SingleChildScrollView(
-                key: ValueKey((state.id, village?.id)),
+                key: PageStorageKey(('nearby-attraction-cards', area)),
                 scrollDirection: Axis.horizontal,
                 child: IntrinsicHeight(
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
-                    spacing: 10,
+                    spacing: 12,
                     children: [
-                      for (final attraction in attractions)
+                      for (final attraction in catalog.attractions)
                         SizedBox(
-                          width: cardWidth,
+                          width: width,
                           child: _AttractionCard(attraction: attraction),
                         ),
                     ],
@@ -83,110 +139,105 @@ class NearbyAttractionsSection extends StatelessWidget {
 
 class _AttractionCard extends StatelessWidget {
   const _AttractionCard({required this.attraction});
-
-  final Attraction attraction;
+  final TouristListing attraction;
 
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-
     return Material(
-      color: Colors.white,
       clipBehavior: Clip.antiAlias,
+      color: Colors.white,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(12),
+        borderRadius: BorderRadius.circular(16),
         side: const BorderSide(color: AppColors.line),
       ),
       child: InkWell(
-        onTap: () {
-          FocusManager.instance.primaryFocus?.unfocus();
-          context.pushNamed(
-            AppRoutes.attractionDetails,
-            pathParameters: {AppRoutes.attractionIdParameter: attraction.id},
-          );
-        },
+        key: ValueKey('nearby-${attraction.key}'),
+        onTap: () => context.pushNamed(
+          AppRoutes.touristListingDetails,
+          pathParameters: {
+            'module': attraction.module,
+            'contentId': '${attraction.id}',
+          },
+        ),
         child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            ClipRRect(
-              borderRadius: const BorderRadius.vertical(
-                top: Radius.circular(12),
-              ),
-              child: SizedBox(
-                height: 92,
-                width: double.infinity,
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [
-                    AppImage(asset: attraction.image),
+            SizedBox(
+              height: 128,
+              child: Stack(
+                fit: StackFit.expand,
+                children: [
+                  if (attraction.photos.isNotEmpty)
+                    AppImage(asset: attraction.photos.first.url)
+                  else
+                    const ColoredBox(
+                      color: AppColors.sage,
+                      child: Icon(
+                        Icons.landscape_outlined,
+                        size: 40,
+                        color: AppColors.forest,
+                      ),
+                    ),
+                  if (attraction.types.isNotEmpty)
                     Positioned(
-                      left: 8,
-                      top: 8,
-                      right: 8,
+                      left: 10,
+                      bottom: 10,
+                      right: 10,
                       child: Align(
-                        alignment: Alignment.topLeft,
+                        alignment: Alignment.bottomLeft,
                         child: Container(
                           padding: const EdgeInsets.symmetric(
-                            horizontal: 6,
-                            vertical: 3,
+                            horizontal: 8,
+                            vertical: 4,
                           ),
                           decoration: BoxDecoration(
                             color: Colors.white,
-                            borderRadius: BorderRadius.circular(5),
+                            borderRadius: BorderRadius.circular(6),
                           ),
                           child: Text(
-                            attraction.category,
+                            attraction.types.first,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             style: text.labelSmall?.copyWith(
                               color: AppColors.forest,
-                              fontSize: 9,
-                              letterSpacing: 0,
                             ),
                           ),
                         ),
                       ),
                     ),
-                  ],
-                ),
+                ],
               ),
             ),
             Padding(
-              padding: const EdgeInsets.all(10),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
+              padding: const EdgeInsets.all(12),
+              child: Row(
                 children: [
-                  Text(
-                    attraction.name,
-                    style: text.titleSmall?.copyWith(fontSize: 12, height: 1.3),
-                    maxLines: 2,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                  const SizedBox(height: 5),
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Padding(
-                        padding: EdgeInsets.only(top: 2),
-                        child: Icon(
-                          Icons.place_outlined,
-                          size: 12,
-                          color: AppColors.muted,
-                        ),
-                      ),
-                      const SizedBox(width: 3),
-                      Expanded(
-                        child: Text(
-                          '${attraction.place}, ${attraction.state.label}',
-                          style: text.bodySmall?.copyWith(
-                            fontSize: 10,
-                            height: 1.35,
-                          ),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          attraction.name,
+                          style: text.titleSmall,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
                         ),
-                      ),
-                    ],
+                        const SizedBox(height: 5),
+                        Text(
+                          attraction.location,
+                          style: text.bodySmall,
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  const Icon(
+                    Icons.arrow_outward_rounded,
+                    size: 18,
+                    color: AppColors.forest,
                   ),
                 ],
               ),

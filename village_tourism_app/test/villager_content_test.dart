@@ -32,6 +32,7 @@ void main() {
         }
         expect(find.text('Villagers (optional)'), findsNothing);
         expect(find.byKey(const Key('listing-price')), findsNothing);
+        expect(find.text('Photos (optional) · 0/10'), findsOneWidget);
         await fillContentFields(tester, module.id);
         await tapVisible(tester, find.byKey(const Key('submit-content')));
         expect(find.byType(VillagerContentSectionScreen), findsOneWidget);
@@ -54,6 +55,7 @@ void main() {
           repository.items[module.id]!.single.status,
           ContentStatus.pending,
         );
+        expect(repository.items[module.id]!.single.photos, isEmpty);
         if (['offerings', 'local-businesses'].contains(module.id)) {
           expect(sent['offering_type_ids'], ['1', '2']);
           expect(sent.containsKey('offering_type_id'), isFalse);
@@ -93,7 +95,7 @@ void main() {
         'https://youtu.be/dQw4w9WgXcQ',
         'https://youtu.be/aqz-KE-bpKQ',
       ]);
-      await tapVisible(tester, find.text('View / edit'));
+      await tapVisible(tester, find.text('Edit'));
       await tapVisible(tester, find.byTooltip('Remove video 1'));
       await tapVisible(tester, find.byTooltip('Remove video 1'));
       await tapVisible(tester, find.byKey(const Key('submit-content')));
@@ -157,6 +159,10 @@ void main() {
       await openContentEditor(tester, 'tours');
       await fillContentFields(tester, 'tours');
       await tapVisible(tester, find.byKey(const Key('submit-content')));
+      await tapVisible(
+        tester,
+        find.byTooltip('More options for Community experience'),
+      );
       await tapVisible(tester, find.text('Deactivate'));
       expect(find.text('Deactivate listing?'), findsOneWidget);
       await tapVisible(tester, find.widgetWithText(FilledButton, 'Deactivate'));

@@ -33,7 +33,7 @@ class VillagerManagementTest extends TestCase
     /** @return array<string, mixed> */
     private function details(VillagerProfile $profile): array
     {
-        return ['name' => 'Updated villager', 'address' => 'Village lane beside the school', 'village_id' => $profile->village_id, 'submission_version' => $profile->submission_version ?? 1];
+        return ['phone' => $profile->phone, 'name' => 'Updated villager', 'address' => 'Village lane beside the school', 'village_id' => $profile->village_id, 'submission_version' => $profile->submission_version ?? 1];
     }
 
     public function test_all_is_selected_by_default_and_account_actions_and_filters_match_access(): void
@@ -81,7 +81,7 @@ class VillagerManagementTest extends TestCase
         $village = Village::factory()->create();
         $data = $this->details($profile);
         $data['village_id'] = $village->id;
-        $this->get(route('admin.villagers.edit', $profile))->assertOk()->assertSee('readonly', false)->assertSee($originalPhone);
+        $this->get(route('admin.villagers.edit', $profile))->assertOk()->assertSee('name="phone"', false)->assertDontSee('readonly', false)->assertSee($originalPhone);
         $this->put(route('admin.villagers.update', $profile), $data)->assertRedirect(route('admin.villagers.show', $profile));
         $this->assertDatabaseHas('villager_profiles', ['id' => $profile->id, 'phone' => $originalPhone, 'village_id' => $village->id, 'approval_status' => 'approved', 'reviewed_by' => $admin->id, 'submission_version' => 2]);
         $this->assertSame('Updated villager', $profile->user->fresh()->name);
@@ -90,11 +90,69 @@ class VillagerManagementTest extends TestCase
         $this->withToken($token)->getJson('/api/v1/villager/me')->assertOk()->assertJsonPath('data.application.name', 'Updated villager')->assertJsonPath('data.application.village.id', $village->id);
     }
 
+    public function test_mobile_change_revokes_both_numbers_sessions_and_codes_and_requires_fresh_otp(): void
+    {
+        $this->freezeTime();
+        $admin = $this->signIn();
+        $profile = VillagerProfile::factory()->create(['phone' => '9876543210']);
+        $this->post(route('admin.villagers.approve', $profile), ['submission_version' => 1])->assertRedirect();
+        $oldToken = app(VillagerSession::class)->issue($profile->phone);
+        $newToken = app(VillagerSession::class)->issue('9123456789');
+        $oldChallenge = app(VillagerOtp::class)->request($profile->phone);
+        $newChallenge = app(VillagerOtp::class)->request('9123456789');
+        $data = [...$this->details($profile), 'phone' => '9123456789'];
+
+        $this->put(route('admin.villagers.update', $profile), $data)->assertRedirect(route('admin.villagers.show', $profile));
+
+        $this->assertDatabaseHas('villager_profiles', ['id' => $profile->id, 'user_id' => $profile->user_id, 'phone' => '9123456789', 'approval_status' => 'approved', 'reviewed_by' => $admin->id, 'submission_version' => 2]);
+        $this->assertDatabaseCount('villager_profiles', 1);
+        $this->assertDatabaseCount('villager_application_reviews', 1);
+        $this->assertDatabaseCount('villager_sessions', 0);
+        foreach ([$oldToken, $newToken] as $token) {
+            $this->withToken($token)->getJson('/api/v1/villager/me')->assertUnauthorized();
+        }
+        foreach ([$oldChallenge, $newChallenge] as $challenge) {
+            $this->postJson('/api/v1/villager/otp/verify', ['challenge_id' => $challenge['challenge_id'], 'code' => $challenge['local_code']])->assertUnprocessable();
+        }
+        $this->travel(61)->seconds();
+        $challenge = app(VillagerOtp::class)->request('9123456789');
+        $this->postJson('/api/v1/villager/otp/verify', ['challenge_id' => $challenge['challenge_id'], 'code' => $challenge['local_code']])
+            ->assertOk()->assertJsonPath('data.phone', '9123456789')->assertJsonPath('data.application.id', $profile->id)->assertJsonPath('data.application.status', 'approved');
+    }
+
+    public function test_mobile_change_rejects_invalid_duplicate_and_removed_accounts_numbers_without_revoking_access(): void
+    {
+        $this->signIn();
+        $profile = VillagerProfile::factory()->create(['phone' => '9876543210']);
+        $other = VillagerProfile::factory()->create(['phone' => '9123456789']);
+        $removed = VillagerProfile::factory()->create(['phone' => '9234567890']);
+        $removed->delete();
+        $token = app(VillagerSession::class)->issue($profile->phone);
+        foreach (['', '12345', '5123456789', '987654321a', $other->phone, $removed->phone] as $phone) {
+            $this->put(route('admin.villagers.update', $profile), [...$this->details($profile), 'phone' => $phone])->assertSessionHasErrors('phone');
+        }
+        $this->assertDatabaseHas('villager_profiles', ['id' => $profile->id, 'phone' => '9876543210', 'submission_version' => 1]);
+        $this->assertDatabaseHas('villager_sessions', ['token_hash' => hash('sha256', $token), 'phone' => '9876543210']);
+    }
+
+    public function test_stale_mobile_change_cannot_revoke_current_access_or_overwrite_new_number(): void
+    {
+        $this->signIn();
+        $profile = VillagerProfile::factory()->create(['phone' => '9876543210']);
+        $this->put(route('admin.villagers.update', $profile), [...$this->details($profile), 'phone' => '9123456789'])->assertRedirect();
+        $token = app(VillagerSession::class)->issue('9123456789');
+
+        $this->put(route('admin.villagers.update', $profile), [...$this->details($profile), 'phone' => '9234567890'])->assertConflict();
+
+        $this->assertDatabaseHas('villager_profiles', ['id' => $profile->id, 'phone' => '9123456789', 'submission_version' => 2]);
+        $this->assertDatabaseHas('villager_sessions', ['token_hash' => hash('sha256', $token), 'phone' => '9123456789']);
+    }
+
     public function test_edit_validation_rejects_tampering_and_inactive_reassignment(): void
     {
         $this->signIn();
         $profile = VillagerProfile::factory()->create();
-        foreach (['phone' => '9000000000', 'approval_status' => 'approved', 'is_active' => false, 'user_id' => 123] as $key => $value) {
+        foreach (['approval_status' => 'approved', 'is_active' => false, 'user_id' => 123] as $key => $value) {
             $this->put(route('admin.villagers.update', $profile), $this->details($profile) + [$key => $value])->assertStatus(422);
         }
         $this->put(route('admin.villagers.update', $profile), ['submission_version' => 1, 'name' => '', 'address' => 'short', 'village_id' => 99999])->assertSessionHasErrors(['name', 'address', 'village_id']);

@@ -1,8 +1,14 @@
+import 'package:setu/screens/listing_details/tourist_listing_details_screen.dart';
+import 'package:setu/widgets/tourist_listing_card.dart';
+
+import 'helpers/catalog_test_helpers.dart';
+import 'helpers/fake_location_repository.dart';
+import 'helpers/fake_tourist_catalog_repository.dart';
+import 'helpers/fake_tourist_repository.dart';
 import 'helpers/fake_villager_content_repository.dart';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:go_router/go_router.dart';
 import 'package:setu/app.dart';
 import 'package:setu/data/demo_attractions.dart';
 import 'package:setu/data/demo_listings.dart';
@@ -11,49 +17,25 @@ import 'package:setu/screens/attraction_details/attraction_details_screen.dart';
 
 void main() {
   testWidgets(
-    'card opens details and Back restores search and scroll position',
+    'database attraction card opens details and Back restores the query',
     (tester) async {
-      await tester.pumpWidget(
-        TourismApp(contentRepository: FakeVillagerContentRepository()),
+      await pumpCatalog(tester, FakeTouristCatalogRepository());
+      await searchCatalog(tester, 'heritage hill');
+      await tester.scrollUntilVisible(
+        find.byType(TouristListingCard),
+        160,
+        scrollable: find.byType(Scrollable).first,
       );
+      await tester.tap(find.byType(TouristListingCard));
       await tester.pumpAndSettle();
-      await tester.enterText(find.byType(TextField), 'applique');
-      await tester.pumpAndSettle();
-      await tester.ensureVisible(find.text('Konark Sun Temple'));
-      await tester.pumpAndSettle();
-      final position = tester
-          .state<ScrollableState>(find.byType(Scrollable).first)
-          .position
-          .pixels;
-      final router =
-          tester.widget<MaterialApp>(find.byType(MaterialApp)).routerConfig!
-              as GoRouter;
-
-      await tester.tap(find.text('Konark Sun Temple'));
-      await tester.pumpAndSettle();
-      expect(find.byType(AttractionDetailsScreen), findsOneWidget);
-      expect(
-        GoRouterState.of(tester.element(find.byType(AttractionDetailsScreen)))
-            .uri
-            .path,
-        '/attractions/konark-sun-temple',
-      );
-      expect(find.byType(NavigationBar), findsNothing);
-
+      expect(find.byType(TouristListingDetailsScreen), findsOneWidget);
       await tester.tap(find.byTooltip('Back'));
       await tester.pumpAndSettle();
-      expect(router.routeInformationProvider.value.uri.path, '/explore');
       expect(
         tester.widget<TextField>(find.byType(TextField)).controller!.text,
-        'applique',
+        'heritage hill',
       );
-      expect(
-        tester
-            .state<ScrollableState>(find.byType(Scrollable).first)
-            .position
-            .pixels,
-        closeTo(position, 0.1),
-      );
+      expect(find.text('1 listing'), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
   );
@@ -66,7 +48,12 @@ void main() {
           '/attractions/${attraction.id}';
       addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
       await tester.pumpWidget(
-        TourismApp(contentRepository: FakeVillagerContentRepository()),
+        TourismApp(
+          catalogRepository: FakeTouristCatalogRepository(),
+          locationRepository: FakeLocationRepository(),
+          touristRepository: FakeTouristRepository(),
+          contentRepository: FakeVillagerContentRepository(),
+        ),
       );
       await tester.pumpAndSettle();
 
@@ -103,7 +90,12 @@ void main() {
         '/attractions/missing';
     addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
     await tester.pumpWidget(
-      TourismApp(contentRepository: FakeVillagerContentRepository()),
+      TourismApp(
+        catalogRepository: FakeTouristCatalogRepository(),
+        locationRepository: FakeLocationRepository(),
+        touristRepository: FakeTouristRepository(),
+        contentRepository: FakeVillagerContentRepository(),
+      ),
     );
     await tester.pumpAndSettle();
     expect(find.text('Page not found'), findsOneWidget);
@@ -119,7 +111,12 @@ void main() {
         '/attractions/dalma-wildlife-sanctuary';
     addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
     await tester.pumpWidget(
-      TourismApp(contentRepository: FakeVillagerContentRepository()),
+      TourismApp(
+        catalogRepository: FakeTouristCatalogRepository(),
+        locationRepository: FakeLocationRepository(),
+        touristRepository: FakeTouristRepository(),
+        contentRepository: FakeVillagerContentRepository(),
+      ),
     );
     await tester.pumpAndSettle();
     await tester.scrollUntilVisible(
@@ -169,6 +166,9 @@ void main() {
           tester.platformDispatcher.textScaleFactorTestValue = scale;
           await tester.pumpWidget(
             TourismApp(
+              catalogRepository: FakeTouristCatalogRepository(),
+              locationRepository: FakeLocationRepository(),
+              touristRepository: FakeTouristRepository(),
               contentRepository: FakeVillagerContentRepository(),
               key: ValueKey(scale),
             ),

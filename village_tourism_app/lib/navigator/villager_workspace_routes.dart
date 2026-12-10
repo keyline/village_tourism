@@ -11,6 +11,7 @@ import '../screens/villager_request_details/villager_request_details_screen.dart
 import '../screens/villager_content/villager_content_chooser_screen.dart';
 import '../screens/villager_content/villager_content_editor_screen.dart';
 import '../screens/villager_content/villager_content_section_screen.dart';
+import '../screens/villager_content/villager_content_details_screen.dart';
 import '../screens/not_found/not_found_screen.dart';
 import 'app_routes.dart';
 import 'villager_destination.dart';
@@ -82,6 +83,21 @@ List<RouteBase> villagerWorkspaceRoutes() => [
       key: ValueKey('section-${state.pathParameters['module']}'),
       module: state.pathParameters['module']!,
     ),
+  ),
+  GoRoute(
+    path: AppRoutes.villagerViewContentPath,
+    name: AppRoutes.villagerViewContent,
+    redirect: (context, state) => villagerWorkspaceRedirect(context),
+    builder: (context, state) {
+      final id = int.tryParse(state.pathParameters['contentId'] ?? '');
+      return id == null || id <= 0
+          ? const NotFoundScreen()
+          : VillagerContentDetailsScreen(
+              key: ValueKey('view-${state.pathParameters['module']}-$id'),
+              module: state.pathParameters['module']!,
+              recordId: id,
+            );
+    },
   ),
   GoRoute(
     path: AppRoutes.villagerCreateListingPath,

@@ -1,3 +1,6 @@
+import 'helpers/fake_location_repository.dart';
+import 'helpers/fake_tourist_catalog_repository.dart';
+import 'helpers/fake_tourist_repository.dart';
 import 'helpers/fake_villager_content_repository.dart';
 
 import 'package:flutter/material.dart';
@@ -10,14 +13,14 @@ import 'package:setu/providers/tourist_session_provider.dart';
 
 import 'helpers/tourist_access_helpers.dart';
 
-void main() {
+void main() async {
   testWidgets(
     'expired code can be resent and clears the previous input and error',
     (tester) async {
       var now = DateTime(2026, 12, 3, 10);
-      final session = TouristSessionProvider(now: () => now);
+      final session = testTouristProvider(now: () => now);
       addTearDown(session.dispose);
-      session.requestCode('traveller@example.com');
+      await session.requestCode('traveller@example.com');
       await tester.pumpWidget(
         ChangeNotifierProvider.value(
           value: session,
@@ -84,7 +87,12 @@ void main() {
       addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
       addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
       await tester.pumpWidget(
-        TourismApp(contentRepository: FakeVillagerContentRepository()),
+        TourismApp(
+          catalogRepository: FakeTouristCatalogRepository(),
+          locationRepository: FakeLocationRepository(),
+          touristRepository: FakeTouristRepository(),
+          contentRepository: FakeVillagerContentRepository(),
+        ),
       );
       await tester.pumpAndSettle();
       tester.view.viewInsets = FakeViewPadding(

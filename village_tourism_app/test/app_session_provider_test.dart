@@ -1,3 +1,4 @@
+import 'helpers/fake_tourist_repository.dart';
 import 'helpers/fake_villager_repository.dart';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -11,7 +12,7 @@ void main() async {
   late VillagerOnboardingProvider villager;
   late AppSessionProvider session;
   setUp(() async {
-    tourist = TouristSessionProvider();
+    tourist = testTouristProvider();
     villager = testVillagerProvider(
       initialApplications: demoVillagerApplications,
     );
@@ -26,12 +27,12 @@ void main() async {
   test(
     'requesting OTP keeps guest access until verification succeeds',
     () async {
-      tourist.requestCode('visitor@example.com');
+      await tourist.requestCode('visitor@example.com');
       await villager.requestCode('9000000003');
       expect(session.role, AppRole.guest);
       expect(await villager.verifyCode('000000'), isNotNull);
       expect(session.role, AppRole.guest);
-      expect(tourist.verifyCode('123456'), isNull);
+      expect(await tourist.verifyCode('123456'), isNull);
       expect(session.role, AppRole.tourist);
       expect(villager.hasPendingVerification, isFalse);
       expect(await villager.verifyCode('123456'), isNotNull);
@@ -39,21 +40,21 @@ void main() async {
   );
 
   test('villager login clears tourist OTP and blocks tourist activation until sign-out', () async {
-    tourist.requestCode('visitor@example.com');
+    await tourist.requestCode('visitor@example.com');
     await villager.requestCode('9000000003');
     await villager.verifyCode('123456');
     expect(session.role, AppRole.villager);
     expect(tourist.pendingEmail, isNull);
-    tourist.requestCode('visitor@example.com');
+    await tourist.requestCode('visitor@example.com');
     expect(tourist.pendingEmail, isNull);
-    expect(tourist.verifyCode('123456'), isNotNull);
+    expect(await tourist.verifyCode('123456'), isNotNull);
     expect(session.isVillager, isTrue);
     final application = villager.application;
     session.signOut();
     expect(session.role, AppRole.guest);
     expect(villager.hasVerifiedPhone, isFalse);
-    tourist.requestCode('visitor@example.com');
-    tourist.verifyCode('123456');
+    await tourist.requestCode('visitor@example.com');
+    await tourist.verifyCode('123456');
     expect(session.isTourist, isTrue);
     session.signOut();
     await villager.requestCode('9000000003');
@@ -64,8 +65,8 @@ void main() async {
   test(
     'tourist login blocks villager OTP and keeps the tourist profile active',
     () async {
-      tourist.requestCode('visitor@example.com');
-      tourist.verifyCode('123456');
+      await tourist.requestCode('visitor@example.com');
+      await tourist.verifyCode('123456');
       final profile = tourist.profile;
       await villager.requestCode('9000000001');
       expect(villager.hasPendingVerification, isFalse);

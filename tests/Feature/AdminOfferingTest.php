@@ -91,7 +91,7 @@ class AdminOfferingTest extends TestCase
         $this->assertSame('pending', $offering->fresh()->status);
         $this->assertSame('Kotpad market', $offering->fresh()->location_text);
         $this->post(route('admin.offerings.deactivate', $offering), ['version' => 4])->assertRedirect();
-        $this->get(route('admin.offerings.edit', $offering))->assertConflict();
+        $this->get(route('admin.offerings.edit', $offering))->assertOk();
         $this->assertDatabaseCount('offering_reviews', 3);
     }
 

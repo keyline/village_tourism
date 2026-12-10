@@ -26,6 +26,7 @@ class DatabaseSeeder extends Seeder
         $this->call(AttractionTypeSeeder::class);
         $this->call(EventTypeSeeder::class);
         $this->call(CommunitySeeder::class);
+        $this->call(AppBannerSeeder::class);
 
         if (config('admin.initial_password')) {
             $this->call(SuperAdminSeeder::class);

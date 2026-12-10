@@ -8,7 +8,10 @@
 </x-admin.page-heading>
 <div class="admin-card admin-card--details admin-card--listing">
     <div class="actions">
-        @if ($event->status !== 'deactivated')<a class="button secondary" href="{{ route('admin.events.edit', $event) }}">Edit</a>@endif
+        @if ($event->status === 'deactivated')
+            <x-admin.confirm-dialog :action="route('admin.events.reactivate', $event)" title="Reactivate event?" :message="'Reactivate '.$event->name.'? It will return to the approved state after the approval checks pass.'" confirm-label="Reactivate"><input type="hidden" name="version" value="{{ $event->version }}"><x-slot:trigger><button class="button" type="button">Reactivate</button></x-slot:trigger></x-admin.confirm-dialog>
+        @endif
+        <a class="button secondary" href="{{ route('admin.events.edit', $event) }}">Edit</a>
         @if (in_array($event->status, ['pending', 'deapproved'], true))
             <x-admin.confirm-dialog :action="route('admin.events.approve', $event)" title="Approve event?" :message="'Approve '.$event->name.'? It can be deapproved later.'" confirm-label="Approve"><input type="hidden" name="version" value="{{ $event->version }}"><x-slot:trigger><button class="button" type="button">Approve</button></x-slot:trigger></x-admin.confirm-dialog>
         @endif
@@ -16,7 +19,7 @@
             <x-admin.confirm-dialog :action="route('admin.events.deapprove', $event)" title="Deapprove event?" :message="'Deapprove '.$event->name.'? It will leave the approved state.'" confirm-label="Deapprove"><input type="hidden" name="version" value="{{ $event->version }}"><x-slot:trigger><button class="button secondary" type="button">Deapprove</button></x-slot:trigger></x-admin.confirm-dialog>
         @endif
         @if ($event->status !== 'deactivated')
-            <x-admin.confirm-dialog :action="route('admin.events.deactivate', $event)" title="Deactivate event?" :message="'Deactivate '.$event->name.'? It will no longer be editable from this page.'" confirm-label="Deactivate"><input type="hidden" name="version" value="{{ $event->version }}"><x-slot:trigger><button class="button danger" type="button">Deactivate</button></x-slot:trigger></x-admin.confirm-dialog>
+            <x-admin.confirm-dialog :action="route('admin.events.deactivate', $event)" title="Deactivate event?" :message="'Deactivate '.$event->name.'? It will be hidden. You can reactivate it later.'" confirm-label="Deactivate"><input type="hidden" name="version" value="{{ $event->version }}"><x-slot:trigger><button class="button danger" type="button">Deactivate</button></x-slot:trigger></x-admin.confirm-dialog>
         @endif
     </div>
     <dl class="registration-details">

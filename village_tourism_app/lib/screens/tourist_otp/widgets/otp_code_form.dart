@@ -34,11 +34,12 @@ class _OtpCodeFormState extends State<OtpCodeForm> {
     super.dispose();
   }
 
-  void _verify() {
+  Future<void> _verify() async {
     if (!_formKey.currentState!.validate()) return;
-    final error = context.read<TouristSessionProvider>().verifyCode(
+    final error = await context.read<TouristSessionProvider>().verifyCode(
       _codeController.text,
     );
+    if (!mounted) return;
     if (error != null) {
       setState(() => _error = error);
       return;
@@ -47,19 +48,26 @@ class _OtpCodeFormState extends State<OtpCodeForm> {
     context.go(touristDestination(widget.returnTo) ?? AppRoutes.profilePath);
   }
 
-  void _resend() {
-    if (!context.read<TouristSessionProvider>().resendCode()) return;
+  Future<void> _resend() async {
+    if (!await context.read<TouristSessionProvider>().resendCode()) {
+      if (mounted) {
+        setState(() => _error = 'Could not resend the code. Please try again.');
+      }
+      return;
+    }
+    if (!mounted) return;
     _formKey.currentState!.reset();
     setState(() {
       _codeController.clear();
       _error = null;
     });
     ScaffoldMessenger.of(context)
-        .showSnackBar(const SnackBar(content: Text('Demo code refreshed.')));
+        .showSnackBar(const SnackBar(content: Text('A new code is ready.')));
   }
 
   @override
   Widget build(BuildContext context) {
+    final busy = context.watch<TouristSessionProvider>().isBusy;
     return Form(
       key: _formKey,
       child: Column(
@@ -98,12 +106,12 @@ class _OtpCodeFormState extends State<OtpCodeForm> {
           ),
           const SizedBox(height: 18),
           FilledButton(
-            onPressed: widget.expired ? null : _verify,
+            onPressed: widget.expired || busy ? null : _verify,
             child: const Text('Verify & continue'),
           ),
           const SizedBox(height: 8),
           TextButton(
-            onPressed: widget.resendSeconds == 0 ? _resend : null,
+            onPressed: widget.resendSeconds == 0 && !busy ? _resend : null,
             child: Text(
               widget.resendSeconds == 0
                   ? 'Resend code'

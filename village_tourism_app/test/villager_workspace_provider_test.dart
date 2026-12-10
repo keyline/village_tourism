@@ -1,3 +1,4 @@
+import 'helpers/fake_tourist_repository.dart';
 import 'helpers/fake_listing_repository.dart';
 import 'helpers/fake_villager_repository.dart';
 
@@ -72,7 +73,7 @@ void main() async {
   }
 
   setUp(() async {
-    tourist = TouristSessionProvider();
+    tourist = testTouristProvider();
     activities = TouristActivityProvider(
       tourist,
       now: () => now,
@@ -282,8 +283,8 @@ void main() async {
       isNull,
     );
     expect(workspace.reply('HOST-ENQ-1', 'Another reply'), isNotNull);
-    tourist.requestCode('visitor@example.com');
-    tourist.verifyCode('123456');
+    await tourist.requestCode('visitor@example.com');
+    await tourist.verifyCode('123456');
     expect(
       activities.activityById('HOST-ENQ-1')!.status,
       ActivityStatus.replied,
@@ -294,8 +295,8 @@ void main() async {
     );
     expect(activities.activityById('HOST-ENQ-1')!.repliedAt, now);
     tourist.signOut();
-    tourist.requestCode('someone@example.com');
-    tourist.verifyCode('123456');
+    await tourist.requestCode('someone@example.com');
+    await tourist.verifyCode('123456');
     expect(activities.activities, isEmpty);
     session.signOut();
     expect(workspace.received, isEmpty);
@@ -307,8 +308,8 @@ void main() async {
     'new tourist enquiries and registrations reach only their listing owner',
     () async {
       await signIn();
-      tourist.requestCode('new-visitor@example.com');
-      tourist.verifyCode('123456');
+      await tourist.requestCode('new-visitor@example.com');
+      await tourist.verifyCode('123456');
       final product = workspace.publicListings.firstWhere(
         (item) => item.id == 'pattachitra',
       );

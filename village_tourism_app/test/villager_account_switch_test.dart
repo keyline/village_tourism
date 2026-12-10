@@ -1,3 +1,5 @@
+import 'helpers/fake_tourist_catalog_repository.dart';
+import 'helpers/fake_tourist_repository.dart';
 import 'helpers/fake_villager_content_repository.dart';
 import 'helpers/fake_listing_repository.dart';
 import 'helpers/fake_villager_repository.dart';
@@ -23,6 +25,8 @@ void main() async {
     addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
     await tester.pumpWidget(
       TourismApp(
+        catalogRepository: FakeTouristCatalogRepository(),
+        touristRepository: FakeTouristRepository(),
         contentRepository: FakeVillagerContentRepository(),
         villagerRepository: FakeVillagerRepository(),
         listingRepository: FakeListingRepository(),
@@ -107,8 +111,8 @@ void main() async {
       final session = tester
           .element(find.byType(VillagerSignInScreen))
           .read<TouristSessionProvider>();
-      session.requestCode('traveller@example.com');
-      session.verifyCode('123456');
+      await session.requestCode('traveller@example.com');
+      await session.verifyCode('123456');
       await tester.pumpAndSettle();
       expect(find.text('traveller@example.com'), findsOneWidget);
       final touristContext = tester.element(find.text('traveller@example.com'));

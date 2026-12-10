@@ -13,8 +13,8 @@
     <div class="admin-form-grid">
     <x-admin.form-field name="name" label="Tourist name" autocomplete="name" :value="$tourist->user->name ?? null" maxlength="255" required />
     <x-admin.form-field name="email" label="Email" type="email" autocomplete="email" :value="$tourist->user->email ?? null" maxlength="255" required />
-    <x-admin.form-field name="phone" label="Phone number" type="tel" autocomplete="tel" :value="$tourist->phone ?? null" maxlength="30" required />
-    <div class="admin-form-field"><label for="tourist-address">Address</label><textarea id="tourist-address" name="address" rows="2" maxlength="1000" autocomplete="street-address" aria-invalid="{{ $errors->has('address') ? 'true' : 'false' }}" @error('address') aria-describedby="tourist-address-error" @enderror required>{{ old('address', $tourist->address ?? '') }}</textarea>@error('address')<p id="tourist-address-error" role="alert">{{ $message }}</p>@enderror</div>
+    <x-admin.form-field name="phone" label="Phone number (optional)" type="tel" autocomplete="tel" :value="$tourist->phone ?? null" maxlength="30" />
+    <div class="admin-form-field"><label for="tourist-address">Address (optional)</label><textarea id="tourist-address" name="address" rows="2" maxlength="1000" autocomplete="street-address" aria-invalid="{{ $errors->has('address') ? 'true' : 'false' }}" @error('address') aria-describedby="tourist-address-error" @enderror>{{ old('address', $tourist->address ?? '') }}</textarea>@error('address')<p id="tourist-address-error" role="alert">{{ $message }}</p>@enderror</div>
     </div>
     <div class="actions admin-form-actions"><a class="button secondary" href="{{ route('admin.tourists.index') }}">Cancel</a><button class="button" type="submit">{{ isset($tourist) ? 'Save changes' : 'Add tourist' }}</button></div>
 </form></div>

@@ -19,7 +19,9 @@ class FakeVillagerContentRepository extends VillagerContentRepository {
   Future<ContentFormDefinition> Function(String, String)? optionsLoader;
   Future<VillagerContentRecord> Function(String, String, Map<String, dynamic>)?
   saver;
+  Future<VillagerContentRecord> Function(String, String, int)? recordLoader;
   final List<String> calls = [];
+  final List<bool> photoThumbnailRequests = [];
   final List<Map<String, dynamic>> submissions = [];
   int _nextId = 1;
 
@@ -62,7 +64,10 @@ class FakeVillagerContentRepository extends VillagerContentRepository {
     String token,
     String module,
     int id,
-  ) async => items[module]!.firstWhere((item) => item.id == id);
+  ) async {
+    if (recordLoader != null) return recordLoader!(token, module, id);
+    return items[module]!.firstWhere((item) => item.id == id);
+  }
 
   @override
   Future<VillagerContentRecord> save(
@@ -93,6 +98,7 @@ class FakeVillagerContentRepository extends VillagerContentRepository {
       version: (version ?? 0) + 1,
       values: Map.of(values),
       updatedAt: DateTime(2026, 12, 7),
+      displayValues: old?.displayValues ?? const {},
       photos: [
         ...?old?.photos.where((photo) => !removedPhotoIds.contains(photo.id)),
         for (var index = 0; index < photos.length; index++)
@@ -123,6 +129,7 @@ class FakeVillagerContentRepository extends VillagerContentRepository {
       values: record.values,
       updatedAt: record.updatedAt,
       photos: record.photos,
+      displayValues: record.displayValues,
     );
     items[record.module]!.removeWhere((item) => item.id == record.id);
     items[record.module]!.add(inactive);
@@ -134,10 +141,14 @@ class FakeVillagerContentRepository extends VillagerContentRepository {
     String token,
     String module,
     int id,
-    int photoId,
-  ) async => base64Decode(
-    'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+j2woAAAAASUVORK5CYII=',
-  );
+    int photoId, {
+    bool thumbnail = true,
+  }) async {
+    photoThumbnailRequests.add(thumbnail);
+    return base64Decode(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+j2woAAAAASUVORK5CYII=',
+    );
+  }
 }
 
 ContentFormDefinition contentDefinition(String module) {
@@ -194,10 +205,6 @@ ContentFormDefinition contentDefinition(String module) {
           ),
         ],
       ),
-    if (module == 'tours') ...[
-      const ContentField(name: 'latitude', label: 'Latitude', kind: 'number'),
-      const ContentField(name: 'longitude', label: 'Longitude', kind: 'number'),
-    ],
     if (module == 'events') ...[
       const ContentField(
         name: 'time_mode',

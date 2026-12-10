@@ -8,7 +8,10 @@
 </x-admin.page-heading>
 <div class="admin-card admin-card--details admin-card--listing">
     <div class="actions">
-        @if ($offering->status !== 'deactivated')<a class="button secondary" href="{{ route('admin.offerings.edit', $offering) }}">Edit</a>@endif
+        @if ($offering->status === 'deactivated')
+            <x-admin.confirm-dialog :action="route('admin.offerings.reactivate', $offering)" title="Reactivate offering?" :message="'Reactivate '.$offering->name.'? It will return to the approved state after the approval checks pass.'" confirm-label="Reactivate"><input type="hidden" name="version" value="{{ $offering->version }}"><x-slot:trigger><button class="button" type="button">Reactivate</button></x-slot:trigger></x-admin.confirm-dialog>
+        @endif
+        <a class="button secondary" href="{{ route('admin.offerings.edit', $offering) }}">Edit</a>
         @if (in_array($offering->status, ['pending', 'deapproved'], true))
             <x-admin.confirm-dialog :action="route('admin.offerings.approve', $offering)" title="Approve offering?" :message="'Approve '.$offering->name.'? It can be deapproved later.'" confirm-label="Approve"><input type="hidden" name="version" value="{{ $offering->version }}"><x-slot:trigger><button class="button" type="button">Approve</button></x-slot:trigger></x-admin.confirm-dialog>
         @endif
@@ -16,7 +19,7 @@
             <x-admin.confirm-dialog :action="route('admin.offerings.deapprove', $offering)" title="Deapprove offering?" :message="'Deapprove '.$offering->name.'? It will leave the approved state.'" confirm-label="Deapprove"><input type="hidden" name="version" value="{{ $offering->version }}"><x-slot:trigger><button class="button secondary" type="button">Deapprove</button></x-slot:trigger></x-admin.confirm-dialog>
         @endif
         @if ($offering->status !== 'deactivated')
-            <x-admin.confirm-dialog :action="route('admin.offerings.deactivate', $offering)" title="Deactivate offering?" :message="'Deactivate '.$offering->name.'? It will no longer be editable from this page.'" confirm-label="Deactivate"><input type="hidden" name="version" value="{{ $offering->version }}"><x-slot:trigger><button class="button danger" type="button">Deactivate</button></x-slot:trigger></x-admin.confirm-dialog>
+            <x-admin.confirm-dialog :action="route('admin.offerings.deactivate', $offering)" title="Deactivate offering?" :message="'Deactivate '.$offering->name.'? It will be hidden. You can reactivate it later.'" confirm-label="Deactivate"><input type="hidden" name="version" value="{{ $offering->version }}"><x-slot:trigger><button class="button danger" type="button">Deactivate</button></x-slot:trigger></x-admin.confirm-dialog>
         @endif
     </div>
     <dl class="registration-details">

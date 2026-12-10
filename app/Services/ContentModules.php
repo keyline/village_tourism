@@ -65,7 +65,7 @@ class ContentModules
     {
         return ['villages.stateRecord', 'villages.districtRecord', 'photos', ...match ($module) {
             'tours' => ['communities'],
-            'accommodations' => ['contacts', 'taluka.state', 'taluka.district'],
+            'accommodations' => ['contacts', 'accommodationType', 'taluka.state', 'taluka.district'],
             'local-businesses' => ['productCategories', 'offeringTypes'],
             'offerings' => ['offeringTypes'],
             default => [],

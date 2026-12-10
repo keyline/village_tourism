@@ -87,8 +87,6 @@ class LocalBusinessController extends Controller
 
     public function edit(Request $request, LocalBusiness $localBusiness): View
     {
-        abort_if($localBusiness->status === 'deactivated', 409);
-
         return view('admin.local-businesses.form', [...$this->formData($request), 'localBusiness' => $localBusiness->load(['villages', 'villagers', 'offeringTypes', 'productCategories', 'photos'])]);
     }
 
@@ -99,16 +97,16 @@ class LocalBusinessController extends Controller
         try {
             $removedPaths = DB::transaction(function () use ($localBusiness, $data, $request, $photos, $photoData, $offeringTypes, $productCategories): array {
                 $locked = LocalBusiness::query()->whereKey($localBusiness->id)->lockForUpdate()->firstOrFail();
-                abort_unless($locked->version === $request->integer('version') && $locked->status !== 'deactivated', 409, 'This local business has changed. Reload it before editing.');
+                abort_unless($locked->version === $request->integer('version'), 409, 'This local business has changed. Reload it before editing.');
                 $locked->fill($data['attributes']);
-                $locked->forceFill(['status' => 'pending', 'reviewed_by' => null, 'reviewed_at' => null, 'version' => $locked->version + 1])->save();
+                $locked->forceFill(['status' => $locked->status === 'deactivated' ? 'deactivated' : 'pending', 'reviewed_by' => null, 'reviewed_at' => null, 'version' => $locked->version + 1])->save();
                 $locked->offeringTypes()->sync($offeringTypes->ids($data['offering_type_ids'], $data['new_offering_type_name']));
                 $locked->villages()->sync($data['village_ids']);
                 $locked->villagers()->sync($data['villager_ids']);
                 $locked->productCategories()->sync($productCategories->ids($data['product_category_ids'], $data['new_product_category_name']));
                 $removedPaths = $photos->updateExisting($locked->load('photos'), $photoData);
                 $photos->save($locked, $photoData);
-                Log::info('Local business updated for review.', ['local_business_id' => $locked->id, 'admin_id' => $request->attributes->get('admin_identity')['user']->id, 'version' => $locked->version]);
+                Log::info($locked->status === 'deactivated' ? 'Local business updated while deactivated.' : 'Local business updated for review.', ['local_business_id' => $locked->id, 'admin_id' => $request->attributes->get('admin_identity')['user']->id, 'version' => $locked->version]);
 
                 return $removedPaths;
             }, 3);
@@ -118,7 +116,7 @@ class LocalBusinessController extends Controller
         }
         Storage::disk('local')->delete($removedPaths);
 
-        return redirect()->route('admin.local-businesses.show', $localBusiness)->with('status', 'Local business updated and sent for review.');
+        return redirect()->route('admin.local-businesses.show', $localBusiness)->with('status', $localBusiness->status === 'deactivated' ? 'Local business updated. It remains deactivated.' : 'Local business updated and sent for review.');
     }
 
     public function approve(Request $request, LocalBusiness $localBusiness): RedirectResponse
@@ -134,6 +132,11 @@ class LocalBusinessController extends Controller
     public function deactivate(Request $request, LocalBusiness $localBusiness): RedirectResponse
     {
         return $this->transition($request, $localBusiness, ['pending', 'approved', 'deapproved'], 'deactivated');
+    }
+
+    public function reactivate(Request $request, LocalBusiness $localBusiness): RedirectResponse
+    {
+        return $this->transition($request, $localBusiness, ['deactivated'], 'approved')->with('status', 'Local business reactivated.');
     }
 
     /** @return array<string, mixed> */

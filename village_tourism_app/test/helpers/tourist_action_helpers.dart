@@ -1,3 +1,6 @@
+import 'fake_location_repository.dart';
+import 'fake_tourist_catalog_repository.dart';
+import 'fake_tourist_repository.dart';
 import 'fake_villager_content_repository.dart';
 import 'fake_listing_repository.dart';
 import 'fake_villager_repository.dart';
@@ -32,6 +35,9 @@ Future<void> enterRequestField(
 Future<void> openSignedInRequest(WidgetTester tester, String listingId) async {
   await tester.pumpWidget(
     TourismApp(
+      catalogRepository: FakeTouristCatalogRepository(),
+      locationRepository: FakeLocationRepository(),
+      touristRepository: FakeTouristRepository(),
       contentRepository: FakeVillagerContentRepository(),
       villagerRepository: FakeVillagerRepository(),
       listingRepository: FakeListingRepository(),
@@ -40,8 +46,8 @@ Future<void> openSignedInRequest(WidgetTester tester, String listingId) async {
   await tester.pumpAndSettle();
   final context = tester.element(find.byType(Scaffold).first);
   final session = context.read<TouristSessionProvider>();
-  session.requestCode('traveller@example.com');
-  session.verifyCode('123456');
+  await session.requestCode('traveller@example.com');
+  await session.verifyCode('123456');
   GoRouter.of(context).go('/listings/$listingId/request');
   await tester.pumpAndSettle();
 }

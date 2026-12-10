@@ -58,7 +58,7 @@ class ExploreHeader extends StatelessWidget {
           child: VillageHero(state: state, onExplore: onBrowseVillages),
         ),
         const SizedBox(height: 22),
-        NearbyAttractionsSection(state: state, village: village),
+        NearbyAttractionsSection(onChooseArea: onChooseState),
         const SizedBox(height: 24),
         Text('Find your kind of escape', style: text.titleMedium),
         const SizedBox(height: 4),

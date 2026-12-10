@@ -6,9 +6,10 @@ import '../models/tourism_district.dart';
 import '../models/village.dart';
 
 class VillageDirectoryProvider extends ChangeNotifier {
-  VillageDirectoryProvider(this._repository);
+  VillageDirectoryProvider(this._repository, {this.requireDistrict = true});
 
   final LocationRepository _repository;
+  final bool requireDistrict;
   List<TourismState> _states = const [];
   List<TourismDistrict> _districtRecords = const [];
   bool _selectDefaultState = true;
@@ -32,7 +33,7 @@ class VillageDirectoryProvider extends ChangeNotifier {
   String? get district => _district;
   List<Village> get villages {
     if (_district == null) {
-      return districts.isEmpty ? _allVillages : const [];
+      return !requireDistrict || districts.isEmpty ? _allVillages : const [];
     }
     return List.unmodifiable(
       _allVillages.where((village) => village.districtKey == _district),
@@ -174,7 +175,10 @@ class VillageDirectoryProvider extends ChangeNotifier {
   }
 
   void selectVillage(String? villageId) {
-    if (isLoading || (_district == null && districts.isNotEmpty)) return;
+    if (isLoading ||
+        (requireDistrict && _district == null && districts.isNotEmpty)) {
+      return;
+    }
     _village = villages.where((item) => item.id == villageId).firstOrNull;
     _selectedVillageIds.clear();
     if (_village != null) _selectedVillageIds.add(_village!.id);

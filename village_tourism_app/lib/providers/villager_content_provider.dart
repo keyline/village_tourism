@@ -88,8 +88,15 @@ class VillagerContentProvider extends ChangeNotifier {
       _authorized((token) => _repository.fetchRecords(token, module));
   Future<VillagerContentRecord> record(String module, int id) =>
       _authorized((token) => _repository.fetchRecord(token, module, id));
-  Future<Uint8List> photo(String module, int id, int photoId) =>
-      _authorized((token) => _repository.photo(token, module, id, photoId));
+  Future<Uint8List> photo(
+    String module,
+    int id,
+    int photoId, {
+    bool thumbnail = true,
+  }) => _authorized(
+    (token) =>
+        _repository.photo(token, module, id, photoId, thumbnail: thumbnail),
+  );
 
   Future<VillagerContentRecord> save(
     String module,

@@ -1,0 +1,357 @@
+import 'dart:async';
+
+import 'package:dio/dio.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:provider/provider.dart';
+import 'package:setu/data/tourist_catalog_repository.dart';
+import 'package:setu/models/app_banner.dart';
+import 'package:setu/providers/tourist_catalog_provider.dart';
+import 'package:setu/widgets/app_image.dart';
+
+import 'helpers/catalog_test_helpers.dart';
+import 'helpers/fake_tourist_catalog_repository.dart';
+import 'tourist_catalog_provider_test.dart' show catalogProvider;
+
+Map<String, dynamic> publishedBanner() => {
+  'id': 7,
+  'version': 3,
+  'eyebrow': 'LOCAL STORIES',
+  'title': 'An admin headline',
+  'tagline': 'An admin tagline',
+  'button_text': 'Explore events',
+  'destination': 'events',
+  'image_url': '/village_tourism/api/v1/app-settings/banners/7/image?v=3',
+};
+
+void main() {
+  testWidgets(
+    'carousel rotates every five seconds and loops without fetching again',
+    (tester) async {
+      final repository = FakeTouristCatalogRepository();
+      await pumpCatalog(tester, repository);
+      final requests = repository.calls.length;
+      expect(find.bySemanticsLabel('Banner 1 of 2'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 4));
+      expect(find.bySemanticsLabel('Banner 1 of 2'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pumpAndSettle();
+      expect(find.bySemanticsLabel('Banner 2 of 2'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
+      expect(find.bySemanticsLabel('Banner 1 of 2'), findsOneWidget);
+      expect(repository.calls.length, requests);
+      expect(repository.bannerCalls, 1);
+    },
+  );
+
+  testWidgets('manual navigation keeps rotating without a pause button', (
+    tester,
+  ) async {
+    await pumpCatalog(tester, FakeTouristCatalogRepository());
+    expect(find.byIcon(Icons.pause_rounded), findsNothing);
+    expect(find.byTooltip('Resume banner rotation'), findsNothing);
+    await tester.tap(find.byTooltip('Next banner'));
+    await tester.pumpAndSettle();
+    expect(find.bySemanticsLabel('Banner 2 of 2'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+    expect(find.bySemanticsLabel('Banner 1 of 2'), findsOneWidget);
+  });
+
+  testWidgets('touching pauses rotation and swiping starts a fresh interval', (
+    tester,
+  ) async {
+    await pumpCatalog(tester, FakeTouristCatalogRepository());
+    final banner = find.byKey(const Key('explore-banners'));
+    final gesture = await tester.startGesture(tester.getCenter(banner));
+    await tester.pump(const Duration(seconds: 10));
+    expect(find.bySemanticsLabel('Banner 1 of 2'), findsOneWidget);
+    await gesture.cancel();
+    await tester.drag(banner, const Offset(-600, 0));
+    await tester.pumpAndSettle();
+    expect(find.bySemanticsLabel('Banner 2 of 2'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 4));
+    expect(find.bySemanticsLabel('Banner 2 of 2'), findsOneWidget);
+    await tester.pump(const Duration(seconds: 1));
+    await tester.pumpAndSettle();
+    expect(find.bySemanticsLabel('Banner 1 of 2'), findsOneWidget);
+  });
+
+  testWidgets('rotation stops while the app is in the background', (
+    tester,
+  ) async {
+    await pumpCatalog(tester, FakeTouristCatalogRepository());
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    addTearDown(
+      () => tester.binding.handleAppLifecycleStateChanged(
+        AppLifecycleState.resumed,
+      ),
+    );
+    await tester.pump(const Duration(seconds: 15));
+    expect(find.bySemanticsLabel('Banner 1 of 2'), findsOneWidget);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+    expect(find.bySemanticsLabel('Banner 2 of 2'), findsOneWidget);
+  });
+
+  testWidgets('rotation stops on another screen and resumes when returning', (
+    tester,
+  ) async {
+    await pumpCatalog(tester, FakeTouristCatalogRepository());
+    final controller = tester
+        .widget<PageView>(find.byKey(const Key('explore-banners')))
+        .controller!;
+    await tester.tap(find.byKey(const Key('explore-banner-0')));
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 15));
+    expect(controller.page, 0);
+    await tester.tap(find.byTooltip('Back'));
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+    expect(find.bySemanticsLabel('Banner 2 of 2'), findsOneWidget);
+  });
+
+  testWidgets('inactive tabs do not rotate their retained banner', (
+    tester,
+  ) async {
+    await pumpCatalog(tester, FakeTouristCatalogRepository());
+    final controller = tester
+        .widget<PageView>(find.byKey(const Key('explore-banners')))
+        .controller!;
+    await tester.tap(find.text('Profile').last);
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 15));
+    expect(controller.page, 0);
+    await tester.tap(find.text('Explore').last);
+    await tester.pumpAndSettle();
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+    expect(find.bySemanticsLabel('Banner 2 of 2'), findsOneWidget);
+  });
+
+  for (final features in [
+    const FakeAccessibilityFeatures(disableAnimations: true),
+    const FakeAccessibilityFeatures(accessibleNavigation: true),
+  ]) {
+    testWidgets(
+      'automatic rotation respects accessibility preference $features',
+      (tester) async {
+        tester.platformDispatcher.accessibilityFeaturesTestValue = features;
+        addTearDown(
+          tester.platformDispatcher.clearAccessibilityFeaturesTestValue,
+        );
+        await pumpCatalog(tester, FakeTouristCatalogRepository());
+        await tester.pump(const Duration(seconds: 20));
+        expect(find.bySemanticsLabel('Banner 1 of 2'), findsOneWidget);
+        expect(find.byTooltip('Pause banner rotation'), findsNothing);
+        await tester.tap(find.byTooltip('Next banner'));
+        await tester.pumpAndSettle();
+        expect(find.bySemanticsLabel('Banner 2 of 2'), findsOneWidget);
+      },
+    );
+  }
+
+  testWidgets(
+    'admin changes safely replace an actively rotating carousel with one banner',
+    (tester) async {
+      final repository = FakeTouristCatalogRepository();
+      await pumpCatalog(tester, repository);
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pumpAndSettle();
+      expect(find.bySemanticsLabel('Banner 2 of 2'), findsOneWidget);
+      final catalog = tester
+          .element(find.byKey(const Key('explore-banners')))
+          .read<TouristCatalogProvider>();
+      repository.banners = [bannerFixtures.first];
+      await catalog.refreshDiscovery();
+      await tester.pumpAndSettle();
+      await tester.pump(const Duration(seconds: 15));
+      expect(find.bySemanticsLabel('Banner 1 of 1'), findsOneWidget);
+      expect(find.byTooltip('Next banner'), findsNothing);
+      expect(find.byTooltip('Pause banner rotation'), findsNothing);
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pump(const Duration(seconds: 15));
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  test('public banners preserve server order and resolve images on the API host', () async {
+    final client = Dio(
+      BaseOptions(baseUrl: 'http://10.0.2.2/village_tourism/api/v1/'),
+    );
+    final repository = TouristCatalogRepository(client: client);
+    addTearDown(repository.close);
+    Map<String, dynamic> body = {
+      'data': [
+        publishedBanner(),
+        {...publishedBanner(), 'id': 2},
+      ],
+    };
+    client.interceptors.add(
+      InterceptorsWrapper(
+        onRequest: (request, handler) {
+          expect(request.path, 'app-settings/banners');
+          expect(request.headers.containsKey('Authorization'), isFalse);
+          expect(request.queryParameters, isEmpty);
+          handler.resolve(
+            Response(requestOptions: request, statusCode: 200, data: body),
+          );
+        },
+      ),
+    );
+    final banners = await repository.fetchBanners();
+    expect(banners.map((banner) => banner.id), [7, 2]);
+    expect(
+      banners.first.imageUrl,
+      'http://10.0.2.2/village_tourism/api/v1/app-settings/banners/7/image?v=3',
+    );
+    expect(banners.first.title, 'An admin headline');
+    body = {'data': []};
+    expect(await repository.fetchBanners(), isEmpty);
+    body = {'unexpected': []};
+    await expectLater(repository.fetchBanners(), throwsFormatException);
+  });
+
+  test('invalid destinations, missing content and external image URLs are rejected', () {
+    final base = Uri.parse('https://example.test/api/v1/');
+    for (final change in [
+      {'destination': 'https://evil.test'},
+      {'destination': 'users'},
+      {'image_url': 'https://evil.test/image'},
+      {'image_url': '//evil.test/image'},
+      {'image_url': 'javascript:alert(1)'},
+      {'image_url': ''},
+      {'title': ''},
+      {'version': 0},
+      {'id': -1},
+    ]) {
+      expect(
+        () => AppBanner.fromJson({...publishedBanner(), ...change}, base),
+        throwsFormatException,
+      );
+    }
+  });
+
+  test(
+    'banners load once and manual refresh replaces changed or hidden content',
+    () async {
+      final repository = FakeTouristCatalogRepository();
+      final provider = catalogProvider(repository);
+      addTearDown(provider.dispose);
+      await provider.start();
+      await provider.loadBanners();
+      await provider.loadBanners();
+      await provider.setQuery('craft');
+      await provider.setModule('tours');
+      await provider.selectState('odisha');
+      expect(repository.bannerCalls, 1);
+      repository.banners = [bannerFixtures.last];
+      await provider.refreshDiscovery();
+      expect(provider.banners.single.id, 2);
+      repository.banners = [];
+      await provider.refreshDiscovery();
+      expect(provider.banners, isEmpty);
+      expect(repository.bannerCalls, 3);
+    },
+  );
+
+  test('concurrent banner requests are coalesced and completion after disposal is safe', () async {
+    final repository = FakeTouristCatalogRepository();
+    final pending = Completer<List<AppBanner>>();
+    repository.bannerLoader = () => pending.future;
+    final provider = catalogProvider(repository);
+    final first = provider.loadBanners();
+    final second = provider.loadBanners(force: true);
+    expect(provider.isLoadingBanners, isTrue);
+    expect(repository.bannerCalls, 1);
+    provider.dispose();
+    pending.complete(bannerFixtures);
+    await Future.wait([first, second]);
+    expect(provider.banners, isEmpty);
+  });
+
+  test(
+    'banner errors support retry and do not clear previously displayed content',
+    () async {
+      final repository = FakeTouristCatalogRepository();
+      repository.bannerLoader = () async => throw Exception('Offline');
+      final provider = catalogProvider(repository);
+      addTearDown(provider.dispose);
+      await provider.loadBanners();
+      expect(provider.bannersError, isNotNull);
+      expect(provider.isLoadingBanners, isFalse);
+      repository.bannerLoader = null;
+      await provider.loadBanners(force: true);
+      expect(provider.banners, hasLength(2));
+      expect(provider.bannersError, isNull);
+      repository.bannerLoader = () async => throw Exception('Offline');
+      await provider.loadBanners(force: true);
+      expect(provider.banners, hasLength(2));
+      expect(provider.error, isNull);
+    },
+  );
+
+  testWidgets(
+    'published text and photo replace the defaults and all hidden removes the carousel',
+    (tester) async {
+      final repository = FakeTouristCatalogRepository();
+      repository.banners = [
+        const AppBanner(
+          id: 9,
+          version: 2,
+          title: 'Updated by the admin',
+          tagline: 'Discover village stories',
+          buttonText: 'View events',
+          destination: 'events',
+          imageUrl: 'assets/images/craft.jpg',
+        ),
+      ];
+      await pumpCatalog(tester, repository);
+      expect(find.text('Updated by the admin'), findsOneWidget);
+      expect(find.text('Small villages.\nBig discoveries.'), findsNothing);
+      expect(find.byTooltip('Next banner'), findsNothing);
+      expect(
+        tester
+            .widget<AppImage>(
+              find.descendant(
+                of: find.byKey(const Key('explore-banners')),
+                matching: find.byType(AppImage),
+              ),
+            )
+            .asset,
+        'assets/images/craft.jpg',
+      );
+      final provider = tester
+          .element(find.byKey(const Key('explore-banners')))
+          .read<TouristCatalogProvider>();
+      repository.banners = [];
+      await provider.refreshDiscovery();
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('explore-banners')), findsNothing);
+      expect(find.text('Nearby attractions'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'unavailable banner service can be retried without blocking listings',
+    (tester) async {
+      final repository = FakeTouristCatalogRepository();
+      repository.bannerLoader = () async => throw Exception('Offline');
+      await pumpCatalog(tester, repository);
+      expect(find.text('Retry banners'), findsOneWidget);
+      expect(find.text('6 listings'), findsOneWidget);
+      repository.bannerLoader = null;
+      await tester.tap(find.text('Retry banners'));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const Key('explore-banners')), findsOneWidget);
+      expect(find.text('Retry banners'), findsNothing);
+      expect(repository.bannerCalls, 2);
+    },
+  );
+}

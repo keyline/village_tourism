@@ -12,6 +12,7 @@
 @endphp
 <x-admin.page-heading :back-url="isset($event) ? route('admin.events.show', $event) : route('admin.events.index')" back-label="Back to events">
     <h1>{{ isset($event) ? 'Edit event' : 'Add event' }}</h1><p class="muted">Enter the event details. Approval is a separate review step.</p>
+    @if (isset($event) && $event->status === 'deactivated')<p class="muted">Saving changes keeps this listing deactivated until you reactivate it.</p>@endif
 </x-admin.page-heading>
 <div class="admin-card admin-card--compact"><form class="form admin-form--compact" method="post" enctype="multipart/form-data" action="{{ isset($event) ? route('admin.events.update', $event) : route('admin.events.store') }}">
     @csrf

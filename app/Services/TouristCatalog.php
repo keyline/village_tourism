@@ -1,0 +1,132 @@
+<?php
+
+namespace App\Services;
+
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Facades\DB;
+
+class TouristCatalog
+{
+    public function __construct(private ContentModules $modules) {}
+
+    public function activeVillage(Builder $query): void
+    {
+        $query->where('villages.status', 'active')
+            ->whereHas('stateRecord', fn (Builder $state) => $state->where('status', 'active'))
+            ->whereHas('districtRecord', fn (Builder $district) => $district->where('status', 'active')->whereColumn('districts.state_id', 'villages.state_id'));
+    }
+
+    /** @param array<string, mixed> $filters */
+    public function query(string $module, array $filters = []): Builder
+    {
+        $class = $this->modules->model($module);
+        $query = $class::query()->where('status', 'approved');
+        $village = function (Builder $location) use ($filters): void {
+            $this->activeVillage($location);
+            foreach (['state_id', 'district_id'] as $key) {
+                if (! empty($filters[$key])) {
+                    $location->where('villages.'.$key, $filters[$key]);
+                }
+            }
+            if (! empty($filters['village_id'])) {
+                $location->where('villages.id', $filters['village_id']);
+            }
+        };
+        $query->where(function (Builder $locations) use ($module, $filters, $village): void {
+            $locations->whereHas('villages', $village);
+            if ($module === 'accommodations' && empty($filters['village_id'])) {
+                $locations->orWhere(function (Builder $withoutVillage) use ($filters): void {
+                    $withoutVillage->whereDoesntHave('villages')->whereHas('taluka', function (Builder $taluka) use ($filters): void {
+                        $taluka->where('status', 'active')
+                            ->whereHas('state', fn (Builder $state) => $state->where('status', 'active'))
+                            ->whereHas('district', fn (Builder $district) => $district->where('status', 'active')->whereColumn('districts.state_id', 'talukas.state_id'));
+                        foreach (['state_id', 'district_id'] as $key) {
+                            if (! empty($filters[$key])) {
+                                $taluka->where($key, $filters[$key]);
+                            }
+                        }
+                    });
+                });
+            }
+        });
+        $words = preg_split('/\s+/u', trim($filters['q'] ?? ''), -1, PREG_SPLIT_NO_EMPTY);
+        foreach ($words as $word) {
+            $pattern = '%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], mb_strtolower($word)).'%';
+            $query->where(function (Builder $search) use ($module, $pattern): void {
+                $columns = ['name'];
+                if ($module !== 'accommodations') {
+                    $columns[] = 'description';
+                }
+                if (in_array($module, ['tours', 'attractions'], true)) {
+                    $columns[] = 'short_description';
+                }
+                if (in_array($module, ['tours', 'attractions', 'events'], true)) {
+                    $columns[] = 'types';
+                }
+                foreach ($columns as $column) {
+                    $search->orWhereRaw("LOWER($column) LIKE ? ESCAPE '!'", [$pattern]);
+                }
+                $search->orWhereHas('villages', function (Builder $village) use ($pattern): void {
+                    $this->activeVillage($village);
+                    $village->where(function (Builder $names) use ($pattern): void {
+                        foreach (['name', 'state', 'district'] as $column) {
+                            $names->orWhereRaw("LOWER(villages.$column) LIKE ? ESCAPE '!'", [$pattern]);
+                        }
+                    });
+                });
+                foreach (match ($module) {
+                    'offerings' => ['offeringTypes'],
+                    'local-businesses' => ['offeringTypes', 'productCategories'],
+                    'accommodations' => ['accommodationType', 'taluka'],
+                    'tours' => ['communities'],
+                    default => [],
+                } as $relation) {
+                    $search->orWhereHas($relation, fn (Builder $related) => $related->whereRaw("LOWER(name) LIKE ? ESCAPE '!'", [$pattern]));
+                }
+            });
+        }
+
+        return $query;
+    }
+
+    /** @return array<int|string, mixed> */
+    public function relations(string $module): array
+    {
+        return [...$this->modules->relations($module), 'villages' => function (BelongsToMany $relation): void {
+            $this->activeVillage($relation->getQuery());
+        }];
+    }
+
+    /** @param array<string, mixed> $filters */
+    public function listings(array $filters): LengthAwarePaginator
+    {
+        $union = null;
+        foreach (ContentModules::MODELS as $module => $class) {
+            if (! empty($filters['module']) && $filters['module'] !== $module) {
+                continue;
+            }
+            $part = $this->query($module, $filters)->select(['id', 'name', 'updated_at'])->selectRaw('? AS module', [$module])->toBase();
+            $union = $union === null ? $part : $union->unionAll($part);
+        }
+        $rows = DB::query()->fromSub($union, 'catalog')
+            ->when(($filters['sort'] ?? 'newest') === 'name', fn ($query) => $query->orderBy('name'), fn ($query) => $query->orderByDesc('updated_at'))
+            ->orderBy('module')->orderBy('id')->paginate(20)->withQueryString();
+        $records = [];
+        foreach ($rows->getCollection()->groupBy('module') as $module => $group) {
+            foreach ($this->query($module, $filters)->whereKey($group->pluck('id'))->with($this->relations($module))->get() as $record) {
+                $records[$module.':'.$record->id] = $record;
+            }
+        }
+        $rows->setCollection($rows->getCollection()->map(fn ($row) => $records[$row->module.':'.$row->id] ?? null)->filter()->values());
+
+        return $rows;
+    }
+
+    public function find(string $module, int $id): Model
+    {
+        return $this->query($module)->with($this->relations($module))->findOrFail($id);
+    }
+}

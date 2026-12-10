@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../../models/villager_listing.dart';
 import '../../navigator/app_routes.dart';
+import '../../providers/villager_content_provider.dart';
 import '../../providers/villager_workspace_provider.dart';
 import '../../widgets/workspace_body.dart';
 import '../villager_workspace/widgets/workspace_load_status.dart';
@@ -25,7 +26,12 @@ class _VillagerListingsScreenState extends State<VillagerListingsScreen> {
       (item) => _status == null || item.status == _status,
     );
     return WorkspaceBody(
-      onRefresh: provider.refresh,
+      onRefresh: () async {
+        await Future.wait([
+          provider.refresh(),
+          context.read<VillagerContentProvider>().loadModules(),
+        ]);
+      },
       children: [
         const WorkspaceLoadStatus(),
         FilledButton.icon(

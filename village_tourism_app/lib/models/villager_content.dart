@@ -135,6 +135,7 @@ class VillagerContentRecord {
     required this.values,
     required this.updatedAt,
     this.photos = const [],
+    this.displayValues = const {},
   });
   factory VillagerContentRecord.fromJson(Map<String, dynamic> json) =>
       VillagerContentRecord(
@@ -145,6 +146,9 @@ class VillagerContentRecord {
         version: json['version'] as int,
         values: Map<String, dynamic>.from(json['values'] as Map),
         updatedAt: DateTime.parse(json['updated_at'] as String),
+        displayValues: Map<String, String>.from(
+          json['display_values'] as Map? ?? const {},
+        ),
         photos: (json['photos'] as List)
             .map((item) => ContentPhoto.fromJson(item as Map<String, dynamic>))
             .toList(),
@@ -157,4 +161,9 @@ class VillagerContentRecord {
   final Map<String, dynamic> values;
   final DateTime updatedAt;
   final List<ContentPhoto> photos;
+  final Map<String, String> displayValues;
+  String get locationLabel => ['village_ids', 'district_id', 'state_id']
+      .map((key) => displayValues[key] ?? '')
+      .where((value) => value.isNotEmpty)
+      .join(', ');
 }

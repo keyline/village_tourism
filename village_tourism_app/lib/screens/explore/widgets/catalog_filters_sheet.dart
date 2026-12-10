@@ -1,0 +1,150 @@
+import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
+
+import '../../../providers/tourist_catalog_provider.dart';
+import '../../../theme/app_theme.dart';
+import '../../../widgets/tourist_location_selection.dart';
+
+class CatalogFiltersSheet extends StatelessWidget {
+  const CatalogFiltersSheet({required this.onReset, super.key});
+
+  final VoidCallback onReset;
+
+  @override
+  Widget build(BuildContext context) {
+    final catalog = context.watch<TouristCatalogProvider>();
+    final directory = catalog.directory;
+    final text = Theme.of(context).textTheme;
+    return FractionallySizedBox(
+      heightFactor: .85,
+      child: SafeArea(
+        top: false,
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 0, 12, 8),
+              child: Row(
+                children: [
+                  Expanded(child: Text('Filters', style: text.titleLarge)),
+                  TextButton(
+                    onPressed: onReset,
+                    child: const Text('Clear all'),
+                  ),
+                ],
+              ),
+            ),
+            Expanded(
+              child: ListView(
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                children: [
+                  Text('Location', style: text.titleSmall),
+                  const SizedBox(height: 8),
+                  for (final field in [
+                    (
+                      kind: 'state',
+                      label: 'State',
+                      value: directory.state?.label ?? 'All states',
+                      enabled: !directory.isLoading,
+                    ),
+                    (
+                      kind: 'district',
+                      label: 'District',
+                      value: directory.districtRecord?.name ?? 'All districts',
+                      enabled: !directory.isLoading && directory.state != null,
+                    ),
+                    (
+                      kind: 'village',
+                      label: 'Village',
+                      value: directory.village?.name ?? 'All villages',
+                      enabled: directory.canSelectVillage,
+                    ),
+                  ])
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: ListTile(
+                        key: Key('catalog-${field.kind}'),
+                        enabled: field.enabled,
+                        tileColor: Colors.white,
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                          side: const BorderSide(color: AppColors.line),
+                        ),
+                        title: Text(
+                          field.label,
+                          style: text.labelSmall?.copyWith(
+                            color: AppColors.muted,
+                          ),
+                        ),
+                        subtitle: Text(
+                          field.value,
+                          style: text.bodyMedium?.copyWith(
+                            fontWeight: FontWeight.w600,
+                            color: field.enabled
+                                ? AppColors.ink
+                                : AppColors.muted,
+                          ),
+                        ),
+                        trailing: const Icon(Icons.expand_more, size: 20),
+                        onTap: () =>
+                            chooseTouristCatalogLocation(context, field.kind),
+                      ),
+                    ),
+                  if (directory.isLoading)
+                    const LinearProgressIndicator(minHeight: 2),
+                  if (directory.state == null)
+                    Text(
+                      'Choose a state to narrow down districts and villages.',
+                      style: text.bodySmall,
+                    ),
+                  if (directory.error != null) ...[
+                    Text(directory.error!, style: text.bodySmall),
+                    TextButton(
+                      onPressed: directory.retry,
+                      child: const Text('Retry locations'),
+                    ),
+                  ],
+                  const SizedBox(height: 24),
+                  Text('Sort by', style: text.titleSmall),
+                  const SizedBox(height: 8),
+                  DropdownButtonFormField<String>(
+                    key: ValueKey('catalog-sort-${catalog.sort}'),
+                    initialValue: catalog.sort,
+                    isExpanded: true,
+                    items: const [
+                      DropdownMenuItem(
+                        value: 'newest',
+                        child: Text('Recently updated'),
+                      ),
+                      DropdownMenuItem(
+                        value: 'name',
+                        child: Text('Name (A-Z)'),
+                      ),
+                    ],
+                    onChanged: (value) {
+                      if (value != null) catalog.setSort(value);
+                    },
+                  ),
+                  const SizedBox(height: 20),
+                ],
+              ),
+            ),
+            const Divider(height: 1),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
+              child: FilledButton(
+                key: const Key('catalog-show-listings'),
+                onPressed: () => Navigator.of(context).pop(),
+                child: Text(
+                  catalog.isLoading
+                      ? 'Show listings'
+                      : 'Show ${catalog.total} ${catalog.total == 1 ? 'listing' : 'listings'}',
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}

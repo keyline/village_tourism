@@ -4,6 +4,7 @@ use App\Http\Controllers\Admin\AccommodationController;
 use App\Http\Controllers\Admin\AccommodationTypeController;
 use App\Http\Controllers\Admin\AirportController;
 use App\Http\Controllers\Admin\AnnouncementController;
+use App\Http\Controllers\Admin\AppBannerController;
 use App\Http\Controllers\Admin\AttractionController;
 use App\Http\Controllers\Admin\AttractionTypeController;
 use App\Http\Controllers\Admin\CategoryController;
@@ -51,6 +52,13 @@ Route::post('/admin/refresh', [RefreshController::class, 'store'])->middleware('
 Route::post('/admin/logout', [DashboardController::class, 'destroy'])->name('admin.logout');
 
 Route::middleware(AuthenticateSuperAdmin::class)->group(function (): void {
+    Route::get('/admin/app-settings/banners', [AppBannerController::class, 'index'])->name('admin.app-banners.index');
+    Route::get('/admin/app-settings/banners/create', [AppBannerController::class, 'create'])->name('admin.app-banners.create');
+    Route::post('/admin/app-settings/banners', [AppBannerController::class, 'store'])->name('admin.app-banners.store');
+    Route::get('/admin/app-settings/banners/{appBanner}/edit', [AppBannerController::class, 'edit'])->whereNumber('appBanner')->name('admin.app-banners.edit');
+    Route::put('/admin/app-settings/banners/{appBanner}', [AppBannerController::class, 'update'])->whereNumber('appBanner')->name('admin.app-banners.update');
+    Route::get('/admin/app-settings/banners/{appBanner}/image', [AppBannerController::class, 'image'])->whereNumber('appBanner')->name('admin.app-banners.image');
+
     Route::get('/admin/pending-listings', PendingListingReviewController::class)->name('admin.pending-listings.index');
     Route::get('/admin/event-types', [EventTypeController::class, 'index'])->name('admin.event-types.index');
     Route::get('/admin/event-types/create', [EventTypeController::class, 'create'])->name('admin.event-types.create');
@@ -163,6 +171,7 @@ Route::middleware(AuthenticateSuperAdmin::class)->group(function (): void {
     Route::post('/admin/tours/{tour}/approve', [TourController::class, 'approve'])->name('admin.tours.approve');
     Route::post('/admin/tours/{tour}/deapprove', [TourController::class, 'deapprove'])->name('admin.tours.deapprove');
     Route::post('/admin/tours/{tour}/deactivate', [TourController::class, 'deactivate'])->name('admin.tours.deactivate');
+    Route::post('/admin/tours/{tour}/reactivate', [TourController::class, 'reactivate'])->name('admin.tours.reactivate');
     Route::get('/admin/tours/{tour}', [TourController::class, 'show'])->name('admin.tours.show');
     Route::get('/admin/tours/{tour}/photos/{photo}/{size}', [ContentPhotoController::class, 'tour'])->name('admin.tours.photos.show');
     Route::get('/admin/attractions', [AttractionController::class, 'index'])->name('admin.attractions.index');
@@ -173,6 +182,7 @@ Route::middleware(AuthenticateSuperAdmin::class)->group(function (): void {
     Route::post('/admin/attractions/{attraction}/approve', [AttractionController::class, 'approve'])->name('admin.attractions.approve');
     Route::post('/admin/attractions/{attraction}/deapprove', [AttractionController::class, 'deapprove'])->name('admin.attractions.deapprove');
     Route::post('/admin/attractions/{attraction}/deactivate', [AttractionController::class, 'deactivate'])->name('admin.attractions.deactivate');
+    Route::post('/admin/attractions/{attraction}/reactivate', [AttractionController::class, 'reactivate'])->name('admin.attractions.reactivate');
     Route::get('/admin/attractions/{attraction}', [AttractionController::class, 'show'])->name('admin.attractions.show');
     Route::get('/admin/attractions/{attraction}/photos/{photo}/{size}', [ContentPhotoController::class, 'attraction'])->name('admin.attractions.photos.show');
     Route::get('/admin/events', [EventController::class, 'index'])->name('admin.events.index');
@@ -183,6 +193,7 @@ Route::middleware(AuthenticateSuperAdmin::class)->group(function (): void {
     Route::post('/admin/events/{event}/approve', [EventController::class, 'approve'])->name('admin.events.approve');
     Route::post('/admin/events/{event}/deapprove', [EventController::class, 'deapprove'])->name('admin.events.deapprove');
     Route::post('/admin/events/{event}/deactivate', [EventController::class, 'deactivate'])->name('admin.events.deactivate');
+    Route::post('/admin/events/{event}/reactivate', [EventController::class, 'reactivate'])->name('admin.events.reactivate');
     Route::get('/admin/events/{event}', [EventController::class, 'show'])->name('admin.events.show');
     Route::get('/admin/events/{event}/photos/{photo}/{size}', [ContentPhotoController::class, 'event'])->name('admin.events.photos.show');
     Route::get('/admin/accommodations', [AccommodationController::class, 'index'])->name('admin.accommodations.index');
@@ -193,6 +204,7 @@ Route::middleware(AuthenticateSuperAdmin::class)->group(function (): void {
     Route::post('/admin/accommodations/{accommodation}/approve', [AccommodationController::class, 'approve'])->name('admin.accommodations.approve');
     Route::post('/admin/accommodations/{accommodation}/deapprove', [AccommodationController::class, 'deapprove'])->name('admin.accommodations.deapprove');
     Route::post('/admin/accommodations/{accommodation}/deactivate', [AccommodationController::class, 'deactivate'])->name('admin.accommodations.deactivate');
+    Route::post('/admin/accommodations/{accommodation}/reactivate', [AccommodationController::class, 'reactivate'])->name('admin.accommodations.reactivate');
     Route::get('/admin/accommodations/{accommodation}', [AccommodationController::class, 'show'])->name('admin.accommodations.show');
     Route::get('/admin/accommodations/{accommodation}/photos/{photo}/{size}', [ContentPhotoController::class, 'accommodation'])->name('admin.accommodations.photos.show');
     Route::get('/admin/offerings', [OfferingController::class, 'index'])->name('admin.offerings.index');
@@ -203,6 +215,7 @@ Route::middleware(AuthenticateSuperAdmin::class)->group(function (): void {
     Route::post('/admin/offerings/{offering}/approve', [OfferingController::class, 'approve'])->name('admin.offerings.approve');
     Route::post('/admin/offerings/{offering}/deapprove', [OfferingController::class, 'deapprove'])->name('admin.offerings.deapprove');
     Route::post('/admin/offerings/{offering}/deactivate', [OfferingController::class, 'deactivate'])->name('admin.offerings.deactivate');
+    Route::post('/admin/offerings/{offering}/reactivate', [OfferingController::class, 'reactivate'])->name('admin.offerings.reactivate');
     Route::get('/admin/offerings/{offering}', [OfferingController::class, 'show'])->name('admin.offerings.show');
     Route::get('/admin/offerings/{offering}/photos/{photo}/{size}', [ContentPhotoController::class, 'offering'])->name('admin.offerings.photos.show');
     Route::get('/admin/product-categories', [ProductCategoryController::class, 'index'])->name('admin.product-categories.index');
@@ -220,6 +233,7 @@ Route::middleware(AuthenticateSuperAdmin::class)->group(function (): void {
     Route::post('/admin/local-businesses/{localBusiness}/approve', [LocalBusinessController::class, 'approve'])->name('admin.local-businesses.approve');
     Route::post('/admin/local-businesses/{localBusiness}/deapprove', [LocalBusinessController::class, 'deapprove'])->name('admin.local-businesses.deapprove');
     Route::post('/admin/local-businesses/{localBusiness}/deactivate', [LocalBusinessController::class, 'deactivate'])->name('admin.local-businesses.deactivate');
+    Route::post('/admin/local-businesses/{localBusiness}/reactivate', [LocalBusinessController::class, 'reactivate'])->name('admin.local-businesses.reactivate');
     Route::get('/admin/local-businesses/{localBusiness}', [LocalBusinessController::class, 'show'])->name('admin.local-businesses.show');
     Route::get('/admin/local-businesses/{localBusiness}/photos/{photo}/{size}', [ContentPhotoController::class, 'localBusiness'])->name('admin.local-businesses.photos.show');
     Route::get('/admin/tourists', [TouristController::class, 'index'])->name('admin.tourists.index');

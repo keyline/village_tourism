@@ -29,7 +29,11 @@ class _AppImageState extends State<AppImage> {
   @override
   Widget build(BuildContext context) {
     return Image(
-      image: _bytes == null ? AssetImage(widget.asset) : MemoryImage(_bytes!),
+      image: _bytes != null
+          ? MemoryImage(_bytes!)
+          : ['http', 'https'].contains(Uri.tryParse(widget.asset)?.scheme)
+          ? NetworkImage(widget.asset)
+          : AssetImage(widget.asset) as ImageProvider,
       fit: widget.fit,
       excludeFromSemantics: true,
       errorBuilder: (context, error, stackTrace) => const ColoredBox(

@@ -82,8 +82,6 @@ class AttractionController extends Controller
 
     public function edit(Request $request, Attraction $attraction): View
     {
-        abort_if($attraction->status === 'deactivated', 409);
-
         return view('admin.attractions.form', [...$this->formData($request), 'attraction' => $attraction->load(['villages', 'villagers', 'photos'])]);
     }
 
@@ -94,16 +92,16 @@ class AttractionController extends Controller
         try {
             $removedPaths = DB::transaction(function () use ($attraction, $data, $request, $photos, $photoData, $typeSelection): array {
                 $locked = Attraction::query()->whereKey($attraction->id)->lockForUpdate()->firstOrFail();
-                abort_unless($locked->version === $request->integer('version') && $locked->status !== 'deactivated', 409, 'This attraction has changed. Reload it before editing.');
+                abort_unless($locked->version === $request->integer('version'), 409, 'This attraction has changed. Reload it before editing.');
                 $data['attributes']['types'] = $typeSelection->types($data['attributes']['types'] ?? [], $data['new_attraction_type_name']);
                 $locked->fill($data['attributes']);
-                $locked->forceFill(['status' => 'pending', 'reviewed_by' => null, 'reviewed_at' => null, 'version' => $locked->version + 1])->save();
+                $locked->forceFill(['status' => $locked->status === 'deactivated' ? 'deactivated' : 'pending', 'reviewed_by' => null, 'reviewed_at' => null, 'version' => $locked->version + 1])->save();
                 $locked->villages()->sync($data['village_ids']);
                 $locked->villagers()->sync($data['villager_ids']);
                 $removedPaths = $photos->updateExisting($locked->load('photos'), $photoData);
                 $photos->save($locked, $photoData);
                 $locked->forceFill(['photo_collected_status' => $locked->photos()->exists() ? 1 : 0])->save();
-                Log::info('Attraction updated for review.', ['attraction_id' => $locked->id, 'admin_id' => $request->attributes->get('admin_identity')['user']->id, 'version' => $locked->version]);
+                Log::info($locked->status === 'deactivated' ? 'Attraction updated while deactivated.' : 'Attraction updated for review.', ['attraction_id' => $locked->id, 'admin_id' => $request->attributes->get('admin_identity')['user']->id, 'version' => $locked->version]);
 
                 return $removedPaths;
             }, 3);
@@ -113,7 +111,7 @@ class AttractionController extends Controller
         }
         Storage::disk('local')->delete($removedPaths);
 
-        return redirect()->route('admin.attractions.show', $attraction)->with('status', 'Attraction updated and sent for review.');
+        return redirect()->route('admin.attractions.show', $attraction)->with('status', $attraction->status === 'deactivated' ? 'Attraction updated. It remains deactivated.' : 'Attraction updated and sent for review.');
     }
 
     public function approve(Request $request, Attraction $attraction): RedirectResponse
@@ -129,6 +127,11 @@ class AttractionController extends Controller
     public function deactivate(Request $request, Attraction $attraction): RedirectResponse
     {
         return $this->transition($request, $attraction, ['pending', 'approved', 'deapproved'], 'deactivated');
+    }
+
+    public function reactivate(Request $request, Attraction $attraction): RedirectResponse
+    {
+        return $this->transition($request, $attraction, ['deactivated'], 'approved')->with('status', 'Attraction reactivated.');
     }
 
     /** @return array<string, mixed> */

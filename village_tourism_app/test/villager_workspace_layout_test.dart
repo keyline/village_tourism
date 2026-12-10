@@ -1,3 +1,6 @@
+import 'helpers/fake_location_repository.dart';
+import 'helpers/fake_tourist_catalog_repository.dart';
+import 'helpers/fake_tourist_repository.dart';
 import 'helpers/fake_villager_content_repository.dart';
 import 'helpers/fake_listing_repository.dart';
 import 'helpers/fake_villager_repository.dart';
@@ -34,6 +37,9 @@ void main() {
         addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
         await tester.pumpWidget(
           TourismApp(
+            catalogRepository: FakeTouristCatalogRepository(),
+            locationRepository: FakeLocationRepository(),
+            touristRepository: FakeTouristRepository(),
             contentRepository: FakeVillagerContentRepository(),
             villagerRepository: FakeVillagerRepository(),
             listingRepository: FakeListingRepository(),

@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../../widgets/account_page_layout.dart';
-import '../../widgets/demo_auth_notice.dart';
 import 'widgets/email_sign_in_form.dart';
 
 class TouristSignInScreen extends StatelessWidget {
@@ -18,11 +17,7 @@ class TouristSignInScreen extends StatelessWidget {
       icon: Icons.mail_outline_rounded,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          const DemoAuthNotice(),
-          const SizedBox(height: 16),
-          EmailSignInForm(returnTo: returnTo),
-        ],
+        children: [EmailSignInForm(returnTo: returnTo)],
       ),
     );
   }

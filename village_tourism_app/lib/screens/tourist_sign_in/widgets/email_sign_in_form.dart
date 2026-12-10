@@ -32,10 +32,15 @@ class _EmailSignInFormState extends State<EmailSignInForm> {
 
   Future<void> _continue() async {
     if (_opening || !_formKey.currentState!.validate()) return;
-    final error = context.read<TouristSessionProvider>().requestCode(
+    setState(() => _opening = true);
+    final error = await context.read<TouristSessionProvider>().requestCode(
       _emailController.text,
     );
-    setState(() => _error = error);
+    if (!mounted) return;
+    setState(() {
+      _error = error;
+      _opening = false;
+    });
     if (error != null) return;
     FocusManager.instance.primaryFocus?.unfocus();
     setState(() => _opening = true);

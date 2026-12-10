@@ -82,8 +82,6 @@ class AccommodationController extends Controller
 
     public function edit(Request $request, Accommodation $accommodation): View
     {
-        abort_if($accommodation->status === 'deactivated', 409);
-
         return view('admin.accommodations.form', [...$this->formData($request), 'accommodation' => $accommodation->load(['taluka', 'villages', 'villagers', 'contacts', 'photos'])]);
     }
 
@@ -94,16 +92,16 @@ class AccommodationController extends Controller
         try {
             $removedPaths = DB::transaction(function () use ($accommodation, $data, $request, $photos, $photoData): array {
                 $locked = Accommodation::query()->whereKey($accommodation->id)->lockForUpdate()->firstOrFail();
-                abort_unless($locked->version === $request->integer('version') && $locked->status !== 'deactivated', 409, 'This accommodation has changed. Reload it before editing.');
+                abort_unless($locked->version === $request->integer('version'), 409, 'This accommodation has changed. Reload it before editing.');
                 $locked->fill($data['attributes']);
-                $locked->forceFill(['status' => 'pending', 'reviewed_by' => null, 'reviewed_at' => null, 'version' => $locked->version + 1])->save();
+                $locked->forceFill(['status' => $locked->status === 'deactivated' ? 'deactivated' : 'pending', 'reviewed_by' => null, 'reviewed_at' => null, 'version' => $locked->version + 1])->save();
                 $locked->contacts()->delete();
                 $locked->contacts()->createMany(array_map(fn (string $number): array => ['number' => $number], $data['contact_numbers']));
                 $locked->villages()->sync($data['village_ids']);
                 $locked->villagers()->sync($data['villager_ids']);
                 $removedPaths = $photos->updateExisting($locked->load('photos'), $photoData);
                 $photos->save($locked, $photoData);
-                Log::info('Accommodation updated for review.', ['accommodation_id' => $locked->id, 'admin_id' => $request->attributes->get('admin_identity')['user']->id, 'version' => $locked->version]);
+                Log::info($locked->status === 'deactivated' ? 'Accommodation updated while deactivated.' : 'Accommodation updated for review.', ['accommodation_id' => $locked->id, 'admin_id' => $request->attributes->get('admin_identity')['user']->id, 'version' => $locked->version]);
 
                 return $removedPaths;
             }, 3);
@@ -113,7 +111,7 @@ class AccommodationController extends Controller
         }
         Storage::disk('local')->delete($removedPaths);
 
-        return redirect()->route('admin.accommodations.show', $accommodation)->with('status', 'Accommodation updated and sent for review.');
+        return redirect()->route('admin.accommodations.show', $accommodation)->with('status', $accommodation->status === 'deactivated' ? 'Accommodation updated. It remains deactivated.' : 'Accommodation updated and sent for review.');
     }
 
     public function approve(Request $request, Accommodation $accommodation): RedirectResponse
@@ -129,6 +127,11 @@ class AccommodationController extends Controller
     public function deactivate(Request $request, Accommodation $accommodation): RedirectResponse
     {
         return $this->transition($request, $accommodation, ['pending', 'approved', 'deapproved'], 'deactivated');
+    }
+
+    public function reactivate(Request $request, Accommodation $accommodation): RedirectResponse
+    {
+        return $this->transition($request, $accommodation, ['deactivated'], 'approved')->with('status', 'Accommodation reactivated.');
     }
 
     /** @return array<string, mixed> */

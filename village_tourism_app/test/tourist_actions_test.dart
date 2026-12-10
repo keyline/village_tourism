@@ -1,3 +1,6 @@
+import 'helpers/fake_location_repository.dart';
+import 'helpers/fake_tourist_catalog_repository.dart';
+import 'helpers/fake_tourist_repository.dart';
 import 'helpers/fake_villager_content_repository.dart';
 
 import 'package:flutter/material.dart';
@@ -35,6 +38,7 @@ void main() {
       final router = GoRouter.of(tester.element(find.byType(ActivityScreen)));
       router.go('/listings/heritage-walk/request');
       await tester.pumpAndSettle();
+      await enterRequestField(tester, 'request-name', 'Arun');
       await enterRequestField(
         tester,
         'request-message',
@@ -55,7 +59,12 @@ void main() {
           '/listings/gotipua-evening';
       addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
       await tester.pumpWidget(
-        TourismApp(contentRepository: FakeVillagerContentRepository()),
+        TourismApp(
+          catalogRepository: FakeTouristCatalogRepository(),
+          locationRepository: FakeLocationRepository(),
+          touristRepository: FakeTouristRepository(),
+          contentRepository: FakeVillagerContentRepository(),
+        ),
       );
       await tester.pumpAndSettle();
       await tapVisible(tester, find.text('Register for event'));
@@ -136,7 +145,12 @@ void main() {
       tester.platformDispatcher.defaultRouteNameTestValue = '/activity';
       addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
       await tester.pumpWidget(
-        TourismApp(contentRepository: FakeVillagerContentRepository()),
+        TourismApp(
+          catalogRepository: FakeTouristCatalogRepository(),
+          locationRepository: FakeLocationRepository(),
+          touristRepository: FakeTouristRepository(),
+          contentRepository: FakeVillagerContentRepository(),
+        ),
       );
       await tester.pumpAndSettle();
       await tapVisible(tester, find.text('Sign in with email'));

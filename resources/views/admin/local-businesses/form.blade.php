@@ -10,6 +10,7 @@
 @endphp
 <x-admin.page-heading :back-url="isset($localBusiness) ? route('admin.local-businesses.show', $localBusiness) : route('admin.local-businesses.index')" back-label="Back to local businesses">
     <h1>{{ isset($localBusiness) ? 'Edit local business' : 'Add local business' }}</h1><p class="muted">Enter the business details. Approval is a separate review step.</p>
+    @if (isset($localBusiness) && $localBusiness->status === 'deactivated')<p class="muted">Saving changes keeps this listing deactivated until you reactivate it.</p>@endif
 </x-admin.page-heading>
 <div class="admin-card admin-card--compact"><form class="form admin-form--compact" method="post" enctype="multipart/form-data" action="{{ isset($localBusiness) ? route('admin.local-businesses.update', $localBusiness) : route('admin.local-businesses.store') }}">
     @csrf

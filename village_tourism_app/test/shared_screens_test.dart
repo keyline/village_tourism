@@ -1,3 +1,6 @@
+import 'helpers/fake_location_repository.dart';
+import 'helpers/fake_tourist_catalog_repository.dart';
+import 'helpers/fake_tourist_repository.dart';
 import 'helpers/fake_villager_content_repository.dart';
 import 'helpers/fake_listing_repository.dart';
 import 'helpers/fake_villager_repository.dart';
@@ -26,11 +29,11 @@ void main() async {
       final preferences = AppPreferencesProvider(null);
       final ids = <String>[];
       for (final day in [1, 2]) {
-        final tourist = TouristSessionProvider();
+        final tourist = testTouristProvider();
         final villager = testVillagerProvider();
         final session = AppSessionProvider(tourist, villager);
-        tourist.requestCode('mira@example.com');
-        tourist.verifyCode('123456');
+        await tourist.requestCode('mira@example.com');
+        await tourist.verifyCode('123456');
         final activities = TouristActivityProvider(
           tourist,
           now: () => DateTime(2026, 12, day),
@@ -65,6 +68,9 @@ void main() async {
       final preferences = await SharedPreferences.getInstance();
       await tester.pumpWidget(
         TourismApp(
+          catalogRepository: FakeTouristCatalogRepository(),
+          locationRepository: FakeLocationRepository(),
+          touristRepository: FakeTouristRepository(),
           contentRepository: FakeVillagerContentRepository(),
           villagerRepository: FakeVillagerRepository(),
           listingRepository: FakeListingRepository(),
@@ -82,8 +88,8 @@ void main() async {
       router.go('/notifications');
       await tester.pumpAndSettle();
       expect(find.text('Sign in to see your updates'), findsOneWidget);
-      tourist.requestCode('mira@example.com');
-      tourist.verifyCode('123456');
+      await tourist.requestCode('mira@example.com');
+      await tourist.verifyCode('123456');
       await tester.pumpAndSettle();
       expect(find.text('Your host replied'), findsOneWidget);
       expect(
@@ -146,6 +152,9 @@ void main() async {
         final preferences = await SharedPreferences.getInstance();
         await tester.pumpWidget(
           TourismApp(
+            catalogRepository: FakeTouristCatalogRepository(),
+            locationRepository: FakeLocationRepository(),
+            touristRepository: FakeTouristRepository(),
             contentRepository: FakeVillagerContentRepository(),
             villagerRepository: FakeVillagerRepository(),
             listingRepository: FakeListingRepository(),

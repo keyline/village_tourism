@@ -85,7 +85,14 @@ class TouristController extends Controller
             abort_unless($locked->version === $request->integer('version') && $locked->status !== 'deactivated', 409, 'This tourist has changed. Reload it before editing.');
             $user = User::query()->whereKey($locked->user_id)->lockForUpdate()->firstOrFail();
             abort_unless($user->role === 'tourist', 404);
-            $user->update(['name' => $data['name'], 'email' => $data['email']]);
+            $previousEmail = $user->email;
+            $user->fill(['name' => $data['name'], 'email' => $data['email']]);
+            if ($user->isDirty('email')) {
+                $user->forceFill(['email_verified_at' => null]);
+                DB::table('tourist_sessions')->where('user_id', $user->id)->delete();
+                DB::table('tourist_otp_challenges')->whereIn('email', [$previousEmail, $data['email']])->update(['consumed_at' => now(), 'updated_at' => now()]);
+            }
+            $user->save();
             $locked->fill(['phone' => $data['phone'], 'address' => $data['address']]);
             $locked->forceFill(['version' => $locked->version + 1])->save();
             Log::info('Tourist updated.', ['tourist_profile_id' => $locked->id, 'admin_id' => $request->attributes->get('admin_identity')['user']->id]);
@@ -110,6 +117,8 @@ class TouristController extends Controller
                 'deactivated_at' => now(),
             ])->save();
             $user->forceFill(['is_active' => false])->save();
+            DB::table('tourist_sessions')->where('user_id', $user->id)->delete();
+            DB::table('tourist_otp_challenges')->where('email', $user->email)->update(['consumed_at' => now(), 'updated_at' => now()]);
             Log::info('Tourist deactivated.', ['tourist_profile_id' => $locked->id, 'admin_id' => $request->attributes->get('admin_identity')['user']->id]);
         }, 3);
 
@@ -121,12 +130,14 @@ class TouristController extends Controller
     {
         abort_if(array_diff(array_keys($request->except('_token', '_method')), ['name', 'email', 'phone', 'address', 'version']) !== [], 422);
 
-        return $request->validate([
+        $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email:rfc', 'max:255', Rule::unique('users', 'email')->ignore($tourist?->user_id)],
-            'phone' => ['required', 'string', 'max:30', 'regex:/^\+?[0-9][0-9() -]{5,29}$/'],
-            'address' => ['required', 'string', 'max:1000'],
+            'phone' => ['nullable', 'string', 'max:30', 'regex:/^\+?[0-9][0-9() -]{5,29}$/'],
+            'address' => ['nullable', 'string', 'max:1000'],
             'version' => [$tourist ? 'required' : 'prohibited', 'integer', 'min:1'],
         ]);
+
+        return [...$data, 'phone' => $data['phone'] ?? '', 'address' => $data['address'] ?? ''];
     }
 }

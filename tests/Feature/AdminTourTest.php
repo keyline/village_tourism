@@ -172,7 +172,7 @@ class AdminTourTest extends TestCase
         $this->post(route('admin.tours.deactivate', $tour), ['version' => 4])->assertRedirect();
         $this->assertSame('deactivated', $tour->fresh()->status);
         $this->assertDatabaseCount('tour_reviews', 3);
-        $this->get(route('admin.tours.edit', $tour))->assertConflict();
+        $this->get(route('admin.tours.edit', $tour))->assertOk();
         $this->post(route('admin.tours.approve', $tour), ['version' => 5])->assertConflict();
     }
 

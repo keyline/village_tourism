@@ -1,7 +1,7 @@
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 class VillagerSessionStore {
-  VillagerSessionStore({FlutterSecureStorage? storage})
+  VillagerSessionStore({FlutterSecureStorage? storage, this.key = tokenKey})
     : _storage =
           storage ??
           const FlutterSecureStorage(
@@ -12,16 +12,17 @@ class VillagerSessionStore {
           );
 
   static const tokenKey = 'setu.villager.access_token';
+  final String key;
   final FlutterSecureStorage _storage;
   Future<void> _pending = Future.value();
 
-  Future<String?> readToken() => _enqueue(() => _storage.read(key: tokenKey));
+  Future<String?> readToken() => _enqueue(() => _storage.read(key: key));
   Future<void> writeToken(String token) =>
-      _enqueue(() => _storage.write(key: tokenKey, value: token));
-  Future<void> clear() => _enqueue(() => _storage.delete(key: tokenKey));
+      _enqueue(() => _storage.write(key: key, value: token));
+  Future<void> clear() => _enqueue(() => _storage.delete(key: key));
   Future<void> clearIfMatches(String token) => _enqueue(() async {
-    if (await _storage.read(key: tokenKey) == token) {
-      await _storage.delete(key: tokenKey);
+    if (await _storage.read(key: key) == token) {
+      await _storage.delete(key: key);
     }
   });
 

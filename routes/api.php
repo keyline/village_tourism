@@ -1,7 +1,10 @@
 <?php
 
+use App\Http\Controllers\Api\V1\AppBannerController;
 use App\Http\Controllers\Api\V1\CategoryController;
 use App\Http\Controllers\Api\V1\StateController;
+use App\Http\Controllers\Api\V1\TouristAuthController;
+use App\Http\Controllers\Api\V1\TouristListingController;
 use App\Http\Controllers\Api\V1\VillageController;
 use App\Http\Controllers\Api\V1\VillagerAnnouncementController;
 use App\Http\Controllers\Api\V1\VillagerApplicationController;
@@ -10,8 +13,12 @@ use App\Http\Controllers\Api\V1\VillagerListingController;
 use App\Http\Controllers\Api\V1\VillagerLocationController;
 use App\Http\Controllers\Api\V1\VillagerOtpController;
 use App\Http\Controllers\Api\V1\VillagerRegistrationOptionsController;
+use App\Http\Middleware\AuthenticateTourist;
 use App\Http\Middleware\AuthenticateVillager;
 use Illuminate\Support\Facades\Route;
+
+Route::get('/v1/app-settings/banners', [AppBannerController::class, 'index'])->middleware('throttle:120,1')->name('api.v1.app-banners.index');
+Route::get('/v1/app-settings/banners/{appBanner}/image', [AppBannerController::class, 'image'])->whereNumber('appBanner')->name('api.v1.app-banners.image');
 
 Route::get('/v1/registration-locations', [VillagerLocationController::class, 'index'])->name('api.v1.registration-locations');
 
@@ -45,5 +52,18 @@ Route::prefix('v1/villager')->name('api.v1.villager.')->group(function (): void 
         Route::post('/listings/{listing}/deactivate', [VillagerListingController::class, 'deactivate'])->whereNumber('listing')->middleware('throttle:30,1')->name('listings.deactivate');
         Route::post('/listings/{listing}/reactivate', [VillagerListingController::class, 'reactivate'])->whereNumber('listing')->middleware('throttle:30,1')->name('listings.reactivate');
         Route::post('/listings/{listing}/retire', [VillagerListingController::class, 'deactivate'])->whereNumber('listing')->middleware('throttle:30,1')->name('listings.retire');
+    });
+});
+
+Route::prefix('v1/tourist')->name('api.v1.tourist.')->group(function (): void {
+    Route::get('/listings', [TouristListingController::class, 'index'])->middleware('throttle:120,1')->name('listings.index');
+    Route::get('/listings/{module}/{content}', [TouristListingController::class, 'show'])->whereNumber('content')->middleware('throttle:120,1')->name('listings.show');
+    Route::get('/listings/{module}/{content}/photos/{photo}', [TouristListingController::class, 'photo'])->whereNumber(['content', 'photo'])->name('listings.photo');
+    Route::post('/otp', [TouristAuthController::class, 'requestCode'])->middleware('throttle:10,1')->name('otp');
+    Route::post('/otp/verify', [TouristAuthController::class, 'verify'])->middleware('throttle:20,1')->name('otp.verify');
+    Route::middleware(AuthenticateTourist::class)->group(function (): void {
+        Route::get('/me', [TouristAuthController::class, 'show'])->name('me');
+        Route::put('/me', [TouristAuthController::class, 'update'])->middleware('throttle:20,1')->name('profile.update');
+        Route::delete('/session', [TouristAuthController::class, 'destroy'])->name('logout');
     });
 });

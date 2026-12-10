@@ -8,7 +8,10 @@
 </x-admin.page-heading>
 <div class="admin-card admin-card--details admin-card--listing">
     <div class="actions">
-        @if ($localBusiness->status !== 'deactivated')<a class="button secondary" href="{{ route('admin.local-businesses.edit', $localBusiness) }}">Edit</a>@endif
+        @if ($localBusiness->status === 'deactivated')
+            <x-admin.confirm-dialog :action="route('admin.local-businesses.reactivate', $localBusiness)" title="Reactivate local business?" :message="'Reactivate '.$localBusiness->name.'? It will return to the approved state after the approval checks pass.'" confirm-label="Reactivate"><input type="hidden" name="version" value="{{ $localBusiness->version }}"><x-slot:trigger><button class="button" type="button">Reactivate</button></x-slot:trigger></x-admin.confirm-dialog>
+        @endif
+        <a class="button secondary" href="{{ route('admin.local-businesses.edit', $localBusiness) }}">Edit</a>
         @if (in_array($localBusiness->status, ['pending', 'deapproved'], true))
             <x-admin.confirm-dialog :action="route('admin.local-businesses.approve', $localBusiness)" title="Approve local business?" :message="'Approve '.$localBusiness->name.'? It can be deapproved later.'" confirm-label="Approve"><input type="hidden" name="version" value="{{ $localBusiness->version }}"><x-slot:trigger><button class="button" type="button">Approve</button></x-slot:trigger></x-admin.confirm-dialog>
         @endif
@@ -16,7 +19,7 @@
             <x-admin.confirm-dialog :action="route('admin.local-businesses.deapprove', $localBusiness)" title="Deapprove local business?" :message="'Deapprove '.$localBusiness->name.'? It will leave the approved state.'" confirm-label="Deapprove"><input type="hidden" name="version" value="{{ $localBusiness->version }}"><x-slot:trigger><button class="button secondary" type="button">Deapprove</button></x-slot:trigger></x-admin.confirm-dialog>
         @endif
         @if ($localBusiness->status !== 'deactivated')
-            <x-admin.confirm-dialog :action="route('admin.local-businesses.deactivate', $localBusiness)" title="Deactivate local business?" :message="'Deactivate '.$localBusiness->name.'? It will no longer be editable from this page.'" confirm-label="Deactivate"><input type="hidden" name="version" value="{{ $localBusiness->version }}"><x-slot:trigger><button class="button danger" type="button">Deactivate</button></x-slot:trigger></x-admin.confirm-dialog>
+            <x-admin.confirm-dialog :action="route('admin.local-businesses.deactivate', $localBusiness)" title="Deactivate local business?" :message="'Deactivate '.$localBusiness->name.'? It will be hidden. You can reactivate it later.'" confirm-label="Deactivate"><input type="hidden" name="version" value="{{ $localBusiness->version }}"><x-slot:trigger><button class="button danger" type="button">Deactivate</button></x-slot:trigger></x-admin.confirm-dialog>
         @endif
     </div>
     <dl class="registration-details">

@@ -110,7 +110,7 @@ class AdminAccommodationTest extends TestCase
         $this->assertSame('pending', $accommodation->fresh()->status);
         $this->assertSame(['06854 231127'], $accommodation->contacts()->pluck('number')->all());
         $this->post(route('admin.accommodations.deactivate', $accommodation), ['version' => 4])->assertRedirect();
-        $this->get(route('admin.accommodations.edit', $accommodation))->assertConflict();
+        $this->get(route('admin.accommodations.edit', $accommodation))->assertOk();
         $this->assertDatabaseCount('accommodation_reviews', 3);
     }
 

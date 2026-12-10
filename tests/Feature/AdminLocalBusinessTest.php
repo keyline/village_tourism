@@ -94,7 +94,7 @@ class AdminLocalBusinessTest extends TestCase
         $this->post(route('admin.local-businesses.deapprove', $business), ['version' => 2])->assertConflict();
         $this->post(route('admin.local-businesses.deapprove', $business), ['version' => 3])->assertRedirect();
         $this->post(route('admin.local-businesses.deactivate', $business), ['version' => 4])->assertRedirect();
-        $this->get(route('admin.local-businesses.edit', $business))->assertConflict();
+        $this->get(route('admin.local-businesses.edit', $business))->assertOk();
         $this->assertDatabaseCount('local_business_reviews', 3);
     }
 

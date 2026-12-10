@@ -2,11 +2,30 @@ import 'package:flutter/foundation.dart';
 
 @immutable
 class TouristProfile {
-  const TouristProfile({required this.email, this.name = '', this.phone = ''});
+  const TouristProfile({
+    required this.email,
+    this.name = '',
+    this.phone = '',
+    this.address = '',
+    this.id = 0,
+    this.version = 1,
+  });
+
+  factory TouristProfile.fromJson(Map<String, dynamic> json) => TouristProfile(
+    id: json['id'] as int,
+    email: json['email'] as String,
+    name: json['name'] as String? ?? '',
+    phone: json['phone'] as String? ?? '',
+    address: json['address'] as String? ?? '',
+    version: json['version'] as int,
+  );
 
   final String email;
   final String name;
   final String phone;
+  final String address;
+  final int id;
+  final int version;
 
   String get displayName => name.isEmpty ? 'Traveller' : name;
 

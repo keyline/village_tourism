@@ -1,3 +1,5 @@
+import 'helpers/fake_tourist_catalog_repository.dart';
+import 'helpers/fake_tourist_repository.dart';
 import 'helpers/fake_villager_content_repository.dart';
 
 import 'package:flutter/material.dart';
@@ -34,6 +36,8 @@ void main() {
       );
       await tester.pumpWidget(
         TourismApp(
+          catalogRepository: FakeTouristCatalogRepository(),
+          touristRepository: FakeTouristRepository(),
           contentRepository: FakeVillagerContentRepository(),
           villagerRepository: FakeVillagerRepository(
             applications: [application],

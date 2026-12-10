@@ -85,8 +85,6 @@ class TourController extends Controller
 
     public function edit(Request $request, Tour $tour): View
     {
-        abort_if($tour->status === 'deactivated', 409);
-
         return view('admin.tours.form', [...$this->formData($request), 'tour' => $tour->load(['villages', 'villagers', 'communities', 'photos'])]);
     }
 
@@ -97,17 +95,17 @@ class TourController extends Controller
         try {
             $removedPaths = DB::transaction(function () use ($tour, $data, $request, $photos, $photoData, $selections): array {
                 $locked = Tour::query()->whereKey($tour->id)->lockForUpdate()->firstOrFail();
-                abort_unless($locked->version === $request->integer('version') && $locked->status !== 'deactivated', 409, 'This tour has changed. Reload it before editing.');
+                abort_unless($locked->version === $request->integer('version'), 409, 'This tour has changed. Reload it before editing.');
                 $communityIds = $selections->communities($data['community_ids'], $data['new_community_name']);
                 $data['attributes']['types'] = $selections->types($data['attributes']['types'] ?? [], $data['new_tour_type_name']);
                 $locked->fill($data['attributes']);
-                $locked->forceFill(['status' => 'pending', 'reviewed_by' => null, 'reviewed_at' => null, 'version' => $locked->version + 1])->save();
+                $locked->forceFill(['status' => $locked->status === 'deactivated' ? 'deactivated' : 'pending', 'reviewed_by' => null, 'reviewed_at' => null, 'version' => $locked->version + 1])->save();
                 $locked->villages()->sync($data['village_ids']);
                 $locked->villagers()->sync($data['villager_ids']);
                 $locked->communities()->sync($communityIds);
                 $removedPaths = $photos->updateExisting($locked->load('photos'), $photoData);
                 $photos->save($locked, $photoData);
-                Log::info('Tour updated for review.', ['tour_id' => $locked->id, 'admin_id' => $request->attributes->get('admin_identity')['user']->id, 'version' => $locked->version]);
+                Log::info($locked->status === 'deactivated' ? 'Tour updated while deactivated.' : 'Tour updated for review.', ['tour_id' => $locked->id, 'admin_id' => $request->attributes->get('admin_identity')['user']->id, 'version' => $locked->version]);
 
                 return $removedPaths;
             }, 3);
@@ -117,7 +115,7 @@ class TourController extends Controller
         }
         Storage::disk('local')->delete($removedPaths);
 
-        return redirect()->route('admin.tours.show', $tour)->with('status', 'Tour updated and sent for review.');
+        return redirect()->route('admin.tours.show', $tour)->with('status', $tour->status === 'deactivated' ? 'Tour updated. It remains deactivated.' : 'Tour updated and sent for review.');
     }
 
     public function approve(Request $request, Tour $tour): RedirectResponse
@@ -133,6 +131,11 @@ class TourController extends Controller
     public function deactivate(Request $request, Tour $tour): RedirectResponse
     {
         return $this->transition($request, $tour, ['pending', 'approved', 'deapproved'], 'deactivated');
+    }
+
+    public function reactivate(Request $request, Tour $tour): RedirectResponse
+    {
+        return $this->transition($request, $tour, ['deactivated'], 'approved')->with('status', 'Tour reactivated.');
     }
 
     /** @return array<string, mixed> */

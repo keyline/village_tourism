@@ -1,3 +1,5 @@
+import 'helpers/fake_tourist_catalog_repository.dart';
+import 'helpers/fake_tourist_repository.dart';
 import 'helpers/fake_villager_content_repository.dart';
 
 import 'dart:async';
@@ -15,7 +17,6 @@ import 'package:setu/models/villager_application.dart';
 import 'package:setu/models/villager_registration.dart';
 import 'package:setu/models/villager_auth.dart';
 import 'package:setu/providers/app_session_provider.dart';
-import 'package:setu/providers/tourist_session_provider.dart';
 import 'package:setu/providers/villager_onboarding_provider.dart';
 import 'package:setu/service/villager_session_store.dart';
 import 'package:setu/widgets/villager_session_restore.dart';
@@ -62,7 +63,7 @@ void main() {
       status: VillagerApprovalStatus.approved,
     );
     final restarted = createSession();
-    final tourist = TouristSessionProvider();
+    final tourist = testTouristProvider();
     final appSession = AppSessionProvider(tourist, restarted);
     addTearDown(tourist.dispose);
     addTearDown(appSession.dispose);
@@ -242,6 +243,8 @@ void main() {
         });
         await tester.pumpWidget(
           TourismApp(
+            catalogRepository: FakeTouristCatalogRepository(),
+            touristRepository: FakeTouristRepository(),
             contentRepository: FakeVillagerContentRepository(),
             villagerRepository: repository,
             locationRepository: FakeLocationRepository(),
@@ -277,6 +280,8 @@ void main() {
       });
       await tester.pumpWidget(
         TourismApp(
+          catalogRepository: FakeTouristCatalogRepository(),
+          touristRepository: FakeTouristRepository(),
           contentRepository: FakeVillagerContentRepository(),
           villagerRepository: repository,
           locationRepository: FakeLocationRepository(),

@@ -180,7 +180,7 @@ class AdminAttractionTest extends TestCase
         $this->put(route('admin.attractions.update', $attraction), [...$data, 'version' => 2])->assertConflict();
         $this->post(route('admin.attractions.deactivate', $attraction), ['version' => 3])->assertRedirect();
         $this->assertSame('deactivated', $attraction->fresh()->status);
-        $this->get(route('admin.attractions.edit', $attraction))->assertConflict();
+        $this->get(route('admin.attractions.edit', $attraction))->assertOk();
         $this->post(route('admin.attractions.approve', $attraction), ['version' => 4])->assertConflict();
         $this->assertDatabaseCount('attraction_reviews', 2);
     }

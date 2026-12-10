@@ -98,7 +98,7 @@ class AdminEventTest extends TestCase
         $this->assertSame('12 Mar 2027 – 14 Mar 2027', $event->timeLabel());
         $this->assertNull($event->from_month);
         $this->post(route('admin.events.deactivate', $event), ['version' => 4])->assertRedirect();
-        $this->get(route('admin.events.edit', $event))->assertConflict();
+        $this->get(route('admin.events.edit', $event))->assertOk();
         $this->assertDatabaseCount('event_reviews', 3);
     }
 

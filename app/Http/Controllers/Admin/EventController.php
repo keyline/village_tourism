@@ -82,8 +82,6 @@ class EventController extends Controller
 
     public function edit(Request $request, Event $event): View
     {
-        abort_if($event->status === 'deactivated', 409);
-
         return view('admin.events.form', [...$this->formData($request), 'event' => $event->load(['villages', 'villagers', 'photos'])]);
     }
 
@@ -94,15 +92,15 @@ class EventController extends Controller
         try {
             $removedPaths = DB::transaction(function () use ($event, $data, $request, $photos, $photoData, $typeSelection): array {
                 $locked = Event::query()->whereKey($event->id)->lockForUpdate()->firstOrFail();
-                abort_unless($locked->version === $request->integer('version') && $locked->status !== 'deactivated', 409, 'This event has changed. Reload it before editing.');
+                abort_unless($locked->version === $request->integer('version'), 409, 'This event has changed. Reload it before editing.');
                 $data['attributes']['types'] = $typeSelection->types($data['attributes']['types'] ?? [], $data['new_event_type_name']);
                 $locked->fill($data['attributes']);
-                $locked->forceFill(['status' => 'pending', 'reviewed_by' => null, 'reviewed_at' => null, 'version' => $locked->version + 1])->save();
+                $locked->forceFill(['status' => $locked->status === 'deactivated' ? 'deactivated' : 'pending', 'reviewed_by' => null, 'reviewed_at' => null, 'version' => $locked->version + 1])->save();
                 $locked->villages()->sync($data['village_ids']);
                 $locked->villagers()->sync($data['villager_ids']);
                 $removedPaths = $photos->updateExisting($locked->load('photos'), $photoData);
                 $photos->save($locked, $photoData);
-                Log::info('Event updated for review.', ['event_id' => $locked->id, 'admin_id' => $request->attributes->get('admin_identity')['user']->id, 'version' => $locked->version]);
+                Log::info($locked->status === 'deactivated' ? 'Event updated while deactivated.' : 'Event updated for review.', ['event_id' => $locked->id, 'admin_id' => $request->attributes->get('admin_identity')['user']->id, 'version' => $locked->version]);
 
                 return $removedPaths;
             }, 3);
@@ -112,7 +110,7 @@ class EventController extends Controller
         }
         Storage::disk('local')->delete($removedPaths);
 
-        return redirect()->route('admin.events.show', $event)->with('status', 'Event updated and sent for review.');
+        return redirect()->route('admin.events.show', $event)->with('status', $event->status === 'deactivated' ? 'Event updated. It remains deactivated.' : 'Event updated and sent for review.');
     }
 
     public function approve(Request $request, Event $event): RedirectResponse
@@ -128,6 +126,11 @@ class EventController extends Controller
     public function deactivate(Request $request, Event $event): RedirectResponse
     {
         return $this->transition($request, $event, ['pending', 'approved', 'deapproved'], 'deactivated');
+    }
+
+    public function reactivate(Request $request, Event $event): RedirectResponse
+    {
+        return $this->transition($request, $event, ['deactivated'], 'approved')->with('status', 'Event reactivated.');
     }
 
     /** @return array<string, mixed> */

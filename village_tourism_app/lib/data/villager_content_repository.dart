@@ -161,11 +161,12 @@ class VillagerContentRepository {
     String token,
     String module,
     int id,
-    int photoId,
-  ) async {
+    int photoId, {
+    bool thumbnail = true,
+  }) async {
     final response = await _dio.get<List<int>>(
       ApiEndpoints.villagerContentPhoto(module, id, photoId),
-      queryParameters: {'thumbnail': 1},
+      queryParameters: {'thumbnail': thumbnail ? 1 : 0},
       options: Options(
         headers: {'Authorization': 'Bearer $token'},
         responseType: ResponseType.bytes,

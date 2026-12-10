@@ -5,7 +5,6 @@ import 'package:provider/provider.dart';
 import '../../navigator/app_routes.dart';
 import '../../providers/tourist_session_provider.dart';
 import '../../widgets/account_page_layout.dart';
-import '../../widgets/demo_auth_notice.dart';
 import 'widgets/tourist_profile_form.dart';
 
 class EditProfileScreen extends StatelessWidget {
@@ -23,8 +22,6 @@ class EditProfileScreen extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const DemoAuthNotice(isProfile: true),
-          const SizedBox(height: 16),
           TouristProfileForm(
             profile: profile,
             onSaved: () => context.canPop()

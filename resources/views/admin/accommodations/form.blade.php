@@ -11,6 +11,7 @@
 @endphp
 <x-admin.page-heading :back-url="isset($accommodation) ? route('admin.accommodations.show', $accommodation) : route('admin.accommodations.index')" back-label="Back to accommodations">
     <h1>{{ isset($accommodation) ? 'Edit accommodation' : 'Add accommodation' }}</h1><p class="muted">Enter the accommodation details. Approval is a separate review step.</p>
+    @if (isset($accommodation) && $accommodation->status === 'deactivated')<p class="muted">Saving changes keeps this listing deactivated until you reactivate it.</p>@endif
 </x-admin.page-heading>
 <div class="admin-card admin-card--compact"><form class="form admin-form--compact" method="post" enctype="multipart/form-data" action="{{ isset($accommodation) ? route('admin.accommodations.update', $accommodation) : route('admin.accommodations.store') }}">
     @csrf

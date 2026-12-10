@@ -1,3 +1,5 @@
+import 'helpers/fake_tourist_repository.dart';
+
 import 'dart:async';
 
 import 'package:dio/dio.dart';
@@ -5,7 +7,6 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:setu/models/villager_application.dart';
 import 'package:setu/models/villager_auth.dart';
 import 'package:setu/providers/app_session_provider.dart';
-import 'package:setu/providers/tourist_session_provider.dart';
 import 'package:setu/providers/villager_onboarding_provider.dart';
 
 import 'helpers/fake_villager_repository.dart';
@@ -25,7 +26,7 @@ void main() {
   }
 
   test('admin approval updates the active role and grants workspace access only after refresh', () async {
-    final tourist = TouristSessionProvider();
+    final tourist = testTouristProvider();
     final session = AppSessionProvider(tourist, provider);
     addTearDown(session.dispose);
     addTearDown(tourist.dispose);

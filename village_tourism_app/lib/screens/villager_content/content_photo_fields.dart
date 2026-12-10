@@ -34,7 +34,7 @@ class ContentPhotoFields extends StatelessWidget {
     children: [
       if (values.existingPhotos.isNotEmpty)
         Text(
-          'Photos (${values.existingPhotos.length + values.photos.length}/10)',
+          'Photos (optional) · ${values.existingPhotos.length + values.photos.length}/10',
           style: Theme.of(context).textTheme.titleSmall,
         ),
       const SizedBox(height: 8),
@@ -103,11 +103,13 @@ class ContentPhotoPreview extends StatefulWidget {
     required this.module,
     required this.recordId,
     required this.photoId,
+    this.thumbnail = true,
     super.key,
   });
   final String module;
   final int recordId;
   final int photoId;
+  final bool thumbnail;
   @override
   State<ContentPhotoPreview> createState() => _ContentPhotoPreviewState();
 }
@@ -115,7 +117,12 @@ class ContentPhotoPreview extends StatefulWidget {
 class _ContentPhotoPreviewState extends State<ContentPhotoPreview> {
   late final Future<Uint8List> _bytes = context
       .read<VillagerContentProvider>()
-      .photo(widget.module, widget.recordId, widget.photoId);
+      .photo(
+        widget.module,
+        widget.recordId,
+        widget.photoId,
+        thumbnail: widget.thumbnail,
+      );
   @override
   Widget build(BuildContext context) => ClipRRect(
     borderRadius: BorderRadius.circular(10),
@@ -124,6 +131,7 @@ class _ContentPhotoPreviewState extends State<ContentPhotoPreview> {
       builder: (context, snapshot) => snapshot.hasData
           ? Image.memory(
               snapshot.data!,
+              cacheWidth: widget.thumbnail ? null : 1080,
               fit: BoxFit.cover,
               errorBuilder: (_, _, _) =>
                   const Icon(Icons.image_not_supported_outlined),

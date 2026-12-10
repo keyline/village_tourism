@@ -1,3 +1,6 @@
+import 'helpers/fake_location_repository.dart';
+import 'helpers/fake_tourist_catalog_repository.dart';
+import 'helpers/fake_tourist_repository.dart';
 import 'helpers/fake_villager_content_repository.dart';
 
 import 'package:flutter/material.dart';
@@ -18,7 +21,12 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(
-      TourismApp(contentRepository: FakeVillagerContentRepository()),
+      TourismApp(
+        catalogRepository: FakeTouristCatalogRepository(),
+        locationRepository: FakeLocationRepository(),
+        touristRepository: FakeTouristRepository(),
+        contentRepository: FakeVillagerContentRepository(),
+      ),
     );
     await tester.pumpAndSettle();
     expect(find.byType(TouristSignInScreen), findsNothing);
@@ -45,7 +53,12 @@ void main() {
       tester.platformDispatcher.defaultRouteNameTestValue = '/sign-in';
       addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
       await tester.pumpWidget(
-        TourismApp(contentRepository: FakeVillagerContentRepository()),
+        TourismApp(
+          catalogRepository: FakeTouristCatalogRepository(),
+          locationRepository: FakeLocationRepository(),
+          touristRepository: FakeTouristRepository(),
+          contentRepository: FakeVillagerContentRepository(),
+        ),
       );
       await tester.pumpAndSettle();
       await tester.tap(find.text('Continue with email'));
@@ -85,7 +98,12 @@ void main() {
     tester.platformDispatcher.defaultRouteNameTestValue = '/sign-in';
     addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
     await tester.pumpWidget(
-      TourismApp(contentRepository: FakeVillagerContentRepository()),
+      TourismApp(
+        catalogRepository: FakeTouristCatalogRepository(),
+        locationRepository: FakeLocationRepository(),
+        touristRepository: FakeTouristRepository(),
+        contentRepository: FakeVillagerContentRepository(),
+      ),
     );
     await tester.pumpAndSettle();
     await enterEmail(tester);
@@ -108,7 +126,12 @@ void main() {
       tester.platformDispatcher.defaultRouteNameTestValue = '/sign-in';
       addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
       await tester.pumpWidget(
-        TourismApp(contentRepository: FakeVillagerContentRepository()),
+        TourismApp(
+          catalogRepository: FakeTouristCatalogRepository(),
+          locationRepository: FakeLocationRepository(),
+          touristRepository: FakeTouristRepository(),
+          contentRepository: FakeVillagerContentRepository(),
+        ),
       );
       await tester.pumpAndSettle();
       await enterEmail(tester);
@@ -138,11 +161,17 @@ void main() {
         findsOneWidget,
       );
       await tester.enterText(find.byKey(const Key('profile-phone')), '');
+      await tester.ensureVisible(find.byKey(const Key('profile-address')));
+      await tester.enterText(
+        find.byKey(const Key('profile-address')),
+        'Kolkata',
+      );
       await tester.ensureVisible(find.text('Save profile'));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Save profile'));
       await tester.pumpAndSettle();
       expect(find.text('Arun'), findsOneWidget);
+      expect(find.text('Kolkata'), findsOneWidget);
       expect(find.text('Not added (optional)'), findsOneWidget);
       await tester.tap(find.text('Sign out'));
       await tester.pumpAndSettle();
@@ -157,10 +186,16 @@ void main() {
   );
 
   testWidgets(
-    'sign-in preserves Explore filters and demo sessions reset on app restart',
+    'sign-in preserves Explore filters and securely restores the tourist after app restart',
     (tester) async {
+      final repository = FakeTouristRepository();
       await tester.pumpWidget(
-        TourismApp(contentRepository: FakeVillagerContentRepository()),
+        TourismApp(
+          catalogRepository: FakeTouristCatalogRepository(),
+          locationRepository: FakeLocationRepository(),
+          touristRepository: repository,
+          contentRepository: FakeVillagerContentRepository(),
+        ),
       );
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField), 'applique');
@@ -178,6 +213,9 @@ void main() {
       );
       await tester.pumpWidget(
         TourismApp(
+          catalogRepository: FakeTouristCatalogRepository(),
+          locationRepository: FakeLocationRepository(),
+          touristRepository: repository,
           contentRepository: FakeVillagerContentRepository(),
           key: ValueKey('restart'),
         ),
@@ -185,7 +223,8 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Profile'));
       await tester.pumpAndSettle();
-      expect(find.text('Welcome, traveller'), findsOneWidget);
+      expect(find.text('traveller@example.com'), findsOneWidget);
+      expect(find.text('Welcome, traveller'), findsNothing);
     },
   );
 
@@ -196,7 +235,12 @@ void main() {
       tester.platformDispatcher.defaultRouteNameTestValue = route;
       addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
       await tester.pumpWidget(
-        TourismApp(contentRepository: FakeVillagerContentRepository()),
+        TourismApp(
+          catalogRepository: FakeTouristCatalogRepository(),
+          locationRepository: FakeLocationRepository(),
+          touristRepository: FakeTouristRepository(),
+          contentRepository: FakeVillagerContentRepository(),
+        ),
       );
       await tester.pumpAndSettle();
       expect(find.byType(TouristSignInScreen), findsOneWidget);
@@ -214,7 +258,12 @@ void main() {
     tester.platformDispatcher.defaultRouteNameTestValue = '/sign-in';
     addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
     await tester.pumpWidget(
-      TourismApp(contentRepository: FakeVillagerContentRepository()),
+      TourismApp(
+        catalogRepository: FakeTouristCatalogRepository(),
+        locationRepository: FakeLocationRepository(),
+        touristRepository: FakeTouristRepository(),
+        contentRepository: FakeVillagerContentRepository(),
+      ),
     );
     await tester.pumpAndSettle();
     await enterEmail(tester);

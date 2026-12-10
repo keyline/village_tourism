@@ -31,7 +31,7 @@ class VillagerManagementController extends Controller
 
     public function update(Request $request, VillagerProfile $villagerProfile, VillagerAdministration $administration): RedirectResponse
     {
-        $this->validateVersion($request, ['name', 'email', 'address', 'state_id', 'district_id', 'village_id']);
+        $this->validateVersion($request, ['name', 'email', 'phone', 'address', 'state_id', 'district_id', 'village_id']);
         $districtRule = Rule::exists('districts', 'id')->where(fn ($query) => $query->where('status', 'active')->orWhere('id', $villagerProfile->district_id));
         $villageRule = Rule::exists('villages', 'id')->where(fn ($query) => $query->where('status', 'active')->orWhere('id', $villagerProfile->village_id));
         if ($request->filled('state_id')) {
@@ -44,6 +44,7 @@ class VillagerManagementController extends Controller
         $data = $request->validate([
             'name' => ['required', 'string', 'max:80'],
             'email' => ['nullable', 'email', 'max:255', Rule::unique('users', 'email')->ignore($villagerProfile->user_id)],
+            'phone' => ['sometimes', 'required', 'string', 'regex:/^[6-9][0-9]{9}$/', Rule::unique('villager_profiles', 'phone')->ignore($villagerProfile->id)],
             'address' => ['nullable', 'string', 'min:10', 'max:300'],
             'state_id' => ['nullable', 'integer', Rule::exists('states', 'id')->where(fn ($query) => $query->where('status', 'active')->orWhere('id', $villagerProfile->state_id))],
             'district_id' => ['nullable', 'integer', $districtRule],

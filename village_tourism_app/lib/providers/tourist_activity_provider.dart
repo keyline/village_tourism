@@ -113,7 +113,7 @@ class TouristActivityProvider extends ChangeNotifier {
       message: listing.type == ListingType.event ? '' : message.trim(),
     );
     _activities.insert(0, activity);
-    _session.updateProfile(name: name, phone: phone);
+    notifyListeners();
     return (activity: activity, error: null);
   }
 

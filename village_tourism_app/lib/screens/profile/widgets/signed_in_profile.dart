@@ -4,7 +4,6 @@ import 'package:go_router/go_router.dart';
 import '../../../models/tourist_profile.dart';
 import '../../../navigator/app_routes.dart';
 import '../../../theme/app_theme.dart';
-import '../../../widgets/demo_auth_notice.dart';
 
 class SignedInProfile extends StatelessWidget {
   const SignedInProfile({required this.profile, super.key});
@@ -17,8 +16,6 @@ class SignedInProfile extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        const DemoAuthNotice(isProfile: true),
-        const SizedBox(height: 16),
         Container(
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
@@ -64,6 +61,12 @@ class SignedInProfile extends StatelessWidget {
                 profile.phone.isEmpty ? 'Not added (optional)' : profile.phone,
                 style: text.bodyMedium,
               ),
+              if (profile.address.isNotEmpty) ...[
+                const SizedBox(height: 14),
+                Text('Address', style: text.labelSmall),
+                const SizedBox(height: 4),
+                Text(profile.address, style: text.bodyMedium),
+              ],
             ],
           ),
         ),

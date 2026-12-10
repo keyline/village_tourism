@@ -40,9 +40,28 @@ class VillagerContentResource extends JsonResource
             $values['contact_numbers'] = $this->contacts->pluck('number')->all();
         }
 
+        $displayValues = [
+            'state_id' => $module === 'accommodations' ? ($location?->state?->name ?? '') : ($location?->stateRecord?->name ?? $location?->state ?? ''),
+            'district_id' => $module === 'accommodations' ? ($location?->district?->name ?? '') : ($location?->districtRecord?->name ?? $location?->district ?? ''),
+            'village_ids' => $this->villages->pluck('name')->join(', '),
+        ];
+        if ($module === 'tours') {
+            $displayValues['community_ids'] = $this->communities->pluck('name')->join(', ');
+        }
+        if (in_array($module, ['offerings', 'local-businesses'], true)) {
+            $displayValues['offering_type_ids'] = $this->offeringTypes->pluck('name')->join(', ');
+        }
+        if ($module === 'local-businesses') {
+            $displayValues['product_category_ids'] = $this->productCategories->pluck('name')->join(', ');
+        }
+        if ($module === 'accommodations') {
+            $displayValues['taluka_id'] = $this->taluka?->name ?? '';
+            $displayValues['accommodation_type_id'] = $this->accommodationType?->name ?? '';
+        }
+
         return ['id' => $this->id, 'module' => $module, 'name' => $this->name,
             'status' => $this->status, 'version' => $this->version,
-            'updated_at' => $this->updated_at->toISOString(), 'values' => $values,
+            'updated_at' => $this->updated_at->toISOString(), 'values' => $values, 'display_values' => $displayValues,
             'photos' => $this->photos->map(fn ($photo): array => ['id' => $photo->id, 'description' => $photo->description])->all()];
     }
 }
