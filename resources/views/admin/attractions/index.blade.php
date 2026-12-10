@@ -13,19 +13,20 @@
         <label>Status<select name="status"><option value="">All statuses</option>@foreach (['pending' => 'Pending', 'approved' => 'Approved', 'deapproved' => 'Deapproved', 'deactivated' => 'Deactivated'] as $value => $label)<option value="{{ $value }}" @selected(($filters['status'] ?? '') === $value)>{{ $label }}</option>@endforeach</select></label>
         <button class="button" type="submit">Apply filters</button><a href="{{ route('admin.attractions.index') }}">Clear</a>
     </form>
-    <x-admin.table :headers="['Attraction', 'Type', 'District', 'Locations', 'Status', 'Photos', 'Timeline (IST)', 'Actions']" empty-message="No attractions match these filters.">
+    <x-admin.table :headers="['S. No.', 'Attraction', 'Type', 'District', 'Locations', 'Status', 'Photos', 'Actions']" empty-message="No attractions match these filters.">
         @foreach ($attractions as $attraction)
             <tr>
+                <td>{{ $attractions->firstItem() + $loop->index }}</td>
                 <td>{{ $attraction->name }}</td>
                 <td>{{ implode(', ', $attraction->types) }}</td>
                 <td>{{ $attraction->villages->first()?->district ?? '—' }}</td>
                 <td>{{ $attraction->villages->pluck('name')->join(', ') }}</td>
                 <td><span class="badge {{ $attraction->status === 'deactivated' ? 'retired' : '' }}">{{ ucfirst($attraction->status) }}</span></td>
-                <td>@include('admin.partials.content-photo-gallery', ['record' => $attraction, 'photoRoute' => 'admin.attractions.photos.show', 'galleryId' => 'attraction-photos-'.$attraction->id])</td><td>@include('admin.partials.content-timestamps', ['record' => $attraction])</td><td><a href="{{ route('admin.attractions.show', $attraction) }}">View details</a></td>
+                <td>@include('admin.partials.content-photo-gallery', ['record' => $attraction, 'photoRoute' => 'admin.attractions.photos.show', 'galleryId' => 'attraction-photos-'.$attraction->id])</td><td><a href="{{ route('admin.attractions.show', $attraction) }}">View details</a></td>
             </tr>
         @endforeach
     </x-admin.table>
-    <x-admin.pagination :paginator="$attractions" />
+    <x-admin.pagination :paginator="$attractions" :always="true" />
 </div>
 @include('admin.partials.content-photo-gallery-script')
 <style>.directory-filters{display:flex;align-items:end;flex-wrap:wrap;gap:12px;margin-bottom:22px}.directory-filters label{display:grid;gap:6px;min-width:175px;flex:1;color:#365342;font-size:.85rem;font-weight:700}.directory-filters input,.directory-filters select{width:100%;min-height:41px;padding:9px 11px;border:1px solid #bbcbbb;border-radius:8px;background:#fff;color:#24382f;font:inherit}.directory-filters a{padding:10px;color:#285b3c}</style>

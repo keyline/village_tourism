@@ -38,7 +38,7 @@ class AppServiceProvider extends ServiceProvider
         View::composer(['components.admin.navigation', 'admin.partials.pending-reviews'], function (BladeView $view): void {
             $summary = app(AdminPendingReviews::class)->summary(request());
             $view->with('pendingReviews', $summary);
-            $view->with('pendingVillagerNavigationCount', $summary['counts']['villagers']);
+            $view->with('registeredVillagerNavigationCount', $summary['registeredVillagers']);
         });
     }
 }

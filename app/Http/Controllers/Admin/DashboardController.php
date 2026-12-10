@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\TouristProfile;
 use App\Models\User;
-use App\Models\VillagerProfile;
 use App\Services\AdminPendingReviews;
 use App\Services\AdminRefreshToken;
 use App\Services\AdminToken;
@@ -33,13 +32,11 @@ class DashboardController extends Controller
 
     private function overview(Request $request, User $admin): View
     {
-        $registrations = VillagerProfile::query()->whereHas('user', fn ($query) => $query->where('role', 'villager'));
-
         $pending = app(AdminPendingReviews::class)->summary($request);
 
         return view('admin.dashboard', [
             'admin' => $admin,
-            'registeredVillagerCount' => (clone $registrations)->count(),
+            'registeredVillagerCount' => $pending['registeredVillagers'],
             'pendingVillagerCount' => $pending['counts']['villagers'],
             'pendingListingCount' => $pending['listings'],
             'pendingReviewCount' => $pending['total'],

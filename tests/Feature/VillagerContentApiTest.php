@@ -122,6 +122,22 @@ class VillagerContentApiTest extends TestCase
     }
 
     #[DataProvider('modules')]
+    public function test_admin_listing_table_shows_serial_number_and_pagination_for_one_record(string $module): void
+    {
+        [, $token, $data] = $this->submission($module);
+        $this->withToken($token)->postJson('/api/v1/villager/content/'.$module, $data)->assertCreated();
+        $this->admin();
+
+        $this->get(route('admin.'.$module.'.index'))->assertOk()
+            ->assertSee('S. No.')
+            ->assertSee('<td>1</td>', false)
+            ->assertDontSee('Timeline (IST)')
+            ->assertDontSee('Listing timeline (IST)')
+            ->assertSee('Showing 1')
+            ->assertSee('Page 1 of 1');
+    }
+
+    #[DataProvider('modules')]
     public function test_admin_can_reactivate_and_approve_each_listing_with_history_and_fresh_app_counts(string $module): void
     {
         $this->travelTo(Carbon::parse('2026-12-09 10:30:00', 'UTC'));
@@ -527,24 +543,31 @@ class VillagerContentApiTest extends TestCase
     }
 
     #[DataProvider('modules')]
-    public function test_pending_review_badges_update_on_page_load_after_review_and_resubmission(string $module): void
+    public function test_listing_badges_keep_total_while_pending_review_count_changes(string $module): void
     {
         [, $token, $data] = $this->submission($module);
         $path = '/api/v1/villager/content/'.$module;
         $id = $this->withToken($token)->postJson($path, $data)->assertCreated()->json('data.id');
         $this->admin();
         $page = $this->get(route('admin.'.$module.'.index'))->assertOk()
-            ->assertSee('data-pending-count="'.$module.'"', false)
-            ->assertSee('data-pending-count="listings"', false)
+            ->assertSee('data-listing-count="'.$module.'"', false)
+            ->assertSee('data-listing-count="all"', false)
+            ->assertSee('aria-label="1 listing"', false)
+            ->assertSee('data-pending-panel-count="'.$module.'">1</span>', false)
             ->assertSee('Refresh the page to update counts.')
             ->assertSee(route('admin.'.$module.'.index', ['status' => 'pending']));
-        $this->assertSame(2, substr_count($page->getContent(), 'data-pending-count="'.$module.'"'));
+        $this->assertSame(2, substr_count($page->getContent(), 'data-listing-count="'.$module.'"'));
 
         $this->post(route('admin.'.$module.'.approve', $id), ['version' => 1])->assertRedirect();
-        $this->get(route('admin.'.$module.'.index'))->assertOk()->assertDontSee('data-pending-count="'.$module.'"', false);
+        $this->get(route('admin.'.$module.'.index'))->assertOk()
+            ->assertSee('data-listing-count="'.$module.'"', false)
+            ->assertSee('aria-label="1 listing"', false)
+            ->assertSee('data-pending-panel-count="'.$module.'">0</span>', false);
 
         $this->withToken($token)->putJson($path.'/'.$id, [...$data, 'version' => 2])->assertOk();
-        $this->get(route('admin.'.$module.'.index'))->assertOk()->assertSee('data-pending-count="'.$module.'"', false);
+        $this->get(route('admin.'.$module.'.index'))->assertOk()
+            ->assertSee('data-listing-count="'.$module.'"', false)
+            ->assertSee('data-pending-panel-count="'.$module.'">1</span>', false);
     }
 
     #[DataProvider('modules')]

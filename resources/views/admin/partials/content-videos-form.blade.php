@@ -9,7 +9,7 @@
     <div class="content-video-rows" data-video-rows>
         @foreach ($videoUrls as $index => $url)
             <div class="content-video-row" data-video-row>
-                <label>Video link <input type="url" name="youtube_video_urls[]" value="{{ is_string($url) ? $url : '' }}" maxlength="2048" required data-video-input placeholder="https://www.youtube.com/watch?v=..."></label>
+                <label>Video link <input type="url" name="youtube_video_urls[]" value="{{ is_string($url) ? $url : '' }}" maxlength="2048" data-video-input placeholder="https://www.youtube.com/watch?v=..."></label>
                 <a class="content-video-preview" data-video-preview target="_blank" rel="noopener noreferrer" hidden><img alt="YouTube video thumbnail" loading="lazy" referrerpolicy="no-referrer"><span>Open on YouTube &#8599;</span></a>
                 <button type="button" class="button secondary" data-remove-video>Remove</button>
                 <p role="alert" data-video-error>@error('youtube_video_urls.'.$index){{ $message }}@enderror</p>

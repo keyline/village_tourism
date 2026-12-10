@@ -63,6 +63,41 @@ class AdminTourTest extends TestCase
         ];
     }
 
+    public function test_tour_directory_shows_serial_numbers_and_pagination_on_one_or_more_pages(): void
+    {
+        $admin = $this->signIn();
+        $category = Category::factory()->create(['name' => 'Service']);
+        for ($number = 1; $number <= 16; $number++) {
+            $tour = new Tour;
+            $tour->fill([
+                'category_id' => $category->id,
+                'name' => sprintf('Tour %02d', $number),
+                'short_description' => 'A village tour',
+                'description' => 'A test tour description.',
+                'types' => ['Cultural'],
+            ]);
+            $tour->forceFill(['created_by' => $admin->id])->save();
+
+            if ($number === 1) {
+                $this->get(route('admin.tours.index'))->assertOk()
+                    ->assertSee('S. No.')
+                    ->assertDontSee('Timeline (IST)')
+                    ->assertSee('<tr><td>1</td><td>Tour 01</td>', false)
+                    ->assertSee('Page 1 of 1');
+            }
+        }
+
+        $this->get(route('admin.tours.index', ['search' => 'Tour', 'status' => 'pending']))->assertOk()
+            ->assertSee('<tr><td>1</td><td>Tour 16</td>', false)
+            ->assertSee('Page 1 of 2')
+            ->assertSee('search=Tour', false)
+            ->assertSee('status=pending', false);
+        $this->get(route('admin.tours.index', ['search' => 'Tour', 'status' => 'pending', 'page' => 2]))->assertOk()
+            ->assertSee('<tr><td>16</td><td>Tour 01</td>', false)
+            ->assertSee('Page 2 of 2')
+            ->assertDontSee('Tour 16');
+    }
+
     public function test_youtube_link_can_be_changed_or_removed_without_uploading_photos(): void
     {
         $this->signIn();

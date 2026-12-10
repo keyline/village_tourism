@@ -48,7 +48,7 @@
             if (rows.children.length >= 5) return;
             const row = document.createElement('div'); row.className = 'content-video-row'; row.dataset.videoRow = '';
             const label = document.createElement('label'); label.textContent = 'Video link';
-            const input = document.createElement('input'); input.type = 'url'; input.name = 'youtube_video_urls[]'; input.maxLength = 2048; input.required = true; input.dataset.videoInput = ''; input.placeholder = 'https://www.youtube.com/watch?v=...'; label.append(input);
+            const input = document.createElement('input'); input.type = 'url'; input.name = 'youtube_video_urls[]'; input.maxLength = 2048; input.dataset.videoInput = ''; input.placeholder = 'https://www.youtube.com/watch?v=...'; label.append(input);
             const preview = document.createElement('a'); preview.className = 'content-video-preview'; preview.dataset.videoPreview = ''; preview.target = '_blank'; preview.rel = 'noopener noreferrer'; preview.hidden = true;
             const image = document.createElement('img'); image.alt = 'YouTube video thumbnail'; image.loading = 'lazy'; image.referrerPolicy = 'no-referrer';
             const caption = document.createElement('span'); caption.textContent = 'Open on YouTube \u2197'; preview.append(image, caption);
@@ -57,7 +57,10 @@
             row.append(label, preview, remove, error); rows.append(row); bind(row); input.focus(); add.disabled = rows.children.length >= 5;
         });
         editor.closest('form').addEventListener('submit', () => {
-            rows.querySelectorAll('[data-video-input]').forEach(input => { input.value = input.value.trim(); });
+            rows.querySelectorAll('[data-video-input]').forEach(input => {
+                input.value = input.value.trim();
+                if (!input.value) input.closest('[data-video-row]').remove();
+            });
         });
     });
 })();

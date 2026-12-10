@@ -83,7 +83,7 @@ class AdminVillagerOverviewTest extends TestCase
         }
     }
 
-    public function test_navigation_badge_counts_only_pending_villagers_across_admin_pages(): void
+    public function test_navigation_badge_counts_all_directory_villagers_across_admin_pages(): void
     {
         $this->signIn();
         VillagerProfile::factory()->create();
@@ -95,26 +95,28 @@ class AdminVillagerOverviewTest extends TestCase
 
         foreach (['home', 'admin.dashboard', 'admin.villages.index', 'admin.villagers.pending'] as $route) {
             $response = $this->get(route($route))->assertOk()
-                ->assertSee('aria-label="2 pending villager requests"', false);
+                ->assertSee('aria-label="4 villagers"', false)
+                ->assertSee('data-villager-count', false);
 
             $this->assertSame(2, substr_count($response->getContent(), 'class="nav-count"'));
         }
     }
 
-    public function test_navigation_badge_updates_after_review_or_removal_and_hides_at_zero(): void
+    public function test_navigation_badge_tracks_directory_membership_after_review_or_removal(): void
     {
         $this->signIn();
+        $this->get(route('admin.villages.index'))->assertOk()->assertDontSee('data-villager-count', false);
         $approved = VillagerProfile::factory()->create();
         $rejected = VillagerProfile::factory()->create();
         $removed = VillagerProfile::factory()->create();
 
-        $this->get(route('admin.villages.index'))->assertOk()->assertSee('aria-label="3 pending villager requests"', false);
+        $this->get(route('admin.villages.index'))->assertOk()->assertSee('aria-label="3 villagers"', false);
         $this->post(route('admin.villagers.approve', $approved), ['submission_version' => 1])->assertRedirect();
-        $this->get(route('admin.villages.index'))->assertOk()->assertSee('aria-label="2 pending villager requests"', false);
+        $this->get(route('admin.villages.index'))->assertOk()->assertSee('aria-label="3 villagers"', false);
         $this->post(route('admin.villagers.reject', $rejected), ['submission_version' => 1, 'rejection_reason' => 'Please update your address.'])->assertRedirect();
-        $this->get(route('admin.villages.index'))->assertOk()->assertSee('aria-label="1 pending villager request"', false);
+        $this->get(route('admin.villages.index'))->assertOk()->assertSee('aria-label="3 villagers"', false);
         $this->delete(route('admin.villagers.destroy', $removed), ['submission_version' => 1])->assertRedirect();
-        $this->get(route('admin.villages.index'))->assertOk()->assertDontSee('class="nav-count"', false);
+        $this->get(route('admin.villages.index'))->assertOk()->assertSee('aria-label="2 villagers"', false);
     }
 
     public function test_guests_cannot_access_villager_totals_or_registration_details(): void

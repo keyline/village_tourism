@@ -34,13 +34,17 @@
         const index = next++;
         const row = document.createElement('div'); row.className = 'content-photo-new';
         const fileLabel = document.createElement('label'); fileLabel.textContent = 'Photo';
-        const file = document.createElement('input'); file.type = 'file'; file.name = `photos[${index}][file]`; file.accept = 'image/jpeg,image/png,image/webp'; file.required = true; fileLabel.append(file);
+        const file = document.createElement('input'); file.type = 'file'; file.name = `photos[${index}][file]`; file.accept = 'image/jpeg,image/png,image/webp'; fileLabel.append(file);
         const descriptionLabel = document.createElement('label'); descriptionLabel.textContent = 'Description (optional)';
         const description = document.createElement('input'); description.type = 'text'; description.name = `photos[${index}][description]`; description.maxLength = 200; descriptionLabel.append(description);
+        description.addEventListener('input', () => { file.required = description.value.trim() !== ''; });
         const remove = document.createElement('button'); remove.type = 'button'; remove.className = 'button secondary'; remove.textContent = 'Remove'; remove.addEventListener('click', () => row.remove());
         row.append(fileLabel, descriptionLabel, remove); rows.append(row);
     });
     editor.closest('form').addEventListener('submit', () => {
+        [...rows.children].forEach(row => {
+            if (!row.querySelector('input[type=file]').files.length && !row.querySelector('input[type=text]').value.trim()) row.remove();
+        });
         [...rows.children].forEach((row, index) => {
             row.querySelector('input[type=file]').name = `photos[${index}][file]`;
             row.querySelector('input[type=text]').name = `photos[${index}][description]`;
