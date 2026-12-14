@@ -3,7 +3,6 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../navigator/app_routes.dart';
-import '../providers/app_preferences_provider.dart';
 import '../providers/notifications_provider.dart';
 
 class ProfileAppOptions extends StatelessWidget {
@@ -12,10 +11,7 @@ class ProfileAppOptions extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final feed = context.watch<NotificationsProvider>();
-    final preferences = context.watch<AppPreferencesProvider>();
-    final unread = feed.items
-        .where((item) => !preferences.isRead(feed.account, item.id))
-        .length;
+    final unread = feed.unreadCount;
     return Column(
       children: [
         const Divider(height: 24),

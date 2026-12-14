@@ -64,4 +64,10 @@ class SaveVillagerApplicationRequest extends FormRequest
             'other_type' => [Rule::requiredIf($this->input('villager_type') === 'Others'), 'nullable', 'string', 'max:100'],
         ];
     }
+
+    /** @return array<string, string> */
+    public function messages(): array
+    {
+        return ['email.unique' => 'This email is already linked to an account. Use another email or leave this field blank.'];
+    }
 }

@@ -21,13 +21,15 @@
         @if ($localBusiness->status !== 'deactivated')
             <x-admin.confirm-dialog :action="route('admin.local-businesses.deactivate', $localBusiness)" title="Deactivate local business?" :message="'Deactivate '.$localBusiness->name.'? It will be hidden. You can reactivate it later.'" confirm-label="Deactivate"><input type="hidden" name="version" value="{{ $localBusiness->version }}"><x-slot:trigger><button class="button danger" type="button">Deactivate</button></x-slot:trigger></x-admin.confirm-dialog>
         @endif
+        <x-admin.delete-listing module="local-businesses" :record="$localBusiness" />
     </div>
     <dl class="registration-details">
+        <div class="registration-details-full"><dt>Short description</dt><dd>{{ $localBusiness->short_description ?: '?' }}</dd></div>
         <div><dt>Offering types</dt><dd>{{ $localBusiness->offeringTypes->pluck('name')->join(', ') }}</dd></div>
         <div><dt>Product categories</dt><dd>{{ $localBusiness->productCategories->pluck('name')->join(', ') }}</dd></div>
         <div><dt>Contact person</dt><dd>{{ $localBusiness->contact_person }}</dd></div>
         <div><dt>Contact number</dt><dd>{{ $localBusiness->contact_number }}</dd></div>
-        <div class="registration-details-full"><dt>Description</dt><dd class="local-business-description">{!! $descriptionHtml !!}</dd></div>
+        <div class="registration-details-full"><dt>Long description</dt><dd><x-admin.listing-description :value="$localBusiness->description" /></dd></div>
         <div><dt>State</dt><dd>{{ $localBusiness->villages->first()?->state ?? 'Not selected' }}</dd></div>
         <div><dt>District</dt><dd>{{ $localBusiness->villages->first()?->district ?? 'Not selected' }}</dd></div>
         <div><dt>Villages</dt><dd>{{ $localBusiness->villages->pluck('name')->join(', ') }}</dd></div>

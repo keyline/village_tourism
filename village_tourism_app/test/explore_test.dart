@@ -85,7 +85,7 @@ void main() {
       tester.getBottomLeft(find.byType(TextField)).dy,
       lessThan(tester.getTopLeft(find.widgetWithText(ChoiceChip, 'Tours')).dy),
     );
-    expect(find.text('6 listings'), findsOneWidget);
+    expect(find.text('Experiences (3)'), findsOneWidget);
     expect(find.text('Nearby Attraction'), findsNothing);
   });
 
@@ -131,14 +131,14 @@ void main() {
       await chooseCatalogLocation(tester, 'state', 'odisha');
       await chooseCatalogLocation(tester, 'district', '42');
       await chooseCatalogLocation(tester, 'village', '41');
-      expect(find.text('3 listings'), findsOneWidget);
+      expect(find.text('Experiences (2)'), findsOneWidget);
       await chooseCatalogLocation(tester, 'state', '');
       final catalog = tester
           .element(find.byType(Scaffold).first)
           .read<TouristCatalogProvider>();
       expect(catalog.directory.district, isNull);
       expect(catalog.directory.village, isNull);
-      expect(find.text('6 listings'), findsOneWidget);
+      expect(find.text('Experiences (3)'), findsOneWidget);
     },
   );
 
@@ -150,7 +150,7 @@ void main() {
     expect(find.text('No listings found'), findsOneWidget);
     await tester.tap(find.byTooltip('Clear filters'));
     await tester.pumpAndSettle();
-    expect(find.text('6 listings'), findsOneWidget);
+    expect(find.text('Experiences (3)'), findsOneWidget);
     expect(
       tester.widget<TextField>(find.byType(TextField)).controller!.text,
       isEmpty,
@@ -180,6 +180,9 @@ void main() {
       );
       await tester.tap(find.byType(TouristListingCard));
       await tester.pumpAndSettle();
+      await tester.ensureVisible(find.text('View full details'));
+      await tester.tap(find.text('View full details'));
+      await tester.pumpAndSettle();
       expect(find.text('Handwoven baskets made locally.'), findsOneWidget);
       await tester.tap(find.byTooltip('Back'));
       await tester.pumpAndSettle();
@@ -194,16 +197,27 @@ void main() {
     'name sorting uses actual listing names without fabricated distances',
     (tester) async {
       await pumpCatalog(tester, FakeTouristCatalogRepository());
-      await tester.ensureVisible(find.byTooltip('Sort listings'));
+      await tester.tap(find.byTooltip('Filters'));
       await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('Sort listings'));
+      final sort = find.byKey(const ValueKey('catalog-sort-newest'));
+      await tester.scrollUntilVisible(
+        sort,
+        160,
+        scrollable: find.byType(Scrollable).last,
+      );
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Name (A-Z)'));
+      await tester.ensureVisible(sort);
+      await tester.pumpAndSettle();
+      await tester.tap(sort);
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Name (A-Z)').last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('catalog-show-listings')));
       await tester.pumpAndSettle();
       final catalog = tester
           .element(find.byType(Scaffold).first)
           .read<TouristCatalogProvider>();
-      expect(catalog.items.first.name, 'Community Homestay');
+      expect(catalog.items.first.name, 'Handloom workshop');
       expect(find.textContaining('km away'), findsNothing);
     },
   );
@@ -248,6 +262,25 @@ void main() {
         1000,
       );
       await tester.pumpAndSettle();
+      final cards = find.byType(TouristListingCard);
+      expect(cards.evaluate().length, greaterThanOrEqualTo(2));
+      final first = tester.getRect(cards.at(0));
+      final second = tester.getRect(cards.at(1));
+      expect(first.top, closeTo(second.top, 1));
+      expect(first.height, closeTo(second.height, 1));
+      expect(second.left, greaterThan(first.right));
+      expect(first.height, lessThan(280));
+      final image = find.descendant(
+        of: cards.first,
+        matching: find.byType(AspectRatio),
+      );
+      final title = find.descendant(
+        of: cards.first,
+        matching: find.text(
+          tester.widget<TouristListingCard>(cards.first).listing.name,
+        ),
+      );
+      expect(tester.getRect(image).bottom, lessThan(tester.getRect(title).top));
       expect(tester.takeException(), isNull);
     });
   }

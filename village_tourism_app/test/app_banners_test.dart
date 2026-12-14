@@ -345,7 +345,7 @@ void main() {
       repository.bannerLoader = () async => throw Exception('Offline');
       await pumpCatalog(tester, repository);
       expect(find.text('Retry banners'), findsOneWidget);
-      expect(find.text('6 listings'), findsOneWidget);
+      expect(find.text('Experiences (3)'), findsOneWidget);
       repository.bannerLoader = null;
       await tester.tap(find.text('Retry banners'));
       await tester.pumpAndSettle();

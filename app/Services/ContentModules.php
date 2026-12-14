@@ -16,6 +16,7 @@ use App\Models\ProductCategory;
 use App\Models\Taluka;
 use App\Models\Tour;
 use App\Models\TourType;
+use App\Rules\MaxWords;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -55,7 +56,7 @@ class ContentModules
             'events' => $forms->event($request, $record),
             'accommodations' => $forms->accommodation($request, $record),
             'offerings' => $forms->offering($request, $record),
-            'local-businesses' => $forms->localBusiness($request, app(LocalBusinessDescription::class), $record),
+            'local-businesses' => $forms->localBusiness($request, app(ListingDescription::class), $record),
             default => abort(404),
         };
     }
@@ -77,12 +78,8 @@ class ContentModules
     {
         $this->model($module);
         $fields = [$this->field('name', 'Name', 'text', true, 150)];
-        if (in_array($module, ['tours', 'attractions'], true)) {
-            $fields[] = $this->field('short_description', 'Short description', 'textarea', true, 500);
-        }
-        if ($module !== 'accommodations') {
-            $fields[] = $this->field('description', 'Description', 'textarea', true, 10000);
-        }
+        $fields[] = $this->field('short_description', 'Short description', 'textarea', in_array($module, ['tours', 'attractions'], true), 500, maxWords: MaxWords::SHORT_DESCRIPTION);
+        $fields[] = $this->field('description', 'Long description', 'textarea', $module !== 'accommodations', 10000, maxWords: MaxWords::DESCRIPTION, richText: true);
         if ($module === 'tours') {
             $fields[] = $this->field('community_ids', 'Communities', 'multi', options: $this->choices(Community::query()->where('status', 'active')->orderBy('name')->get()));
         }
@@ -132,9 +129,9 @@ class ContentModules
     }
 
     /** @return array<string, mixed> */
-    private function field(string $name, string $label, string $kind, bool $required = false, ?int $maxLength = null, array $options = [], array $when = []): array
+    private function field(string $name, string $label, string $kind, bool $required = false, ?int $maxLength = null, array $options = [], array $when = [], ?int $maxWords = null, bool $richText = false): array
     {
-        return ['name' => $name, 'label' => $label, 'kind' => $kind, 'required' => $required, 'max_length' => $maxLength, 'options' => $options, 'when' => $when];
+        return ['name' => $name, 'label' => $label, 'kind' => $kind, 'required' => $required, 'max_length' => $maxLength, 'max_words' => $maxWords, 'rich_text' => $richText, 'options' => $options, 'when' => $when];
     }
 
     /** @return list<array{value: string, label: string}> */

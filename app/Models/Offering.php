@@ -7,10 +7,13 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
-#[Fillable(['category_id', 'name', 'description', 'location_text', 'link', 'youtube_video_urls'])]
+#[Fillable(['category_id', 'name', 'short_description', 'description', 'location_text', 'link', 'youtube_video_urls'])]
 class Offering extends Model
 {
+    use SoftDeletes;
+
     public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class);
@@ -34,6 +37,11 @@ class Offering extends Model
     public function photos(): HasMany
     {
         return $this->hasMany(OfferingPhoto::class)->orderBy('id');
+    }
+
+    public function creator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by');
     }
 
     public function reviewer(): BelongsTo

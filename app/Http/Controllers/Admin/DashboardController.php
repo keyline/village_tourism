@@ -20,6 +20,8 @@ class DashboardController extends Controller
     {
         $identity = $tokens->verify($request->cookie('admin_token'));
         if ($identity) {
+            $request->attributes->set('admin_identity', $identity);
+
             return $this->overview($request, $identity['user']);
         }
 

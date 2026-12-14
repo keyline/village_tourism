@@ -10,6 +10,12 @@ use Illuminate\Support\Facades\DB;
 
 class TouristCatalog
 {
+    public const EXPLORE_MODULES = [
+        'experience' => ['tours', 'offerings', 'local-businesses'],
+        'accommodation' => ['accommodations'],
+        'events' => ['events'],
+    ];
+
     public function __construct(private ContentModules $modules) {}
 
     public function activeVillage(Builder $query): void
@@ -52,17 +58,26 @@ class TouristCatalog
                 });
             }
         });
+        if (isset($filters['community']) && $filters['community'] !== '') {
+            if ($module !== 'tours') {
+                return $query->whereRaw('1 = 0');
+            }
+            $query->whereHas('communities', fn (Builder $community) => $community->where('name', $filters['community']));
+        }
+        if (isset($filters['category']) && $filters['category'] !== '') {
+            $category = $filters['category'];
+            if (in_array($module, ['tours', 'attractions', 'events'], true)) {
+                $query->whereJsonContains('types', $category);
+            } else {
+                $relation = $module === 'accommodations' ? 'accommodationType' : 'offeringTypes';
+                $query->whereHas($relation, fn (Builder $type) => $type->where('name', $category));
+            }
+        }
         $words = preg_split('/\s+/u', trim($filters['q'] ?? ''), -1, PREG_SPLIT_NO_EMPTY);
         foreach ($words as $word) {
             $pattern = '%'.str_replace(['!', '%', '_'], ['!!', '!%', '!_'], mb_strtolower($word)).'%';
             $query->where(function (Builder $search) use ($module, $pattern): void {
-                $columns = ['name'];
-                if ($module !== 'accommodations') {
-                    $columns[] = 'description';
-                }
-                if (in_array($module, ['tours', 'attractions'], true)) {
-                    $columns[] = 'short_description';
-                }
+                $columns = ['name', 'description', 'short_description'];
                 if (in_array($module, ['tours', 'attractions', 'events'], true)) {
                     $columns[] = 'types';
                 }
@@ -95,7 +110,7 @@ class TouristCatalog
     /** @return array<int|string, mixed> */
     public function relations(string $module): array
     {
-        return [...$this->modules->relations($module), 'villages' => function (BelongsToMany $relation): void {
+        return [...$this->modules->relations($module), 'creator.villagerProfile', 'villagers.user', 'villages' => function (BelongsToMany $relation): void {
             $this->activeVillage($relation->getQuery());
         }];
     }
@@ -104,12 +119,22 @@ class TouristCatalog
     public function listings(array $filters): LengthAwarePaginator
     {
         $union = null;
+        $tabModules = self::EXPLORE_MODULES[$filters['explore_tab'] ?? ''] ?? null;
         foreach (ContentModules::MODELS as $module => $class) {
             if (! empty($filters['module']) && $filters['module'] !== $module) {
                 continue;
             }
+            if (empty($filters['module']) && ($filters['exclude_module'] ?? null) === $module) {
+                continue;
+            }
+            if (empty($filters['module']) && $tabModules !== null && ! in_array($module, $tabModules, true)) {
+                continue;
+            }
             $part = $this->query($module, $filters)->select(['id', 'name', 'updated_at'])->selectRaw('? AS module', [$module])->toBase();
             $union = $union === null ? $part : $union->unionAll($part);
+        }
+        if ($union === null) {
+            return (new LengthAwarePaginator([], 0, 20, options: ['path' => LengthAwarePaginator::resolveCurrentPath()]))->withQueryString();
         }
         $rows = DB::query()->fromSub($union, 'catalog')
             ->when(($filters['sort'] ?? 'newest') === 'name', fn ($query) => $query->orderBy('name'), fn ($query) => $query->orderByDesc('updated_at'))
@@ -127,6 +152,10 @@ class TouristCatalog
 
     public function find(string $module, int $id): Model
     {
-        return $this->query($module)->with($this->relations($module))->findOrFail($id);
+        return $this->query($module)->with([
+            ...$this->relations($module),
+            'villages.airports' => fn (BelongsToMany $relation) => $relation->where('airports.status', 'active')->orderBy('airports.name'),
+            'villages.railStations' => fn (BelongsToMany $relation) => $relation->where('rail_stations.status', 'active')->orderBy('rail_stations.name'),
+        ])->findOrFail($id);
     }
 }

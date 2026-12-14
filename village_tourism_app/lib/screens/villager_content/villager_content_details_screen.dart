@@ -9,6 +9,7 @@ import '../../providers/villager_content_provider.dart';
 import '../../service/api_error.dart';
 import '../../theme/app_theme.dart';
 import '../../widgets/workspace_body.dart';
+import '../../widgets/listing_description.dart';
 import '../../widgets/workspace_page.dart';
 import 'content_preview_media.dart';
 import 'content_status_badge.dart';
@@ -219,9 +220,9 @@ class _VillagerContentDetailsScreenState
                 style: text.titleMedium,
               ),
               const SizedBox(height: 8),
-              SelectableText(
-                record.values['description'] as String,
-                style: text.bodyMedium,
+              ListingDescription(
+                text: record.values['description'] as String,
+                html: record.descriptionHtml,
               ),
             ],
             if (details.isNotEmpty) ...[

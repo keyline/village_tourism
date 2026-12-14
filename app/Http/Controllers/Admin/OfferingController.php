@@ -8,6 +8,7 @@ use App\Models\District;
 use App\Models\Offering;
 use App\Models\OfferingType;
 use App\Models\State;
+use App\Models\User;
 use App\Models\Village;
 use App\Services\AdminContentForms;
 use App\Services\AdminContentPhotos;
@@ -59,7 +60,9 @@ class OfferingController extends Controller
                 $offering->villages()->sync($data['village_ids']);
                 $offering->villagers()->sync($data['villager_ids']);
                 $photos->save($offering, $photoData);
-                Log::info('Offering added for review.', ['offering_id' => $offering->id, 'admin_id' => $offering->created_by]);
+                $offering->refresh();
+                $this->changeStatus($request->attributes->get('admin_identity')['user'], $offering, ['pending'], 'approved', $offering->version);
+                Log::info('Offering added and approved.', ['offering_id' => $offering->id, 'admin_id' => $offering->created_by]);
 
                 return $offering;
             }, 3);
@@ -68,7 +71,7 @@ class OfferingController extends Controller
             throw $exception;
         }
 
-        return redirect()->route('admin.offerings.show', $offering)->with('status', 'Offering added for review.');
+        return redirect()->route('admin.offerings.show', $offering)->with('status', 'Offering added and approved.');
     }
 
     public function show(Request $request, Offering $offering): View
@@ -94,13 +97,13 @@ class OfferingController extends Controller
                 $locked = Offering::query()->whereKey($offering->id)->lockForUpdate()->firstOrFail();
                 abort_unless($locked->version === $request->integer('version'), 409, 'This offering has changed. Reload it before editing.');
                 $locked->fill($data['attributes']);
-                $locked->forceFill(['status' => $locked->status === 'deactivated' ? 'deactivated' : 'pending', 'reviewed_by' => null, 'reviewed_at' => null, 'version' => $locked->version + 1])->save();
+                $locked->forceFill(['version' => $locked->version + 1])->save();
                 $locked->offeringTypes()->sync($typeSelection->ids($data['offering_type_ids'], $data['new_offering_type_name']));
                 $locked->villages()->sync($data['village_ids']);
                 $locked->villagers()->sync($data['villager_ids']);
                 $removedPaths = $photos->updateExisting($locked->load('photos'), $photoData);
                 $photos->save($locked, $photoData);
-                Log::info($locked->status === 'deactivated' ? 'Offering updated while deactivated.' : 'Offering updated for review.', ['offering_id' => $locked->id, 'admin_id' => $request->attributes->get('admin_identity')['user']->id, 'version' => $locked->version]);
+                Log::info('Offering updated by admin.', ['offering_id' => $locked->id, 'admin_id' => $request->attributes->get('admin_identity')['user']->id, 'status' => $locked->status, 'version' => $locked->version]);
 
                 return $removedPaths;
             }, 3);
@@ -110,7 +113,7 @@ class OfferingController extends Controller
         }
         Storage::disk('local')->delete($removedPaths);
 
-        return redirect()->route('admin.offerings.show', $offering)->with('status', $offering->status === 'deactivated' ? 'Offering updated. It remains deactivated.' : 'Offering updated and sent for review.');
+        return redirect()->route('admin.offerings.show', $offering)->with('status', 'Offering updated. Approval status is unchanged.');
     }
 
     public function approve(Request $request, Offering $offering): RedirectResponse
@@ -157,9 +160,17 @@ class OfferingController extends Controller
     {
         abort_if(array_diff(array_keys($request->except('_token')), ['version']) !== [], 422);
         $request->validate(['version' => ['required', 'integer', 'min:1']]);
-        DB::transaction(function () use ($request, $offering, $from, $to): void {
+        $this->changeStatus($request->attributes->get('admin_identity')['user'], $offering, $from, $to, $request->integer('version'));
+
+        return redirect()->route('admin.offerings.show', $offering)->with('status', 'Offering '.($to === 'deapproved' ? 'deapproved' : $to).'.');
+    }
+
+    /** @param list<string> $from */
+    private function changeStatus(User $admin, Offering $offering, array $from, string $to, int $expectedVersion): void
+    {
+        DB::transaction(function () use ($admin, $offering, $from, $to, $expectedVersion): void {
             $locked = Offering::query()->whereKey($offering->id)->lockForUpdate()->firstOrFail();
-            abort_unless($locked->version === $request->integer('version') && in_array($locked->status, $from, true), 409, 'This offering has changed. Reload it before continuing.');
+            abort_unless($locked->version === $expectedVersion && in_array($locked->status, $from, true), 409, 'This offering has changed. Reload it before continuing.');
             if ($to === 'approved') {
                 app(ContentOwnership::class)->assertPublishable($locked);
                 abort_unless(Category::query()->active()->whereKey($locked->category_id)->lockForUpdate()->first(), 409, 'The listing category is inactive.');
@@ -177,20 +188,18 @@ class OfferingController extends Controller
                 'offering_id' => $locked->id,
                 'version' => $locked->version,
                 'decision' => $to,
-                'reviewed_by' => $request->attributes->get('admin_identity')['user']->id,
+                'reviewed_by' => $admin->id,
                 'created_at' => now(),
             ]);
             $locked->forceFill([
                 'status' => $to,
                 'version' => $locked->version + 1,
-                'reviewed_by' => $to === 'deactivated' ? $locked->reviewed_by : $request->attributes->get('admin_identity')['user']->id,
+                'reviewed_by' => $to === 'deactivated' ? $locked->reviewed_by : $admin->id,
                 'reviewed_at' => $to === 'deactivated' ? $locked->reviewed_at : now(),
-                'deactivated_by' => $to === 'deactivated' ? $request->attributes->get('admin_identity')['user']->id : null,
+                'deactivated_by' => $to === 'deactivated' ? $admin->id : null,
                 'deactivated_at' => $to === 'deactivated' ? now() : null,
             ])->save();
-            Log::info('Offering status changed.', ['offering_id' => $locked->id, 'status' => $to, 'admin_id' => $request->attributes->get('admin_identity')['user']->id, 'version' => $locked->version]);
+            Log::info('Offering status changed.', ['offering_id' => $locked->id, 'status' => $to, 'admin_id' => $admin->id, 'version' => $locked->version]);
         }, 3);
-
-        return redirect()->route('admin.offerings.show', $offering)->with('status', 'Offering '.($to === 'deapproved' ? 'deapproved' : $to).'.');
     }
 }

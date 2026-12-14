@@ -67,7 +67,7 @@ class AdminEventTypeSelectionTest extends TestCase
         $this->get(route('admin.events.edit', $event))->assertOk()->assertSee('Harvest Gathering');
 
         $this->put(route('admin.events.update', $event), [
-            ...$data, 'types' => ['Harvest Gathering'], 'new_event_type_name' => 'Dance Festival', 'version' => 1,
+            ...$data, 'types' => ['Harvest Gathering'], 'new_event_type_name' => 'Dance Festival', 'version' => 2,
         ])->assertRedirect()->assertSessionHasNoErrors();
         $this->assertSame(['Harvest Gathering', 'Dance Festival'], $event->fresh()->types);
     }
@@ -105,11 +105,12 @@ class AdminEventTypeSelectionTest extends TestCase
         $this->assertSame('active', $type->fresh()->status);
 
         $this->post(route('admin.events.store'), $data)->assertRedirect();
+        $this->post(route('admin.events.deapprove', Event::query()->firstOrFail()), ['version' => 2])->assertRedirect();
         $event = Event::query()->firstOrFail();
         $used = EventType::query()->where('name', 'Festival')->firstOrFail();
         $this->put(route('admin.event-types.update', $used), ['name' => 'Changed'])->assertConflict();
         $this->post(route('admin.event-types.disable', $used))->assertRedirect();
-        $this->post(route('admin.events.approve', $event), ['version' => 1])->assertConflict();
+        $this->post(route('admin.events.approve', $event), ['version' => 3])->assertConflict();
     }
 
     public function test_new_type_is_not_created_when_event_validation_fails(): void

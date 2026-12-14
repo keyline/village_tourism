@@ -9,7 +9,7 @@
     $selectedDistrict = old('district_id', $selectedVillage?->district_id ?? '');
 @endphp
 <x-admin.page-heading :back-url="isset($localBusiness) ? route('admin.local-businesses.show', $localBusiness) : route('admin.local-businesses.index')" back-label="Back to local businesses">
-    <h1>{{ isset($localBusiness) ? 'Edit local business' : 'Add local business' }}</h1><p class="muted">Enter the business details. Approval is a separate review step.</p>
+    <h1>{{ isset($localBusiness) ? 'Edit local business' : 'Add local business' }}</h1><p class="muted">{{ isset($localBusiness) ? "Admin edits keep the current approval status. Villager edits require review." : "Enter the business details. Listings created by Admin are approved immediately." }}</p>
     @if (isset($localBusiness) && $localBusiness->status === 'deactivated')<p class="muted">Saving changes keeps this listing deactivated until you reactivate it.</p>@endif
 </x-admin.page-heading>
 <div class="admin-card admin-card--compact"><form class="form admin-form--compact" method="post" enctype="multipart/form-data" action="{{ isset($localBusiness) ? route('admin.local-businesses.update', $localBusiness) : route('admin.local-businesses.store') }}">
@@ -19,9 +19,10 @@
     <div class="admin-form-grid">
         <x-admin.form-field name="name" label="Local Business name" :value="$localBusiness->name ?? null" maxlength="150" required />
         <x-admin.form-field name="contact_person" label="Contact person" :value="$localBusiness->contact_person ?? null" maxlength="150" required />
-        <x-admin.form-field name="contact_number" label="Contact number" :value="$localBusiness->contact_number ?? null" maxlength="30" required />
+        <x-admin.form-field name="contact_number" label="Contact number" type="tel" inputmode="tel" autocomplete="tel" :value="$localBusiness->contact_number ?? null" maxlength="30" :pattern="\App\Rules\PhoneNumber::HTML_PATTERN" :title="\App\Rules\PhoneNumber::MESSAGE" required />
         <div class="admin-form-field"><label for="local-business-website">Website (optional)</label><input id="local-business-website" type="text" name="website" maxlength="2048" placeholder="www.example.com" value="{{ old('website', $localBusiness->website ?? '') }}">@error('website')<p role="alert">{{ $message }}</p>@enderror</div>
-        <div class="admin-form-field admin-form-full"><label for="local-business-description">Description</label><textarea id="local-business-description" name="description" rows="4" maxlength="10000" aria-required="true">{{ old('description', $localBusiness->description ?? '') }}</textarea>@error('description')<p role="alert">{{ $message }}</p>@enderror</div>
+        <x-admin.description-field id="local-business-short-description" name="short_description" label="Short description (optional)" :value="$localBusiness->short_description ?? null" :max-words="\App\Rules\MaxWords::SHORT_DESCRIPTION" :maxlength="500" :rows="2" />
+        <x-admin.description-field id="local-business-description" name="description" label="Long description" :value="$localBusiness->description ?? null" :max-words="\App\Rules\MaxWords::DESCRIPTION" :maxlength="10000" :rows="4" :rich-text="true" required />
         <x-admin.multi-select name="offering_type_ids" label="Offering type" :options="$offeringTypes" :selected="old('offering_type_ids', isset($localBusiness) ? $localBusiness->offeringTypes->modelKeys() : [])" placeholder="Select offering types" create-name="new_offering_type_name" :create-value="old('new_offering_type_name')" :create-maxlength="100" />
         <x-admin.multi-select name="product_category_ids" label="Product categories" :options="$productCategories" :selected="old('product_category_ids', isset($localBusiness) ? $localBusiness->productCategories->modelKeys() : [])" placeholder="Select product categories" create-name="new_product_category_name" :create-value="old('new_product_category_name')" :create-maxlength="100" />
         <div class="admin-form-field"><label for="local-business-state">State</label><select id="local-business-state" name="state_id" required><option value="">Select state</option>@foreach ($states as $state)<option value="{{ $state->id }}" @selected((string) $selectedState === (string) $state->id)>{{ $state->name }}</option>@endforeach</select>@error('state_id')<p role="alert">{{ $message }}</p>@enderror</div>
@@ -47,7 +48,7 @@ document.addEventListener('DOMContentLoaded', () => {
     updateDistricts();
 });
 </script>
-@vite('resources/js/local-business-editor.js')
+
 @endsection
 
 

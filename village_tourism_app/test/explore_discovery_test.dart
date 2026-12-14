@@ -1,5 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:setu/models/tourist_listing.dart';
+import 'package:setu/widgets/tourist_listing_card.dart';
 import 'package:setu/screens/listing_details/tourist_listing_details_screen.dart';
 import 'package:setu/screens/search/search_screen.dart';
 import 'package:setu/screens/villages/villages_screen.dart';
@@ -16,6 +19,11 @@ Future<void> showSection(WidgetTester tester, Finder target) async {
   await tester.ensureVisible(target);
   await tester.pumpAndSettle();
 }
+
+Finder attractionText(String text) => find.descendant(
+  of: find.byKey(const Key('nearby-attractions')),
+  matching: find.text(text),
+);
 
 void main() {
   testWidgets('village banner opens the database village directory', (
@@ -72,24 +80,29 @@ void main() {
   ) async {
     await pumpCatalog(tester, FakeTouristCatalogRepository());
     expect(find.byKey(const ValueKey('nearby-attractions:1')), findsNothing);
-    await showSection(tester, find.text('Choose area'));
-    await tester.tap(find.text('Choose area'));
+    await showSection(tester, attractionText('Choose area'));
+    await tester.tap(attractionText('Choose area'));
     await tester.pumpAndSettle();
     await chooseCatalogLocation(tester, 'state', 'odisha');
     await chooseCatalogLocation(tester, 'district', '42');
     await tester.tap(find.byKey(const Key('catalog-show-listings')));
     await tester.pumpAndSettle();
-    expect(find.text('In Koraput'), findsOneWidget);
+    expect(attractionText('In Koraput'), findsOneWidget);
+    expect(find.text('Experiences (3)'), findsOneWidget);
+    expect(find.byKey(const ValueKey('attractions:1')), findsNothing);
     final attraction = find.byKey(const ValueKey('nearby-attractions:1'));
     await showSection(tester, attraction);
     await tester.tap(attraction);
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('View full details'));
+    await tester.tap(find.text('View full details'));
     await tester.pumpAndSettle();
     expect(find.byType(TouristListingDetailsScreen), findsOneWidget);
     expect(find.text('A village heritage landscape.'), findsOneWidget);
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
-    await showSection(tester, find.text('View all'));
-    await tester.tap(find.text('View all'));
+    await showSection(tester, attractionText('View all'));
+    await tester.tap(attractionText('View all'));
     await tester.pumpAndSettle();
     expect(find.byType(SearchScreen), findsOneWidget);
     expect(find.text('1 listing'), findsOneWidget);
@@ -108,14 +121,27 @@ void main() {
         find.text('No attractions listed in Jeypore yet.'),
         findsOneWidget,
       );
-      expect(find.text('2 listings'), findsOneWidget);
+      expect(find.text('Experiences (1)'), findsOneWidget);
       repository.loader = (filters, _) async {
         if (filters['module'] == 'attractions') throw Exception('Offline');
-        return (items: catalogFixtures, page: 1, lastPage: 1, total: 6);
+        return (
+          items: catalogFixtures
+              .where(
+                (item) => [
+                  'tours',
+                  'offerings',
+                  'local-businesses',
+                ].contains(item.module),
+              )
+              .toList(),
+          page: 1,
+          lastPage: 1,
+          total: 3,
+        );
       };
       await chooseCatalogLocation(tester, 'village', '');
       expect(find.text('Retry attractions'), findsOneWidget);
-      expect(find.text('6 listings'), findsOneWidget);
+      expect(find.text('Experiences (3)'), findsOneWidget);
       repository.loader = null;
       await showSection(tester, find.text('Retry attractions'));
       await tester.tap(find.text('Retry attractions'));
@@ -131,7 +157,7 @@ void main() {
 
   for (final width in [320.0, 390.0, 1024.0]) {
     testWidgets(
-      'banners and nearby attractions fit ${width}px with larger text',
+      'nearby attractions use a single horizontally scrolling row at ${width}px with larger text',
       (tester) async {
         tester.view.physicalSize = Size(width, 850);
         tester.view.devicePixelRatio = 1;
@@ -139,7 +165,39 @@ void main() {
         addTearDown(tester.view.resetPhysicalSize);
         addTearDown(tester.view.resetDevicePixelRatio);
         addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-        await pumpCatalog(tester, FakeTouristCatalogRepository());
+        SharedPreferences.setMockInitialValues({'larger_text': true});
+        final preferences = await SharedPreferences.getInstance();
+        await pumpCatalog(
+          tester,
+          FakeTouristCatalogRepository(
+            listings: [
+              ...catalogFixtures,
+              const TouristListing(
+                id: 2,
+                module: 'attractions',
+                name: 'Community heritage and village craft landscape',
+                state: 'Odisha',
+                district: 'Koraput',
+                villages: ['Dasmantpur'],
+                types: ['Natural heritage', 'Cultural heritage'],
+                photos: [
+                  TouristListingPhoto(
+                    url: 'assets/images/village.jpg',
+                    thumbnailUrl: 'assets/images/village.jpg',
+                  ),
+                ],
+              ),
+              const TouristListing(
+                id: 3,
+                module: 'attractions',
+                name: 'Forest trail',
+                state: 'Odisha',
+                district: 'Koraput',
+              ),
+            ],
+          ),
+          preferences: preferences,
+        );
         await chooseCatalogLocation(tester, 'state', 'odisha');
         await showSection(tester, find.byKey(const Key('explore-banners')));
         await tester.tap(find.byTooltip('Next banner'));
@@ -148,6 +206,34 @@ void main() {
           tester,
           find.byKey(const ValueKey('nearby-attractions:1')),
         );
+        final first = find.byKey(const ValueKey('nearby-attractions:1'));
+        final second = find.byKey(const ValueKey('nearby-attractions:2'));
+        final third = find.byKey(const ValueKey('nearby-attractions:3'));
+        expect(tester.widget(first), isA<TouristListingCard>());
+        final firstRect = tester.getRect(first);
+        final secondRect = tester.getRect(second);
+        expect(firstRect.top, closeTo(secondRect.top, 1));
+        expect(firstRect.height, closeTo(secondRect.height, 1));
+        expect(secondRect.left, greaterThan(firstRect.right));
+        expect(firstRect.width, inInclusiveRange(180, 260));
+        expect(firstRect.height, lessThan(400));
+        expect(third, findsOneWidget);
+        expect(tester.getRect(third).top, closeTo(firstRect.top, 1));
+        expect(tester.getRect(third).height, closeTo(firstRect.height, 1));
+        final carousel = find.byKey(const Key('nearby-attractions-scroll'));
+        final scrollable = find.descendant(
+          of: carousel,
+          matching: find.byType(Scrollable),
+        );
+        final position = tester.state<ScrollableState>(scrollable).position;
+        if (position.maxScrollExtent > 0) {
+          expect(third.hitTestable(), findsNothing);
+          await tester.drag(carousel, const Offset(-600, 0));
+          await tester.pumpAndSettle();
+          expect(position.pixels, greaterThan(0));
+        }
+        expect(third.hitTestable(), findsOneWidget);
+
         expect(tester.takeException(), isNull);
       },
     );

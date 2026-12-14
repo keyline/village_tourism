@@ -4,7 +4,9 @@ namespace App\Providers;
 
 use App\Models\User;
 use App\Models\VillagerProfile;
+use App\Observers\ActivityNotificationObserver;
 use App\Services\AdminPendingReviews;
+use App\Services\ContentModules;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
@@ -25,6 +27,11 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        foreach (ContentModules::MODELS as $model) {
+            $model::observe(ActivityNotificationObserver::class);
+        }
+        VillagerProfile::observe(ActivityNotificationObserver::class);
+
         Gate::define('submit-listing', function (User $user): bool {
             return $user->role === 'villager'
                 && $user->is_active

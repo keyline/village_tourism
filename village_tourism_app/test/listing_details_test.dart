@@ -134,6 +134,9 @@ void main() {
     );
     await tester.tap(find.byType(TouristListingCard));
     await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('View full details'));
+    await tester.tap(find.text('View full details'));
+    await tester.pumpAndSettle();
     expect(find.byType(TouristListingDetailsScreen), findsOneWidget);
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();

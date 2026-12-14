@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
@@ -74,6 +75,19 @@ GoRouter createAppRouter(AppSessionProvider session) {
         path: AppRoutes.searchPath,
         name: AppRoutes.search,
         builder: (context, state) => SearchScreen(
+          key: ValueKey(state.uri.toString()),
+          initialCommunity: switch (state.uri.queryParameters['community']) {
+            final String community
+                when community.trim().isNotEmpty && community.length <= 150 =>
+              community.trim(),
+            _ => null,
+          },
+          initialCategory: switch (state.uri.queryParameters['category']) {
+            final String category
+                when category.trim().isNotEmpty && category.length <= 150 =>
+              category.trim(),
+            _ => null,
+          },
           initialModule:
               touristListingModules.containsKey(
                 state.uri.queryParameters['module'],

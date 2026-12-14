@@ -88,6 +88,13 @@ void main() {
       GoRouter.of(tester.element(find.byType(Scaffold).first))
           .go('/discover/tours/7');
       await tester.pumpAndSettle();
+      expect(
+        find.descendant(
+          of: find.byType(AppBar),
+          matching: find.text('Photo trail'),
+        ),
+        findsOneWidget,
+      );
       expect(find.text('1 / 2'), findsOneWidget);
       await tester.drag(find.byType(PageView), const Offset(-600, 0));
       await tester.pumpAndSettle();
@@ -115,7 +122,7 @@ void main() {
     'six modules use real data without invented prices, distances or hosts',
     (tester) async {
       await pumpCatalog(tester, FakeTouristCatalogRepository());
-      expect(find.text('6 listings'), findsOneWidget);
+      expect(find.text('Experiences (3)'), findsOneWidget);
       for (final label in touristListingModules.values) {
         expect(find.widgetWithText(ChoiceChip, label), findsOneWidget);
       }
@@ -157,7 +164,7 @@ void main() {
       expect(repository.calls.last['q'], 'craft');
       await tester.tap(find.byTooltip('Clear filters'));
       await tester.pumpAndSettle();
-      expect(find.text('6 listings'), findsOneWidget);
+      expect(find.text('Experiences (3)'), findsOneWidget);
       expect(
         tester.widget<TextField>(find.byType(TextField)).controller!.text,
         isEmpty,
@@ -172,7 +179,15 @@ void main() {
     repository.loader = (_, _) async => throw Exception('Offline');
     await pumpCatalog(tester, repository);
     expect(find.byType(TouristListingCard), findsNothing);
-    expect(find.text('Retry'), findsOneWidget);
+    await tester.scrollUntilVisible(
+      find.text('Retry'),
+      160,
+      scrollable: find.byType(Scrollable).first,
+    );
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('Retry'));
+    await tester.pumpAndSettle();
+    expect(find.text('Retry').hitTestable(), findsOneWidget);
     repository.loader = null;
     repository.listings = [];
     await tester.tap(find.text('Retry'));
@@ -210,7 +225,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(repository.calls.last['page'], 2);
       final context = tester.element(find.byType(Scaffold).first);
-      expect(context.read<TouristCatalogProvider>().items, hasLength(4));
+      expect(context.read<TouristCatalogProvider>().items, hasLength(3));
       repository.listings = [];
       await context.read<TouristCatalogProvider>().refresh();
       await tester.pumpAndSettle();
@@ -231,6 +246,9 @@ void main() {
       scrollable: find.byType(Scrollable).first,
     );
     await tester.tap(find.byType(TouristListingCard));
+    await tester.pumpAndSettle();
+    await tester.ensureVisible(find.text('View full details'));
+    await tester.tap(find.text('View full details'));
     await tester.pumpAndSettle();
     expect(find.byType(TouristListingDetailsScreen), findsOneWidget);
     expect(
@@ -256,7 +274,14 @@ void main() {
         GoRouter.of(context).go('/discover/${listing.module}/${listing.id}');
         await tester.pumpAndSettle();
         expect(find.byType(TouristListingDetailsScreen), findsOneWidget);
-        expect(find.text(listing.name), findsOneWidget);
+        expect(find.text(listing.name), findsNWidgets(2));
+        expect(
+          find.descendant(
+            of: find.byType(AppBar),
+            matching: find.text(listing.name),
+          ),
+          findsOneWidget,
+        );
         for (final detail in listing.details.entries) {
           await tester.ensureVisible(find.text(detail.value));
           expect(find.text(detail.key), findsOneWidget);
@@ -276,7 +301,8 @@ void main() {
         .go('/discover/tours/1');
     await tester.pumpAndSettle();
     repository.listings = [];
-    await tester.tap(find.byTooltip('Refresh listing'));
+    expect(find.byTooltip('Refresh listing'), findsNothing);
+    await tester.drag(find.byType(ListView).last, const Offset(0, 400));
     await tester.pumpAndSettle();
     expect(find.text('This listing is no longer available.'), findsOneWidget);
     expect(find.text('Kotpad Craft Trail'), findsNothing);
@@ -297,8 +323,21 @@ void main() {
     await tester.pump();
     expect(find.byType(LinearProgressIndicator), findsWidgets);
     expect(find.byType(TouristListingCard), findsNothing);
-    pending.complete((items: catalogFixtures, page: 1, lastPage: 1, total: 6));
+    pending.complete((
+      items: catalogFixtures
+          .where(
+            (item) => [
+              'tours',
+              'offerings',
+              'local-businesses',
+            ].contains(item.module),
+          )
+          .toList(),
+      page: 1,
+      lastPage: 1,
+      total: 3,
+    ));
     await tester.pumpAndSettle();
-    expect(find.text('6 listings'), findsOneWidget);
+    expect(find.text('Experiences (3)'), findsOneWidget);
   });
 }

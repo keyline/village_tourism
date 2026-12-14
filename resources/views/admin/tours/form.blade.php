@@ -9,7 +9,7 @@
     $selectedDistrict = old('district_id', $selectedVillage?->district_id ?? '');
 @endphp
 <x-admin.page-heading :back-url="isset($tour) ? route('admin.tours.show', $tour) : route('admin.tours.index')" back-label="Back to tours">
-    <h1>{{ isset($tour) ? 'Edit tour' : 'Add tour' }}</h1><p class="muted">Enter the tour details from the Tour sheet. Approval is a separate review step.</p>
+    <h1>{{ isset($tour) ? 'Edit tour' : 'Add tour' }}</h1><p class="muted">{{ isset($tour) ? "Admin edits keep the current approval status. Villager edits require review." : "Enter the tour details from the Tour sheet. Listings created by Admin are approved immediately." }}</p>
     @if (isset($tour) && $tour->status === 'deactivated')<p class="muted">Saving changes keeps this listing deactivated until you reactivate it.</p>@endif
 </x-admin.page-heading>
 <div class="admin-card admin-card--compact"><form class="form admin-form--compact" method="post" enctype="multipart/form-data" action="{{ isset($tour) ? route('admin.tours.update', $tour) : route('admin.tours.store') }}">
@@ -18,8 +18,8 @@
     @if (isset($tour)) @method('PUT')<input type="hidden" name="version" value="{{ $tour->version }}"> @endif
     <div class="admin-form-grid">
         <div class="admin-form-full"><x-admin.form-field name="name" label="Tour name" :value="$tour->name ?? null" maxlength="150" required /></div>
-        <div class="admin-form-field admin-form-full"><label for="tour-short-description">Short description</label><textarea id="tour-short-description" name="short_description" rows="2" maxlength="500" required>{{ old('short_description', $tour->short_description ?? '') }}</textarea>@error('short_description')<p role="alert">{{ $message }}</p>@enderror</div>
-        <div class="admin-form-field admin-form-full"><label for="tour-description">Description</label><textarea id="tour-description" name="description" rows="4" maxlength="10000" required>{{ old('description', $tour->description ?? '') }}</textarea>@error('description')<p role="alert">{{ $message }}</p>@enderror</div>
+        <x-admin.description-field id="tour-short-description" name="short_description" label="Short description" :value="$tour->short_description ?? null" :max-words="\App\Rules\MaxWords::SHORT_DESCRIPTION" :maxlength="500" :rows="2" required />
+        <x-admin.description-field id="tour-description" name="description" label="Long description" :value="$tour->description ?? null" :max-words="\App\Rules\MaxWords::DESCRIPTION" :maxlength="10000" :rows="4" :rich-text="true" required />
         <div class="admin-form-field"><label for="tour-state">State</label><select id="tour-state" name="state_id" required><option value="">Select state</option>@foreach ($states as $state)<option value="{{ $state->id }}" @selected((string) $selectedState === (string) $state->id)>{{ $state->name }}</option>@endforeach</select>@error('state_id')<p role="alert">{{ $message }}</p>@enderror</div>
         <div class="admin-form-field"><label for="tour-district">District</label><select id="tour-district" name="district_id" required><option value="">Select district</option>@foreach ($districts as $district)<option value="{{ $district->id }}" data-state-id="{{ $district->state_id }}" @selected((string) $selectedDistrict === (string) $district->id)>{{ $district->name }}</option>@endforeach</select>@error('district_id')<p role="alert">{{ $message }}</p>@enderror</div>
         <div class="admin-form-full"><x-admin.multi-select name="village_ids" label="Locations / villages" :options="$villages" :selected="old('village_ids', isset($tour) ? $tour->villages->modelKeys() : [])" placeholder="Select villages" district-select-id="tour-district" :include-coordinates="true" /></div>

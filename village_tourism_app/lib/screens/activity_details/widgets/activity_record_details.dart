@@ -39,7 +39,7 @@ class ActivityRecordDetails extends StatelessWidget {
         SelectableText(activity.email, style: text.bodyMedium),
         if (activity.phone.isNotEmpty)
           Text(activity.phone, style: text.bodyMedium),
-        if (!activity.isEvent) ...[
+        ...[
           const SizedBox(height: 16),
           Text('Your enquiry', style: text.titleSmall),
           const SizedBox(height: 6),

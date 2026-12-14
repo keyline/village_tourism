@@ -5,13 +5,16 @@ use App\Http\Controllers\Admin\AccommodationTypeController;
 use App\Http\Controllers\Admin\AirportController;
 use App\Http\Controllers\Admin\AnnouncementController;
 use App\Http\Controllers\Admin\AppBannerController;
+use App\Http\Controllers\Admin\AppContactSettingController;
 use App\Http\Controllers\Admin\AttractionController;
 use App\Http\Controllers\Admin\AttractionTypeController;
 use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\CommunityController;
+use App\Http\Controllers\Admin\ContentDeletionController;
 use App\Http\Controllers\Admin\ContentPhotoController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\DistrictController;
+use App\Http\Controllers\Admin\EnquiryController;
 use App\Http\Controllers\Admin\EventController;
 use App\Http\Controllers\Admin\EventTypeController;
 use App\Http\Controllers\Admin\HeadquarterController;
@@ -39,6 +42,7 @@ use App\Http\Controllers\Admin\VillageMapController;
 use App\Http\Controllers\Admin\VillagerController;
 use App\Http\Controllers\Admin\VillagerManagementController;
 use App\Http\Middleware\AuthenticateSuperAdmin;
+use App\Services\ContentModules;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [DashboardController::class, 'home'])->name('home');
@@ -52,6 +56,9 @@ Route::post('/admin/refresh', [RefreshController::class, 'store'])->middleware('
 Route::post('/admin/logout', [DashboardController::class, 'destroy'])->name('admin.logout');
 
 Route::middleware(AuthenticateSuperAdmin::class)->group(function (): void {
+    Route::delete('/admin/{module}/{content}', [ContentDeletionController::class, 'destroy'])->whereIn('module', array_keys(ContentModules::MODELS))->whereNumber('content')->name('admin.content.destroy');
+    Route::get('/admin/app-settings/contact-details', [AppContactSettingController::class, 'edit'])->name('admin.app-contact-settings.edit');
+    Route::put('/admin/app-settings/contact-details', [AppContactSettingController::class, 'update'])->name('admin.app-contact-settings.update');
     Route::get('/admin/app-settings/banners', [AppBannerController::class, 'index'])->name('admin.app-banners.index');
     Route::get('/admin/app-settings/banners/create', [AppBannerController::class, 'create'])->name('admin.app-banners.create');
     Route::post('/admin/app-settings/banners', [AppBannerController::class, 'store'])->name('admin.app-banners.store');
@@ -236,6 +243,10 @@ Route::middleware(AuthenticateSuperAdmin::class)->group(function (): void {
     Route::post('/admin/local-businesses/{localBusiness}/reactivate', [LocalBusinessController::class, 'reactivate'])->name('admin.local-businesses.reactivate');
     Route::get('/admin/local-businesses/{localBusiness}', [LocalBusinessController::class, 'show'])->name('admin.local-businesses.show');
     Route::get('/admin/local-businesses/{localBusiness}/photos/{photo}/{size}', [ContentPhotoController::class, 'localBusiness'])->name('admin.local-businesses.photos.show');
+    Route::get('/admin/enquiries', [EnquiryController::class, 'index'])->name('admin.enquiries.index');
+    Route::get('/admin/enquiries/{enquiry}', [EnquiryController::class, 'show'])->whereNumber('enquiry')->name('admin.enquiries.show');
+    Route::post('/admin/enquiries/{enquiry}/assign', [EnquiryController::class, 'assign'])->whereNumber('enquiry')->middleware('throttle:10,1,admin-enquiry-assignments')->name('admin.enquiries.assign');
+    Route::post('/admin/enquiries/{enquiry}/reply', [EnquiryController::class, 'reply'])->whereNumber('enquiry')->middleware('throttle:10,1,admin-enquiry-replies')->name('admin.enquiries.reply');
     Route::get('/admin/tourists', [TouristController::class, 'index'])->name('admin.tourists.index');
     Route::get('/admin/tourists/create', [TouristController::class, 'create'])->name('admin.tourists.create');
     Route::post('/admin/tourists', [TouristController::class, 'store'])->name('admin.tourists.store');

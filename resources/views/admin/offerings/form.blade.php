@@ -9,7 +9,7 @@
     $selectedDistrict = old('district_id', $selectedVillage?->district_id ?? '');
 @endphp
 <x-admin.page-heading :back-url="isset($offering) ? route('admin.offerings.show', $offering) : route('admin.offerings.index')" back-label="Back to offerings">
-    <h1>{{ isset($offering) ? 'Edit offering' : 'Add offering' }}</h1><p class="muted">Enter the offering details. Approval is a separate review step.</p>
+    <h1>{{ isset($offering) ? 'Edit offering' : 'Add offering' }}</h1><p class="muted">{{ isset($offering) ? "Admin edits keep the current approval status. Villager edits require review." : "Enter the offering details. Listings created by Admin are approved immediately." }}</p>
     @if (isset($offering) && $offering->status === 'deactivated')<p class="muted">Saving changes keeps this listing deactivated until you reactivate it.</p>@endif
 </x-admin.page-heading>
 <div class="admin-card admin-card--compact"><form class="form admin-form--compact" method="post" enctype="multipart/form-data" action="{{ isset($offering) ? route('admin.offerings.update', $offering) : route('admin.offerings.store') }}">
@@ -18,7 +18,8 @@
     @if (isset($offering)) @method('PUT')<input type="hidden" name="version" value="{{ $offering->version }}"> @endif
     <div class="admin-form-grid">
         <div class="admin-form-full"><x-admin.form-field name="name" label="Offering name" :value="$offering->name ?? null" maxlength="150" required /></div>
-        <div class="admin-form-field admin-form-full"><label for="offering-description">Description</label><textarea id="offering-description" name="description" rows="4" maxlength="10000" required>{{ old('description', $offering->description ?? '') }}</textarea>@error('description')<p role="alert">{{ $message }}</p>@enderror</div>
+        <x-admin.description-field id="offering-short-description" name="short_description" label="Short description (optional)" :value="$offering->short_description ?? null" :max-words="\App\Rules\MaxWords::SHORT_DESCRIPTION" :maxlength="500" :rows="2" />
+        <x-admin.description-field id="offering-description" name="description" label="Long description" :value="$offering->description ?? null" :max-words="\App\Rules\MaxWords::DESCRIPTION" :maxlength="10000" :rows="4" :rich-text="true" required />
 <div class="admin-form-full"><x-admin.multi-select name="offering_type_ids" label="Offering type" :options="$offeringTypes" :selected="old('offering_type_ids', isset($offering) ? $offering->offeringTypes->modelKeys() : [])" placeholder="Select offering types" create-name="new_offering_type_name" :create-value="old('new_offering_type_name')" :create-maxlength="100" /></div>
         <div class="admin-form-field"><label for="offering-state">State</label><select id="offering-state" name="state_id" required><option value="">Select state</option>@foreach ($states as $state)<option value="{{ $state->id }}" @selected((string) $selectedState === (string) $state->id)>{{ $state->name }}</option>@endforeach</select>@error('state_id')<p role="alert">{{ $message }}</p>@enderror</div>
         <div class="admin-form-field"><label for="offering-district">District</label><select id="offering-district" name="district_id" required><option value="">Select district</option>@foreach ($districts as $district)<option value="{{ $district->id }}" data-state-id="{{ $district->state_id }}" @selected((string) $selectedDistrict === (string) $district->id)>{{ $district->name }}</option>@endforeach</select>@error('district_id')<p role="alert">{{ $message }}</p>@enderror</div>

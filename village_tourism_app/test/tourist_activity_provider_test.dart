@@ -2,7 +2,6 @@ import 'helpers/fake_tourist_repository.dart';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:setu/data/demo_listings.dart';
-import 'package:setu/models/listing.dart';
 import 'package:setu/models/tourist_activity.dart';
 import 'package:setu/navigator/tourist_destination.dart';
 import 'package:setu/providers/tourist_activity_provider.dart';
@@ -35,12 +34,26 @@ void main() async {
     'submission requires authentication and valid contact details',
     () async {
       expect(
-        activities.submit(listing: event, name: 'Arun', phone: '').error,
+        activities
+            .submit(
+              listing: event,
+              name: 'Arun',
+              phone: '',
+              message: 'Please share more details about the event.',
+            )
+            .error,
         isNotNull,
       );
       await signIn();
       expect(
-        activities.submit(listing: event, name: '  ', phone: '').error,
+        activities
+            .submit(
+              listing: event,
+              name: '  ',
+              phone: '',
+              message: 'Please share more details about the event.',
+            )
+            .error,
         isNotNull,
       );
       expect(
@@ -52,9 +65,10 @@ void main() async {
         listing: event,
         name: ' Arun ',
         phone: '',
+        message: 'Please share more details about the event.',
       );
       expect(result.error, isNull);
-      expect(result.activity!.status, ActivityStatus.registered);
+      expect(result.activity!.status, ActivityStatus.pending);
       expect(result.activity!.name, 'Arun');
       expect(result.activity!.email, 'one@example.com');
       expect(session.profile!.name, isEmpty);
@@ -63,28 +77,35 @@ void main() async {
   );
 
   test(
-    'RSVP is unique per tourist and preserves the original reference',
+    'event enquiries can be sent separately with independent references',
     () async {
       await signIn();
       final first = activities
-          .submit(listing: event, name: 'Arun', phone: '')
+          .submit(
+            listing: event,
+            name: 'Arun',
+            phone: '',
+            message: 'Please share more details about the event.',
+          )
           .activity;
       final second = activities
-          .submit(listing: event, name: 'Arun', phone: '')
+          .submit(
+            listing: event,
+            name: 'Arun',
+            phone: '',
+            message: 'Please share more details about the event.',
+          )
           .activity;
-      expect(second, same(first));
-      expect(activities.activities, hasLength(1));
-      expect(activities.registrationFor(event), first);
+      expect(second!.id, isNot(first!.id));
+      expect(activities.activities, hasLength(2));
     },
   );
 
   test(
-    'enquiries validate trimmed length and support every non-event type',
+    'enquiries validate trimmed length and support every listing type',
     () async {
       await signIn();
-      for (final listing in demoListings.where(
-        (item) => item.type != ListingType.event,
-      )) {
+      for (final listing in demoListings) {
         expect(
           activities
               .submit(
@@ -117,23 +138,29 @@ void main() async {
         expect(result.activity!.message, 'Please share more details.');
         expect(result.activity!.status, ActivityStatus.pending);
       }
-      expect(activities.activities, hasLength(4));
+      expect(activities.activities, hasLength(demoListings.length));
     },
   );
 
-  test('events cannot be registered at or after their start time', () async {
+  test('event enquiries remain available after the scheduled start', () async {
     await signIn();
     final closed = TouristActivityProvider(
       session,
       now: () => event.eventDate!,
     );
     addTearDown(closed.dispose);
-    expect(closed.registrationOpen(event), isFalse);
     expect(
-      closed.submit(listing: event, name: 'Arun', phone: '').error,
-      contains('closed'),
+      closed
+          .submit(
+            listing: event,
+            name: 'Arun',
+            phone: '',
+            message: 'Please share more details about the event.',
+          )
+          .error,
+      isNull,
     );
-    expect(closed.activities, isEmpty);
+    expect(closed.activities, hasLength(1));
   });
 
   test(
@@ -155,7 +182,12 @@ void main() async {
       expect(activities.activityById(first.id), isNull);
       activities.loadSamples();
       final second = activities
-          .submit(listing: event, name: 'Mira', phone: '')
+          .submit(
+            listing: event,
+            name: 'Mira',
+            phone: '',
+            message: 'Please share more details about the event.',
+          )
           .activity!;
       expect(second.id, isNot(first.id));
       session.signOut();
@@ -168,26 +200,27 @@ void main() async {
     },
   );
 
-  test(
-    'samples are opt-in, labelled, idempotent and do not block a real RSVP',
-    () async {
-      activities.loadSamples();
-      expect(activities.activities, isEmpty);
-      await signIn();
-      expect(activities.activities, isEmpty);
-      activities.loadSamples();
-      activities.loadSamples();
-      expect(activities.activities, hasLength(3));
-      expect(activities.activities.every((item) => item.isSample), isTrue);
-      expect(
-        activities.activities.map((item) => item.status).toSet(),
-        ActivityStatus.values.toSet(),
-      );
-      expect(activities.registrationFor(event), isNull);
-      activities.submit(listing: event, name: 'Arun', phone: '');
-      expect(activities.activities.first.isSample, isFalse);
-    },
-  );
+  test('samples are opt-in, labelled, idempotent and do not block an event enquiry', () async {
+    activities.loadSamples();
+    expect(activities.activities, isEmpty);
+    await signIn();
+    expect(activities.activities, isEmpty);
+    activities.loadSamples();
+    activities.loadSamples();
+    expect(activities.activities, hasLength(3));
+    expect(activities.activities.every((item) => item.isSample), isTrue);
+    expect(
+      activities.activities.map((item) => item.status).toSet(),
+      ActivityStatus.values.toSet(),
+    );
+    activities.submit(
+      listing: event,
+      name: 'Arun',
+      phone: '',
+      message: 'Please share more details about the event.',
+    );
+    expect(activities.activities.first.isSample, isFalse);
+  });
 
   test(
     'sign-in return destinations reject external and unrelated locations',

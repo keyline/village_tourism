@@ -3,8 +3,8 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../../navigator/app_routes.dart';
-import '../../providers/app_preferences_provider.dart';
 import '../../providers/notifications_provider.dart';
+import '../../providers/villager_onboarding_provider.dart';
 import '../../widgets/app_state_message.dart';
 import '../../widgets/workspace_body.dart';
 import '../../widgets/workspace_page.dart';
@@ -17,28 +17,29 @@ class NotificationsScreen extends StatefulWidget {
 }
 
 class _NotificationsScreenState extends State<NotificationsScreen> {
-  bool _unreadOnly = false;
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) context.read<NotificationsProvider>().load(refresh: true);
+    });
+  }
 
   @override
   Widget build(BuildContext context) {
     final feed = context.watch<NotificationsProvider>();
-    final preferences = context.watch<AppPreferencesProvider>();
-    final all = feed.items;
-    final unread = all
-        .where((item) => !preferences.isRead(feed.account, item.id))
-        .toList();
-    final items = _unreadOnly ? unread : all;
     return WorkspacePage(
       title: 'Notifications',
       fallbackRoute: AppRoutes.profile,
       child: WorkspaceBody(
+        onRefresh: () => feed.load(refresh: true),
         children: [
           Text(
             'Updates about your account and activity.',
             style: Theme.of(context).textTheme.bodySmall,
           ),
           const SizedBox(height: 12),
-          if (all.isNotEmpty) ...[
+          if (feed.account.isNotEmpty) ...[
             Wrap(
               spacing: 8,
               runSpacing: 4,
@@ -46,33 +47,44 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
               children: [
                 ChoiceChip(
                   label: const Text('All'),
-                  selected: !_unreadOnly,
-                  onSelected: (_) => setState(() => _unreadOnly = false),
+                  selected: !feed.unreadOnly,
+                  onSelected: feed.isUpdating
+                      ? null
+                      : (_) => feed.filterUnread(false),
                 ),
                 ChoiceChip(
-                  label: Text('Unread (${unread.length})'),
-                  selected: _unreadOnly,
-                  onSelected: (_) => setState(() => _unreadOnly = true),
+                  label: Text('Unread (${feed.unreadCount})'),
+                  selected: feed.unreadOnly,
+                  onSelected: feed.isUpdating
+                      ? null
+                      : (_) => feed.filterUnread(true),
                 ),
                 TextButton(
-                  onPressed: unread.isEmpty
+                  onPressed: feed.unreadCount == 0 || feed.isUpdating
                       ? null
-                      : () => preferences.markRead(
-                          feed.account,
-                          all.map((item) => item.id),
-                        ),
+                      : feed.markAllRead,
                   child: const Text('Mark all read'),
                 ),
               ],
             ),
             const SizedBox(height: 12),
           ],
-          if (items.isEmpty)
+          if (feed.isLoading || feed.isUpdating)
+            const LinearProgressIndicator(),
+          if (feed.error != null)
+            AppStateMessage(
+              title: 'Could not update notifications',
+              message: feed.error!,
+              icon: Icons.wifi_off_rounded,
+              actionLabel: 'Try again',
+              onAction: () => feed.load(refresh: true),
+            ),
+          if (feed.items.isEmpty && !feed.isLoading && feed.error == null)
             AppStateMessage(
               title: feed.account.isEmpty
                   ? 'Sign in to see your updates'
-                  : _unreadOnly
-                  ? 'You’re all caught up'
+                  : feed.unreadOnly
+                  ? "You're all caught up"
                   : 'No updates yet',
               message: feed.account.isEmpty
                   ? 'Your account updates will appear here after signing in.'
@@ -83,20 +95,46 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
                   ? () => context.goNamed(AppRoutes.profile)
                   : null,
             ),
-          for (final item in items)
+          for (final item in feed.items)
             Padding(
               padding: const EdgeInsets.only(bottom: 8),
               child: NotificationCard(
                 item: item,
-                isRead: preferences.isRead(feed.account, item.id),
-                onTap: () {
-                  preferences.markRead(feed.account, [item.id]);
+                isRead: item.isRead,
+                onTap: () async {
+                  final version = feed.sessionVersion;
+                  if (item.route == AppRoutes.villagerApproval) {
+                    final error = await context
+                        .read<VillagerOnboardingProvider>()
+                        .refreshStatus();
+                    if (!context.mounted || version != feed.sessionVersion) {
+                      return;
+                    }
+                    if (error != null) {
+                      ScaffoldMessenger.of(context)
+                          .showSnackBar(SnackBar(content: Text(error)));
+                      return;
+                    }
+                  }
+                  final read = await feed.markRead(item);
+                  if (!context.mounted ||
+                      !read ||
+                      version != feed.sessionVersion) {
+                    return;
+                  }
                   context.pushNamed(
                     item.route,
                     pathParameters: item.parameters,
                   );
                 },
               ),
+            ),
+          if (feed.hasMore)
+            OutlinedButton(
+              onPressed: feed.isLoading || feed.isUpdating
+                  ? null
+                  : () => feed.load(),
+              child: const Text('Load more'),
             ),
         ],
       ),

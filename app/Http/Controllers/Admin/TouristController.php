@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\TouristProfile;
 use App\Models\User;
+use App\Rules\PhoneNumber;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -133,7 +134,7 @@ class TouristController extends Controller
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email:rfc', 'max:255', Rule::unique('users', 'email')->ignore($tourist?->user_id)],
-            'phone' => ['nullable', 'string', 'max:30', 'regex:/^\+?[0-9][0-9() -]{5,29}$/'],
+            'phone' => ['nullable', 'string', 'max:30', new PhoneNumber],
             'address' => ['nullable', 'string', 'max:1000'],
             'version' => [$tourist ? 'required' : 'prohibited', 'integer', 'min:1'],
         ]);

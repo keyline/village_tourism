@@ -27,7 +27,7 @@ class RequestConfirmationScreen extends StatelessWidget {
     if (activity == null) return const NotFoundScreen();
     return AccountPageLayout(
       title: 'Request confirmation',
-      heading: activity.isEvent ? 'Registration saved' : 'Enquiry saved',
+      heading: 'Enquiry saved',
       description: 'Your demo request is ready. Find it any time in My Activity during this app session.',
       icon: Icons.check_circle_outline_rounded,
       onBack: () => _viewActivity(context),

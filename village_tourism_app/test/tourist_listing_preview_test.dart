@@ -1,0 +1,151 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:setu/models/tourist_listing.dart';
+import 'package:setu/screens/listing_details/tourist_listing_details_screen.dart';
+import 'package:setu/theme/app_theme.dart';
+import 'package:setu/widgets/app_image.dart';
+import 'package:setu/widgets/tourist_listing_card.dart';
+import 'package:setu/widgets/tourist_listing_preview_sheet.dart';
+
+import 'helpers/catalog_test_helpers.dart';
+import 'helpers/fake_tourist_catalog_repository.dart';
+
+void main() {
+  for (final listing in catalogFixtures) {
+    testWidgets(
+      '${listing.module} opens Quick View, closes without navigation, then fetches full details',
+      (tester) async {
+        var detailReads = 0;
+        final repository = FakeTouristCatalogRepository(listings: [listing]);
+        repository.detailLoader = (module, id) async {
+          detailReads++;
+          expect(module, listing.module);
+          expect(id, listing.id);
+          return listing;
+        };
+        await pumpCatalog(tester, repository);
+        await tester.scrollUntilVisible(
+          find.byType(TouristListingCard),
+          160,
+          scrollable: find.byType(Scrollable).first,
+        );
+        await tester.pumpAndSettle();
+        final originalTop = tester
+            .getTopLeft(find.byType(TouristListingCard))
+            .dy;
+        await tester.tap(find.byType(TouristListingCard));
+        await tester.pumpAndSettle();
+        final sheet = find.byType(TouristListingPreviewSheet);
+        expect(sheet, findsOneWidget);
+        expect(
+          find.descendant(of: sheet, matching: find.byTooltip('Open in Maps')),
+          findsOneWidget,
+        );
+        expect(detailReads, 0);
+        expect(find.byType(TouristListingDetailsScreen), findsNothing);
+        expect(
+          find.descendant(of: sheet, matching: find.text(listing.name)),
+          findsOneWidget,
+        );
+        expect(find.textContaining('Hosted by'), findsNothing);
+        expect(find.textContaining('\u20b9'), findsNothing);
+        expect(find.text('No photos available'), findsOneWidget);
+        if (listing.module == 'events') {
+          expect(find.text(listing.details['When']!), findsOneWidget);
+        }
+        await tester.tap(find.byTooltip('Close preview'));
+        await tester.pumpAndSettle();
+        expect(sheet, findsNothing);
+        expect(
+          tester.getTopLeft(find.byType(TouristListingCard)).dy,
+          closeTo(originalTop, 1),
+        );
+        await tester.tap(find.byType(TouristListingCard));
+        await tester.pumpAndSettle();
+        await tester.ensureVisible(find.text('View full details'));
+        await tester.tap(find.text('View full details'));
+        await tester.pumpAndSettle();
+        expect(sheet, findsNothing);
+        expect(detailReads, 1);
+        expect(find.byType(TouristListingDetailsScreen), findsOneWidget);
+        expect(find.text('No photos available'), findsOneWidget);
+        expect(find.byTooltip('Open in Maps'), findsOneWidget);
+        expect(
+          find.descendant(
+            of: find.byType(AppBar),
+            matching: find.text(listing.name),
+          ),
+          findsOneWidget,
+        );
+        expect(tester.takeException(), isNull);
+      },
+    );
+  }
+
+  for (final size in [const Size(320, 568), const Size(640, 360)]) {
+    testWidgets(
+      'photo preview scrolls on $size with large text and its details action remains reachable',
+      (tester) async {
+        tester.view.physicalSize = size;
+        tester.view.devicePixelRatio = 1;
+        tester.platformDispatcher.textScaleFactorTestValue = 2;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        const listing = TouristListing(
+          id: 9,
+          module: 'tours',
+          name: 'Community heritage and craft trail',
+          state: 'Odisha',
+          district: 'Koraput',
+          villages: ['Dasmantpur'],
+          types: ['Cultural heritage', 'Village craft'],
+          description: 'Explore weaving traditions and meet local makers.',
+          photos: [
+            TouristListingPhoto(
+              url: 'assets/images/village.jpg',
+              thumbnailUrl: 'assets/images/village.jpg',
+            ),
+          ],
+        );
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.light,
+            home: Scaffold(
+              body: Builder(
+                builder: (context) => TextButton(
+                  onPressed: () => showTouristListingPreview(context, listing),
+                  child: const Text('Open preview'),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.tap(find.text('Open preview'));
+        await tester.pumpAndSettle();
+        expect(find.byType(AppImage), findsOneWidget);
+        expect(find.text('No photos available'), findsNothing);
+        final action = find.text('View full details');
+        await tester.scrollUntilVisible(
+          action,
+          150,
+          scrollable: find.byType(Scrollable).last,
+        );
+        await tester.pumpAndSettle();
+        expect(action.hitTestable(), findsOneWidget);
+        final sheet = tester.getRect(find.byType(TouristListingPreviewSheet));
+        expect(tester.getRect(action).bottom, lessThanOrEqualTo(sheet.bottom));
+        expect(tester.takeException(), isNull);
+        await tester.scrollUntilVisible(
+          find.byTooltip('Close preview'),
+          -150,
+          scrollable: find.byType(Scrollable).last,
+        );
+        await tester.pumpAndSettle();
+        await tester.tap(find.byTooltip('Close preview'));
+        await tester.pumpAndSettle();
+        expect(find.byType(TouristListingPreviewSheet), findsNothing);
+      },
+    );
+  }
+}

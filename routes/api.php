@@ -2,13 +2,16 @@
 
 use App\Http\Controllers\Api\V1\AppBannerController;
 use App\Http\Controllers\Api\V1\CategoryController;
+use App\Http\Controllers\Api\V1\NotificationController;
 use App\Http\Controllers\Api\V1\StateController;
 use App\Http\Controllers\Api\V1\TouristAuthController;
+use App\Http\Controllers\Api\V1\TouristEnquiryController;
 use App\Http\Controllers\Api\V1\TouristListingController;
 use App\Http\Controllers\Api\V1\VillageController;
 use App\Http\Controllers\Api\V1\VillagerAnnouncementController;
 use App\Http\Controllers\Api\V1\VillagerApplicationController;
 use App\Http\Controllers\Api\V1\VillagerContentController;
+use App\Http\Controllers\Api\V1\VillagerEnquiryController;
 use App\Http\Controllers\Api\V1\VillagerListingController;
 use App\Http\Controllers\Api\V1\VillagerLocationController;
 use App\Http\Controllers\Api\V1\VillagerOtpController;
@@ -31,6 +34,12 @@ Route::prefix('v1/villager')->name('api.v1.villager.')->group(function (): void 
     Route::post('/otp', [VillagerOtpController::class, 'store'])->middleware('throttle:10,1')->name('otp');
     Route::post('/otp/verify', [VillagerOtpController::class, 'verify'])->middleware('throttle:20,1')->name('otp.verify');
     Route::middleware(AuthenticateVillager::class)->group(function (): void {
+        Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
+        Route::post('/notifications/read-all', [NotificationController::class, 'readAll'])->middleware('throttle:30,1')->name('notifications.read-all');
+        Route::post('/notifications/{notification}/read', [NotificationController::class, 'read'])->whereUuid('notification')->middleware('throttle:60,1')->name('notifications.read');
+        Route::get('/enquiries', [VillagerEnquiryController::class, 'index'])->name('enquiries.index');
+        Route::get('/enquiries/{enquiry}', [VillagerEnquiryController::class, 'show'])->whereNumber('enquiry')->name('enquiries.show');
+        Route::post('/enquiries/{enquiry}/reply', [VillagerEnquiryController::class, 'reply'])->whereNumber('enquiry')->middleware('throttle:10,1,villager-enquiry-replies')->name('enquiries.reply');
         Route::get('/registration-options', [VillagerRegistrationOptionsController::class, 'index'])->name('registration-options');
         Route::get('/me', [VillagerApplicationController::class, 'show'])->name('me');
         Route::get('/announcements', VillagerAnnouncementController::class)->name('announcements.index');
@@ -59,9 +68,15 @@ Route::prefix('v1/tourist')->name('api.v1.tourist.')->group(function (): void {
     Route::get('/listings', [TouristListingController::class, 'index'])->middleware('throttle:120,1')->name('listings.index');
     Route::get('/listings/{module}/{content}', [TouristListingController::class, 'show'])->whereNumber('content')->middleware('throttle:120,1')->name('listings.show');
     Route::get('/listings/{module}/{content}/photos/{photo}', [TouristListingController::class, 'photo'])->whereNumber(['content', 'photo'])->name('listings.photo');
-    Route::post('/otp', [TouristAuthController::class, 'requestCode'])->middleware('throttle:10,1')->name('otp');
-    Route::post('/otp/verify', [TouristAuthController::class, 'verify'])->middleware('throttle:20,1')->name('otp.verify');
+    Route::post('/otp', [TouristAuthController::class, 'requestCode'])->middleware('throttle:10,1,tourist-otp')->name('otp');
+    Route::post('/otp/verify', [TouristAuthController::class, 'verify'])->middleware('throttle:20,1,tourist-otp-verify')->name('otp.verify');
     Route::middleware(AuthenticateTourist::class)->group(function (): void {
+        Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
+        Route::post('/notifications/read-all', [NotificationController::class, 'readAll'])->middleware('throttle:30,1')->name('notifications.read-all');
+        Route::post('/notifications/{notification}/read', [NotificationController::class, 'read'])->whereUuid('notification')->middleware('throttle:60,1')->name('notifications.read');
+        Route::get('/enquiries', [TouristEnquiryController::class, 'index'])->name('enquiries.index');
+        Route::get('/enquiries/{enquiry}', [TouristEnquiryController::class, 'show'])->whereNumber('enquiry')->name('enquiries.show');
+        Route::post('/listings/{module}/{content}/enquiries', [TouristEnquiryController::class, 'store'])->whereNumber('content')->middleware('throttle:10,1,tourist-enquiries')->name('enquiries.store');
         Route::get('/me', [TouristAuthController::class, 'show'])->name('me');
         Route::put('/me', [TouristAuthController::class, 'update'])->middleware('throttle:20,1')->name('profile.update');
         Route::delete('/session', [TouristAuthController::class, 'destroy'])->name('logout');

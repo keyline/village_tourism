@@ -3,6 +3,8 @@
 namespace App\Http\Resources;
 
 use App\Services\ContentModules;
+use App\Services\Enquiries;
+use App\Services\ListingDescription;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -19,10 +21,10 @@ class TouristListingResource extends JsonResource
             'accommodations' => $this->accommodationType ? [$this->accommodationType->name] : [],
             default => $this->offeringTypes->pluck('name')->all(),
         };
-        $description = (string) $this->resource->getAttribute('description');
-        if ($module === 'local-businesses') {
-            $description = trim(html_entity_decode(strip_tags(str_replace(['</p>', '<br>', '<br/>', '<br />'], "\n", $description)), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
-        }
+        $descriptions = app(ListingDescription::class);
+        $storedDescription = (string) $this->resource->getAttribute('description');
+        $description = $descriptions->plainText($storedDescription);
+        $descriptionHtml = $descriptions->sanitize($storedDescription);
         $details = [];
         if ($module === 'tours' && $this->communities->isNotEmpty()) {
             $details['Communities'] = $this->communities->pluck('name')->join(', ');
@@ -41,20 +43,43 @@ class TouristListingResource extends JsonResource
             $details['When'] = $this->timeLabel();
         }
 
+        $recipients = app(Enquiries::class)->recipients($this->resource);
+        $contactNumbers = collect(match ($module) {
+            'accommodations' => $this->contacts->pluck('number')->all(),
+            'events', 'local-businesses' => $this->contact_number ? [$this->contact_number] : [],
+            default => [],
+        })->filter(fn (string $number): bool => trim($number) !== '');
+        if ($contactNumbers->isEmpty()) {
+            $contactNumbers = $recipients->pluck('phone');
+        }
+
+        $support = $request->attributes->get('public_support_contact');
+        $contactNumbers = $contactNumbers->map(fn (?string $number): string => trim($number ?? ''))->filter()->unique()->values();
+        if ($contactNumbers->isEmpty() && $support?->phone) {
+            $contactNumbers->push($support->phone);
+        }
+
         return [
             'id' => $this->id, 'module' => $module, 'name' => $this->name,
+            'can_enquire' => true,
+            'enquiry_handler' => $recipients->isEmpty() ? 'setu' : 'host',
             'short_description' => (string) $this->resource->getAttribute('short_description'),
-            'description' => $description, 'types' => array_values($types),
+            'description' => $description, 'description_html' => $descriptionHtml, 'types' => array_values($types),
+            'communities' => $module === 'tours' ? $this->communities->pluck('name')->values()->all() : [],
             'state' => ['id' => $location?->state_id ?? $taluka?->state_id, 'name' => $location?->stateRecord?->name ?? $taluka?->state?->name ?? ''],
             'district' => ['id' => $location?->district_id ?? $taluka?->district_id, 'name' => $location?->districtRecord?->name ?? $taluka?->district?->name ?? ''],
-            'villages' => $this->villages->map(fn ($village): array => ['id' => $village->id, 'name' => $village->name])->all(),
+            'villages' => $this->villages->map(fn ($village): array => [
+                'id' => $village->id, 'name' => $village->name,
+                'district' => $village->districtRecord?->name ?? '',
+                'state' => $village->stateRecord?->name ?? '',
+                'latitude' => $village->latitude === null ? null : (float) $village->latitude,
+                'longitude' => $village->longitude === null ? null : (float) $village->longitude,
+                'airports' => $village->relationLoaded('airports') ? $village->airports->pluck('name')->values()->all() : [],
+                'rail_stations' => $village->relationLoaded('railStations') ? $village->railStations->pluck('name')->values()->all() : [],
+            ])->all(),
             'details' => (object) array_filter($details, fn ($value): bool => $value !== null && $value !== ''),
-            'contact_numbers' => match ($module) {
-                'accommodations' => $this->contacts->pluck('number')->all(),
-                'events', 'local-businesses' => $this->contact_number ? [$this->contact_number] : [],
-                default => [],
-            },
-            'email' => $module === 'events' ? $this->email : null,
+            'contact_numbers' => $contactNumbers->map(fn (string $number): string => trim($number))->filter()->unique()->values()->all(),
+            'email' => ($module === 'events' ? $this->email : null) ?: ($recipients->isEmpty() ? $support?->email : null),
             'website' => match ($module) {
                 'events', 'local-businesses' => $this->website,
                 'offerings' => $this->link,

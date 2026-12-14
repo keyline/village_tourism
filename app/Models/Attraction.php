@@ -7,10 +7,13 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 #[Fillable(['name', 'short_description', 'description', 'types', 'youtube_video_urls'])]
 class Attraction extends Model
 {
+    use SoftDeletes;
+
     public function villages(): BelongsToMany
     {
         return $this->belongsToMany(Village::class);
@@ -19,6 +22,11 @@ class Attraction extends Model
     public function villagers(): BelongsToMany
     {
         return $this->belongsToMany(VillagerProfile::class);
+    }
+
+    public function creator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by');
     }
 
     public function reviewer(): BelongsTo

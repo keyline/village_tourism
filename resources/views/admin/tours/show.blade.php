@@ -6,14 +6,17 @@
 <x-admin.page-heading class="admin-heading--details" :back-url="route('admin.tours.index')" back-label="Back to tours">
     <h1>{{ $tour->name }}</h1><p class="muted">Review tour details and status.</p>
 </x-admin.page-heading>
+@if ($tour->villages->isEmpty() && $tour->status !== 'approved')
+    <p class="flash error" role="alert">Village mapping is missing. Edit this tour and select its villages before approval.</p>
+@endif
 <div class="admin-card admin-card--details admin-card--listing">
     <div class="actions">
         @if ($tour->status === 'deactivated')
-            <x-admin.confirm-dialog :action="route('admin.tours.reactivate', $tour)" title="Reactivate tour?" :message="'Reactivate '.$tour->name.'? It will return to the approved state after the approval checks pass.'" confirm-label="Reactivate"><input type="hidden" name="version" value="{{ $tour->version }}"><x-slot:trigger><button class="button" type="button">Reactivate</button></x-slot:trigger></x-admin.confirm-dialog>
+            <x-admin.confirm-dialog :action="route('admin.tours.reactivate', $tour)" title="Reactivate tour?" :message="'Reactivate '.$tour->name.'? It will return to the approved state after the approval checks pass.'" confirm-label="Reactivate"><input type="hidden" name="version" value="{{ $tour->version }}"><x-slot:trigger><button class="button" type="button" @disabled($tour->villages->isEmpty())>Reactivate</button></x-slot:trigger></x-admin.confirm-dialog>
         @endif
         <a class="button secondary" href="{{ route('admin.tours.edit', $tour) }}">Edit</a>
         @if (in_array($tour->status, ['pending', 'deapproved'], true))
-            <x-admin.confirm-dialog :action="route('admin.tours.approve', $tour)" title="Approve tour?" :message="'Approve '.$tour->name.'? It can be deapproved later.'" confirm-label="Approve"><input type="hidden" name="version" value="{{ $tour->version }}"><x-slot:trigger><button class="button" type="button">Approve</button></x-slot:trigger></x-admin.confirm-dialog>
+            <x-admin.confirm-dialog :action="route('admin.tours.approve', $tour)" title="Approve tour?" :message="'Approve '.$tour->name.'? It can be deapproved later.'" confirm-label="Approve"><input type="hidden" name="version" value="{{ $tour->version }}"><x-slot:trigger><button class="button" type="button" @disabled($tour->villages->isEmpty())>Approve</button></x-slot:trigger></x-admin.confirm-dialog>
         @endif
         @if ($tour->status === 'approved')
             <x-admin.confirm-dialog :action="route('admin.tours.deapprove', $tour)" title="Deapprove tour?" :message="'Deapprove '.$tour->name.'? It will leave the approved state.'" confirm-label="Deapprove"><input type="hidden" name="version" value="{{ $tour->version }}"><x-slot:trigger><button class="button secondary" type="button">Deapprove</button></x-slot:trigger></x-admin.confirm-dialog>
@@ -21,10 +24,11 @@
         @if ($tour->status !== 'deactivated')
             <x-admin.confirm-dialog :action="route('admin.tours.deactivate', $tour)" title="Deactivate tour?" :message="'Deactivate '.$tour->name.'? It will be hidden. You can reactivate it later.'" confirm-label="Deactivate"><input type="hidden" name="version" value="{{ $tour->version }}"><x-slot:trigger><button class="button danger" type="button">Deactivate</button></x-slot:trigger></x-admin.confirm-dialog>
         @endif
+        <x-admin.delete-listing module="tours" :record="$tour" />
     </div>
     <dl class="registration-details">
         <div><dt>Short description</dt><dd>{{ $tour->short_description }}</dd></div>
-        <div><dt>Description</dt><dd>{{ $tour->description }}</dd></div>
+        <div class="registration-details-full"><dt>Long description</dt><dd><x-admin.listing-description :value="$tour->description" /></dd></div>
         <div><dt>State</dt><dd>{{ $tour->villages->first()?->state ?? 'Not selected' }}</dd></div>
         <div><dt>District</dt><dd>{{ $tour->villages->first()?->district ?? 'Not selected' }}</dd></div>
         <div><dt>Locations</dt><dd>{{ $tour->villages->pluck('name')->join(', ') ?: 'Needs village mapping' }}</dd></div>

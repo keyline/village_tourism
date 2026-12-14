@@ -9,6 +9,7 @@ use App\Models\Category;
 use App\Models\District;
 use App\Models\State;
 use App\Models\Taluka;
+use App\Models\User;
 use App\Models\Village;
 use App\Services\AdminContentForms;
 use App\Services\AdminContentPhotos;
@@ -59,7 +60,9 @@ class AccommodationController extends Controller
                 $accommodation->villages()->sync($data['village_ids']);
                 $accommodation->villagers()->sync($data['villager_ids']);
                 $photos->save($accommodation, $photoData);
-                Log::info('Accommodation added for review.', ['accommodation_id' => $accommodation->id, 'admin_id' => $accommodation->created_by]);
+                $accommodation->refresh();
+                $this->changeStatus($request->attributes->get('admin_identity')['user'], $accommodation, ['pending'], 'approved', $accommodation->version);
+                Log::info('Accommodation added and approved.', ['accommodation_id' => $accommodation->id, 'admin_id' => $accommodation->created_by]);
 
                 return $accommodation;
             }, 3);
@@ -68,7 +71,7 @@ class AccommodationController extends Controller
             throw $exception;
         }
 
-        return redirect()->route('admin.accommodations.show', $accommodation)->with('status', 'Accommodation added for review.');
+        return redirect()->route('admin.accommodations.show', $accommodation)->with('status', 'Accommodation added and approved.');
     }
 
     public function show(Request $request, Accommodation $accommodation): View
@@ -94,14 +97,14 @@ class AccommodationController extends Controller
                 $locked = Accommodation::query()->whereKey($accommodation->id)->lockForUpdate()->firstOrFail();
                 abort_unless($locked->version === $request->integer('version'), 409, 'This accommodation has changed. Reload it before editing.');
                 $locked->fill($data['attributes']);
-                $locked->forceFill(['status' => $locked->status === 'deactivated' ? 'deactivated' : 'pending', 'reviewed_by' => null, 'reviewed_at' => null, 'version' => $locked->version + 1])->save();
+                $locked->forceFill(['version' => $locked->version + 1])->save();
                 $locked->contacts()->delete();
                 $locked->contacts()->createMany(array_map(fn (string $number): array => ['number' => $number], $data['contact_numbers']));
                 $locked->villages()->sync($data['village_ids']);
                 $locked->villagers()->sync($data['villager_ids']);
                 $removedPaths = $photos->updateExisting($locked->load('photos'), $photoData);
                 $photos->save($locked, $photoData);
-                Log::info($locked->status === 'deactivated' ? 'Accommodation updated while deactivated.' : 'Accommodation updated for review.', ['accommodation_id' => $locked->id, 'admin_id' => $request->attributes->get('admin_identity')['user']->id, 'version' => $locked->version]);
+                Log::info('Accommodation updated by admin.', ['accommodation_id' => $locked->id, 'admin_id' => $request->attributes->get('admin_identity')['user']->id, 'status' => $locked->status, 'version' => $locked->version]);
 
                 return $removedPaths;
             }, 3);
@@ -111,7 +114,7 @@ class AccommodationController extends Controller
         }
         Storage::disk('local')->delete($removedPaths);
 
-        return redirect()->route('admin.accommodations.show', $accommodation)->with('status', $accommodation->status === 'deactivated' ? 'Accommodation updated. It remains deactivated.' : 'Accommodation updated and sent for review.');
+        return redirect()->route('admin.accommodations.show', $accommodation)->with('status', 'Accommodation updated. Approval status is unchanged.');
     }
 
     public function approve(Request $request, Accommodation $accommodation): RedirectResponse
@@ -159,9 +162,17 @@ class AccommodationController extends Controller
     {
         abort_if(array_diff(array_keys($request->except('_token')), ['version']) !== [], 422);
         $request->validate(['version' => ['required', 'integer', 'min:1']]);
-        DB::transaction(function () use ($request, $accommodation, $from, $to): void {
+        $this->changeStatus($request->attributes->get('admin_identity')['user'], $accommodation, $from, $to, $request->integer('version'));
+
+        return redirect()->route('admin.accommodations.show', $accommodation)->with('status', 'Accommodation '.($to === 'deapproved' ? 'deapproved' : $to).'.');
+    }
+
+    /** @param list<string> $from */
+    private function changeStatus(User $admin, Accommodation $accommodation, array $from, string $to, int $expectedVersion): void
+    {
+        DB::transaction(function () use ($admin, $accommodation, $from, $to, $expectedVersion): void {
             $locked = Accommodation::query()->whereKey($accommodation->id)->lockForUpdate()->firstOrFail();
-            abort_unless($locked->version === $request->integer('version') && in_array($locked->status, $from, true), 409, 'This accommodation has changed. Reload it before continuing.');
+            abort_unless($locked->version === $expectedVersion && in_array($locked->status, $from, true), 409, 'This accommodation has changed. Reload it before continuing.');
             if ($to === 'approved') {
                 app(ContentOwnership::class)->assertPublishable($locked);
                 abort_unless(Category::query()->active()->whereKey($locked->category_id)->lockForUpdate()->first(), 409, 'The listing category is inactive.');
@@ -175,20 +186,18 @@ class AccommodationController extends Controller
                 'accommodation_id' => $locked->id,
                 'version' => $locked->version,
                 'decision' => $to,
-                'reviewed_by' => $request->attributes->get('admin_identity')['user']->id,
+                'reviewed_by' => $admin->id,
                 'created_at' => now(),
             ]);
             $locked->forceFill([
                 'status' => $to,
                 'version' => $locked->version + 1,
-                'reviewed_by' => $to === 'deactivated' ? $locked->reviewed_by : $request->attributes->get('admin_identity')['user']->id,
+                'reviewed_by' => $to === 'deactivated' ? $locked->reviewed_by : $admin->id,
                 'reviewed_at' => $to === 'deactivated' ? $locked->reviewed_at : now(),
-                'deactivated_by' => $to === 'deactivated' ? $request->attributes->get('admin_identity')['user']->id : null,
+                'deactivated_by' => $to === 'deactivated' ? $admin->id : null,
                 'deactivated_at' => $to === 'deactivated' ? now() : null,
             ])->save();
-            Log::info('Accommodation status changed.', ['accommodation_id' => $locked->id, 'status' => $to, 'admin_id' => $request->attributes->get('admin_identity')['user']->id, 'version' => $locked->version]);
+            Log::info('Accommodation status changed.', ['accommodation_id' => $locked->id, 'status' => $to, 'admin_id' => $admin->id, 'version' => $locked->version]);
         }, 3);
-
-        return redirect()->route('admin.accommodations.show', $accommodation)->with('status', 'Accommodation '.($to === 'deapproved' ? 'deapproved' : $to).'.');
     }
 }

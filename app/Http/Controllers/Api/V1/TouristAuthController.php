@@ -5,8 +5,8 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Http\Resources\TouristProfileResource;
 use App\Models\TouristProfile;
+use App\Rules\PhoneNumber;
 use App\Services\TouristAuthentication;
-use Closure;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -44,12 +44,7 @@ class TouristAuthController extends Controller
     {
         $this->allow($request, ['name', 'phone', 'address', 'version']);
         $data = $request->validate(['name' => ['nullable', 'string', 'max:80'],
-            'phone' => ['nullable', 'string', 'max:30', 'regex:/^\+?[0-9 ()-]+$/', function (string $attribute, mixed $value, Closure $fail): void {
-                $length = strlen(preg_replace('/\D/', '', $value));
-                if ($length < 7 || $length > 15) {
-                    $fail('Enter a valid phone number with 7?15 digits.');
-                }
-            }], 'address' => ['nullable', 'string', 'max:1000'], 'version' => ['required', 'integer', 'min:1']]);
+            'phone' => ['nullable', 'string', 'max:30', new PhoneNumber], 'address' => ['nullable', 'string', 'max:1000'], 'version' => ['required', 'integer', 'min:1']]);
         $profile = DB::transaction(function () use ($request, $data): TouristProfile {
             $original = $request->attributes->get('tourist_profile');
             $user = $original->user()->lockForUpdate()->firstOrFail();

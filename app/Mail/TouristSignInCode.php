@@ -17,6 +17,9 @@ class TouristSignInCode extends Mailable
 
     public function content(): Content
     {
-        return new Content(markdown: 'mail.tourist-sign-in-code');
+        return new Content(
+            view: 'mail.tourist-sign-in-code',
+            text: 'mail.tourist-sign-in-code-text',
+        );
     }
 }

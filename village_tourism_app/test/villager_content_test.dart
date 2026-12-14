@@ -13,6 +13,22 @@ import 'helpers/fake_villager_content_repository.dart';
 import 'helpers/tourist_action_helpers.dart';
 
 void main() {
+  testWidgets('event editor contains no registration deadline', (tester) async {
+    final repository = await openContentWorkspace(tester);
+    await openContentEditor(tester, 'events');
+    await fillContentFields(tester, 'events');
+    expect(
+      find.byKey(const Key('content-registration_closes_at')),
+      findsNothing,
+    );
+    expect(find.textContaining('Registration closes'), findsNothing);
+    await tapVisible(tester, find.byKey(const Key('submit-content')));
+    expect(
+      repository.submissions.single.containsKey('registration_closes_at'),
+      isFalse,
+    );
+  });
+
   for (final module in contentSections) {
     testWidgets(
       '${module.label} uses its web fields and submits to its own section for review',

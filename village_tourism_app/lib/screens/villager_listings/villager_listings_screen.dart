@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import '../../providers/notifications_provider.dart';
+
 import '../../models/villager_listing.dart';
 import '../../navigator/app_routes.dart';
 import '../../providers/villager_content_provider.dart';
@@ -28,6 +30,7 @@ class _VillagerListingsScreenState extends State<VillagerListingsScreen> {
     return WorkspaceBody(
       onRefresh: () async {
         await Future.wait([
+          context.read<NotificationsProvider>().load(refresh: true),
           provider.refresh(),
           context.read<VillagerContentProvider>().loadModules(),
         ]);

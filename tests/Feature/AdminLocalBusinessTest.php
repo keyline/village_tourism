@@ -72,7 +72,7 @@ class AdminLocalBusinessTest extends TestCase
             ['file' => UploadedFile::fake()->image('tray.png')],
         ]])->assertRedirect()->assertSessionHasNoErrors();
         $business = LocalBusiness::query()->firstOrFail();
-        $this->assertSame('pending', $business->status);
+        $this->assertSame('approved', $business->status);
         $this->assertSame($data['youtube_video_urls'], $business->youtube_video_urls);
         $this->assertSame('https://www.indiaheritagehaat.com', $business->website);
         $this->assertSame(2, $business->villages()->count());
@@ -84,13 +84,13 @@ class AdminLocalBusinessTest extends TestCase
         $this->get(route('admin.local-businesses.photos.show', [$business, $photo, 'original']))->assertOk()->assertHeader('Content-Type', 'image/jpeg');
         $this->withCookie('admin_token', 'invalid')->get(route('admin.local-businesses.photos.show', [$business, $photo, 'original']))->assertRedirect(route('admin.login'));
         $this->signIn();
-        $this->put(route('admin.local-businesses.update', $business), [...$data, 'version' => 1, 'remove_photo_ids' => [(string) $photo->id], 'existing_photo_descriptions' => [$otherPhoto->id => 'Tray'], 'photos' => [
+        $this->put(route('admin.local-businesses.update', $business), [...$data, 'version' => 2, 'remove_photo_ids' => [(string) $photo->id], 'existing_photo_descriptions' => [$otherPhoto->id => 'Tray'], 'photos' => [
             ['file' => UploadedFile::fake()->image('new.jpg')],
         ]])->assertRedirect()->assertSessionHasNoErrors();
         $this->assertDatabaseMissing('local_business_photos', ['id' => $photo->id]);
         Storage::disk('local')->assertMissing([$photo->path, $photo->thumbnail_path]);
         $this->assertSame('Tray', $otherPhoto->fresh()->description);
-        $this->post(route('admin.local-businesses.approve', $business), ['version' => 2])->assertRedirect();
+        $this->post(route('admin.local-businesses.approve', $business), ['version' => 3])->assertConflict();
         $this->post(route('admin.local-businesses.deapprove', $business), ['version' => 2])->assertConflict();
         $this->post(route('admin.local-businesses.deapprove', $business), ['version' => 3])->assertRedirect();
         $this->post(route('admin.local-businesses.deactivate', $business), ['version' => 4])->assertRedirect();
@@ -138,7 +138,7 @@ class AdminLocalBusinessTest extends TestCase
 
         $this->put(route('admin.local-businesses.update', $business), [
             ...$data,
-            'version' => 1,
+            'version' => 2,
             'offering_type_ids' => [$otherType->id],
             'product_category_ids' => [],
             'new_product_category_name' => 'Serving trays',
@@ -146,7 +146,7 @@ class AdminLocalBusinessTest extends TestCase
 
         $this->assertSame(['Handloom'], $business->fresh()->offeringTypes->pluck('name')->all());
         $this->assertSame(['Serving trays'], $business->fresh()->productCategories->pluck('name')->all());
-        $this->post(route('admin.local-businesses.approve', $business), ['version' => 2])->assertRedirect();
+        $this->post(route('admin.local-businesses.approve', $business), ['version' => 3])->assertConflict();
         $this->assertSame('approved', $business->fresh()->status);
         $otherType->forceFill(['status' => 'disabled'])->save();
         $this->post(route('admin.local-businesses.deapprove', $business), ['version' => 3])->assertRedirect();
@@ -170,10 +170,10 @@ class AdminLocalBusinessTest extends TestCase
         }
         $this->get(route('admin.local-businesses.show', $business))->assertOk()->assertSee('<h2>Sabai craft</h2>', false)->assertDontSee('javascript:');
         $this->get(route('admin.local-businesses.edit', $business))->assertOk()->assertSee('local-business-editor', false);
-        $this->put(route('admin.local-businesses.update', $business), [...$data, 'version' => 1, 'description' => '<p>Updated <em>craft</em></p>'])->assertRedirect()->assertSessionHasNoErrors();
+        $this->put(route('admin.local-businesses.update', $business), [...$data, 'version' => 2, 'description' => '<p>Updated <em>craft</em></p>'])->assertRedirect()->assertSessionHasNoErrors();
         $this->assertSame('<p>Updated <em>craft</em></p>', $business->fresh()->description);
-        $this->put(route('admin.local-businesses.update', $business), [...$data, 'version' => 2, 'description' => '<script>alert(1)</script>'])->assertSessionHasErrors('description');
-        $this->put(route('admin.local-businesses.update', $business), [...$data, 'version' => 2, 'description' => '<p>&nbsp;</p>'])->assertSessionHasErrors('description');
+        $this->put(route('admin.local-businesses.update', $business), [...$data, 'version' => 3, 'description' => '<script>alert(1)</script>'])->assertSessionHasErrors('description');
+        $this->put(route('admin.local-businesses.update', $business), [...$data, 'version' => 3, 'description' => '<p>&nbsp;</p>'])->assertSessionHasErrors('description');
 
         $business->forceFill(['description' => '<img src=x onerror="alert(1)"><p>Legacy description</p>'])->save();
         $this->get(route('admin.local-businesses.show', $business))->assertOk()->assertSee('Legacy description')->assertDontSee('onerror');

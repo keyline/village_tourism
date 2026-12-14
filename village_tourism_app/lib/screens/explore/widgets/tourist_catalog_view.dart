@@ -7,24 +7,33 @@ import 'package:provider/provider.dart';
 import '../../../models/tourist_listing.dart';
 import '../../../navigator/app_routes.dart';
 import '../../../providers/tourist_catalog_provider.dart';
+import '../../../providers/notifications_provider.dart';
 import '../../../theme/app_theme.dart';
+import '../../../theme/listing_icons.dart';
 import '../../../widgets/experience_search_field.dart';
 import '../../../widgets/tourist_listing_card.dart';
+import '../../../widgets/tourist_listing_preview_sheet.dart';
 import 'catalog_filters_sheet.dart';
 import 'explore_brand_header.dart';
 import 'explore_banners.dart';
+import 'explore_listing_tabs.dart';
 import 'nearby_attractions_section.dart';
+import 'nearby_listings_section.dart';
 
 class TouristCatalogView extends StatefulWidget {
   const TouristCatalogView({
     this.searchPage = false,
     this.initialQuery,
     this.initialModule,
+    this.initialCategory,
+    this.initialCommunity,
     super.key,
   });
   final bool searchPage;
   final String? initialQuery;
   final String? initialModule;
+  final String? initialCategory;
+  final String? initialCommunity;
   @override
   State<TouristCatalogView> createState() => _TouristCatalogViewState();
 }
@@ -34,6 +43,7 @@ class _TouristCatalogViewState extends State<TouristCatalogView> {
     text: widget.initialQuery ?? context.read<TouristCatalogProvider>().query,
   );
   Timer? _debounce;
+  TouristCatalogProvider? _searchCatalog;
 
   @override
   void didChangeDependencies() {
@@ -53,9 +63,35 @@ class _TouristCatalogViewState extends State<TouristCatalogView> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       final catalog = context.read<TouristCatalogProvider>();
+      if (widget.searchPage) {
+        _searchCatalog = catalog;
+        catalog.enterSearch();
+      }
       if (!widget.searchPage) {
         catalog.loadAttractions();
+        catalog.loadNearbyListings('offerings');
         catalog.loadBanners();
+      }
+      if (widget.initialCommunity != null) {
+        catalog.browseCommunity(
+          widget.initialCommunity!,
+          query: widget.initialQuery ?? '',
+        );
+        return;
+      }
+      if (widget.initialCategory != null) {
+        catalog.browseCategory(
+          widget.initialModule,
+          widget.initialCategory!,
+          query: widget.initialQuery ?? '',
+        );
+        return;
+      }
+      if (widget.searchPage && catalog.category != null) {
+        catalog.clearCategory();
+      }
+      if (widget.searchPage && catalog.community != null) {
+        catalog.clearCommunity();
       }
       if (widget.initialQuery != null && catalog.query != widget.initialQuery) {
         catalog.setQuery(widget.initialQuery!);
@@ -70,14 +106,20 @@ class _TouristCatalogViewState extends State<TouristCatalogView> {
   @override
   void dispose() {
     _debounce?.cancel();
+    if (_searchCatalog case final catalog?) {
+      scheduleMicrotask(catalog.leaveSearch);
+    }
     _search.dispose();
     super.dispose();
   }
 
   void _queryChanged(String value) {
     _debounce?.cancel();
+    final route = GoRouter.of(context).state.uri;
     _debounce = Timer(const Duration(milliseconds: 350), () {
-      if (mounted) context.read<TouristCatalogProvider>().setQuery(value);
+      if (mounted && GoRouter.of(context).state.uri == route) {
+        context.read<TouristCatalogProvider>().setQuery(value);
+      }
     });
   }
 
@@ -86,7 +128,21 @@ class _TouristCatalogViewState extends State<TouristCatalogView> {
     FocusManager.instance.primaryFocus?.unfocus();
     context.read<TouristCatalogProvider>().setQuery(value);
     if (!widget.searchPage) {
-      context.pushNamed(AppRoutes.search, queryParameters: {'q': value});
+      context.pushNamed(
+        AppRoutes.search,
+        queryParameters: {
+          'q': value,
+          if (context.read<TouristCatalogProvider>().module
+              case final String module)
+            'module': module,
+          if (context.read<TouristCatalogProvider>().category
+              case final String category)
+            'category': category,
+          if (context.read<TouristCatalogProvider>().community
+              case final String community)
+            'community': community,
+        },
+      );
     }
   }
 
@@ -118,12 +174,15 @@ class _TouristCatalogViewState extends State<TouristCatalogView> {
       directory.district != null,
       directory.village != null,
       catalog.sort != 'newest',
+      catalog.category != null,
+      catalog.community != null,
     ].where((active) => active).length;
     final showDiscovery =
         !widget.searchPage &&
         catalog.query.isEmpty &&
         catalog.module == null &&
-        (catalog.error == null || catalog.items.isNotEmpty);
+        catalog.category == null &&
+        catalog.community == null;
     final hasFilters =
         filterCount > 0 || catalog.module != null || catalog.query.isNotEmpty;
     final body = Align(
@@ -131,9 +190,14 @@ class _TouristCatalogViewState extends State<TouristCatalogView> {
       child: ConstrainedBox(
         constraints: const BoxConstraints(maxWidth: 1040),
         child: RefreshIndicator(
-          onRefresh: widget.searchPage
-              ? catalog.refresh
-              : catalog.refreshDiscovery,
+          onRefresh: () async {
+            await Future.wait([
+              widget.searchPage
+                  ? catalog.refresh()
+                  : catalog.refreshDiscovery(),
+              context.read<NotificationsProvider>().load(refresh: true),
+            ]);
+          },
           child: CustomScrollView(
             key: PageStorageKey(
               widget.searchPage ? 'catalog-search' : 'catalog-explore',
@@ -236,6 +300,15 @@ class _TouristCatalogViewState extends State<TouristCatalogView> {
                               ...touristListingModules,
                             }.entries)
                               ChoiceChip(
+                                avatar: entry.key.isEmpty
+                                    ? null
+                                    : Icon(
+                                        listingModuleIcon(entry.key),
+                                        size: 17,
+                                        color: catalog.module == entry.key
+                                            ? Colors.white
+                                            : AppColors.forest,
+                                      ),
                                 label: Text(entry.value),
                                 showCheckmark: false,
                                 selected: (catalog.module ?? '') == entry.key,
@@ -264,6 +337,26 @@ class _TouristCatalogViewState extends State<TouristCatalogView> {
                           ],
                         ),
                       ),
+                      if (catalog.category case final String category)
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: InputChip(
+                            key: const Key('catalog-category'),
+                            label: Text('Category: $category'),
+                            deleteButtonTooltipMessage: 'Clear category',
+                            onDeleted: catalog.clearCategory,
+                          ),
+                        ),
+                      if (catalog.community case final String community)
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: InputChip(
+                            key: const Key('catalog-community'),
+                            label: Text('Community: $community'),
+                            deleteButtonTooltipMessage: 'Clear community',
+                            onDeleted: catalog.clearCommunity,
+                          ),
+                        ),
                       if (showDiscovery) ...[
                         const SizedBox(height: 14),
                         if (catalog.banners.isNotEmpty ||
@@ -274,76 +367,92 @@ class _TouristCatalogViewState extends State<TouristCatalogView> {
                         ],
                         NearbyAttractionsSection(onChooseArea: _openFilters),
                         const SizedBox(height: 24),
-                        Text('Explore experiences', style: text.titleMedium),
-                        const SizedBox(height: 2),
+                        NearbyListingsSection(
+                          module: 'offerings',
+                          title: 'Local offerings',
+                          onChooseArea: _openFilters,
+                        ),
+                        const SizedBox(height: 24),
+                        Semantics(
+                          header: true,
+                          child: Text('Explore', style: text.titleMedium),
+                        ),
+                        const SizedBox(height: 4),
+                        ExploreListingTabs(
+                          selected: catalog.exploreTab,
+                          totals: catalog.exploreTotals,
+                          onSelected: catalog.selectExploreTab,
+                        ),
+                        const SizedBox(height: 10),
                       ] else
                         const SizedBox(height: 8),
-                      Wrap(
-                        alignment: WrapAlignment.spaceBetween,
-                        crossAxisAlignment: WrapCrossAlignment.center,
-                        spacing: 8,
-                        children: [
-                          Text(
-                            '${catalog.total} ${catalog.total == 1 ? 'listing' : 'listings'}',
-                            style: text.titleSmall,
-                          ),
-                          Tooltip(
-                            message: 'Browse villages',
-                            child: TextButton.icon(
-                              onPressed: () =>
-                                  context.pushNamed(AppRoutes.villages),
-                              icon: const Icon(
-                                Icons.cottage_outlined,
-                                size: 16,
-                              ),
-                              label: const Text('Villages'),
+                      if (!showDiscovery)
+                        Wrap(
+                          alignment: WrapAlignment.spaceBetween,
+                          crossAxisAlignment: WrapCrossAlignment.center,
+                          spacing: 8,
+                          children: [
+                            Text(
+                              '${catalog.total} ${catalog.total == 1 ? 'listing' : 'listings'}',
+                              style: text.titleSmall,
                             ),
-                          ),
-                          PopupMenuButton<String>(
-                            tooltip: 'Sort listings',
-                            initialValue: catalog.sort,
-                            onSelected: catalog.setSort,
-                            itemBuilder: (_) => const [
-                              PopupMenuItem(
-                                value: 'newest',
-                                child: Text('Recently updated'),
-                              ),
-                              PopupMenuItem(
-                                value: 'name',
-                                child: Text('Name (A-Z)'),
-                              ),
-                            ],
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 8,
-                                vertical: 14,
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Text(
-                                    catalog.sort == 'name' ? 'A-Z' : 'Latest',
-                                    style: text.labelMedium,
-                                  ),
-                                  const Icon(
-                                    Icons.keyboard_arrow_down,
-                                    size: 16,
-                                  ),
-                                ],
+                            Tooltip(
+                              message: 'Browse villages',
+                              child: TextButton.icon(
+                                onPressed: () =>
+                                    context.pushNamed(AppRoutes.villages),
+                                icon: const Icon(
+                                  Icons.cottage_outlined,
+                                  size: 16,
+                                ),
+                                label: const Text('Villages'),
                               ),
                             ),
-                          ),
-                          if (hasFilters)
-                            IconButton(
-                              tooltip: 'Clear filters',
-                              onPressed: _reset,
-                              icon: const Icon(
-                                Icons.filter_alt_off_outlined,
-                                size: 20,
+                            PopupMenuButton<String>(
+                              tooltip: 'Sort listings',
+                              initialValue: catalog.sort,
+                              onSelected: catalog.setSort,
+                              itemBuilder: (_) => const [
+                                PopupMenuItem(
+                                  value: 'newest',
+                                  child: Text('Recently updated'),
+                                ),
+                                PopupMenuItem(
+                                  value: 'name',
+                                  child: Text('Name (A-Z)'),
+                                ),
+                              ],
+                              child: Padding(
+                                padding: const EdgeInsets.symmetric(
+                                  horizontal: 8,
+                                  vertical: 14,
+                                ),
+                                child: Row(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    Text(
+                                      catalog.sort == 'name' ? 'A-Z' : 'Latest',
+                                      style: text.labelMedium,
+                                    ),
+                                    const Icon(
+                                      Icons.keyboard_arrow_down,
+                                      size: 16,
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
-                        ],
-                      ),
+                            if (hasFilters)
+                              IconButton(
+                                tooltip: 'Clear filters',
+                                onPressed: _reset,
+                                icon: const Icon(
+                                  Icons.filter_alt_off_outlined,
+                                  size: 20,
+                                ),
+                              ),
+                          ],
+                        ),
                     ],
                   ),
                 ),
@@ -397,7 +506,9 @@ class _TouristCatalogViewState extends State<TouristCatalogView> {
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   sliver: SliverLayoutBuilder(
                     builder: (context, constraints) {
-                      final columns = constraints.crossAxisExtent > 750 ? 2 : 1;
+                      final columns = (constraints.crossAxisExtent / 180)
+                          .floor()
+                          .clamp(2, 4);
                       return SliverList.builder(
                         itemCount: (catalog.items.length / columns).ceil(),
                         itemBuilder: (context, row) => Padding(
@@ -425,12 +536,9 @@ class _TouristCatalogViewState extends State<TouristCatalogView> {
                                               final listing =
                                                   catalog.items[row * columns +
                                                       column];
-                                              context.pushNamed(
-                                                AppRoutes.touristListingDetails,
-                                                pathParameters: {
-                                                  'module': listing.module,
-                                                  'contentId': '${listing.id}',
-                                                },
+                                              showTouristListingPreview(
+                                                context,
+                                                listing,
                                               );
                                             },
                                           ),

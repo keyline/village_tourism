@@ -7,6 +7,7 @@ use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\DB;
@@ -19,6 +20,11 @@ class User extends Authenticatable
     use HasFactory, Notifiable;
 
     protected $attributes = ['admin_token_version' => 0];
+
+    public function villagerProfile(): HasOne
+    {
+        return $this->hasOne(VillagerProfile::class);
+    }
 
     protected static function booted(): void
     {

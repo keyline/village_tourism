@@ -73,7 +73,7 @@ class AdminOfferingTest extends TestCase
             ->assertSee('data-district-id="'.$first->district_id.'"', false)->assertSee('Handloom');
         $this->post(route('admin.offerings.store'), $data)->assertRedirect()->assertSessionHasNoErrors();
         $offering = Offering::query()->firstOrFail();
-        $this->assertSame('pending', $offering->status);
+        $this->assertSame('approved', $offering->status);
         $this->assertSame($data['youtube_video_urls'], $offering->youtube_video_urls);
         $this->assertSame('Kotpad / Girla', $offering->location_text);
         $this->assertSame(2, $offering->villages()->count());
@@ -82,13 +82,13 @@ class AdminOfferingTest extends TestCase
         $this->get(route('admin.offerings.index'))->assertOk()->assertSee('Kotpad / Girla');
         $this->get(route('admin.offerings.show', $offering))->assertOk()->assertSee('https://example.org/handloom');
 
-        $this->post(route('admin.offerings.approve', $offering), ['version' => 1])->assertRedirect();
+        $this->post(route('admin.offerings.approve', $offering), ['version' => 2])->assertConflict();
         $this->assertSame('approved', $offering->fresh()->status);
         $this->post(route('admin.offerings.deapprove', $offering), ['version' => 1])->assertConflict();
         $this->post(route('admin.offerings.deapprove', $offering), ['version' => 2])->assertRedirect();
         $this->put(route('admin.offerings.update', $offering), [...$data, 'version' => 3, 'location_text' => 'Kotpad market'])
             ->assertRedirect()->assertSessionHasNoErrors();
-        $this->assertSame('pending', $offering->fresh()->status);
+        $this->assertSame('deapproved', $offering->fresh()->status);
         $this->assertSame('Kotpad market', $offering->fresh()->location_text);
         $this->post(route('admin.offerings.deactivate', $offering), ['version' => 4])->assertRedirect();
         $this->get(route('admin.offerings.edit', $offering))->assertOk();
@@ -116,10 +116,11 @@ class AdminOfferingTest extends TestCase
         [$category, $type, $first, $second] = $this->masters();
         $this->post(route('admin.offerings.store'), $this->details($category, $type, $first, $second))->assertRedirect();
         $offering = Offering::query()->firstOrFail();
+        $this->post(route('admin.offerings.deapprove', $offering), ['version' => 2])->assertRedirect();
         $second->forceFill(['status' => 'retired'])->save();
-        $this->post(route('admin.offerings.approve', $offering), ['version' => 1])->assertConflict();
-        $this->assertSame('pending', $offering->fresh()->status);
-        $this->assertDatabaseCount('offering_reviews', 0);
+        $this->post(route('admin.offerings.approve', $offering), ['version' => 3])->assertConflict();
+        $this->assertSame('deapproved', $offering->fresh()->status);
+        $this->assertDatabaseCount('offering_reviews', 2);
     }
 
     public function test_offering_can_select_multiple_types_and_add_a_new_master_type_on_create_and_edit(): void
@@ -142,13 +143,13 @@ class AdminOfferingTest extends TestCase
 
         $this->put(route('admin.offerings.update', $offering), [
             ...$data,
-            'version' => 1,
+            'version' => 2,
             'offering_type_ids' => [$otherType->id],
             'new_offering_type_name' => 'Pottery',
         ])->assertRedirect()->assertSessionHasNoErrors();
 
         $this->assertEqualsCanonicalizing(['Basketry', 'Pottery'], $offering->fresh()->offeringTypes->pluck('name')->all());
-        $this->post(route('admin.offerings.approve', $offering), ['version' => 2])->assertRedirect();
+        $this->post(route('admin.offerings.approve', $offering), ['version' => 3])->assertConflict();
         $this->assertSame('approved', $offering->fresh()->status);
         $otherType->forceFill(['status' => 'disabled'])->save();
         $this->post(route('admin.offerings.deapprove', $offering), ['version' => 3])->assertRedirect();
@@ -173,7 +174,7 @@ class AdminOfferingTest extends TestCase
         $this->withCookie('admin_token', 'invalid')->get(route('admin.offerings.photos.show', [$offering, $photo, 'original']))->assertRedirect(route('admin.login'));
         $this->signIn();
 
-        $this->put(route('admin.offerings.update', $offering), [...$data, 'version' => 1, 'remove_photo_ids' => [(string) $photo->id], 'existing_photo_descriptions' => [$otherPhoto->id => 'Updated loom'], 'photos' => [
+        $this->put(route('admin.offerings.update', $offering), [...$data, 'version' => 2, 'remove_photo_ids' => [(string) $photo->id], 'existing_photo_descriptions' => [$otherPhoto->id => 'Updated loom'], 'photos' => [
             ['file' => UploadedFile::fake()->image('new.jpg'), 'description' => 'New craft'],
         ]])->assertRedirect()->assertSessionHasNoErrors();
         $this->assertDatabaseMissing('offering_photos', ['id' => $photo->id]);

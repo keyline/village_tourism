@@ -35,7 +35,7 @@ class AboutScreen extends StatelessWidget {
                   Text('Explore local communities'),
                   SizedBox(height: 4),
                   Text(
-                    'Discover village experiences, events, crafts and stays across Odisha and Jharkhand.',
+                    'Discover village experiences, events, crafts and accommodation across Odisha and Jharkhand.',
                   ),
                   SizedBox(height: 14),
                   Text('Accounts & privacy'),

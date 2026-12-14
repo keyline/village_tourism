@@ -24,7 +24,7 @@ class ActivityEmptyState extends StatelessWidget {
         const Align(
           alignment: Alignment.centerLeft,
           child: Icon(
-            Icons.confirmation_number_outlined,
+            Icons.mail_outline_rounded,
             size: 30,
             color: AppColors.forest,
           ),
@@ -37,10 +37,10 @@ class ActivityEmptyState extends StatelessWidget {
         const SizedBox(height: 6),
         Text(
           isGuest
-              ? 'Sign in to view your event registrations and enquiries. You can keep exploring as a guest.'
+              ? 'Sign in to view your enquiries and replies. You can keep exploring as a guest.'
               : filtered
               ? 'Your matching requests will appear here.'
-              : 'Your event registrations and enquiries will appear here once you submit a request.',
+              : 'Your enquiries and replies will appear here once you submit a request.',
           style: text.bodySmall,
         ),
         const SizedBox(height: 16),

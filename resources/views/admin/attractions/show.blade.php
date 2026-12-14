@@ -21,10 +21,11 @@
         @if ($attraction->status !== 'deactivated')
             <x-admin.confirm-dialog :action="route('admin.attractions.deactivate', $attraction)" title="Deactivate attraction?" :message="'Deactivate '.$attraction->name.'? It will be hidden. You can reactivate it later.'" confirm-label="Deactivate"><input type="hidden" name="version" value="{{ $attraction->version }}"><x-slot:trigger><button class="button danger" type="button">Deactivate</button></x-slot:trigger></x-admin.confirm-dialog>
         @endif
+        <x-admin.delete-listing module="attractions" :record="$attraction" />
     </div>
     <dl class="registration-details">
         <div><dt>Short description</dt><dd>{{ $attraction->short_description }}</dd></div>
-        <div><dt>Description</dt><dd>{{ $attraction->description }}</dd></div>
+        <div class="registration-details-full"><dt>Long description</dt><dd><x-admin.listing-description :value="$attraction->description" /></dd></div>
         <div><dt>State</dt><dd>{{ $attraction->villages->first()?->state ?? 'Not selected' }}</dd></div>
         <div><dt>District</dt><dd>{{ $attraction->villages->first()?->district ?? 'Not selected' }}</dd></div>
         <div><dt>Locations</dt><dd>{{ $attraction->villages->pluck('name')->join(', ') }}</dd></div>

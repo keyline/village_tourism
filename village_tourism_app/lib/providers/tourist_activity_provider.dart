@@ -45,7 +45,7 @@ class TouristActivityProvider extends ChangeNotifier {
     );
     if (index < 0) return 'This enquiry is unavailable.';
     final item = _activities[index];
-    if (item.isEvent || item.hasReply) {
+    if (item.hasReply) {
       return 'This request cannot receive another reply.';
     }
     if (reply.trim().isEmpty || reply.trim().length > 2000) {
@@ -66,18 +66,6 @@ class TouristActivityProvider extends ChangeNotifier {
     return null;
   }
 
-  TouristActivity? registrationFor(Listing listing) => activities
-      .where(
-        (item) =>
-            !item.isSample && item.isEvent && item.listing.id == listing.id,
-      )
-      .firstOrNull;
-
-  bool registrationOpen(Listing listing) =>
-      listing.type == ListingType.event &&
-      listing.eventDate != null &&
-      _now().isBefore(listing.eventDate!);
-
   ({TouristActivity? activity, String? error}) submit({
     required Listing listing,
     required String name,
@@ -89,20 +77,8 @@ class TouristActivityProvider extends ChangeNotifier {
     final error =
         TouristActivity.validateName(name) ??
         TouristProfile.validatePhone(phone) ??
-        (listing.type == ListingType.event
-            ? null
-            : TouristActivity.validateMessage(message));
+        TouristActivity.validateMessage(message);
     if (error != null) return (activity: null, error: error);
-    if (listing.type == ListingType.event) {
-      final existing = registrationFor(listing);
-      if (existing != null) return (activity: existing, error: null);
-      if (!registrationOpen(listing)) {
-        return (
-          activity: null,
-          error: 'Registration for this event is closed.',
-        );
-      }
-    }
     final activity = TouristActivity(
       id: 'SETU-${(_nextId++).toString().padLeft(4, '0')}',
       email: profile.email,
@@ -110,7 +86,7 @@ class TouristActivityProvider extends ChangeNotifier {
       phone: phone.trim(),
       listing: listing,
       createdAt: _now(),
-      message: listing.type == ListingType.event ? '' : message.trim(),
+      message: message.trim(),
     );
     _activities.insert(0, activity);
     notifyListeners();

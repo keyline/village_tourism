@@ -45,6 +45,8 @@ class ContentField {
     required this.kind,
     this.required = false,
     this.maxLength,
+    this.maxWords,
+    this.richText = false,
     this.options = const [],
     this.when = const {},
   });
@@ -54,6 +56,8 @@ class ContentField {
     kind: json['kind'] as String,
     required: json['required'] as bool,
     maxLength: json['max_length'] as int?,
+    maxWords: json['max_words'] as int?,
+    richText: json['rich_text'] as bool? ?? false,
     options: (json['options'] as List)
         .map((item) => ContentChoice.fromJson(item as Map<String, dynamic>))
         .toList(),
@@ -66,6 +70,8 @@ class ContentField {
   final String kind;
   final bool required;
   final int? maxLength;
+  final int? maxWords;
+  final bool richText;
   final List<ContentChoice> options;
   final Map<String, String> when;
   bool visible(Map<String, dynamic> values) => when.entries.every(
@@ -136,6 +142,7 @@ class VillagerContentRecord {
     required this.updatedAt,
     this.photos = const [],
     this.displayValues = const {},
+    this.descriptionHtml = '',
   });
   factory VillagerContentRecord.fromJson(Map<String, dynamic> json) =>
       VillagerContentRecord(
@@ -145,6 +152,7 @@ class VillagerContentRecord {
         status: ContentStatus.values.byName(json['status'] as String),
         version: json['version'] as int,
         values: Map<String, dynamic>.from(json['values'] as Map),
+        descriptionHtml: json['description_html'] as String? ?? '',
         updatedAt: DateTime.parse(json['updated_at'] as String),
         displayValues: Map<String, String>.from(
           json['display_values'] as Map? ?? const {},
@@ -159,6 +167,7 @@ class VillagerContentRecord {
   final ContentStatus status;
   final int version;
   final Map<String, dynamic> values;
+  final String descriptionHtml;
   final DateTime updatedAt;
   final List<ContentPhoto> photos;
   final Map<String, String> displayValues;

@@ -4,7 +4,6 @@ import 'listing.dart';
 import 'tourist_profile.dart';
 
 enum ActivityStatus {
-  registered('Registered', 'Your event registration has been recorded.'),
   pending(
     'Awaiting response',
     'Your enquiry is awaiting the host\'s attention.',
@@ -42,13 +41,10 @@ class TouristActivity {
   final DateTime? repliedAt;
   final bool isSample;
   bool get isEvent => listing.type == ListingType.event;
-  bool get hasReply => !isEvent && hostReply.trim().isNotEmpty;
-  ActivityStatus get status => isEvent
-      ? ActivityStatus.registered
-      : hasReply
-      ? ActivityStatus.replied
-      : ActivityStatus.pending;
-  String get kindLabel => isEvent ? 'Event registration' : 'Enquiry';
+  bool get hasReply => hostReply.trim().isNotEmpty;
+  ActivityStatus get status =>
+      hasReply ? ActivityStatus.replied : ActivityStatus.pending;
+  String get kindLabel => 'Enquiry';
 
   static String? validateName(String? value) => (value?.trim().isEmpty ?? true)
       ? 'Enter your name so the host knows who you are.'

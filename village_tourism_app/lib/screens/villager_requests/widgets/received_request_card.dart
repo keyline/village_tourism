@@ -42,11 +42,7 @@ class ReceivedRequestCard extends StatelessWidget {
                     const SizedBox(width: 8),
                     Flexible(
                       child: Text(
-                        request.isEvent
-                            ? 'Registered'
-                            : request.hasReply
-                            ? 'Replied'
-                            : 'New enquiry',
+                        request.hasReply ? 'Replied' : 'New enquiry',
                         style: text.labelSmall?.copyWith(
                           color: AppColors.forest,
                         ),
@@ -56,7 +52,7 @@ class ReceivedRequestCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 4),
                 Text(request.listing.title, style: text.bodySmall),
-                if (!request.isEvent) ...[
+                ...[
                   const SizedBox(height: 6),
                   Text(
                     request.message,

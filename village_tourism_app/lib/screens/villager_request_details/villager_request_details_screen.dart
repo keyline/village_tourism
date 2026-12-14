@@ -8,9 +8,8 @@ import '../../widgets/request_listing_summary.dart';
 import '../../widgets/workspace_body.dart';
 import '../../widgets/workspace_page.dart';
 import '../activity_details/widgets/host_reply_card.dart';
-import '../listing_details/widgets/listing_event_schedule.dart';
 import '../not_found/not_found_screen.dart';
-import 'widgets/enquiry_reply_form.dart';
+import '../../widgets/enquiry_reply_form.dart';
 
 class VillagerRequestDetailsScreen extends StatelessWidget {
   const VillagerRequestDetailsScreen({required this.requestId, super.key});
@@ -24,9 +23,7 @@ class VillagerRequestDetailsScreen extends StatelessWidget {
     if (request == null) return const NotFoundScreen();
     final text = Theme.of(context).textTheme;
     return WorkspacePage(
-      fallbackRoute: request.isEvent
-          ? AppRoutes.villagerRegistrations
-          : AppRoutes.villagerEnquiries,
+      fallbackRoute: AppRoutes.villagerEnquiries,
       title: request.kindLabel,
       child: WorkspaceBody(
         children: [
@@ -47,11 +44,7 @@ class VillagerRequestDetailsScreen extends StatelessWidget {
           ),
           Text('Reference: ${request.id}', style: text.bodySmall),
           const Divider(height: 28),
-          if (request.isEvent) ...[
-            Text('Registration confirmed', style: text.titleSmall),
-            const SizedBox(height: 12),
-            ListingEventSchedule(listing: request.listing),
-          ] else ...[
+          ...[
             Text('Enquiry', style: text.titleSmall),
             const SizedBox(height: 8),
             Text(request.message, style: text.bodyMedium),
@@ -59,7 +52,9 @@ class VillagerRequestDetailsScreen extends StatelessWidget {
             if (request.hasReply)
               HostReplyCard(activity: request)
             else
-              EnquiryReplyForm(requestId: request.id),
+              EnquiryReplyForm(
+                onReply: (message) async => provider.reply(request.id, message),
+              ),
           ],
         ],
       ),

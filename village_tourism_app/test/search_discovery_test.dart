@@ -152,7 +152,7 @@ void main() {
     expect(find.text('No listings found'), findsOneWidget);
     await tester.tap(find.byTooltip('Clear filters'));
     await tester.pumpAndSettle();
-    expect(find.text('6 listings'), findsOneWidget);
+    expect(find.text('Experiences (3)'), findsOneWidget);
   });
 
   for (final path in [
@@ -173,6 +173,10 @@ void main() {
       await tester.tap(find.byTooltip('Back'));
       await tester.pumpAndSettle();
       expect(find.byType(SearchScreen), findsNothing);
+      if (path.contains('unknown')) {
+        expect(find.text('Experiences (3)'), findsOneWidget);
+        expect(find.byKey(const ValueKey('attractions:1')), findsNothing);
+      }
     });
   }
 

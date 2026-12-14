@@ -159,10 +159,7 @@ void main() {
       await tapVisible(tester, find.text('Explore'));
       expect(find.text('Discover local experiences'), findsOneWidget);
       await tapVisible(tester, find.text('My Activity'));
-      expect(
-        find.text('Your registrations and enquiries, in one place.'),
-        findsOneWidget,
-      );
+      expect(find.text('Your enquiries and host replies.'), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
   );

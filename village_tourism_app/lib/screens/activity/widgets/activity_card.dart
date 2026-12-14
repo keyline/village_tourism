@@ -79,7 +79,7 @@ class ActivityCard extends StatelessWidget {
               ),
               const SizedBox(height: 8),
               Text(
-                'View ${activity.isEvent ? 'registration' : 'enquiry'} →',
+                'View enquiry →',
                 style: text.labelMedium?.copyWith(color: AppColors.forest),
               ),
             ],

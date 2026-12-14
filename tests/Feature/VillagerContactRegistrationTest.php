@@ -95,10 +95,14 @@ class VillagerContactRegistrationTest extends TestCase
     {
         [$state, $district, $village] = $this->location();
         $other = State::query()->firstOrCreate(['name' => 'Jharkhand']);
-        User::factory()->create(['email' => 'taken@example.test']);
+        User::factory()->create(['email' => 'taken@example.test', 'role' => 'tourist']);
         $token = $this->token();
+        $this->withToken($token)->postJson('/api/v1/villager/application', [
+            'first_name' => 'Sita', 'submission_version' => 0, 'email' => 'taken@example.test',
+        ])->assertUnprocessable()
+            ->assertJsonPath('errors.email.0', 'This email is already linked to an account. Use another email or leave this field blank.');
         foreach ([
-            ['email' => 'invalid'], ['email' => 'taken@example.test'], ['district_id' => $district->id],
+            ['email' => 'invalid'], ['district_id' => $district->id],
             ['state_id' => $other->id, 'district_id' => $district->id],
             ['state_id' => $state->id, 'village_id' => $village->id],
             ['state_id' => $state->id, 'district_id' => $district->id, 'village_id' => 99999],

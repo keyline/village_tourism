@@ -21,6 +21,13 @@ abstract final class AppRoutes {
   static const attractionIdParameter = 'attractionId';
   static const attractionDetailsPath = '/attractions/:$attractionIdParameter';
   static const listingDetails = 'listing-details';
+  static const enquire = 'enquire';
+  static const enquirePath = '/discover/:module/:contentId/enquire';
+  static const enquiryDetails = 'enquiry-details';
+  static const enquiryDetailsPath = '/enquiries/:enquiryId';
+  static const villagerEnquiryDetails = 'villager-enquiry-details';
+  static const villagerEnquiryDetailsPath =
+      '/villager/workspace/enquiries/:enquiryId';
   static const touristListingDetails = 'tourist-listing-details';
   static const touristListingDetailsPath = '/discover/:module/:contentId';
   static const listingIdParameter = 'listingId';
@@ -61,9 +68,7 @@ abstract final class AppRoutes {
   static const villagerListingsPath = '$villagerWorkspacePath/listings';
   static const villagerEnquiries = 'villager-enquiries';
   static const villagerEnquiriesPath = '$villagerWorkspacePath/enquiries';
-  static const villagerRegistrations = 'villager-registrations';
-  static const villagerRegistrationsPath =
-      '$villagerWorkspacePath/registrations';
+
   static const villagerCreateListing = 'villager-create-listing';
   static const villagerContentChooser = 'villager-content-chooser';
   static const villagerContentChooserPath =

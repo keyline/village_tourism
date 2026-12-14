@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart';
 
+import '../service/phone_number.dart';
+
 @immutable
 class TouristProfile {
   const TouristProfile({
@@ -45,15 +47,5 @@ class TouristProfile {
         : null;
   }
 
-  static String? validatePhone(String? value) {
-    final phone = value?.trim() ?? '';
-    if (phone.isEmpty) return null;
-    final digits = phone.replaceAll(RegExp(r'\D'), '');
-    if (!RegExp(r'^\+?[0-9 ()-]+$').hasMatch(phone) ||
-        digits.length < 7 ||
-        digits.length > 15) {
-      return 'Enter a valid phone number with 7–15 digits.';
-    }
-    return null;
-  }
+  static String? validatePhone(String? value) => PhoneNumber.validate(value);
 }

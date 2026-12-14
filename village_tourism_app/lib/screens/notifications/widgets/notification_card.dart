@@ -62,7 +62,8 @@ class NotificationCard extends StatelessWidget {
                     ),
                     const SizedBox(height: 5),
                     Text(
-                      DateFormat('d MMM yyyy · h:mm a').format(item.date),
+                      DateFormat('d MMM yyyy · h:mm a')
+                          .format(item.date.toLocal()),
                       style: Theme.of(context).textTheme.labelSmall
                           ?.copyWith(color: AppColors.muted),
                     ),

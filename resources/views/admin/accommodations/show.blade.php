@@ -21,8 +21,11 @@
         @if ($accommodation->status !== 'deactivated')
             <x-admin.confirm-dialog :action="route('admin.accommodations.deactivate', $accommodation)" title="Deactivate accommodation?" :message="'Deactivate '.$accommodation->name.'? It will be hidden. You can reactivate it later.'" confirm-label="Deactivate"><input type="hidden" name="version" value="{{ $accommodation->version }}"><x-slot:trigger><button class="button danger" type="button">Deactivate</button></x-slot:trigger></x-admin.confirm-dialog>
         @endif
+        <x-admin.delete-listing module="accommodations" :record="$accommodation" />
     </div>
     <dl class="registration-details">
+        <div class="registration-details-full"><dt>Long description</dt><dd><x-admin.listing-description :value="$accommodation->description" /></dd></div>
+        <div class="registration-details-full"><dt>Short description</dt><dd>{{ $accommodation->short_description ?: '?' }}</dd></div>
         <div><dt>Accommodation type</dt><dd>{{ $accommodation->accommodationType->name }}</dd></div>
         <div><dt>State</dt><dd>{{ $accommodation->taluka->state?->name ?? '—' }}</dd></div>
         <div><dt>District</dt><dd>{{ $accommodation->taluka->district?->name ?? '—' }}</dd></div>

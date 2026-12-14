@@ -1,33 +1,15 @@
-import {
-    BlockQuote,
-    Bold,
-    ClassicEditor,
-    Essentials,
-    Heading,
-    Italic,
-    Link,
-    List,
-    Paragraph,
-} from 'ckeditor5';
-import 'ckeditor5/ckeditor5.css';
-import '../css/local-business-editor.css';
+import { ClassicEditor, descriptionEditorConfig } from './description-editor-config.js';
 
-const description = document.getElementById('local-business-description');
-
-if (description) {
-    ClassicEditor.create(description, {
-        licenseKey: 'GPL',
-        plugins: [Essentials, Paragraph, Heading, Bold, Italic, Link, List, BlockQuote],
-        toolbar: ['undo', 'redo', '|', 'heading', '|', 'bold', 'italic', 'link', '|', 'bulletedList', 'numberedList', 'blockQuote'],
-        link: {
-            defaultProtocol: 'https://',
-            addTargetToExternalLinks: true,
-        },
-    }).then((editor) => {
-        description.form?.addEventListener('submit', () => {
+document.querySelectorAll('textarea[data-rich-text="true"]').forEach((description) => {
+    ClassicEditor.create(description, descriptionEditorConfig).then((editor) => {
+        const syncDescription = () => {
             description.value = editor.getData();
-        });
+            description.dispatchEvent(new Event('input', { bubbles: true }));
+        };
+        editor.model.document.on('change:data', syncDescription);
+        syncDescription();
+        description.form?.addEventListener('submit', syncDescription);
     }).catch((error) => {
         console.error('The description editor could not start.', error);
     });
-}
+});

@@ -50,6 +50,11 @@ document.addEventListener('DOMContentLoaded', () => {
         const created = select.parentElement.querySelector('[data-created-option]');
         const add = select.querySelector('[data-add-option]');
         const options = [...select.querySelectorAll('[data-option]')];
+        const setChecked = (checkbox, checked) => {
+            if (checkbox.checked === checked) return;
+            checkbox.checked = checked;
+            checkbox.dispatchEvent(new Event('change', { bubbles: true }));
+        };
         const district = select.dataset.districtSelect ? document.getElementById(select.dataset.districtSelect) : null;
         const villageSelect = select.dataset.villageSelect;
         const eventSelect = select.dataset.eventSelect ? document.getElementById(select.dataset.eventSelect) : null;
@@ -69,8 +74,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 remove.addEventListener('click', event => {
                     event.preventDefault();
                     event.stopPropagation();
-                    option.querySelector('input').checked = false;
-                    render();
+                    setChecked(option.querySelector('input'), false);
                 });
                 chip.append(text, remove);
                 tags.append(chip);
@@ -105,7 +109,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 const wrongEvent = eventSelect && !option.dataset.villageIds.split(',').some(id => eventVillages().includes(id));
                 const inactive = Boolean(select.closest('[hidden]'));
                 const checkbox = option.querySelector('input');
-                if (wrongDistrict || wrongVillage || wrongEvent) checkbox.checked = false;
+                if (wrongDistrict || wrongVillage || wrongEvent) setChecked(checkbox, false);
                 checkbox.disabled = Boolean(inactive || wrongDistrict || wrongVillage || wrongEvent);
                 option.hidden = !option.textContent.toLocaleLowerCase().includes(query) || wrongDistrict || wrongVillage || wrongEvent;
                 if (!option.hidden) visible++;
@@ -129,7 +133,7 @@ document.addEventListener('DOMContentLoaded', () => {
         select.addEventListener('change', render);
         select.addEventListener('refresh', filter);
         select.querySelector('[data-clear-selection]').addEventListener('click', () => {
-            options.forEach(option => option.querySelector('input').checked = false);
+            options.forEach(option => setChecked(option.querySelector('input'), false));
             if (created) created.value = '';
             filter();
             search.focus();

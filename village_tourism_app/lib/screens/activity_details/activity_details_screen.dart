@@ -22,11 +22,9 @@ class ActivityDetailsScreen extends StatelessWidget {
     if (activity == null) return const NotFoundScreen();
     return AccountPageLayout(
       title: activity.kindLabel,
-      heading: activity.isEvent ? 'Your event registration' : 'Your enquiry',
+      heading: 'Your enquiry',
       description: 'Review your request and its current status.',
-      icon: activity.isEvent
-          ? Icons.event_available_outlined
-          : Icons.mail_outline_rounded,
+      icon: Icons.mail_outline_rounded,
       onBack: () => context.canPop()
           ? context.pop()
           : context.goNamed(AppRoutes.activity),

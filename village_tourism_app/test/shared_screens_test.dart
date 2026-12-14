@@ -10,122 +10,150 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:setu/app.dart';
-import 'package:setu/data/demo_listings.dart';
 import 'package:setu/providers/app_preferences_provider.dart';
+import 'package:setu/models/app_notification.dart';
+import 'package:setu/models/villager_application.dart';
+import 'package:setu/navigator/app_routes.dart';
 import 'package:setu/providers/app_session_provider.dart';
 import 'package:setu/providers/notifications_provider.dart';
 import 'package:setu/providers/tourist_session_provider.dart';
-import 'package:setu/providers/tourist_activity_provider.dart';
 import 'package:setu/providers/villager_onboarding_provider.dart';
 import 'package:setu/screens/settings/settings_screen.dart';
+import 'package:setu/screens/villager_workspace/villager_dashboard_screen.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'helpers/tourist_action_helpers.dart';
+import 'helpers/fake_notification_repository.dart';
+import 'helpers/fake_enquiry_repository.dart';
 
 void main() async {
-  test(
-    'new demo requests stay unread when session IDs repeat after restarting',
-    () async {
-      final preferences = AppPreferencesProvider(null);
-      final ids = <String>[];
-      for (final day in [1, 2]) {
-        final tourist = testTouristProvider();
-        final villager = testVillagerProvider();
-        final session = AppSessionProvider(tourist, villager);
-        await tourist.requestCode('mira@example.com');
-        await tourist.verifyCode('123456');
-        final activities = TouristActivityProvider(
-          tourist,
-          now: () => DateTime(2026, 12, day),
-        );
-        final workspace = testWorkspaceProvider(villager, activities);
-        final feed = NotificationsProvider(session, activities, workspace);
-        activities.submit(
-          listing: demoListings.first,
-          name: 'Mira',
-          phone: '',
-          message: 'Please share details about this craft.',
-        );
-        final item = feed.items.single;
-        expect(preferences.isRead(feed.account, item.id), isFalse);
-        preferences.markRead(feed.account, [item.id]);
-        ids.add(item.id);
-        feed.dispose();
-        workspace.dispose();
-        activities.dispose();
-        session.dispose();
-        tourist.dispose();
-        villager.dispose();
-      }
-      expect(ids.toSet(), hasLength(2));
-      preferences.dispose();
-    },
-  );
   testWidgets(
-    'notifications are scoped to role and account; reading them persists independently',
+    'notifications use saved role-specific read status and open the real enquiry',
     (tester) async {
-      SharedPreferences.setMockInitialValues({});
-      final preferences = await SharedPreferences.getInstance();
+      final tourists = FakeTouristRepository();
+      final notifications = FakeNotificationRepository(
+        identity: (token) => tourists.tokens[token] ?? token,
+      );
+      notifications.records['tourist:mira@example.com'] = [
+        notificationFixture(),
+      ];
+      notifications.records['villager:9000000003'] = [
+        notificationFixture(id: 2, host: true),
+      ];
+      final enquiries = FakeEnquiryRepository(
+        identity: (token) => tourists.tokens[token]!,
+      );
+      enquiries.records.add(enquiryFixture(email: 'mira@example.com'));
       await tester.pumpWidget(
         TourismApp(
           catalogRepository: FakeTouristCatalogRepository(),
           locationRepository: FakeLocationRepository(),
-          touristRepository: FakeTouristRepository(),
-          contentRepository: FakeVillagerContentRepository(),
+          touristRepository: tourists,
           villagerRepository: FakeVillagerRepository(),
+          contentRepository: FakeVillagerContentRepository(),
           listingRepository: FakeListingRepository(),
-          preferences: preferences,
+          notificationRepository: notifications,
+          enquiryRepository: enquiries,
         ),
       );
       await tester.pumpAndSettle();
       final context = tester.element(find.byType(Scaffold).first);
+      final router = GoRouter.of(context);
       final session = context.read<AppSessionProvider>();
       final tourist = context.read<TouristSessionProvider>();
       final villager = context.read<VillagerOnboardingProvider>();
       final feed = context.read<NotificationsProvider>();
-      final settings = context.read<AppPreferencesProvider>();
-      final router = GoRouter.of(context);
       router.go('/notifications');
       await tester.pumpAndSettle();
       expect(find.text('Sign in to see your updates'), findsOneWidget);
       await tourist.requestCode('mira@example.com');
       await tourist.verifyCode('123456');
       await tester.pumpAndSettle();
-      expect(find.text('Your host replied'), findsOneWidget);
-      expect(
-        feed.items.every((item) => !item.id.startsWith('listing:')),
-        isTrue,
-      );
-      await tapVisible(tester, find.text('Mark all read'));
-      expect(find.text('Unread (0)'), findsOneWidget);
-      final touristAccount = feed.account;
-      final touristId = feed.items.single.id;
-      await tapVisible(tester, find.text('Your host replied'));
-      expect(find.text('Host reply'), findsOneWidget);
+      expect(find.text('Reply received'), findsOneWidget);
+      expect(feed.unreadCount, 1);
+      await tapVisible(tester, find.text('Reply received'));
+      expect(find.text('ENQ-000001'), findsOneWidget);
+      expect(feed.unreadCount, 0);
+      router.go('/notifications');
+      await tester.pumpAndSettle();
+      await tapVisible(tester, find.text('Unread (0)'));
+      expect(find.text("You're all caught up"), findsOneWidget);
       session.signOut();
       await villager.requestCode('9000000003');
       await villager.verifyCode('123456');
       router.go('/notifications');
       await tester.pumpAndSettle();
-      expect(feed.items.any((item) => item.id.startsWith('listing:')), isTrue);
-      expect(find.text('Your host replied'), findsNothing);
-      expect(settings.isRead(feed.account, touristId), isFalse);
+      expect(find.text('Reply received'), findsNothing);
+      expect(find.text('New enquiry'), findsOneWidget);
+      expect(feed.unreadCount, 1);
       await tapVisible(tester, find.text('Mark all read'));
-      await tapVisible(tester, find.text('Unread (0)'));
-      expect(find.text('You’re all caught up'), findsOneWidget);
-      await settings.retrySave();
-      final restored = AppPreferencesProvider(preferences);
-      expect(restored.isRead(touristAccount, touristId), isTrue);
-      restored.dispose();
+      expect(feed.unreadCount, 0);
+      session.signOut();
+      await tourist.requestCode('mira@example.com');
+      await tourist.verifyCode('123456');
+      router.go('/notifications');
+      await tester.pumpAndSettle();
+      expect(feed.items.single.isRead, isTrue);
+      expect(feed.unreadCount, 0);
       session.signOut();
       await villager.requestCode('9000000001');
       await villager.verifyCode('123456');
       router.go('/notifications');
       await tester.pumpAndSettle();
-      expect(feed.items, hasLength(1));
+      expect(find.text('No updates yet'), findsOneWidget);
+      expect(feed.items, isEmpty);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets(
+    'application review refreshes the current approval before navigating',
+    (tester) async {
+      final villagers = FakeVillagerRepository();
+      final notifications = FakeNotificationRepository();
+      notifications.records['villager:9000000001'] = [
+        AppNotification(
+          id: '00000000-0000-4000-8000-000000000001',
+          title: 'Your application is approved',
+          message: 'Open your application to see the review.',
+          date: DateTime(2026, 12, 10),
+          route: AppRoutes.villagerApproval,
+        ),
+      ];
+      await tester.pumpWidget(
+        TourismApp(
+          catalogRepository: FakeTouristCatalogRepository(),
+          locationRepository: FakeLocationRepository(),
+          touristRepository: FakeTouristRepository(),
+          villagerRepository: villagers,
+          contentRepository: FakeVillagerContentRepository(),
+          listingRepository: FakeListingRepository(),
+          notificationRepository: notifications,
+        ),
+      );
+      await tester.pumpAndSettle();
+      final context = tester.element(find.byType(Scaffold).first);
+      final villager = context.read<VillagerOnboardingProvider>();
+      await villager.requestCode('9000000001');
+      await villager.verifyCode('123456');
+      final router = GoRouter.of(context);
+      router.go('/notifications');
+      await tester.pumpAndSettle();
+      expect(villager.isApproved, isFalse);
+      final pending = villagers.applications['9000000001']!;
+      villagers.applications['9000000001'] = VillagerApplication(
+        registration: pending.registration,
+        submittedAt: pending.submittedAt,
+        status: VillagerApprovalStatus.approved,
+        submissionVersion: pending.submissionVersion,
+      );
+      await tapVisible(tester, find.text('Your application is approved'));
+      expect(villager.isApproved, isTrue);
+      expect(find.text('Your application is under review'), findsNothing);
+      expect(find.byType(VillagerDashboardScreen), findsOneWidget);
       expect(
-        find.text('Villager application · Pending review'),
-        findsOneWidget,
+        notifications.records['villager:9000000001']!.single.isRead,
+        isTrue,
       );
       expect(tester.takeException(), isNull);
     },
@@ -152,6 +180,10 @@ void main() async {
         final preferences = await SharedPreferences.getInstance();
         await tester.pumpWidget(
           TourismApp(
+            notificationRepository: FakeNotificationRepository()
+              ..records['villager:9000000003'] = [
+                notificationFixture(host: true),
+              ],
             catalogRepository: FakeTouristCatalogRepository(),
             locationRepository: FakeLocationRepository(),
             touristRepository: FakeTouristRepository(),

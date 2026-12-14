@@ -1,3 +1,5 @@
+import 'package:setu/data/demo_villager_workspace.dart';
+
 import 'helpers/fake_location_repository.dart';
 import 'helpers/fake_tourist_catalog_repository.dart';
 import 'helpers/fake_tourist_repository.dart';
@@ -35,6 +37,7 @@ Future<void> openWorkspace(
   addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
   await tester.pumpWidget(
     TourismApp(
+      initialActivities: demoHostRequests(),
       catalogRepository: FakeTouristCatalogRepository(),
       locationRepository: FakeLocationRepository(),
       touristRepository: FakeTouristRepository(),
@@ -389,20 +392,20 @@ void main() async {
     },
   );
 
-  testWidgets('event registrations show attendee contacts and event schedule', (
+  testWidgets('event enquiries show contact details and allow a host reply', (
     tester,
   ) async {
     await openWorkspace(tester);
-    await tapVisible(tester, find.text('Events'));
+    await tapVisible(tester, find.text('Enquiries'));
     await tapVisible(
       tester,
       find.byKey(const ValueKey('received-HOST-RSVP-1')),
     );
     expect(find.text('Arun'), findsOneWidget);
     expect(find.text('arun@example.com'), findsOneWidget);
-    expect(find.text('Registration confirmed'), findsOneWidget);
-    expect(find.text('Event schedule'), findsOneWidget);
-    expect(find.text('Send reply'), findsNothing);
+    expect(find.text('Registration confirmed'), findsNothing);
+    expect(find.text('Enquiry'), findsWidgets);
+    expect(find.text('Send reply'), findsOneWidget);
   });
 
   testWidgets('workspace routes require verification and profile approval', (
@@ -412,6 +415,7 @@ void main() async {
     addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
     await tester.pumpWidget(
       TourismApp(
+        initialActivities: demoHostRequests(),
         catalogRepository: FakeTouristCatalogRepository(),
         locationRepository: FakeLocationRepository(),
         touristRepository: FakeTouristRepository(),
@@ -433,7 +437,6 @@ void main() async {
         '/villager/workspace',
         '/villager/workspace/listings',
         '/villager/workspace/enquiries',
-        '/villager/workspace/registrations',
         '/villager/workspace/listings/new',
         '/villager/workspace/listings/pattachitra',
         '/villager/workspace/listings/pattachitra/edit',

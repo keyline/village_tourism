@@ -1,6 +1,7 @@
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:setu/data/tourist_catalog_repository.dart';
+import 'package:setu/models/tourist_listing.dart';
 
 Map<String, dynamic> publicListing({String module = 'tours', int id = 7}) => {
   'id': id,
@@ -14,6 +15,7 @@ Map<String, dynamic> publicListing({String module = 'tours', int id = 7}) => {
     {'id': 41, 'name': 'Dasmantpur'},
   ],
   'types': ['Craft'],
+  'communities': ['Local artisans', 'Weavers, makers'],
   'details': {'Communities': 'Local artisans'},
   'photos': [
     {
@@ -31,6 +33,30 @@ Map<String, dynamic> publicListing({String module = 'tours', int id = 7}) => {
 };
 
 void main() {
+  test('listing recognises SETU enquiry routing while older responses remain compatible', () {
+    final base = Uri.parse('http://10.0.2.2/village_tourism/api/v1/');
+    final fallback = TouristListing.fromJson({
+      ...publicListing(),
+      'can_enquire': true,
+      'enquiry_handler': 'setu',
+      'contact_numbers': ['+91 9876543210'],
+    }, base);
+    expect(fallback.canEnquire, isTrue);
+    expect(fallback.enquiryHandledBySetu, isTrue);
+    expect(fallback.contactNumbers, ['+91 9876543210']);
+    expect(
+      TouristListing.fromJson({
+        ...publicListing(),
+        'enquiry_handler': 'host',
+      }, base).enquiryHandledBySetu,
+      isFalse,
+    );
+    expect(
+      TouristListing.fromJson(publicListing(), base).enquiryHandledBySetu,
+      isFalse,
+    );
+  });
+
   test('public catalogue requests pass filters and pagination and resolve photos on the API host', () async {
     final client = Dio(
       BaseOptions(baseUrl: 'http://10.0.2.2/village_tourism/api/v1/'),
@@ -60,11 +86,20 @@ void main() {
       ),
     );
     final page = await repository.fetchListings(
-      filters: {'q': 'craft', 'module': 'tours', 'village_id': 41},
+      filters: {
+        'q': 'craft',
+        'module': 'tours',
+        'village_id': 41,
+        'community': 'Local artisans',
+      },
       page: 2,
     );
     expect(page.total, 45);
     expect(page.items.single.key, 'tours:7');
+    expect(page.items.single.communities, [
+      'Local artisans',
+      'Weavers, makers',
+    ]);
     expect(
       page.items.single.photos.first.url,
       'http://10.0.2.2/village_tourism/api/v1/tourist/listings/tours/7/photos/9?thumbnail=0',
@@ -73,6 +108,7 @@ void main() {
       'q': 'craft',
       'module': 'tours',
       'village_id': 41,
+      'community': 'Local artisans',
       'page': 2,
     });
     expect((await repository.fetchListing('tours', 7)).details, {

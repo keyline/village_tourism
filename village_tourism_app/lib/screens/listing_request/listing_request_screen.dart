@@ -15,16 +15,11 @@ class ListingRequestScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isEvent = listing.type == ListingType.event;
     return AccountPageLayout(
-      title: isEvent ? 'Event registration' : 'Send an enquiry',
-      heading: isEvent ? 'Be part of the experience' : 'Connect with the host',
-      description: isEvent
-          ? 'Register your interest in attending. No payment is collected in the app.'
-          : 'Ask about a product, service or stay. This is an enquiry, not a confirmed booking.',
-      icon: isEvent
-          ? Icons.event_available_outlined
-          : Icons.mail_outline_rounded,
+      title: 'Send an enquiry',
+      heading: 'Connect with the host',
+      description: 'Ask about an event, product, service or stay. This is an enquiry, not a confirmed booking.',
+      icon: Icons.mail_outline_rounded,
       onBack: () => context.canPop()
           ? context.pop()
           : context.goNamed(

@@ -72,7 +72,7 @@ class AdminTourMasterSelectionsTest extends TestCase
 
         $this->put(route('admin.tours.update', $tour), [
             ...$data, 'types' => ['Heritage Walk'], 'community_ids' => $tour->communities()->pluck('communities.id')->all(),
-            'new_community_name' => 'Paraja', 'new_tour_type_name' => 'Nature Walk', 'version' => 1,
+            'new_community_name' => 'Paraja', 'new_tour_type_name' => 'Nature Walk', 'version' => 2,
         ])->assertRedirect()->assertSessionHasNoErrors();
         $this->assertSame(['Heritage Walk', 'Nature Walk'], $tour->fresh()->types);
         $this->assertSame(['Bhatra', 'Paraja'], $tour->communities()->orderBy('communities.id')->pluck('name')->all());
@@ -105,12 +105,13 @@ class AdminTourMasterSelectionsTest extends TestCase
         $this->signIn();
         $type = TourType::query()->where('name', 'Cultural')->firstOrFail();
         $this->post(route('admin.tours.store'), $this->tourData())->assertRedirect();
+        $this->post(route('admin.tours.deapprove', Tour::query()->firstOrFail()), ['version' => 2])->assertRedirect();
         $this->put(route('admin.tour-types.update', $type), ['name' => 'Renamed type'])->assertConflict();
         $this->post(route('admin.tour-types.disable', $type))->assertRedirect();
         $this->get(route('admin.tours.create'))->assertOk()->assertDontSee('value="Cultural"', false);
-        $this->post(route('admin.tours.approve', Tour::query()->firstOrFail()), ['version' => 1])->assertConflict();
+        $this->post(route('admin.tours.approve', Tour::query()->firstOrFail()), ['version' => 3])->assertConflict();
         $this->post(route('admin.tour-types.enable', $type))->assertRedirect();
-        $this->post(route('admin.tours.approve', Tour::query()->firstOrFail()), ['version' => 1])->assertRedirect();
+        $this->post(route('admin.tours.approve', Tour::query()->firstOrFail()), ['version' => 3])->assertRedirect();
 
         $this->post(route('admin.tour-types.store'), ['name' => 'Food Trail'])->assertRedirect();
         $this->get(route('admin.tours.create'))->assertOk()->assertSee('Food Trail');

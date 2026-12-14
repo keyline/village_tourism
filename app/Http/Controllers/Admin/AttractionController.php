@@ -7,6 +7,7 @@ use App\Models\Attraction;
 use App\Models\AttractionType;
 use App\Models\District;
 use App\Models\State;
+use App\Models\User;
 use App\Models\Village;
 use App\Services\AdminContentForms;
 use App\Services\AdminContentPhotos;
@@ -59,7 +60,9 @@ class AttractionController extends Controller
                 $attraction->villagers()->sync($data['villager_ids']);
                 $photos->save($attraction, $photoData);
                 $attraction->forceFill(['photo_collected_status' => $attraction->photos()->exists() ? 1 : 0])->save();
-                Log::info('Attraction added for review.', ['attraction_id' => $attraction->id, 'admin_id' => $attraction->created_by]);
+                $attraction->refresh();
+                $this->changeStatus($request->attributes->get('admin_identity')['user'], $attraction, ['pending'], 'approved', $attraction->version);
+                Log::info('Attraction added and approved.', ['attraction_id' => $attraction->id, 'admin_id' => $attraction->created_by]);
 
                 return $attraction;
             }, 3);
@@ -68,7 +71,7 @@ class AttractionController extends Controller
             throw $exception;
         }
 
-        return redirect()->route('admin.attractions.show', $attraction)->with('status', 'Attraction added for review.');
+        return redirect()->route('admin.attractions.show', $attraction)->with('status', 'Attraction added and approved.');
     }
 
     public function show(Request $request, Attraction $attraction): View
@@ -95,13 +98,13 @@ class AttractionController extends Controller
                 abort_unless($locked->version === $request->integer('version'), 409, 'This attraction has changed. Reload it before editing.');
                 $data['attributes']['types'] = $typeSelection->types($data['attributes']['types'] ?? [], $data['new_attraction_type_name']);
                 $locked->fill($data['attributes']);
-                $locked->forceFill(['status' => $locked->status === 'deactivated' ? 'deactivated' : 'pending', 'reviewed_by' => null, 'reviewed_at' => null, 'version' => $locked->version + 1])->save();
+                $locked->forceFill(['version' => $locked->version + 1])->save();
                 $locked->villages()->sync($data['village_ids']);
                 $locked->villagers()->sync($data['villager_ids']);
                 $removedPaths = $photos->updateExisting($locked->load('photos'), $photoData);
                 $photos->save($locked, $photoData);
                 $locked->forceFill(['photo_collected_status' => $locked->photos()->exists() ? 1 : 0])->save();
-                Log::info($locked->status === 'deactivated' ? 'Attraction updated while deactivated.' : 'Attraction updated for review.', ['attraction_id' => $locked->id, 'admin_id' => $request->attributes->get('admin_identity')['user']->id, 'version' => $locked->version]);
+                Log::info('Attraction updated by admin.', ['attraction_id' => $locked->id, 'admin_id' => $request->attributes->get('admin_identity')['user']->id, 'status' => $locked->status, 'version' => $locked->version]);
 
                 return $removedPaths;
             }, 3);
@@ -111,7 +114,7 @@ class AttractionController extends Controller
         }
         Storage::disk('local')->delete($removedPaths);
 
-        return redirect()->route('admin.attractions.show', $attraction)->with('status', $attraction->status === 'deactivated' ? 'Attraction updated. It remains deactivated.' : 'Attraction updated and sent for review.');
+        return redirect()->route('admin.attractions.show', $attraction)->with('status', 'Attraction updated. Approval status is unchanged.');
     }
 
     public function approve(Request $request, Attraction $attraction): RedirectResponse
@@ -158,9 +161,17 @@ class AttractionController extends Controller
     {
         abort_if(array_diff(array_keys($request->except('_token')), ['version']) !== [], 422);
         $request->validate(['version' => ['required', 'integer', 'min:1']]);
-        DB::transaction(function () use ($request, $attraction, $from, $to): void {
+        $this->changeStatus($request->attributes->get('admin_identity')['user'], $attraction, $from, $to, $request->integer('version'));
+
+        return redirect()->route('admin.attractions.show', $attraction)->with('status', 'Attraction '.$to.'.');
+    }
+
+    /** @param list<string> $from */
+    private function changeStatus(User $admin, Attraction $attraction, array $from, string $to, int $expectedVersion): void
+    {
+        DB::transaction(function () use ($admin, $attraction, $from, $to, $expectedVersion): void {
             $locked = Attraction::query()->whereKey($attraction->id)->lockForUpdate()->firstOrFail();
-            abort_unless($locked->version === $request->integer('version') && in_array($locked->status, $from, true), 409, 'This attraction has changed. Reload it before continuing.');
+            abort_unless($locked->version === $expectedVersion && in_array($locked->status, $from, true), 409, 'This attraction has changed. Reload it before continuing.');
             if ($to === 'approved') {
                 app(ContentOwnership::class)->assertPublishable($locked);
                 $villages = $locked->villages()->lockForUpdate()->get();
@@ -176,20 +187,18 @@ class AttractionController extends Controller
                 'attraction_id' => $locked->id,
                 'version' => $locked->version,
                 'decision' => $to,
-                'reviewed_by' => $request->attributes->get('admin_identity')['user']->id,
+                'reviewed_by' => $admin->id,
                 'created_at' => now(),
             ]);
             $locked->forceFill([
                 'status' => $to,
                 'version' => $locked->version + 1,
-                'reviewed_by' => $to === 'deactivated' ? $locked->reviewed_by : $request->attributes->get('admin_identity')['user']->id,
+                'reviewed_by' => $to === 'deactivated' ? $locked->reviewed_by : $admin->id,
                 'reviewed_at' => $to === 'deactivated' ? $locked->reviewed_at : now(),
-                'deactivated_by' => $to === 'deactivated' ? $request->attributes->get('admin_identity')['user']->id : null,
+                'deactivated_by' => $to === 'deactivated' ? $admin->id : null,
                 'deactivated_at' => $to === 'deactivated' ? now() : null,
             ])->save();
-            Log::info('Attraction status changed.', ['attraction_id' => $locked->id, 'status' => $to, 'admin_id' => $request->attributes->get('admin_identity')['user']->id, 'version' => $locked->version]);
+            Log::info('Attraction status changed.', ['attraction_id' => $locked->id, 'status' => $to, 'admin_id' => $admin->id, 'version' => $locked->version]);
         }, 3);
-
-        return redirect()->route('admin.attractions.show', $attraction)->with('status', 'Attraction '.$to.'.');
     }
 }

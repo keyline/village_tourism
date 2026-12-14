@@ -30,10 +30,10 @@ void main() {
       activity(reply: 'Thank you for your enquiry.').status,
       ActivityStatus.replied,
     );
-    expect(activity(reply: 'Thank you.', isEvent: true).hasReply, isFalse);
+    expect(activity(reply: 'Thank you.', isEvent: true).hasReply, isTrue);
     expect(
       activity(reply: 'Thank you.', isEvent: true).status,
-      ActivityStatus.registered,
+      ActivityStatus.replied,
     );
     final samples = sampleActivities(
       const TouristProfile(email: 'traveller@example.com'),

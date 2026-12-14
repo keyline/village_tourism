@@ -7,10 +7,13 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
-#[Fillable(['category_id', 'name', 'contact_person', 'contact_number', 'website', 'description', 'youtube_video_urls'])]
+#[Fillable(['category_id', 'name', 'short_description', 'contact_person', 'contact_number', 'website', 'description', 'youtube_video_urls'])]
 class LocalBusiness extends Model
 {
+    use SoftDeletes;
+
     public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class);
@@ -39,6 +42,11 @@ class LocalBusiness extends Model
     public function photos(): HasMany
     {
         return $this->hasMany(LocalBusinessPhoto::class)->orderBy('id');
+    }
+
+    public function creator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by');
     }
 
     public function reviewer(): BelongsTo

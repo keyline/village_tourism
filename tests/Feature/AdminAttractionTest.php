@@ -73,7 +73,7 @@ class AdminAttractionTest extends TestCase
         $this->post(route('admin.attractions.store'), [...$data, 'name' => 'Other attraction'])->assertRedirect();
         $other = Attraction::query()->where('name', 'Other attraction')->firstOrFail();
         $this->get(route('admin.attractions.photos.show', [$other, $photo, 'original']))->assertNotFound();
-        $this->put(route('admin.attractions.update', $attraction), [...$data, 'version' => 1, 'existing_photo_descriptions' => [$photo->id => 'Updated caption']])->assertRedirect();
+        $this->put(route('admin.attractions.update', $attraction), [...$data, 'version' => 2, 'existing_photo_descriptions' => [$photo->id => 'Updated caption']])->assertRedirect();
         $this->assertSame('Updated caption', $photo->fresh()->description);
     }
 
@@ -115,13 +115,13 @@ class AdminAttractionTest extends TestCase
         $attraction = Attraction::query()->firstOrFail();
         $this->assertSame(0, $attraction->photo_collected_status);
 
-        $this->put(route('admin.attractions.update', $attraction), [...$data, 'version' => 1, 'photos' => [
+        $this->put(route('admin.attractions.update', $attraction), [...$data, 'version' => 2, 'photos' => [
             ['file' => UploadedFile::fake()->image('new.jpg')],
         ]])->assertRedirect()->assertSessionHasNoErrors();
         $this->assertSame(1, $attraction->fresh()->photo_collected_status);
         $photo = $attraction->photos()->firstOrFail();
 
-        $this->put(route('admin.attractions.update', $attraction), [...$data, 'version' => 2, 'remove_photo_ids' => [$photo->id]])
+        $this->put(route('admin.attractions.update', $attraction), [...$data, 'version' => 3, 'remove_photo_ids' => [$photo->id]])
             ->assertRedirect()->assertSessionHasNoErrors();
         $this->assertSame(0, $attraction->fresh()->photo_collected_status);
         $this->assertDatabaseCount('attraction_photos', 0);
@@ -145,7 +145,7 @@ class AdminAttractionTest extends TestCase
             ->assertSee('data-district-id="'.$first->district_id.'"', false);
         $this->post(route('admin.attractions.store'), $data)->assertRedirect();
         $attraction = Attraction::query()->firstOrFail();
-        $this->assertSame('pending', $attraction->status);
+        $this->assertSame('approved', $attraction->status);
         $this->assertSame($data['youtube_video_urls'], $attraction->youtube_video_urls);
         $this->assertSame(['Cultural Heritage', 'Natural Heritage'], $attraction->types);
         $this->assertSame([$first->id, $second->id], $attraction->villages()->orderBy('villages.id')->pluck('villages.id')->all());
@@ -153,7 +153,7 @@ class AdminAttractionTest extends TestCase
         $this->get(route('admin.attractions.edit', $attraction))->assertOk()->assertSee('value="'.$villager->id.'" checked', false);
         $this->get(route('admin.attractions.show', $attraction))->assertOk()->assertSee('Gupteswar Cave Temple')->assertSee('Koraput');
 
-        $this->post(route('admin.attractions.approve', $attraction), ['version' => 1])->assertRedirect();
+        $this->post(route('admin.attractions.approve', $attraction), ['version' => 2])->assertConflict();
         $this->assertSame('approved', $attraction->fresh()->status);
         $this->post(route('admin.attractions.deapprove', $attraction), ['version' => 1])->assertConflict();
         $this->post(route('admin.attractions.deapprove', $attraction), ['version' => 2])->assertRedirect();
@@ -163,19 +163,19 @@ class AdminAttractionTest extends TestCase
         $this->assertDatabaseCount('attraction_reviews', 3);
     }
 
-    public function test_edit_resets_approval_and_deactivation_blocks_later_changes(): void
+    public function test_admin_edit_keeps_approval_and_stale_versions_are_rejected(): void
     {
         $this->signIn();
         [$first, $second] = $this->villages();
         $data = $this->details($first, $second);
         $this->post(route('admin.attractions.store'), $data)->assertRedirect();
         $attraction = Attraction::query()->firstOrFail();
-        $this->post(route('admin.attractions.approve', $attraction), ['version' => 1])->assertRedirect();
+        $this->post(route('admin.attractions.approve', $attraction), ['version' => 2])->assertConflict();
         $this->get(route('admin.attractions.edit', $attraction))->assertOk()->assertSee('value="'.$first->id.'" checked', false);
         $this->put(route('admin.attractions.update', $attraction), [...$data, 'name' => 'Updated attraction', 'version' => 2])->assertRedirect();
         $attraction->refresh();
-        $this->assertSame('pending', $attraction->status);
-        $this->assertNull($attraction->reviewed_by);
+        $this->assertSame('approved', $attraction->status);
+        $this->assertNotNull($attraction->reviewed_by);
         $this->assertSame('Updated attraction', $attraction->name);
         $this->put(route('admin.attractions.update', $attraction), [...$data, 'version' => 2])->assertConflict();
         $this->post(route('admin.attractions.deactivate', $attraction), ['version' => 3])->assertRedirect();
@@ -209,14 +209,15 @@ class AdminAttractionTest extends TestCase
         $data['name'] = '<script>alert(1)</script>';
         $this->post(route('admin.attractions.store'), $data)->assertRedirect();
         $attraction = Attraction::query()->firstOrFail();
+        $this->post(route('admin.attractions.deapprove', $attraction), ['version' => 2])->assertRedirect();
         $this->get(route('admin.attractions.show', $attraction))->assertOk()->assertSee('&lt;script&gt;', false)->assertDontSee($data['name'], false);
         $second->forceFill(['status' => 'retired'])->save();
-        $this->post(route('admin.attractions.approve', $attraction), ['version' => 1])->assertConflict();
-        $this->assertDatabaseCount('attraction_reviews', 0);
+        $this->post(route('admin.attractions.approve', $attraction), ['version' => 3])->assertConflict();
+        $this->assertDatabaseCount('attraction_reviews', 2);
         $this->getJson('/api/v1/attractions')->assertNotFound();
 
         $second->forceFill(['status' => 'active'])->save();
-        $this->post(route('admin.attractions.approve', $attraction), ['version' => 1])->assertRedirect();
+        $this->post(route('admin.attractions.approve', $attraction), ['version' => 3])->assertRedirect();
         $this->assertSame('approved', $attraction->fresh()->status);
     }
 }

@@ -55,7 +55,7 @@ class SettingsScreen extends StatelessWidget {
               const Padding(
                 padding: EdgeInsets.all(14),
                 child: Text(
-                  'This preview uses demo accounts and data. Listings, enquiries and photos are kept for the app session. No payments are collected in the app.',
+                  'Profiles, submitted listings and enquiries are saved to your account. Your enquiry contact details are shared with the listing host. No payments are collected in the app.',
                 ),
               ),
             ],

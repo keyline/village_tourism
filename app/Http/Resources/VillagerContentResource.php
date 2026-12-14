@@ -3,6 +3,7 @@
 namespace App\Http\Resources;
 
 use App\Services\ContentModules;
+use App\Services\ListingDescription;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 
@@ -20,8 +21,10 @@ class VillagerContentResource extends JsonResource
                 $values[$date] = $this->resource->getAttribute($date)->format('Y-m-d');
             }
         }
-        if ($module === 'local-businesses') {
-            $values['description'] = trim(html_entity_decode(strip_tags(str_replace(['</p>', '<br>', '<br/>', '<br />'], "\n", $values['description'])), ENT_QUOTES | ENT_HTML5, 'UTF-8'));
+        $descriptions = app(ListingDescription::class);
+        $descriptionHtml = $descriptions->sanitize($values['description'] ?? '');
+        if (array_key_exists('description', $values)) {
+            $values['description'] = $descriptions->plainText($values['description']);
         }
         $location = $module === 'accommodations' ? $this->taluka : $this->villages->first();
         $values['state_id'] = $location?->state_id;
@@ -62,6 +65,7 @@ class VillagerContentResource extends JsonResource
         return ['id' => $this->id, 'module' => $module, 'name' => $this->name,
             'status' => $this->status, 'version' => $this->version,
             'updated_at' => $this->updated_at->toISOString(), 'values' => $values, 'display_values' => $displayValues,
+            'description_html' => $descriptionHtml,
             'photos' => $this->photos->map(fn ($photo): array => ['id' => $photo->id, 'description' => $photo->description])->all()];
     }
 }

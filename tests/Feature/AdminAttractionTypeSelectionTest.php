@@ -63,7 +63,7 @@ class AdminAttractionTypeSelectionTest extends TestCase
         $this->get(route('admin.attractions.edit', $attraction))->assertOk()->assertSee('Rock Art Heritage');
 
         $this->put(route('admin.attractions.update', $attraction), [
-            ...$data, 'types' => ['Rock Art Heritage'], 'new_attraction_type_name' => 'Living History', 'version' => 1,
+            ...$data, 'types' => ['Rock Art Heritage'], 'new_attraction_type_name' => 'Living History', 'version' => 2,
         ])->assertRedirect()->assertSessionHasNoErrors();
         $this->assertSame(['Rock Art Heritage', 'Living History'], $attraction->fresh()->types);
     }
@@ -101,11 +101,12 @@ class AdminAttractionTypeSelectionTest extends TestCase
         $this->assertSame('active', $type->fresh()->status);
 
         $this->post(route('admin.attractions.store'), $data)->assertRedirect();
+        $this->post(route('admin.attractions.deapprove', Attraction::query()->firstOrFail()), ['version' => 2])->assertRedirect();
         $attraction = Attraction::query()->firstOrFail();
         $used = AttractionType::query()->where('name', 'Cultural Heritage')->firstOrFail();
         $this->put(route('admin.attraction-types.update', $used), ['name' => 'Changed'])->assertConflict();
         $this->post(route('admin.attraction-types.disable', $used))->assertRedirect();
-        $this->post(route('admin.attractions.approve', $attraction), ['version' => 1])->assertConflict();
+        $this->post(route('admin.attractions.approve', $attraction), ['version' => 3])->assertConflict();
     }
 
     public function test_new_type_is_not_created_when_attraction_validation_fails(): void

@@ -1,3 +1,4 @@
+import 'helpers/fake_enquiry_repository.dart';
 import 'helpers/fake_location_repository.dart';
 import 'helpers/fake_tourist_catalog_repository.dart';
 import 'helpers/fake_tourist_repository.dart';
@@ -23,7 +24,7 @@ import 'helpers/tourist_action_helpers.dart';
 
 void main() {
   testWidgets(
-    'a new confirmation reveals the request despite the previous filter',
+    'new enquiries appear together in My Activity without a registration filter',
     (tester) async {
       await openSignedInRequest(tester, 'homestay');
       await enterRequestField(tester, 'request-name', 'Arun');
@@ -34,7 +35,6 @@ void main() {
       );
       await tapVisible(tester, find.byKey(const Key('submit-request')));
       await tapVisible(tester, find.text('View My Activity'));
-      await tapVisible(tester, find.text('Events'));
       final router = GoRouter.of(tester.element(find.byType(ActivityScreen)));
       router.go('/listings/heritage-walk/request');
       await tester.pumpAndSettle();
@@ -53,7 +53,7 @@ void main() {
   );
 
   testWidgets(
-    'guest RSVP resumes after OTP, requires name and prevents duplicates',
+    'guest event enquiry resumes after OTP and requires a name and message',
     (tester) async {
       tester.platformDispatcher.defaultRouteNameTestValue =
           '/listings/gotipua-evening';
@@ -67,7 +67,7 @@ void main() {
         ),
       );
       await tester.pumpAndSettle();
-      await tapVisible(tester, find.text('Register for event'));
+      await tapVisible(tester, find.text('Send enquiry'));
       expect(find.byType(TouristSignInScreen), findsOneWidget);
       await enterEmail(tester);
       await tapVisible(tester, find.text('Change email'));
@@ -75,17 +75,22 @@ void main() {
       await verifyEmail(tester);
       expect(find.byType(ListingRequestScreen), findsOneWidget);
       expect(find.text('An evening of Gotipua dance'), findsOneWidget);
-      expect(find.byKey(const Key('request-message')), findsNothing);
+      expect(find.byKey(const Key('request-message')), findsOneWidget);
       await tapVisible(tester, find.byKey(const Key('submit-request')));
       expect(
         find.text('Enter your name so the host knows who you are.'),
         findsOneWidget,
       );
       await enterRequestField(tester, 'request-name', 'Arun');
+      await enterRequestField(
+        tester,
+        'request-message',
+        'Please share the event schedule and availability.',
+      );
       await tapVisible(tester, find.byKey(const Key('submit-request')));
       expect(find.byType(RequestConfirmationScreen), findsOneWidget);
-      expect(find.text('Registration saved'), findsOneWidget);
-      expect(find.text('Registered'), findsOneWidget);
+      expect(find.text('Enquiry saved'), findsOneWidget);
+      expect(find.text('Awaiting response'), findsOneWidget);
       expect(find.textContaining('Nothing is sent to a host'), findsOneWidget);
       final context = tester.element(find.byType(RequestConfirmationScreen));
       expect(context.read<TouristActivityProvider>().activities, hasLength(1));
@@ -94,8 +99,8 @@ void main() {
       await tapVisible(tester, find.byType(ActivityCard));
       expect(find.byType(ActivityDetailsScreen), findsOneWidget);
       await tapVisible(tester, find.text('View listing'));
-      await tapVisible(tester, find.text('View registration'));
-      expect(find.byType(ActivityDetailsScreen), findsOneWidget);
+      await tapVisible(tester, find.text('Send enquiry'));
+      expect(find.byType(ListingRequestScreen), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
   );
@@ -129,10 +134,6 @@ void main() {
         );
         await tapVisible(tester, find.text('View My Activity'));
         expect(find.byType(ActivityCard), findsOneWidget);
-        await tapVisible(tester, find.text('Events'));
-        expect(find.byType(ActivityCard), findsNothing);
-        expect(find.text('Nothing here yet'), findsOneWidget);
-        await tapVisible(tester, find.text('Enquiries'));
         expect(find.byType(ActivityCard), findsOneWidget);
         expect(tester.takeException(), isNull);
       },
@@ -140,12 +141,13 @@ void main() {
   }
 
   testWidgets(
-    'My Activity sign-in returns to an empty list with opt-in samples',
+    'My Activity sign-in returns to a real empty inbox without sample data',
     (tester) async {
       tester.platformDispatcher.defaultRouteNameTestValue = '/activity';
       addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
       await tester.pumpWidget(
         TourismApp(
+          enquiryRepository: FakeEnquiryRepository(),
           catalogRepository: FakeTouristCatalogRepository(),
           locationRepository: FakeLocationRepository(),
           touristRepository: FakeTouristRepository(),
@@ -157,26 +159,10 @@ void main() {
       await enterEmail(tester);
       await verifyEmail(tester);
       expect(find.byType(ActivityScreen), findsOneWidget);
+      expect(find.text('Make room for a new story'), findsOneWidget);
+      expect(find.text('Preview sample activity'), findsNothing);
       expect(find.byType(ActivityCard), findsNothing);
-      await tapVisible(tester, find.text('Preview sample activity'));
-      expect(find.byType(ActivityCard), findsNWidgets(3));
-      expect(find.text('Sample'), findsNWidgets(3));
-      await tapVisible(tester, find.text('Events'));
-      expect(find.byType(ActivityCard), findsOneWidget);
-      await tapVisible(tester, find.text('Enquiries'));
-      expect(find.byType(ActivityCard), findsNWidgets(2));
-      await tapVisible(tester, find.text('Replied'));
-      expect(find.text('Sample activity'), findsOneWidget);
-      await tester.scrollUntilVisible(
-        find.text('Host reply'),
-        160,
-        scrollable: find.byType(Scrollable).first,
-      );
-      expect(find.text('Replied'), findsOneWidget);
-      expect(
-        find.textContaining('Our applique pieces are handmade in Pipili'),
-        findsOneWidget,
-      );
+      expect(find.textContaining('Demo mode'), findsNothing);
       expect(tester.takeException(), isNull);
     },
   );

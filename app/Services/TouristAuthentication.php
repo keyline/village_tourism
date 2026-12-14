@@ -63,7 +63,12 @@ class TouristAuthentication
                 return null;
             }
             $user = User::query()->where('email', $challenge->email)->lockForUpdate()->first();
-            abort_if($user && ($user->role !== 'tourist' || ! $user->is_active), 403, 'This tourist account is unavailable. Please contact the SETU team.');
+            if ($user && $user->role !== 'tourist') {
+                abort(403, $user->role === 'villager'
+                    ? 'This email is registered as a Villager. Use a different email for Tourist sign-in.'
+                    : 'This email is registered for another account type. Use a different email for Tourist sign-in.');
+            }
+            abort_if($user && ! $user->is_active, 403, 'This tourist account is unavailable. Please contact the SETU team.');
             if (! $user) {
                 $user = User::query()->create(['name' => '', 'email' => $challenge->email, 'password' => Str::random(64)]);
                 $user->forceFill(['role' => 'tourist', 'is_active' => true])->save();

@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart';
 
+import '../service/phone_number.dart';
+
 import 'village.dart';
 import 'tourism_state.dart';
 import 'tourism_district.dart';
@@ -87,7 +89,7 @@ class VillagerRegistration {
 
   static String? validatePhone(String? value) {
     final phone = value?.trim() ?? '';
-    if (!RegExp(r'^\+?[0-9 ()-]+$').hasMatch(phone) ||
+    if (PhoneNumber.validate(phone) != null ||
         !RegExp(r'^[6-9]\d{9}$').hasMatch(normalizePhone(phone))) {
       return 'Enter a valid 10-digit Indian mobile number.';
     }

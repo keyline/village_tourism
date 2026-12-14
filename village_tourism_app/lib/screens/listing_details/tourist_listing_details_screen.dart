@@ -3,13 +3,21 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import '../../widgets/listing_description.dart';
+import '../../widgets/listing_photo_placeholder.dart';
 import '../../data/tourist_catalog_repository.dart';
 import '../../models/tourist_listing.dart';
 import '../../navigator/app_routes.dart';
 import '../../service/api_error.dart';
 import '../../theme/app_theme.dart';
+import '../../widgets/listing_location.dart';
+import '../../widgets/listing_category_tags.dart';
+import '../../widgets/listing_community_tags.dart';
 import '../villager_content/content_preview_media.dart';
 import 'widgets/listing_photo_gallery.dart';
+import 'widgets/listing_travel_connections.dart';
+import 'widgets/nearby_accommodations_section.dart';
+import 'widgets/tourist_listing_action_bar.dart';
 
 class TouristListingDetailsScreen extends StatefulWidget {
   const TouristListingDetailsScreen({
@@ -57,19 +65,32 @@ class _TouristListingDetailsScreenState
     final text = Theme.of(context).textTheme;
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Listing details'),
+        title: FutureBuilder<TouristListing>(
+          key: ValueKey((widget.module, widget.id)),
+          future: _listing,
+          builder: (context, snapshot) => Text(
+            snapshot.data?.name ?? 'Listing details',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+          ),
+        ),
         leading: BackButton(
           onPressed: () => context.canPop()
               ? context.pop()
               : context.goNamed(AppRoutes.explore),
         ),
-        actions: [
-          IconButton(
-            tooltip: 'Refresh listing',
-            onPressed: _refresh,
-            icon: const Icon(Icons.refresh_rounded),
-          ),
-        ],
+      ),
+      bottomNavigationBar: FutureBuilder<TouristListing>(
+        key: ValueKey((widget.module, widget.id)),
+        future: _listing,
+        builder: (context, snapshot) {
+          if (snapshot.connectionState != ConnectionState.done ||
+              snapshot.hasError ||
+              !snapshot.hasData) {
+            return const SizedBox.shrink();
+          }
+          return TouristListingActionBar(listing: snapshot.data!);
+        },
       ),
       body: SafeArea(
         top: false,
@@ -137,39 +158,26 @@ class _TouristListingDetailsScreenState
                               style: text.bodySmall,
                             ),
                           ),
-                        const SizedBox(height: 16),
-                      ],
+                      ] else
+                        ListingPhotoPlaceholder(module: listing.module),
+                      const SizedBox(height: 10),
                       Text(
                         listing.moduleLabel,
                         style: text.labelMedium?.copyWith(
                           color: AppColors.forest,
                         ),
                       ),
-                      const SizedBox(height: 4),
+                      const SizedBox(height: 2),
                       Text(listing.name, style: text.titleLarge),
-                      const SizedBox(height: 6),
-                      Text(listing.location, style: text.bodySmall),
-                      if (listing.types.isNotEmpty) ...[
-                        const SizedBox(height: 10),
-                        Wrap(
-                          spacing: 6,
-                          runSpacing: 6,
-                          children: [
-                            for (final type in listing.types)
-                              Chip(
-                                label: Text(type),
-                                visualDensity: VisualDensity.compact,
-                              ),
-                          ],
-                        ),
-                      ],
-                      if (listing.shortDescription.isNotEmpty) ...[
-                        const SizedBox(height: 12),
-                        Text(listing.shortDescription, style: text.titleSmall),
-                      ],
+                      ListingLocation(listing: listing),
+                      if (listing.types.isNotEmpty)
+                        ListingCategoryTags(listing: listing),
                       if (listing.description.isNotEmpty) ...[
                         const SizedBox(height: 12),
-                        Text(listing.description),
+                        ListingDescription(
+                          text: listing.description,
+                          html: listing.descriptionHtml,
+                        ),
                       ],
                       if (listing.details.isNotEmpty) ...[
                         const SizedBox(height: 16),
@@ -192,13 +200,16 @@ class _TouristListingDetailsScreenState
                                   ),
                                 ),
                                 const SizedBox(height: 4),
-                                Text(entry.value, style: text.bodyMedium),
+                                if (entry.key == 'Communities' &&
+                                    listing.communities.isNotEmpty)
+                                  ListingCommunityTags(listing: listing)
+                                else
+                                  Text(entry.value, style: text.bodyMedium),
                               ],
                             ),
                           ),
                       ],
-                      if (listing.contactNumbers.isNotEmpty ||
-                          (listing.email ?? '').isNotEmpty ||
+                      if ((listing.email ?? '').isNotEmpty ||
                           (listing.website ?? '').isNotEmpty) ...[
                         const SizedBox(height: 16),
                         Text('Contact & links', style: text.titleSmall),
@@ -207,18 +218,6 @@ class _TouristListingDetailsScreenState
                           spacing: 8,
                           runSpacing: 4,
                           children: [
-                            for (final number in listing.contactNumbers)
-                              OutlinedButton.icon(
-                                onPressed: () => openContentLink(
-                                  context,
-                                  Uri(scheme: 'tel', path: number),
-                                ),
-                                icon: const Icon(
-                                  Icons.phone_outlined,
-                                  size: 16,
-                                ),
-                                label: Text(number),
-                              ),
                             if ((listing.email ?? '').isNotEmpty)
                               OutlinedButton.icon(
                                 onPressed: () => openContentLink(
@@ -239,11 +238,17 @@ class _TouristListingDetailsScreenState
                           ],
                         ),
                       ],
+                      ListingTravelConnections(listing: listing),
                       if (listing.videos.isNotEmpty) ...[
                         const SizedBox(height: 16),
                         Text('Videos', style: text.titleSmall),
                         ContentPreviewVideos(urls: listing.videos),
                       ],
+                      if (listing.module != 'accommodations')
+                        NearbyAccommodationsSection(
+                          key: ObjectKey(listing),
+                          listing: listing,
+                        ),
                     ],
                   ),
                 ),

@@ -35,14 +35,15 @@ class ReportPagesTest extends TestCase
         $this->withCookie('admin_token', app(AdminToken::class)->issue($admin));
 
         $this->get(route('admin.reports.index'))->assertOk()->assertSee('Pending approvals')->assertSee('Listings by category')
-            ->assertSee('Tourist registrations per event')->assertSee('Enquiries per villager');
+            ->assertDontSee('Tourist registrations per event')->assertSee('Enquiries per villager');
 
-        foreach (['pending-approvals', 'listings-by-category', 'event-registrations', 'enquiries-per-villager'] as $report) {
+        foreach (['pending-approvals', 'listings-by-category', 'enquiries-per-villager'] as $report) {
             $this->get(route('admin.reports.show', ['report' => $report, 'search' => 'Demo', 'from' => '2026-12-01', 'to' => '2026-12-31']))
                 ->assertOk()->assertSee('Apply filters')->assertSee('No report data available yet.')
                 ->assertSee('2026-12-01')->assertSee('2026-12-31');
         }
 
         $this->get(route('admin.reports.show', 'unknown'))->assertNotFound();
+        $this->get(route('admin.reports.show', 'event-registrations'))->assertNotFound();
     }
 }

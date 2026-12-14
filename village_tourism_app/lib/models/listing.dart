@@ -7,7 +7,7 @@ enum ListingType {
   event('Events', Icons.festival_outlined),
   product('Products', Icons.shopping_bag_outlined),
   service('Services', Icons.music_note_outlined),
-  accommodation('Stays', Icons.cottage_outlined);
+  accommodation('Accommodation', Icons.cottage_outlined);
 
   const ListingType(this.label, this.icon);
 

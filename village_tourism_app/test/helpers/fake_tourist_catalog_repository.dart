@@ -127,6 +127,20 @@ class FakeTouristCatalogRepository extends TouristCatalogRepository {
     if (loader != null) return loader!(filters, page);
     final query = (filters['q'] as String? ?? '').trim().toLowerCase();
     final matches = listings.where((listing) {
+      const tabModules = {
+        'experience': ['tours', 'offerings', 'local-businesses'],
+        'accommodation': ['accommodations'],
+        'events': ['events'],
+      };
+      if (filters['module'] == null &&
+          filters['explore_tab'] != null &&
+          !tabModules[filters['explore_tab']]!.contains(listing.module)) {
+        return false;
+      }
+      if (filters['module'] == null &&
+          listing.module == filters['exclude_module']) {
+        return false;
+      }
       if (filters['module'] != null && listing.module != filters['module']) {
         return false;
       }
@@ -143,6 +157,14 @@ class FakeTouristCatalogRepository extends TouristCatalogRepository {
             ? 'Dasmantpur'
             : 'Jeypore';
         if (!listing.villages.contains(name)) return false;
+      }
+      if (filters['category'] != null &&
+          !listing.types.contains(filters['category'])) {
+        return false;
+      }
+      if (filters['community'] != null &&
+          !listing.communities.contains(filters['community'])) {
+        return false;
       }
       final text = [
         listing.name,

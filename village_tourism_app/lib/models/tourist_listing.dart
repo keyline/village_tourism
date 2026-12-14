@@ -1,13 +1,24 @@
 import 'package:flutter/foundation.dart';
 
+import 'listing_map_location.dart';
+
 const touristListingModules = {
   'tours': 'Tours',
   'attractions': 'Attractions',
   'events': 'Events',
-  'accommodations': 'Stays',
+  'accommodations': 'Accommodation',
   'offerings': 'Offerings',
   'local-businesses': 'Local businesses',
 };
+
+enum ExploreTab {
+  experience('Explore Experience'),
+  accommodation('Explore Accommodation'),
+  events('Explore Events');
+
+  const ExploreTab(this.label);
+  final String label;
+}
 
 @immutable
 class TouristListingPhoto {
@@ -22,6 +33,20 @@ class TouristListingPhoto {
 }
 
 @immutable
+class VillageTravelConnections {
+  const VillageTravelConnections({
+    required this.village,
+    this.railStations = const [],
+    this.airports = const [],
+  });
+
+  final String village;
+  final List<String> railStations;
+  final List<String> airports;
+  bool get isNotEmpty => railStations.isNotEmpty || airports.isNotEmpty;
+}
+
+@immutable
 class TouristListing {
   const TouristListing({
     required this.id,
@@ -29,16 +54,24 @@ class TouristListing {
     required this.name,
     this.shortDescription = '',
     this.description = '',
+    this.descriptionHtml = '',
     this.state = '',
     this.district = '',
+    this.stateId,
+    this.districtId,
     this.villages = const [],
+    this.mapLocations = const [],
+    this.travelConnections = const [],
     this.types = const [],
+    this.communities = const [],
     this.details = const {},
     this.photos = const [],
     this.videos = const [],
     this.contactNumbers = const [],
     this.email,
     this.website,
+    this.canEnquire = false,
+    this.enquiryHandledBySetu = false,
   });
 
   factory TouristListing.fromJson(Map<String, dynamic> json, Uri apiBase) {
@@ -62,12 +95,42 @@ class TouristListing {
       name: name,
       shortDescription: json['short_description'] as String? ?? '',
       description: json['description'] as String? ?? '',
+      descriptionHtml: json['description_html'] as String? ?? '',
       state: (json['state'] as Map)['name'] as String,
       district: (json['district'] as Map)['name'] as String,
+      stateId: (json['state'] as Map)['id'] as int?,
+      districtId: (json['district'] as Map)['id'] as int?,
       villages: List.unmodifiable(
         (json['villages'] as List).map((row) => (row as Map)['name'] as String),
       ),
+      mapLocations: List.unmodifiable(
+        (json['villages'] as List).map(
+          (row) => ListingMapLocation.fromJson({
+            'district': (json['district'] as Map)['name'],
+            'state': (json['state'] as Map)['name'],
+            ...Map<String, dynamic>.from(row as Map),
+          }),
+        ),
+      ),
+      travelConnections: List.unmodifiable(
+        (json['villages'] as List)
+            .map(
+              (row) => VillageTravelConnections(
+                village: (row as Map)['name'] as String,
+                railStations: List<String>.unmodifiable(
+                  row['rail_stations'] as List? ?? const [],
+                ),
+                airports: List<String>.unmodifiable(
+                  row['airports'] as List? ?? const [],
+                ),
+              ),
+            )
+            .where((connection) => connection.isNotEmpty),
+      ),
       types: List<String>.unmodifiable(json['types'] as List),
+      communities: List<String>.unmodifiable(
+        json['communities'] as List? ?? const [],
+      ),
       details: Map<String, String>.unmodifiable(json['details'] as Map),
       photos: List.unmodifiable(
         (json['photos'] as List).map(
@@ -84,6 +147,8 @@ class TouristListing {
       ),
       email: json['email'] as String?,
       website: json['website'] as String?,
+      canEnquire: json['can_enquire'] as bool? ?? false,
+      enquiryHandledBySetu: json['enquiry_handler'] == 'setu',
     );
   }
 
@@ -94,19 +159,51 @@ class TouristListing {
   final String name;
   final String shortDescription;
   final String description;
+  final String descriptionHtml;
   final String state;
   final String district;
+  final int? stateId;
+  final int? districtId;
   final List<String> villages;
+  final List<ListingMapLocation> mapLocations;
+  final List<VillageTravelConnections> travelConnections;
+  List<ListingMapLocation> get locationsForMap {
+    if (mapLocations.isNotEmpty) {
+      return mapLocations.where((place) => place.label.isNotEmpty).toList();
+    }
+    final names = villages.where((name) => name.trim().isNotEmpty).toSet();
+    if (names.isNotEmpty) {
+      return names
+          .map(
+            (name) => ListingMapLocation(
+              name: name,
+              district: district,
+              state: state,
+            ),
+          )
+          .toList();
+    }
+    final area = ListingMapLocation(
+      name: details['Taluka/Block'] ?? '',
+      district: district,
+      state: state,
+    );
+    return area.label.isEmpty ? const [] : [area];
+  }
+
   String get location => [
     ...villages,
     district,
     state,
   ].where((value) => value.isNotEmpty).toSet().join(', ');
   final List<String> types;
+  final List<String> communities;
   final Map<String, String> details;
   final List<TouristListingPhoto> photos;
   final List<String> videos;
   final List<String> contactNumbers;
   final String? email;
   final String? website;
+  final bool canEnquire;
+  final bool enquiryHandledBySetu;
 }

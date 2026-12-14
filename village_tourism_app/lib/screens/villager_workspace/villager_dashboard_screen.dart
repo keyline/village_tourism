@@ -2,8 +2,11 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
+import '../../providers/notifications_provider.dart';
+
 import '../../models/villager_listing.dart';
 import '../../providers/villager_content_provider.dart';
+import '../../providers/enquiry_provider.dart';
 import '../../navigator/app_routes.dart';
 import '../../providers/villager_onboarding_provider.dart';
 import '../../providers/villager_workspace_provider.dart';
@@ -28,9 +31,15 @@ class VillagerDashboardScreen extends StatelessWidget {
     }
     final text = Theme.of(context).textTheme;
     final content = context.watch<VillagerContentProvider>();
+    final enquiries = context.watch<EnquiryProvider>();
     return WorkspaceBody(
       onRefresh: () async {
-        await Future.wait([provider.refresh(), content.loadModules()]);
+        await Future.wait([
+          context.read<NotificationsProvider>().load(refresh: true),
+          provider.refresh(),
+          content.loadModules(),
+          enquiries.load(refresh: true),
+        ]);
       },
       children: [
         const WorkspaceLoadStatus(),
@@ -62,12 +71,9 @@ class VillagerDashboardScreen extends StatelessWidget {
                       (item) => item.status == ListingApprovalStatus.pending,
                     )
                     .length,
-            'New enquiries': provider.received
-                .where((item) => !item.isEvent && !item.hasReply)
-                .length,
-            'Event registrations': provider.received
-                .where((item) => item.isEvent)
-                .length,
+            'New enquiries':
+                enquiries.total +
+                provider.received.where((item) => !item.hasReply).length,
           },
         ),
         const SizedBox(height: 14),
@@ -82,13 +88,6 @@ class VillagerDashboardScreen extends StatelessWidget {
           description: 'Read requests and send a reply to the traveller.',
           icon: Icons.mail_outline_rounded,
           onTap: () => context.goNamed(AppRoutes.villagerEnquiries),
-        ),
-        const SizedBox(height: 10),
-        AccountOptionCard(
-          title: 'Event registrations',
-          description: 'See who has registered for your events.',
-          icon: Icons.event_available_outlined,
-          onTap: () => context.goNamed(AppRoutes.villagerRegistrations),
         ),
         const SizedBox(height: 20),
         if (provider.listings.isNotEmpty) ...[

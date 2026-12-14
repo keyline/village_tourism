@@ -3,17 +3,23 @@
 namespace Tests\Feature;
 
 use App\Models\AccommodationType;
+use App\Models\Airport;
+use App\Models\AppContactSetting;
 use App\Models\Category;
+use App\Models\Community;
 use App\Models\District;
 use App\Models\OfferingType;
 use App\Models\ProductCategory;
+use App\Models\RailStation;
 use App\Models\State;
 use App\Models\Taluka;
 use App\Models\User;
 use App\Models\Village;
+use App\Models\VillagerProfile;
 use App\Services\ContentModules;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -108,6 +114,32 @@ class TouristCatalogTest extends TestCase
         $this->get($detail->json('data.photos.0.url'))->assertNotFound();
     }
 
+    #[DataProvider('modules')]
+    public function test_listing_locations_expose_saved_coordinates_and_keep_missing_coordinates_empty(string $module): void
+    {
+        $village = $this->village();
+        $village->forceFill(['latitude' => 18.9174, 'longitude' => 82.3251])->save();
+        $other = $this->village('Second village');
+        $other->forceFill(['latitude' => null, 'longitude' => null])->save();
+        $hidden = $this->village('Inactive village');
+        $hidden->forceFill(['status' => 'inactive', 'latitude' => 19.5, 'longitude' => 83.5])->save();
+        $record = $this->listing($module, $village);
+        $record->villages()->attach([$other->id, $hidden->id]);
+        foreach (['/api/v1/tourist/listings/'.$module.'/'.$record->id, '/api/v1/tourist/listings?module='.$module] as $path) {
+            $response = $this->getJson($path)->assertOk();
+            $data = $response->json(str_contains($path, '?') ? 'data.0.villages' : 'data.villages');
+            $locations = collect($data)->keyBy('id');
+            $this->assertCount(2, $locations);
+            $this->assertSame(18.9174, $locations[$village->id]['latitude']);
+            $this->assertSame(82.3251, $locations[$village->id]['longitude']);
+            $this->assertSame('Koraput', $locations[$village->id]['district']);
+            $this->assertSame('Odisha', $locations[$village->id]['state']);
+            $this->assertNull($locations[$other->id]['latitude']);
+            $this->assertNull($locations[$other->id]['longitude']);
+            $this->assertFalse($locations->has($hidden->id));
+        }
+    }
+
     public function test_combined_feed_paginates_without_colliding_ids_and_filters_by_module_keyword_and_location(): void
     {
         $village = $this->village();
@@ -173,5 +205,325 @@ class TouristCatalogTest extends TestCase
         $this->getJson('/api/v1/tourist/listings?module=users&sort=password&page=-1&state_id=x&q='.str_repeat('a', 121))
             ->assertUnprocessable()->assertJsonValidationErrors(['module', 'sort', 'page', 'state_id', 'q']);
         $this->getJson('/api/v1/tourist/listings/users/1')->assertNotFound();
+    }
+
+    #[DataProvider('modules')]
+    public function test_category_filter_matches_assigned_types_without_exposing_pending_listings(string $module): void
+    {
+        $village = $this->village();
+        $matching = $this->listing($module, $village);
+        $category = match ($module) {
+            'accommodations' => 'Homestay',
+            'offerings', 'local-businesses' => 'Handloom',
+            default => 'Cultural',
+        };
+        $this->listing($module, $village, 'pending');
+        $other = $this->listing($module, $village);
+        $other->update(['name' => $category.' experience']);
+        if (in_array($module, ['tours', 'attractions', 'events'], true)) {
+            $other->update(['types' => [$category.' festival']]);
+        } elseif ($module === 'accommodations') {
+            $other->update(['accommodation_type_id' => AccommodationType::query()->firstOrCreate(['name' => 'Guest House'])->id]);
+        } else {
+            $other->offeringTypes()->sync(OfferingType::query()->firstOrCreate(['name' => 'Other craft'])->id);
+        }
+
+        $this->getJson('/api/v1/tourist/listings?'.http_build_query([
+            'module' => $module, 'category' => $category, 'village_id' => $village->id,
+        ]))->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.id', $matching->id);
+        $this->getJson('/api/v1/tourist/listings?'.http_build_query([
+            'module' => $module, 'category' => $category, 'q' => 'unmatched search',
+        ]))->assertOk()->assertJsonCount(0, 'data');
+    }
+
+    public function test_category_filter_validates_shape_and_treats_search_syntax_as_a_literal(): void
+    {
+        $village = $this->village();
+        $this->listing('events', $village);
+        foreach ([['Festival'], str_repeat('x', 151)] as $category) {
+            $this->getJson('/api/v1/tourist/listings?'.http_build_query(['category' => $category]))
+                ->assertUnprocessable()->assertJsonValidationErrors('category');
+        }
+        foreach (["Cultural%' OR 1=1 --", 'Unknown category', 'Cultur'] as $category) {
+            $this->getJson('/api/v1/tourist/listings?'.http_build_query(['category' => $category]))
+                ->assertOk()->assertJsonCount(0, 'data');
+        }
+    }
+
+    public function test_category_named_zero_is_filtered_instead_of_ignored(): void
+    {
+        $village = $this->village();
+        $matching = $this->listing('events', $village);
+        $matching->update(['types' => ['0']]);
+        $this->listing('events', $village);
+        $this->getJson('/api/v1/tourist/listings?module=events&category=0')
+            ->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.id', $matching->id);
+    }
+
+    public function test_community_filters_assigned_tours_and_preserves_public_visibility_and_other_filters(): void
+    {
+        $village = $this->village();
+        $community = Community::factory()->create(['name' => 'Weavers, makers & performers']);
+        $matching = $this->listing('tours', $village);
+        $matching->communities()->attach($community);
+        foreach (['pending', 'deapproved', 'deactivated'] as $status) {
+            $this->listing('tours', $village, $status)->communities()->attach($community);
+        }
+        $other = $this->listing('tours', $village, name: $community->name);
+        $other->communities()->attach(Community::factory()->create(['name' => $community->name.' collective']));
+        $this->listing('events', $village, name: $community->name);
+        $filters = ['community' => $community->name, 'village_id' => $village->id, 'category' => 'Cultural'];
+        $this->getJson('/api/v1/tourist/listings?'.http_build_query($filters))
+            ->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.id', $matching->id)
+            ->assertJsonPath('data.0.module', 'tours')->assertJsonPath('data.0.communities', [$community->name]);
+        $this->getJson('/api/v1/tourist/listings/tours/'.$matching->id)
+            ->assertOk()->assertJsonPath('data.communities', [$community->name])
+            ->assertJsonPath('data.details.Communities', $community->name);
+        foreach ([['module' => 'events'], ['category' => 'Natural'], ['q' => 'unmatched'], ['village_id' => $this->village('Elsewhere')->id]] as $extra) {
+            $this->getJson('/api/v1/tourist/listings?'.http_build_query([...$filters, ...$extra]))
+                ->assertOk()->assertJsonCount(0, 'data');
+        }
+        $village->forceFill(['status' => 'inactive'])->save();
+        $this->getJson('/api/v1/tourist/listings?'.http_build_query($filters))->assertOk()->assertJsonCount(0, 'data');
+    }
+
+    public function test_community_filter_validates_input_and_matches_literal_names_including_zero(): void
+    {
+        $village = $this->village();
+        $matching = $this->listing('tours', $village);
+        $matching->communities()->attach(Community::factory()->create(['name' => '0']));
+        $this->listing('tours', $village);
+        $this->getJson('/api/v1/tourist/listings?community=0')->assertOk()
+            ->assertJsonCount(1, 'data')->assertJsonPath('data.0.id', $matching->id);
+        foreach ([['Weavers'], str_repeat('x', 151)] as $community) {
+            $this->getJson('/api/v1/tourist/listings?'.http_build_query(['community' => $community]))
+                ->assertUnprocessable()->assertJsonValidationErrors('community');
+        }
+        foreach (["0%' OR 1=1 --", 'Unknown', '00'] as $community) {
+            $this->getJson('/api/v1/tourist/listings?'.http_build_query(['community' => $community]))
+                ->assertOk()->assertJsonCount(0, 'data');
+        }
+    }
+
+    #[DataProvider('modules')]
+    public function test_missing_listing_phone_contacts_use_only_eligible_assigned_villagers(string $module): void
+    {
+        $village = $this->village();
+        $record = $this->listing($module, $village);
+        $admin = User::factory()->create(['role' => 'super_admin', 'is_active' => true]);
+        $record->forceFill(['created_by' => $admin->id])->save();
+        if (in_array($module, ['events', 'local-businesses'], true)) {
+            $record->forceFill(['contact_number' => ' '])->save();
+        }
+        $first = VillagerProfile::factory()->create(['village_id' => $village->id, 'approval_status' => 'approved', 'phone' => '9876543210']);
+        $second = VillagerProfile::factory()->create(['village_id' => $village->id, 'approval_status' => 'approved', 'phone' => '9876543211']);
+        $pending = VillagerProfile::factory()->create(['village_id' => $village->id, 'approval_status' => 'pending']);
+        $rejected = VillagerProfile::factory()->create(['village_id' => $village->id, 'approval_status' => 'rejected']);
+        $inactive = VillagerProfile::factory()->create(['village_id' => $village->id, 'approval_status' => 'approved']);
+        $inactive->user->forceFill(['is_active' => false])->save();
+        $deleted = VillagerProfile::factory()->create(['village_id' => $village->id, 'approval_status' => 'approved']);
+        $deleted->delete();
+        $wrongRole = VillagerProfile::factory()->create(['village_id' => $village->id, 'approval_status' => 'approved']);
+        $wrongRole->user->forceFill(['role' => 'tourist'])->save();
+        VillagerProfile::factory()->create(['village_id' => $village->id, 'approval_status' => 'approved']);
+        $record->villagers()->attach([$first->id, $second->id, $pending->id, $rejected->id, $inactive->id, $deleted->id, $wrongRole->id]);
+
+        foreach (['/api/v1/tourist/listings/'.$module.'/'.$record->id => 'data', '/api/v1/tourist/listings?module='.$module => 'data.0'] as $path => $key) {
+            $this->getJson($path)->assertOk()->assertJsonPath($key.'.contact_numbers', ['9876543210', '9876543211']);
+        }
+
+        $admin->forceFill(['is_active' => false])->save();
+        $this->getJson('/api/v1/tourist/listings/'.$module.'/'.$record->id)->assertOk()->assertJsonPath('data.contact_numbers', []);
+        $admin->forceFill(['is_active' => true])->save();
+        $record->villagers()->detach([$first->id, $second->id]);
+        $this->getJson('/api/v1/tourist/listings/'.$module.'/'.$record->id)->assertOk()->assertJsonPath('data.contact_numbers', []);
+    }
+
+    public function test_villager_owned_listing_phone_contacts_use_the_approved_owner(): void
+    {
+        $village = $this->village();
+        $owner = VillagerProfile::factory()->create(['village_id' => $village->id, 'approval_status' => 'approved', 'phone' => '9876543210']);
+        $other = VillagerProfile::factory()->create(['village_id' => $village->id, 'approval_status' => 'approved', 'phone' => '9876543211']);
+        $record = $this->listing('tours', $village);
+        $record->forceFill(['created_by' => $owner->user_id])->save();
+        $record->villagers()->attach([$owner->id, $other->id]);
+        $path = '/api/v1/tourist/listings/tours/'.$record->id;
+
+        $this->getJson($path)->assertOk()->assertJsonPath('data.contact_numbers', ['9876543210']);
+        $owner->forceFill(['approval_status' => 'pending'])->save();
+        $this->getJson($path)->assertOk()->assertJsonPath('data.contact_numbers', []);
+    }
+
+    /** @return array<string, array{string}> */
+    public static function listingContactModules(): array
+    {
+        return ['events' => ['events'], 'accommodations' => ['accommodations'], 'local-businesses' => ['local-businesses']];
+    }
+
+    #[DataProvider('listingContactModules')]
+    public function test_saved_listing_phone_contacts_take_precedence_over_assigned_villagers(string $module): void
+    {
+        $village = $this->village();
+        $record = $this->listing($module, $village);
+        $record->forceFill(['created_by' => User::factory()->create(['role' => 'super_admin'])->id])->save();
+        $host = VillagerProfile::factory()->create(['village_id' => $village->id, 'approval_status' => 'approved', 'phone' => '9876543211']);
+        $record->villagers()->attach($host);
+        if ($module === 'accommodations') {
+            $record->contacts()->create(['number' => '9876543210']);
+        }
+
+        $this->getJson('/api/v1/tourist/listings/'.$module.'/'.$record->id)->assertOk()->assertJsonPath('data.contact_numbers', ['9876543210']);
+    }
+
+    public function test_discovery_exclusion_preserves_totals_pages_and_explicit_attraction_access(): void
+    {
+        $village = $this->village();
+        for ($index = 0; $index < 22; $index++) {
+            $this->listing('tours', $village);
+        }
+        for ($index = 0; $index < 3; $index++) {
+            $this->listing('attractions', $village);
+        }
+        $path = '/api/v1/tourist/listings?exclude_module=attractions&village_id='.$village->id;
+        $first = $this->getJson($path)->assertOk()->assertJsonCount(20, 'data')
+            ->assertJsonPath('meta.total', 22)->assertJsonPath('meta.last_page', 2);
+        $second = $this->getJson($path.'&page=2')->assertOk()->assertJsonCount(2, 'data')->assertJsonPath('meta.total', 22);
+        $this->assertSame(['tours'], collect([...$first->json('data'), ...$second->json('data')])->pluck('module')->unique()->values()->all());
+        $this->getJson('/api/v1/tourist/listings')->assertOk()->assertJsonPath('meta.total', 25);
+        $this->getJson('/api/v1/tourist/listings?module=attractions&exclude_module=attractions')
+            ->assertOk()->assertJsonCount(3, 'data')->assertJsonPath('meta.total', 3);
+        $this->getJson('/api/v1/tourist/listings?exclude_module=unknown')->assertUnprocessable()->assertJsonValidationErrors('exclude_module');
+    }
+
+    /** @return array<string, array{string, list<string>}> */
+    public static function exploreTabs(): array
+    {
+        return ['experience' => ['experience', ['tours', 'offerings', 'local-businesses']],
+            'accommodation' => ['accommodation', ['accommodations']], 'events' => ['events', ['events']]];
+    }
+
+    #[DataProvider('exploreTabs')]
+    public function test_explore_tabs_filter_before_pagination_and_keep_the_area_and_search(string $tab, array $expectedModules): void
+    {
+        $village = $this->village();
+        foreach (array_keys(ContentModules::MODELS) as $module) {
+            $this->listing($module, $village, name: 'Chosen listing');
+        }
+        for ($index = 0; $index < 21; $index++) {
+            $this->listing($expectedModules[0], $village, name: 'Chosen listing');
+        }
+        $this->listing($expectedModules[0], $village, 'pending', 'Chosen listing');
+        $this->listing($expectedModules[0], $this->village('Other village'), name: 'Chosen listing');
+        $path = '/api/v1/tourist/listings?village_id='.$village->id.'&q=Chosen&sort=name';
+        $total = 21 + count($expectedModules);
+        $first = $this->getJson($path.'&explore_tab='.$tab)->assertOk()->assertJsonCount(20, 'data')
+            ->assertJsonPath('meta.total', $total)->assertJsonPath('meta.last_page', 2);
+        $second = $this->getJson($path.'&explore_tab='.$tab.'&page=2')->assertOk()
+            ->assertJsonCount($total - 20, 'data')->assertJsonPath('meta.total', $total);
+        $actual = collect([...$first->json('data'), ...$second->json('data')])->pluck('module')->unique()->sort()->values()->all();
+        sort($expectedModules);
+        $this->assertSame($expectedModules, $actual);
+        $this->getJson($path)->assertOk()->assertJsonPath('meta.total', 27);
+        $this->getJson($path.'&explore_tab='.$tab.'&module=attractions')->assertOk()->assertJsonCount(1, 'data');
+    }
+
+    public function test_excluding_the_only_tab_module_returns_an_empty_page(): void
+    {
+        $this->listing('events', $this->village());
+        $this->getJson('/api/v1/tourist/listings?explore_tab=events&exclude_module=events&page=2')
+            ->assertOk()->assertJsonCount(0, 'data')->assertJsonPath('meta.total', 0)
+            ->assertJsonPath('meta.current_page', 2)->assertJsonPath('meta.last_page', 1);
+    }
+
+    public function test_unknown_explore_tab_is_rejected(): void
+    {
+        $this->getJson('/api/v1/tourist/listings?explore_tab=unknown')->assertUnprocessable()->assertJsonValidationErrors('explore_tab');
+    }
+
+    #[DataProvider('modules')]
+    public function test_details_include_only_active_travel_connections_for_each_assigned_village(string $module): void
+    {
+        $first = $this->village('Kotpad');
+        $second = $this->village('Dasmantpur');
+        $empty = $this->village('No connections');
+        $inactive = $this->village('Hidden village');
+        $inactive->forceFill(['status' => 'inactive'])->save();
+        $record = $this->listing($module, $first);
+        $record->villages()->attach([$second->id, $empty->id, $inactive->id]);
+        $airport = Airport::query()->create(['name' => 'Jeypore Airport']);
+        $otherAirport = Airport::query()->create(['name' => 'Bhubaneswar Airport']);
+        $station = RailStation::query()->create(['name' => 'Koraput Railway Station']);
+        $otherStation = RailStation::query()->create(['name' => 'Jeypore Railway Station']);
+        $hiddenAirport = Airport::query()->create(['name' => 'Inactive airport']);
+        $hiddenAirport->forceFill(['status' => 'inactive'])->save();
+        $hiddenStation = RailStation::query()->create(['name' => 'Inactive station']);
+        $hiddenStation->forceFill(['status' => 'inactive'])->save();
+        $first->airports()->attach([$airport->id, $otherAirport->id, $hiddenAirport->id]);
+        $first->railStations()->attach([$station->id, $hiddenStation->id]);
+        $second->airports()->attach($airport);
+        $second->railStations()->attach($otherStation);
+        $inactive->airports()->attach($airport);
+        $unassigned = $this->village('Unassigned village');
+        $unassigned->railStations()->attach($otherStation);
+
+        $response = $this->getJson('/api/v1/tourist/listings/'.$module.'/'.$record->id)->assertOk()
+            ->assertJsonCount(3, 'data.villages');
+        $villages = collect($response->json('data.villages'))->keyBy('name');
+        $this->assertSame(['Bhubaneswar Airport', 'Jeypore Airport'], $villages['Kotpad']['airports']);
+        $this->assertSame(['Koraput Railway Station'], $villages['Kotpad']['rail_stations']);
+        $this->assertSame(['Jeypore Airport'], $villages['Dasmantpur']['airports']);
+        $this->assertSame(['Jeypore Railway Station'], $villages['Dasmantpur']['rail_stations']);
+        $this->assertSame([], $villages['No connections']['airports']);
+        $this->assertSame([], $villages['No connections']['rail_stations']);
+    }
+
+    public function test_travel_connections_are_loaded_in_batches_for_multiple_villages(): void
+    {
+        $first = $this->village();
+        $record = $this->listing('tours', $first);
+        $airport = Airport::query()->create(['name' => 'Jeypore Airport']);
+        $station = RailStation::query()->create(['name' => 'Koraput Railway Station']);
+        foreach ([$first, $this->village('Dasmantpur'), $this->village('Jeypore')] as $village) {
+            $record->villages()->syncWithoutDetaching($village);
+            $village->airports()->attach($airport);
+            $village->railStations()->attach($station);
+        }
+
+        DB::enableQueryLog();
+        try {
+            $this->getJson('/api/v1/tourist/listings/tours/'.$record->id)->assertOk()
+                ->assertJsonCount(3, 'data.villages');
+            $queries = collect(DB::getQueryLog())->pluck('query');
+        } finally {
+            DB::disableQueryLog();
+            DB::flushQueryLog();
+        }
+        $this->assertSame(1, $queries->filter(fn (string $query): bool => str_contains($query, 'airport_village'))->count());
+        $this->assertSame(1, $queries->filter(fn (string $query): bool => str_contains($query, 'rail_station_village'))->count());
+    }
+
+    #[DataProvider('modules')]
+    public function test_public_support_contacts_are_the_last_fallback_for_every_listing_type(string $module): void
+    {
+        $village = $this->village();
+        $record = $this->listing($module, $village);
+        $record->forceFill(['created_by' => User::factory()->create(['role' => 'super_admin', 'email' => 'private-admin@example.test'])->id])->save();
+        if (in_array($module, ['events', 'local-businesses'], true)) {
+            $record->forceFill(['contact_number' => ''])->save();
+        }
+        if ($module === 'accommodations') {
+            $record->contacts()->delete();
+        }
+        $support = AppContactSetting::factory()->create(['id' => 1]);
+        $path = '/api/v1/tourist/listings/'.$module.'/'.$record->id;
+        $this->getJson($path)->assertOk()->assertJsonPath('data.contact_numbers', [$support->phone])
+            ->assertJsonPath('data.enquiry_handler', 'setu')->assertJsonMissing(['private-admin@example.test']);
+        $host = VillagerProfile::factory()->create(['village_id' => $village->id, 'approval_status' => 'approved', 'phone' => '9876543211']);
+        $record->villagers()->attach($host);
+        $this->getJson($path)->assertOk()->assertJsonPath('data.contact_numbers', [$host->phone])->assertJsonPath('data.enquiry_handler', 'host');
+        $host->forceFill(['approval_status' => 'pending'])->save();
+        $this->getJson($path)->assertOk()->assertJsonPath('data.contact_numbers', [$support->phone])->assertJsonPath('data.enquiry_handler', 'setu');
+        $support->forceFill(['phone' => null, 'email' => null])->save();
+        $this->getJson($path)->assertOk()->assertJsonPath('data.contact_numbers', [])->assertJsonPath('data.can_enquire', true);
     }
 }

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../models/villager_content.dart';
 import '../../providers/village_directory_provider.dart';
+import 'rich_description_controller.dart';
 
 class ContentEditorValues {
   ContentEditorValues(this.definition, this.original) {
@@ -9,11 +10,16 @@ class ContentEditorValues {
     for (final field in definition.fields) {
       if (!['multi', 'select', 'videos'].contains(field.kind)) {
         final value = selections[field.name];
-        controllers[field.name] = TextEditingController(
-          text: field.kind == 'contacts'
-              ? (value as List? ?? const []).join('\n')
-              : value?.toString() ?? '',
-        );
+        controllers[field.name] = field.richText
+            ? RichDescriptionController(
+                html: original?.descriptionHtml ?? '',
+                plainText: value?.toString() ?? '',
+              )
+            : TextEditingController(
+                text: field.kind == 'contacts'
+                    ? (value as List? ?? const []).join('\n')
+                    : value?.toString() ?? '',
+              );
       }
     }
     for (final photo in original?.photos ?? const <ContentPhoto>[]) {

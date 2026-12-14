@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import 'data/notification_repository.dart';
+
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:image_picker/image_picker.dart';
@@ -14,7 +17,9 @@ import 'data/villager_repository.dart';
 import 'data/villager_listing_repository.dart';
 import 'data/location_repository.dart';
 import 'providers/village_directory_provider.dart';
-import 'data/demo_villager_workspace.dart';
+import 'data/enquiry_repository.dart';
+import 'models/tourist_activity.dart';
+import 'providers/enquiry_provider.dart';
 import 'providers/villager_workspace_provider.dart';
 import 'providers/app_session_provider.dart';
 import 'providers/location_provider.dart';
@@ -41,6 +46,9 @@ class TourismApp extends StatelessWidget {
     this.contentRepository,
     this.touristRepository,
     this.catalogRepository,
+    this.enquiryRepository,
+    this.notificationRepository,
+    this.initialActivities = const [],
     super.key,
   });
 
@@ -52,6 +60,9 @@ class TourismApp extends StatelessWidget {
   final VillagerContentRepository? contentRepository;
   final TouristRepository? touristRepository;
   final TouristCatalogRepository? catalogRepository;
+  final EnquiryRepository? enquiryRepository;
+  final NotificationRepository? notificationRepository;
+  final Iterable<TouristActivity> initialActivities;
 
   @override
   Widget build(BuildContext context) {
@@ -111,10 +122,20 @@ class TourismApp extends StatelessWidget {
             context.read<VillagerOnboardingProvider>(),
           ),
         ),
+        Provider<EnquiryRepository>(
+          create: (_) => enquiryRepository ?? EnquiryRepository(),
+          dispose: (_, repository) => repository.close(),
+        ),
+        ChangeNotifierProvider(
+          create: (context) => EnquiryProvider(
+            context.read<AppSessionProvider>(),
+            context.read<EnquiryRepository>(),
+          ),
+        ),
         ChangeNotifierProvider(
           create: (context) => TouristActivityProvider(
             context.read<TouristSessionProvider>(),
-            initialActivities: demoHostRequests(),
+            initialActivities: initialActivities,
           ),
         ),
         Provider<VillagerContentRepository>(
@@ -147,11 +168,15 @@ class TourismApp extends StatelessWidget {
             preferences: preferences,
           )..recover(),
         ),
+        Provider<NotificationRepository>(
+          create: (_) => notificationRepository ?? NotificationRepository(),
+          dispose: (_, repository) => repository.close(),
+        ),
         ChangeNotifierProvider(
+          lazy: false,
           create: (context) => NotificationsProvider(
             context.read<AppSessionProvider>(),
-            context.read<TouristActivityProvider>(),
-            context.read<VillagerWorkspaceProvider>(),
+            context.read<NotificationRepository>(),
           ),
         ),
       ],

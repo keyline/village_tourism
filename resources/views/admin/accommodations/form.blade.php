@@ -10,7 +10,7 @@
     $selectedContacts = old('contact_numbers', isset($accommodation) ? $accommodation->contacts->pluck('number')->all() : []);
 @endphp
 <x-admin.page-heading :back-url="isset($accommodation) ? route('admin.accommodations.show', $accommodation) : route('admin.accommodations.index')" back-label="Back to accommodations">
-    <h1>{{ isset($accommodation) ? 'Edit accommodation' : 'Add accommodation' }}</h1><p class="muted">Enter the accommodation details. Approval is a separate review step.</p>
+    <h1>{{ isset($accommodation) ? 'Edit accommodation' : 'Add accommodation' }}</h1><p class="muted">{{ isset($accommodation) ? "Admin edits keep the current approval status. Villager edits require review." : "Enter the accommodation details. Listings created by Admin are approved immediately." }}</p>
     @if (isset($accommodation) && $accommodation->status === 'deactivated')<p class="muted">Saving changes keeps this listing deactivated until you reactivate it.</p>@endif
 </x-admin.page-heading>
 <div class="admin-card admin-card--compact"><form class="form admin-form--compact" method="post" enctype="multipart/form-data" action="{{ isset($accommodation) ? route('admin.accommodations.update', $accommodation) : route('admin.accommodations.store') }}">
@@ -19,6 +19,8 @@
     @if (isset($accommodation)) @method('PUT')<input type="hidden" name="version" value="{{ $accommodation->version }}"> @endif
     <div class="admin-form-grid">
         <div class="admin-form-full"><x-admin.form-field name="name" label="Hotel / accommodation name" :value="$accommodation->name ?? null" maxlength="150" required /></div>
+        <x-admin.description-field id="accommodation-short-description" name="short_description" label="Short description (optional)" :value="$accommodation->short_description ?? null" :max-words="\App\Rules\MaxWords::SHORT_DESCRIPTION" :maxlength="500" :rows="2" />
+        <x-admin.description-field id="accommodation-description" name="description" label="Long description (optional)" :value="$accommodation->description ?? null" :max-words="\App\Rules\MaxWords::DESCRIPTION" :maxlength="10000" :rows="4" :rich-text="true" />
         <div class="admin-form-field admin-form-full"><label for="accommodation-type">Accommodation type</label><select id="accommodation-type" name="accommodation_type_id" required><option value="">Select type</option>@foreach ($accommodationTypes as $type)<option value="{{ $type->id }}" @selected((string) old('accommodation_type_id', $accommodation->accommodation_type_id ?? '') === (string) $type->id)>{{ $type->name }}</option>@endforeach</select>@error('accommodation_type_id')<p role="alert">{{ $message }}</p>@enderror</div>
         <div class="admin-form-field"><label for="accommodation-state">State</label><select id="accommodation-state" name="state_id" required><option value="">Select state</option>@foreach ($states as $state)<option value="{{ $state->id }}" @selected((string) $selectedState === (string) $state->id)>{{ $state->name }}</option>@endforeach</select>@error('state_id')<p role="alert">{{ $message }}</p>@enderror</div>
         <div class="admin-form-field"><label for="accommodation-district">District</label><select id="accommodation-district" name="district_id" required><option value="">Select district</option>@foreach ($districts as $district)<option value="{{ $district->id }}" data-state-id="{{ $district->state_id }}" @selected((string) $selectedDistrict === (string) $district->id)>{{ $district->name }}</option>@endforeach</select>@error('district_id')<p role="alert">{{ $message }}</p>@enderror</div>
@@ -27,7 +29,7 @@
         <div class="admin-form-full"><x-admin.multi-select name="villager_ids" label="Villagers (optional)" :options="$villagers" :selected="old('villager_ids', isset($accommodation) ? $accommodation->villagers->modelKeys() : [])" placeholder="Select villagers" village-select-name="village_ids" /></div>
         <div class="admin-form-field admin-form-full"><label for="accommodation-contact-input">Contact numbers</label>
             <div id="accommodation-contact-tags" class="accommodation-contact-tags">@foreach ($selectedContacts as $number)<span class="accommodation-contact-tag"><span>{{ $number }}</span><input type="hidden" name="contact_numbers[]" value="{{ $number }}"><button type="button" aria-label="Remove contact {{ $number }}">&times;</button></span>@endforeach</div>
-            <div class="accommodation-contact-entry"><input id="accommodation-contact-input" type="tel" maxlength="25" placeholder="Enter a contact number"><button class="button secondary" id="accommodation-contact-add" type="button">Add number</button></div>
+            <div class="accommodation-contact-entry"><input id="accommodation-contact-input" type="tel" inputmode="tel" autocomplete="tel" maxlength="25" pattern="{{ \App\Rules\PhoneNumber::HTML_PATTERN }}" title="{{ \App\Rules\PhoneNumber::MESSAGE }}" placeholder="Enter a contact number"><button class="button secondary" id="accommodation-contact-add" type="button">Add number</button></div>
             <small class="muted">Add each contact number separately. Up to 10 numbers; leave empty if none is available.</small>
             @error('contact_numbers')<p role="alert">{{ $message }}</p>@enderror @error('contact_numbers.*')<p role="alert">{{ $message }}</p>@enderror
         </div>
@@ -60,7 +62,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const tags = document.getElementById('accommodation-contact-tags');
     const add = () => {
         const number = input.value.trim();
-        if (!/^\+?[0-9][0-9() -]{5,24}$/.test(number)) { input.setCustomValidity('Enter a valid contact number.'); input.reportValidity(); return; }
+        input.value = number;
+        if (!number || number.length > 25 || !input.checkValidity()) { input.setCustomValidity(@json(\App\Rules\PhoneNumber::MESSAGE)); input.reportValidity(); return; }
         if ([...tags.querySelectorAll('input[name="contact_numbers[]"]')].some(field => field.value === number)) { input.setCustomValidity('This number has already been added.'); input.reportValidity(); return; }
         if (tags.children.length >= 10) { input.setCustomValidity('You can add up to 10 contact numbers.'); input.reportValidity(); return; }
         const tag = document.createElement('span'); tag.className = 'accommodation-contact-tag';

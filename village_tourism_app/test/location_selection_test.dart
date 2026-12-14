@@ -20,7 +20,7 @@ void main() {
       await chooseCatalogLocation(tester, 'state', 'odisha');
       await chooseCatalogLocation(tester, 'district', '42');
       await chooseCatalogLocation(tester, 'village', '41');
-      expect(find.text('3 listings'), findsOneWidget);
+      expect(find.text('Experiences (2)'), findsOneWidget);
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pumpAndSettle();
       final repository = FakeTouristCatalogRepository();
@@ -28,11 +28,11 @@ void main() {
       expect(find.text('Dasmantpur, Koraput, Odisha'), findsWidgets);
       expect(
         repository.calls
-            .where((call) => call['module'] == null)
+            .where((call) => call['explore_tab'] == 'experience')
             .single['village_id'],
         '41',
       );
-      expect(find.text('3 listings'), findsOneWidget);
+      expect(find.text('Experiences (2)'), findsOneWidget);
     },
   );
 
@@ -55,7 +55,7 @@ void main() {
         );
         expect(find.text('All states'), findsNothing);
         expect(find.byTooltip('Filters'), findsOneWidget);
-        expect(find.text('6 listings'), findsOneWidget);
+        expect(find.text('Experiences (3)'), findsOneWidget);
         expect(tester.takeException(), isNull);
       }
     },

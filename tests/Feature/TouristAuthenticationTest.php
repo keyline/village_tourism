@@ -119,6 +119,24 @@ class TouristAuthenticationTest extends TestCase
         $this->assertDatabaseCount('tourist_profiles', 1);
     }
 
+    public function test_villager_email_explains_the_role_conflict_only_after_a_valid_code(): void
+    {
+        $villager = User::factory()->create(['email' => 'host@example.test', 'role' => 'villager', 'is_active' => true]);
+        $challenge = $this->challenge($villager->email);
+
+        $this->postJson('/api/v1/tourist/otp/verify', ['challenge_id' => $challenge['challenge_id'], 'code' => '000000'])
+            ->assertUnprocessable()
+            ->assertJsonPath('errors.code.0', 'The code is incorrect or expired. Request another code if needed.');
+        $this->postJson('/api/v1/tourist/otp/verify', ['challenge_id' => $challenge['challenge_id'], 'code' => $challenge['local_code']])
+            ->assertForbidden()
+            ->assertJsonPath('message', 'This email is registered as a Villager. Use a different email for Tourist sign-in.')
+            ->assertJsonMissingPath('data.token');
+
+        $this->assertSame('villager', $villager->fresh()->role);
+        $this->assertDatabaseCount('tourist_profiles', 0);
+        $this->assertDatabaseCount('tourist_sessions', 0);
+    }
+
     public function test_admin_email_change_invalidates_app_session_and_other_roles_cannot_be_claimed(): void
     {
         $token = $this->signIn();
@@ -131,7 +149,8 @@ class TouristAuthenticationTest extends TestCase
         $this->withToken($token)->getJson('/api/v1/tourist/me')->assertUnauthorized();
         $admin = User::factory()->create(['email' => 'admin@example.test', 'role' => 'super_admin']);
         $challenge = $this->challenge('admin@example.test');
-        $this->postJson('/api/v1/tourist/otp/verify', ['challenge_id' => $challenge['challenge_id'], 'code' => $challenge['local_code']])->assertForbidden();
+        $this->postJson('/api/v1/tourist/otp/verify', ['challenge_id' => $challenge['challenge_id'], 'code' => $challenge['local_code']])->assertForbidden()
+            ->assertJsonPath('message', 'This email is registered for another account type. Use a different email for Tourist sign-in.');
         $this->assertSame('super_admin', $admin->fresh()->role);
         $this->assertDatabaseCount('tourist_profiles', 1);
     }
@@ -147,7 +166,12 @@ class TouristAuthenticationTest extends TestCase
         $this->postJson('/api/v1/tourist/otp/verify', ['challenge_id' => $challenge['challenge_id'], 'code' => $sentCode])->assertOk()->assertJsonPath('data.profile.email', 'traveller@example.test');
         $mail = new TouristSignInCode('654321');
         $mail->assertSeeInHtml('654321');
+        $mail->assertSeeInHtml('Your sign-in code');
+        $mail->assertSeeInHtml('5 minutes');
+        $mail->assertSeeInHtml('Do not share this code with anyone.');
         $mail->assertSeeInText('654321');
+        $mail->assertSeeInText('Expires in 5 minutes. Use only once.');
+        $mail->assertSeeInText('Do not share this code with anyone.');
         config()->set('tourist.otp_delivery', 'local');
         $this->app->instance('env', 'production');
         $this->postJson('/api/v1/tourist/otp', ['email' => 'other@example.test'])->assertServiceUnavailable();

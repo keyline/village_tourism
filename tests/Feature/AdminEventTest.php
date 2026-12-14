@@ -75,7 +75,7 @@ class AdminEventTest extends TestCase
         $this->get(route('admin.events.create'))->assertOk()->assertDontSee('name="category_id"', false)->assertSee('Months only (no date or year)')->assertSee('Festival');
         $this->post(route('admin.events.store'), $data)->assertRedirect()->assertSessionHasNoErrors();
         $event = Event::query()->firstOrFail();
-        $this->assertSame('pending', $event->status);
+        $this->assertSame('approved', $event->status);
         $this->assertSame($data['youtube_video_urls'], $event->youtube_video_urls);
         $this->assertSame('December – February', $event->timeLabel());
         $this->assertNull($event->from_date);
@@ -85,7 +85,7 @@ class AdminEventTest extends TestCase
         $this->get(route('admin.events.index'))->assertOk()->assertSee('December – February');
         $this->get(route('admin.events.show', $event))->assertOk()->assertSee('events@example.org');
 
-        $this->post(route('admin.events.approve', $event), ['version' => 1])->assertRedirect();
+        $this->post(route('admin.events.approve', $event), ['version' => 2])->assertConflict();
         $this->assertSame('approved', $event->fresh()->status);
         $this->post(route('admin.events.deapprove', $event), ['version' => 1])->assertConflict();
         $this->post(route('admin.events.deapprove', $event), ['version' => 2])->assertRedirect();
@@ -94,12 +94,26 @@ class AdminEventTest extends TestCase
             ...$dateData, 'version' => 3, 'time_mode' => 'dates', 'from_date' => '2027-03-12', 'to_date' => '2027-03-14',
         ])->assertRedirect()->assertSessionHasNoErrors();
         $event->refresh();
-        $this->assertSame('pending', $event->status);
+        $this->assertSame('deapproved', $event->status);
         $this->assertSame('12 Mar 2027 – 14 Mar 2027', $event->timeLabel());
         $this->assertNull($event->from_month);
         $this->post(route('admin.events.deactivate', $event), ['version' => 4])->assertRedirect();
         $this->get(route('admin.events.edit', $event))->assertOk();
         $this->assertDatabaseCount('event_reviews', 3);
+    }
+
+    public function test_removed_registration_controls_are_absent_and_deadline_input_is_rejected(): void
+    {
+        $this->signIn();
+        $category = Category::factory()->create(['name' => 'Event']);
+        [$first, $second] = $this->villages();
+        $data = $this->details($category, $first, $second);
+        $this->post(route('admin.events.store'), $data)->assertRedirect()->assertSessionHasNoErrors();
+        $event = Event::query()->firstOrFail();
+        $this->get(route('admin.events.edit', $event))->assertOk()->assertDontSee('Registration closes on');
+        $this->put(route('admin.events.update', $event), [...$data, 'version' => $event->version])->assertRedirect()->assertSessionHasNoErrors();
+        $this->get(route('admin.events.show', $event))->assertOk()->assertDontSee('View registrations');
+        $this->post(route('admin.events.store'), [...$data, 'registration_closes_at' => '2027-01-30T23:45'])->assertUnprocessable();
     }
 
     public function test_event_rejects_invalid_time_location_and_unexpected_fields(): void
@@ -126,11 +140,12 @@ class AdminEventTest extends TestCase
         [$first, $second] = $this->villages();
         $this->post(route('admin.events.store'), $this->details($category, $first, $second))->assertRedirect();
         $event = Event::query()->firstOrFail();
+        $this->post(route('admin.events.deapprove', $event), ['version' => 2])->assertRedirect();
         $second->forceFill(['status' => 'retired'])->save();
 
-        $this->post(route('admin.events.approve', $event), ['version' => 1])->assertConflict();
-        $this->assertSame('pending', $event->fresh()->status);
-        $this->assertDatabaseCount('event_reviews', 0);
+        $this->post(route('admin.events.approve', $event), ['version' => 3])->assertConflict();
+        $this->assertSame('deapproved', $event->fresh()->status);
+        $this->assertDatabaseCount('event_reviews', 2);
     }
 
     public function test_event_photos_are_private_and_can_be_removed_on_edit(): void
@@ -153,7 +168,7 @@ class AdminEventTest extends TestCase
         $this->get(route('admin.events.photos.show', [$event, $photo, 'thumbnail']))->assertOk()->assertHeader('Content-Type', 'image/jpeg');
         $this->withCookie('admin_token', 'invalid')->get(route('admin.events.photos.show', [$event, $photo, 'original']))->assertRedirect(route('admin.login'));
         $this->signIn();
-        $this->put(route('admin.events.update', $event), [...$data, 'version' => 1, 'remove_photo_ids' => [(string) $photo->id], 'existing_photo_descriptions' => [$otherPhoto->id => 'New caption'], 'photos' => [
+        $this->put(route('admin.events.update', $event), [...$data, 'version' => 2, 'remove_photo_ids' => [(string) $photo->id], 'existing_photo_descriptions' => [$otherPhoto->id => 'New caption'], 'photos' => [
             ['file' => UploadedFile::fake()->image('replacement.jpg'), 'description' => 'New performance'],
         ]])
             ->assertRedirect()->assertSessionHasNoErrors();

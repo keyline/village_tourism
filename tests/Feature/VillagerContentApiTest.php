@@ -16,14 +16,18 @@ use App\Models\TourType;
 use App\Models\User;
 use App\Models\Village;
 use App\Models\VillagerProfile;
+use App\Services\AdminContentPhotos;
 use App\Services\AdminToken;
 use App\Services\ContentModules;
 use App\Services\VillagerSession;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Mockery\MockInterface;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Tests\TestCase;
 
@@ -85,6 +89,137 @@ class VillagerContentApiTest extends TestCase
         }
 
         return [$owner, app(VillagerSession::class)->issue($owner->phone), $data];
+    }
+
+    /** @return array<string, array{string, string, int}> */
+    public static function descriptionFields(): array
+    {
+        return [
+            'tour short' => ['tours', 'short_description', 50],
+            'attraction short' => ['attractions', 'short_description', 50],
+            'tour long' => ['tours', 'description', 500],
+            'attraction long' => ['attractions', 'description', 500],
+            'event long' => ['events', 'description', 500],
+            'offering long' => ['offerings', 'description', 500],
+            'business long' => ['local-businesses', 'description', 500],
+        ];
+    }
+
+    #[DataProvider('descriptionFields')]
+    public function test_app_description_limits_reject_create_and_update_without_changing_content(string $module, string $field, int $limit): void
+    {
+        [, $token, $data] = $this->submission($module);
+        $path = '/api/v1/villager/content/'.$module;
+        $boundary = implode(' ', array_fill(0, $limit, 'word'));
+        $overflow = $boundary.' extra';
+        $message = 'The '.str_replace('_', ' ', $field)." must not exceed {$limit} words.";
+        $table = (new (ContentModules::MODELS[$module]))->getTable();
+        $this->withToken($token)->postJson($path, [...$data, $field => $overflow])
+            ->assertUnprocessable()->assertJsonValidationErrors([$field => $message]);
+        $this->assertDatabaseCount($table, 0);
+        $created = $this->withToken($token)->postJson($path, [...$data, $field => $boundary])->assertCreated();
+        $id = $created->json('data.id');
+        $record = ContentModules::MODELS[$module]::findOrFail($id);
+        $this->assertSame($module === 'local-businesses' ? '<p>'.$boundary.'</p>' : $boundary, $record->getAttribute($field));
+        $original = $record->getAttributes();
+        $this->withToken($token)->putJson($path.'/'.$id, [...$data, $field => $overflow, 'version' => 1])
+            ->assertUnprocessable()->assertJsonValidationErrors([$field => $message]);
+        $this->assertSame($original, $record->fresh()->getAttributes());
+        $options = $this->withToken($token)->getJson($path.'/options')->assertOk()->json('data.fields');
+        $definition = collect($options)->firstWhere('name', $field);
+        $this->assertSame($limit, $definition['max_words']);
+    }
+
+    #[DataProvider('descriptionFields')]
+    public function test_admin_description_limits_reject_create_and_update_and_show_counters(string $module, string $field, int $limit): void
+    {
+        [, , $data] = $this->submission($module);
+        $this->admin();
+        $boundary = implode(' ', array_fill(0, $limit, 'word'));
+        $overflow = $boundary.' extra';
+        $message = 'The '.str_replace('_', ' ', $field)." must not exceed {$limit} words.";
+        $table = (new (ContentModules::MODELS[$module]))->getTable();
+        $this->get(route('admin.'.$module.'.create'))->assertOk()->assertSee('data-max-words="'.$limit.'"', false)->assertSee('0 / '.$limit.' words');
+        $this->post(route('admin.'.$module.'.store'), [...$data, $field => ['invalid text']])->assertSessionHasErrors($field);
+        $this->get(route('admin.'.$module.'.create'))->assertOk();
+        $this->post(route('admin.'.$module.'.store'), [...$data, $field => $overflow])
+            ->assertSessionHasErrors([$field => $message]);
+        $this->assertDatabaseCount($table, 0);
+        $this->post(route('admin.'.$module.'.store'), [...$data, $field => $boundary])->assertSessionHasNoErrors()->assertRedirect();
+        $record = ContentModules::MODELS[$module]::firstOrFail();
+        $this->assertSame($module === 'local-businesses' ? '<p>'.$boundary.'</p>' : $boundary, $record->getAttribute($field));
+        $original = $record->getAttributes();
+        $this->put(route('admin.'.$module.'.update', $record), [...$data, $field => $overflow, 'version' => 1])
+            ->assertSessionHasErrors([$field => $message]);
+        $this->assertSame($original, $record->fresh()->getAttributes());
+    }
+
+    #[DataProvider('modules')]
+    public function test_all_listing_types_round_trip_short_and_formatted_long_descriptions(string $module): void
+    {
+        [, $token, $data] = $this->submission($module);
+        $data['short_description'] = 'A short community experience.';
+        $data['description'] = '<h2>Village heritage</h2><p>Meet <strong>local makers</strong> and <em>artists</em>.</p><ul><li>Craft walks</li><li>Local food</li></ul><blockquote>Travel slowly.</blockquote><p><a href="https://example.test/visit">Visit us</a></p>';
+        $path = '/api/v1/villager/content/'.$module;
+        $created = $this->withToken($token)->postJson($path, $data)->assertCreated()
+            ->assertJsonPath('data.values.short_description', $data['short_description'])
+            ->assertJsonPath('data.values.description', "Village heritage\nMeet local makers and artists.\nCraft walks\nLocal food\nTravel slowly.\nVisit us");
+        $id = $created->json('data.id');
+        $record = ContentModules::MODELS[$module]::findOrFail($id);
+        $this->assertStringContainsString('<strong>local makers</strong>', $record->description);
+        $this->assertSame($record->description, $created->json('data.description_html'));
+        $options = collect($this->withToken($token)->getJson($path.'/options')->assertOk()->json('data.fields'));
+        $this->assertSame(50, $options->firstWhere('name', 'short_description')['max_words']);
+        $this->assertSame('textarea', $options->firstWhere('name', 'description')['kind']);
+        $this->assertTrue($options->firstWhere('name', 'description')['rich_text']);
+        $this->assertSame(500, $options->firstWhere('name', 'description')['max_words']);
+        $this->admin();
+        $this->get(route('admin.'.$module.'.edit', $record))->assertOk()
+            ->assertSee('name="short_description"', false)->assertSee('data-rich-text="true"', false);
+        $this->get(route('admin.'.$module.'.show', $record))->assertOk()
+            ->assertSee('Short description')->assertSee('<strong>local makers</strong>', false);
+        $updated = '<p>Updated <em>village craft</em>.</p><ol><li>First stop</li><li>Second stop</li></ol>';
+        $this->put(route('admin.'.$module.'.update', $record), [...$data, 'description' => $updated, 'version' => 1])
+            ->assertSessionHasNoErrors()->assertRedirect();
+        $this->assertSame($updated, $record->fresh()->description);
+        $this->withToken($token)->getJson($path.'/'.$id)->assertOk()
+            ->assertJsonPath('data.description_html', $updated)
+            ->assertJsonPath('data.values.description', "Updated village craft.\nFirst stop\nSecond stop");
+        $original = $record->fresh()->getAttributes();
+        $this->withToken($token)->putJson($path.'/'.$id, [...$data, 'short_description' => implode(' ', array_fill(0, 51, 'word')), 'description' => '<p>'.implode(' ', array_fill(0, 501, 'word')).'</p>', 'version' => 2])
+            ->assertUnprocessable()->assertJsonValidationErrors(['short_description', 'description']);
+        $this->assertSame($original, $record->fresh()->getAttributes());
+    }
+
+    #[DataProvider('modules')]
+    public function test_all_formatted_descriptions_strip_unsafe_html_and_public_output_is_safe(string $module): void
+    {
+        [, $token, $data] = $this->submission($module);
+        $data['description'] = '<p onclick="bad()">Safe <strong>craft</strong>.</p><script>bad()</script><img src=x onerror="bad()"><p><a href="javascript:bad()">Bad link</a></p>';
+        $path = '/api/v1/villager/content/'.$module;
+        $created = $this->withToken($token)->postJson($path, $data)->assertCreated();
+        $record = ContentModules::MODELS[$module]::findOrFail($created->json('data.id'));
+        $this->assertSame('<p>Safe <strong>craft</strong>.</p><p>Bad link</p>', $record->description);
+        $this->admin();
+        $this->post(route('admin.'.$module.'.approve', $record), ['version' => 1])->assertRedirect();
+        $this->getJson('/api/v1/tourist/listings/'.$module.'/'.$record->id)->assertOk()
+            ->assertJsonPath('data.description', "Safe craft.\nBad link")
+            ->assertJsonPath('data.description_html', '<p>Safe <strong>craft</strong>.</p><p>Bad link</p>');
+        $record->forceFill(['description' => '<script>legacyBad()</script><p>Legacy <strong>safe</strong></p>'])->save();
+        $this->get(route('admin.'.$module.'.show', $record))->assertOk()
+            ->assertSee('<strong>safe</strong>', false)->assertDontSee('legacyBad');
+        $this->getJson('/api/v1/tourist/listings/'.$module.'/'.$record->id)->assertOk()
+            ->assertJsonPath('data.description_html', '<p>Legacy <strong>safe</strong></p>');
+    }
+
+    public function test_event_registration_deadline_is_no_longer_an_editable_field(): void
+    {
+        [, $token, $data] = $this->submission('events');
+        $path = '/api/v1/villager/content/events';
+        $this->withToken($token)->postJson($path, [...$data, 'registration_closes_at' => '2027-02-01T12:00'])->assertUnprocessable();
+        $created = $this->postJson($path, $data)->assertCreated()->assertJsonMissingPath('data.values.registration_closes_at');
+        $id = $created->json('data.id');
+        $this->putJson($path.'/'.$id, [...$data, 'version' => 1])->assertOk()->assertJsonMissingPath('data.display_values.registration_closes_at');
     }
 
     #[DataProvider('modules')]
@@ -177,6 +312,8 @@ class VillagerContentApiTest extends TestCase
         $this->post(route('admin.'.$module.'.approve', $id), ['version' => 1])->assertRedirect();
         $this->post(route('admin.'.$module.'.deactivate', $id), ['version' => 2])->assertRedirect();
         $record = ContentModules::MODELS[$module]::findOrFail($id);
+        $reviewedAt = $record->reviewed_at;
+        $reviewedBy = $record->reviewed_by;
         $deactivatedAt = $record->deactivated_at;
         $deactivatedBy = $record->deactivated_by;
         $this->get(route('admin.'.$module.'.show', $id))->assertOk()
@@ -194,8 +331,8 @@ class VillagerContentApiTest extends TestCase
         $this->assertSame(4, $record->version);
         $this->assertSame($deactivatedBy, $record->deactivated_by);
         $this->assertTrue($record->deactivated_at->equalTo($deactivatedAt));
-        $this->assertNull($record->reviewed_by);
-        $this->assertNull($record->reviewed_at);
+        $this->assertSame($reviewedBy, $record->reviewed_by);
+        $this->assertTrue($record->reviewed_at->equalTo($reviewedAt));
         $reviewTable = ($module === 'local-businesses' ? 'local_business' : rtrim($module, 's')).'_reviews';
         $this->assertDatabaseCount($reviewTable, 2);
         $this->withToken($token)->getJson($path.'/'.$id)->assertOk()->assertJsonPath('data.status', 'deactivated')->assertJsonPath('data.version', 4)->assertJsonPath('data.name', 'Updated inactive listing');
@@ -398,7 +535,7 @@ class VillagerContentApiTest extends TestCase
         $adminRecord = ContentModules::MODELS[$module]::query()->latest('id')->firstOrFail();
         $this->assertSame($expected, $adminRecord->category_id);
         $adminRecord->forceFill(['category_id' => $other->id])->save();
-        $this->put(route('admin.'.$module.'.update', $adminRecord), [...$data, 'version' => 1])->assertSessionHasNoErrors()->assertRedirect();
+        $this->put(route('admin.'.$module.'.update', $adminRecord), [...$data, 'version' => $adminRecord->version])->assertSessionHasNoErrors()->assertRedirect();
         $this->assertSame($other->id, $adminRecord->fresh()->category_id);
     }
 
@@ -668,7 +805,7 @@ class VillagerContentApiTest extends TestCase
         $this->post(route('admin.'.$module.'.store'), [...$data, 'youtube_video_urls' => $urls])->assertSessionHasNoErrors()->assertRedirect();
         $created = ContentModules::MODELS[$module]::latest('id')->firstOrFail();
         $this->assertSame($urls, $created->youtube_video_urls);
-        $this->put(route('admin.'.$module.'.update', $created), [...$data, 'youtube_video_urls' => '', 'version' => 1])->assertSessionHasNoErrors()->assertRedirect();
+        $this->put(route('admin.'.$module.'.update', $created), [...$data, 'youtube_video_urls' => '', 'version' => $created->version])->assertSessionHasNoErrors()->assertRedirect();
         $this->assertEmpty($created->fresh()->youtube_video_urls);
     }
 
@@ -718,5 +855,50 @@ class VillagerContentApiTest extends TestCase
         $record = ContentModules::MODELS[$module]::findOrFail($id);
         $this->assertSame(['https://youtu.be/dQw4w9WgXcQ'], $record->youtube_video_urls);
         $this->assertDatabaseCount($table, 1);
+    }
+
+    #[DataProvider('modules')]
+    public function test_admin_creates_each_listing_as_approved_with_review_history_and_public_access(string $module): void
+    {
+        [, , $data] = $this->submission($module);
+        $this->admin();
+        $admin = User::query()->where('role', 'super_admin')->firstOrFail();
+        $this->get(route('admin.'.$module.'.create'))->assertOk()
+            ->assertSee('Listings created by Admin are approved immediately.')->assertDontSee('Approval is a separate review step.');
+        $this->post(route('admin.'.$module.'.store'), $data)->assertRedirect()->assertSessionHasNoErrors();
+        $record = ContentModules::MODELS[$module]::query()->latest('id')->firstOrFail();
+        $this->assertSame('approved', $record->status);
+        $this->assertSame($admin->id, $record->created_by);
+        $this->assertSame($admin->id, $record->reviewed_by);
+        $this->assertNotNull($record->reviewed_at);
+        $this->assertSame(2, $record->version);
+        $name = Str::snake(class_basename($record));
+        $this->assertDatabaseHas($name.'_reviews', [
+            $name.'_id' => $record->id, 'decision' => 'approved',
+            'reviewed_by' => $admin->id, 'version' => 1,
+        ]);
+        $this->get(route('admin.'.$module.'.show', $record))->assertOk()
+            ->assertDontSee('action="'.route('admin.'.$module.'.approve', $record).'"', false);
+        $this->getJson('/api/v1/tourist/listings/'.$module.'/'.$record->id)->assertOk()->assertJsonPath('data.id', $record->id);
+        $this->post(route('admin.'.$module.'.approve', $record), ['version' => $record->version])->assertConflict();
+        $this->assertDatabaseCount($name.'_reviews', 1);
+    }
+
+    #[DataProvider('modules')]
+    public function test_admin_creation_rolls_back_when_publication_becomes_unavailable(string $module): void
+    {
+        [, , $data] = $this->submission($module);
+        $this->admin();
+        $admin = User::query()->where('role', 'super_admin')->firstOrFail();
+        $this->partialMock(AdminContentPhotos::class, function (MockInterface $mock): void {
+            $mock->shouldReceive('save')->once()->andReturnUsing(function (Model $record, array $photos): void {
+                User::query()->whereKey($record->created_by)->update(['is_active' => false]);
+            });
+        });
+        $this->post(route('admin.'.$module.'.store'), $data)->assertConflict();
+        $model = new (ContentModules::MODELS[$module]);
+        $this->assertDatabaseCount($model->getTable(), 0);
+        $this->assertDatabaseCount(Str::snake(class_basename($model)).'_reviews', 0);
+        $this->assertTrue($admin->fresh()->is_active);
     }
 }

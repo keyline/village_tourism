@@ -9,6 +9,8 @@ class SearchScreen extends StatelessWidget {
     this.initialType,
     this.initialNearestFirst = false,
     this.initialModule,
+    this.initialCategory,
+    this.initialCommunity,
     super.key,
   });
 
@@ -16,11 +18,15 @@ class SearchScreen extends StatelessWidget {
   final ListingType? initialType;
   final bool initialNearestFirst;
   final String? initialModule;
+  final String? initialCategory;
+  final String? initialCommunity;
 
   @override
   Widget build(BuildContext context) => TouristCatalogView(
     searchPage: true,
     initialQuery: initialQuery,
     initialModule: initialModule,
+    initialCategory: initialCategory,
+    initialCommunity: initialCommunity,
   );
 }

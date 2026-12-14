@@ -274,7 +274,8 @@ void main() async {
     await signIn();
     expect(workspace.reply('HOST-ENQ-1', ' '), isNotNull);
     expect(workspace.reply('HOST-ENQ-1', 'x' * 2001), isNotNull);
-    expect(workspace.reply('HOST-RSVP-1', 'Hello'), isNotNull);
+    expect(workspace.reply('HOST-RSVP-1', 'Hello'), isNull);
+    expect(workspace.requestById('HOST-RSVP-1')!.hasReply, isTrue);
     expect(
       workspace.reply(
         'HOST-ENQ-1',
@@ -305,7 +306,7 @@ void main() async {
   });
 
   test(
-    'new tourist enquiries and registrations reach only their listing owner',
+    'new tourist enquiries including events reach only their listing owner',
     () async {
       await signIn();
       await tourist.requestCode('new-visitor@example.com');
@@ -325,7 +326,12 @@ void main() async {
           )
           .activity!;
       final rsvp = activities
-          .submit(listing: event, name: 'Leela', phone: '')
+          .submit(
+            listing: event,
+            name: 'Leela',
+            phone: '',
+            message: 'Please share the festival schedule and meeting point.',
+          )
           .activity!;
       expect(workspace.requestById(enquiry.id), same(enquiry));
       expect(workspace.requestById(rsvp.id), same(rsvp));

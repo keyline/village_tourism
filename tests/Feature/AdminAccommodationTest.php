@@ -75,7 +75,7 @@ class AdminAccommodationTest extends TestCase
         $this->assertSame([$villager->id], $accommodation->villagers()->pluck('villager_profiles.id')->all());
         $this->get(route('admin.accommodations.show', $accommodation))->assertOk()->assertSee($villager->user->name);
 
-        $this->put(route('admin.accommodations.update', $accommodation), [...$data, 'version' => 1])->assertRedirect();
+        $this->put(route('admin.accommodations.update', $accommodation), [...$data, 'version' => 2])->assertRedirect();
         $this->assertCount(0, $accommodation->villages()->get());
         $this->assertCount(0, $accommodation->villagers()->get());
     }
@@ -94,20 +94,20 @@ class AdminAccommodationTest extends TestCase
             ->assertSeeInOrder(['Taluka/Block', 'Locations / villages (optional)']);
         $this->post(route('admin.accommodations.store'), $data)->assertRedirect()->assertSessionHasNoErrors();
         $accommodation = Accommodation::query()->firstOrFail();
-        $this->assertSame('pending', $accommodation->status);
+        $this->assertSame('approved', $accommodation->status);
         $this->assertSame($data['youtube_video_urls'], $accommodation->youtube_video_urls);
         $this->assertSame($taluka->id, $accommodation->taluka_id);
         $this->assertSame(['06854 231127', '+91 9876543210'], $accommodation->contacts()->pluck('number')->all());
         $this->get(route('admin.accommodations.index'))->assertOk()->assertSee('Hotel Hello Jeypore')->assertSee('Jeypore');
         $this->get(route('admin.accommodations.show', $accommodation))->assertOk()->assertSee('+91 9876543210');
 
-        $this->post(route('admin.accommodations.approve', $accommodation), ['version' => 1])->assertRedirect();
+        $this->post(route('admin.accommodations.approve', $accommodation), ['version' => 2])->assertConflict();
         $this->assertSame('approved', $accommodation->fresh()->status);
         $this->post(route('admin.accommodations.deapprove', $accommodation), ['version' => 1])->assertConflict();
         $this->post(route('admin.accommodations.deapprove', $accommodation), ['version' => 2])->assertRedirect();
         $this->put(route('admin.accommodations.update', $accommodation), [...$data, 'version' => 3, 'contact_numbers' => ['06854 231127']])
             ->assertRedirect()->assertSessionHasNoErrors();
-        $this->assertSame('pending', $accommodation->fresh()->status);
+        $this->assertSame('deapproved', $accommodation->fresh()->status);
         $this->assertSame(['06854 231127'], $accommodation->contacts()->pluck('number')->all());
         $this->post(route('admin.accommodations.deactivate', $accommodation), ['version' => 4])->assertRedirect();
         $this->get(route('admin.accommodations.edit', $accommodation))->assertOk();
@@ -135,10 +135,11 @@ class AdminAccommodationTest extends TestCase
         [$category, $type, $taluka] = $this->masters();
         $this->post(route('admin.accommodations.store'), $this->details($category, $type, $taluka))->assertRedirect();
         $accommodation = Accommodation::query()->firstOrFail();
+        $this->post(route('admin.accommodations.deapprove', $accommodation), ['version' => 2])->assertRedirect();
         $taluka->forceFill(['status' => 'disabled'])->save();
-        $this->post(route('admin.accommodations.approve', $accommodation), ['version' => 1])->assertConflict();
-        $this->assertSame('pending', $accommodation->fresh()->status);
-        $this->assertDatabaseCount('accommodation_reviews', 0);
+        $this->post(route('admin.accommodations.approve', $accommodation), ['version' => 3])->assertConflict();
+        $this->assertSame('deapproved', $accommodation->fresh()->status);
+        $this->assertDatabaseCount('accommodation_reviews', 2);
     }
 
     public function test_accommodation_photos_are_private_and_can_be_replaced(): void
@@ -159,7 +160,7 @@ class AdminAccommodationTest extends TestCase
         $this->withCookie('admin_token', 'invalid')->get(route('admin.accommodations.photos.show', [$accommodation, $photo, 'original']))->assertRedirect(route('admin.login'));
         $this->signIn();
 
-        $this->put(route('admin.accommodations.update', $accommodation), [...$data, 'version' => 1, 'remove_photo_ids' => [(string) $photo->id], 'existing_photo_descriptions' => [$otherPhoto->id => 'Updated room'], 'photos' => [
+        $this->put(route('admin.accommodations.update', $accommodation), [...$data, 'version' => 2, 'remove_photo_ids' => [(string) $photo->id], 'existing_photo_descriptions' => [$otherPhoto->id => 'Updated room'], 'photos' => [
             ['file' => UploadedFile::fake()->image('new.jpg'), 'description' => 'New front'],
         ]])->assertRedirect()->assertSessionHasNoErrors();
         $this->assertDatabaseMissing('accommodation_photos', ['id' => $photo->id]);

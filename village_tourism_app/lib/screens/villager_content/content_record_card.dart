@@ -3,7 +3,7 @@ import 'package:intl/intl.dart';
 
 import '../../models/villager_content.dart';
 import '../../theme/app_theme.dart';
-import 'content_module_cards.dart';
+import '../../theme/listing_icons.dart';
 import 'content_photo_fields.dart';
 import 'content_status_badge.dart';
 
@@ -59,7 +59,7 @@ class ContentRecordCard extends StatelessWidget {
                             borderRadius: BorderRadius.circular(10),
                           ),
                           child: Icon(
-                            ContentModuleCards.icon(record.module),
+                            listingModuleIcon(record.module),
                             color: AppColors.forest,
                             size: 28,
                           ),

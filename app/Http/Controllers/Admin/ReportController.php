@@ -31,12 +31,6 @@ class ReportController extends Controller
                 'columns' => ['Category', 'Total listings', 'Pending', 'Approved', 'Rejected'],
                 'search' => 'Search category',
             ],
-            'event-registrations' => [
-                'title' => 'Tourist registrations per event',
-                'description' => 'View aggregate RSVP totals received from mobile registrations.',
-                'columns' => ['Event', 'Village', 'Event date', 'Registrations'],
-                'search' => 'Search event or village',
-            ],
             'enquiries-per-villager' => [
                 'title' => 'Enquiries per villager',
                 'description' => 'View aggregate mobile enquiry totals by villager.',

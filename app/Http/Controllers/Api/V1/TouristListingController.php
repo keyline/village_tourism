@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Http\Resources\TouristListingResource;
+use App\Models\AppContactSetting;
 use App\Services\ContentModules;
 use App\Services\TouristCatalog;
 use Illuminate\Http\Request;
@@ -18,7 +19,11 @@ class TouristListingController extends Controller
     {
         $filters = $request->validate([
             'module' => ['nullable', Rule::in(array_keys(ContentModules::MODELS))],
+            'explore_tab' => ['nullable', Rule::in(array_keys(TouristCatalog::EXPLORE_MODULES))],
+            'exclude_module' => ['nullable', Rule::in(array_keys(ContentModules::MODELS))],
             'q' => ['nullable', 'string', 'max:120'],
+            'category' => ['nullable', 'string', 'max:150'],
+            'community' => ['nullable', 'string', 'max:150'],
             'state_id' => ['nullable', 'integer', 'min:1'],
             'district_id' => ['nullable', 'integer', 'min:1'],
             'village_id' => ['nullable', 'integer', 'min:1'],
@@ -26,11 +31,15 @@ class TouristListingController extends Controller
             'page' => ['nullable', 'integer', 'min:1', 'max:100000'],
         ]);
 
+        $request->attributes->set('public_support_contact', AppContactSetting::query()->find(1));
+
         return TouristListingResource::collection($catalog->listings($filters));
     }
 
-    public function show(string $module, int $content, TouristCatalog $catalog): TouristListingResource
+    public function show(Request $request, string $module, int $content, TouristCatalog $catalog): TouristListingResource
     {
+        $request->attributes->set('public_support_contact', AppContactSetting::query()->find(1));
+
         return new TouristListingResource($catalog->find($module, $content));
     }
 

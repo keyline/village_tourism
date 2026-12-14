@@ -21,7 +21,7 @@ class VillagerListingActions extends StatelessWidget {
       builder: (context) => AlertDialog(
         title: const Text('Deactivate this listing?'),
         content: const Text(
-          'The listing will be hidden from travellers. Existing enquiries and registrations stay saved. You can reactivate it later.',
+          'The listing will be hidden from travellers. Existing enquiries stay saved. You can reactivate it later.',
         ),
         actions: [
           TextButton(

@@ -9,6 +9,7 @@ use App\Models\District;
 use App\Models\State;
 use App\Models\Tour;
 use App\Models\TourType;
+use App\Models\User;
 use App\Models\Village;
 use App\Services\AdminContentForms;
 use App\Services\AdminContentPhotos;
@@ -62,7 +63,9 @@ class TourController extends Controller
                 $tour->villagers()->sync($data['villager_ids']);
                 $tour->communities()->sync($communityIds);
                 $photos->save($tour, $photoData);
-                Log::info('Tour added for review.', ['tour_id' => $tour->id, 'admin_id' => $tour->created_by]);
+                $tour->refresh();
+                $this->changeStatus($request->attributes->get('admin_identity')['user'], $tour, ['pending'], 'approved', $tour->version);
+                Log::info('Tour added and approved.', ['tour_id' => $tour->id, 'admin_id' => $tour->created_by]);
 
                 return $tour;
             }, 3);
@@ -71,7 +74,7 @@ class TourController extends Controller
             throw $exception;
         }
 
-        return redirect()->route('admin.tours.show', $tour)->with('status', 'Tour added for review.');
+        return redirect()->route('admin.tours.show', $tour)->with('status', 'Tour added and approved.');
     }
 
     public function show(Request $request, Tour $tour): View
@@ -99,13 +102,13 @@ class TourController extends Controller
                 $communityIds = $selections->communities($data['community_ids'], $data['new_community_name']);
                 $data['attributes']['types'] = $selections->types($data['attributes']['types'] ?? [], $data['new_tour_type_name']);
                 $locked->fill($data['attributes']);
-                $locked->forceFill(['status' => $locked->status === 'deactivated' ? 'deactivated' : 'pending', 'reviewed_by' => null, 'reviewed_at' => null, 'version' => $locked->version + 1])->save();
+                $locked->forceFill(['version' => $locked->version + 1])->save();
                 $locked->villages()->sync($data['village_ids']);
                 $locked->villagers()->sync($data['villager_ids']);
                 $locked->communities()->sync($communityIds);
                 $removedPaths = $photos->updateExisting($locked->load('photos'), $photoData);
                 $photos->save($locked, $photoData);
-                Log::info($locked->status === 'deactivated' ? 'Tour updated while deactivated.' : 'Tour updated for review.', ['tour_id' => $locked->id, 'admin_id' => $request->attributes->get('admin_identity')['user']->id, 'version' => $locked->version]);
+                Log::info('Tour updated by admin.', ['tour_id' => $locked->id, 'admin_id' => $request->attributes->get('admin_identity')['user']->id, 'status' => $locked->status, 'version' => $locked->version]);
 
                 return $removedPaths;
             }, 3);
@@ -115,7 +118,7 @@ class TourController extends Controller
         }
         Storage::disk('local')->delete($removedPaths);
 
-        return redirect()->route('admin.tours.show', $tour)->with('status', $tour->status === 'deactivated' ? 'Tour updated. It remains deactivated.' : 'Tour updated and sent for review.');
+        return redirect()->route('admin.tours.show', $tour)->with('status', 'Tour updated. Approval status is unchanged.');
     }
 
     public function approve(Request $request, Tour $tour): RedirectResponse
@@ -163,14 +166,23 @@ class TourController extends Controller
     {
         abort_if(array_diff(array_keys($request->except('_token')), ['version']) !== [], 422);
         $request->validate(['version' => ['required', 'integer', 'min:1']]);
-        DB::transaction(function () use ($request, $tour, $from, $to): void {
+        $this->changeStatus($request->attributes->get('admin_identity')['user'], $tour, $from, $to, $request->integer('version'));
+
+        return redirect()->route('admin.tours.show', $tour)->with('status', 'Tour '.($to === 'deapproved' ? 'deapproved' : $to).'.');
+    }
+
+    /** @param list<string> $from */
+    private function changeStatus(User $admin, Tour $tour, array $from, string $to, int $expectedVersion): void
+    {
+        DB::transaction(function () use ($admin, $tour, $from, $to, $expectedVersion): void {
             $locked = Tour::query()->whereKey($tour->id)->lockForUpdate()->firstOrFail();
-            abort_unless($locked->version === $request->integer('version') && in_array($locked->status, $from, true), 409, 'This tour has changed. Reload it before continuing.');
+            abort_unless($locked->version === $expectedVersion && in_array($locked->status, $from, true), 409, 'This tour has changed. Reload it before continuing.');
             if ($to === 'approved') {
                 app(ContentOwnership::class)->assertPublishable($locked);
                 abort_unless(Category::query()->active()->whereKey($locked->category_id)->lockForUpdate()->first(), 409, 'The listing category is inactive.');
                 $villages = $locked->villages()->lockForUpdate()->get();
-                abort_unless($villages->isNotEmpty() && $villages->every(fn (Village $village): bool => $village->status === 'active'), 409, 'A selected village is inactive.');
+                abort_if($villages->isEmpty(), 409, 'Select at least one village before approving this tour.');
+                abort_unless($villages->every(fn (Village $village): bool => $village->status === 'active'), 409, 'A selected village is inactive.');
                 $location = $villages->first();
                 abort_unless($location->state_id && $location->district_id
                     && $villages->every(fn (Village $village): bool => $village->state_id === $location->state_id && $village->district_id === $location->district_id), 409, 'Selected villages must share an active district.');
@@ -184,20 +196,18 @@ class TourController extends Controller
                 'tour_id' => $locked->id,
                 'version' => $locked->version,
                 'decision' => $to,
-                'reviewed_by' => $request->attributes->get('admin_identity')['user']->id,
+                'reviewed_by' => $admin->id,
                 'created_at' => now(),
             ]);
             $locked->forceFill([
                 'status' => $to,
                 'version' => $locked->version + 1,
-                'reviewed_by' => $to === 'deactivated' ? $locked->reviewed_by : $request->attributes->get('admin_identity')['user']->id,
+                'reviewed_by' => $to === 'deactivated' ? $locked->reviewed_by : $admin->id,
                 'reviewed_at' => $to === 'deactivated' ? $locked->reviewed_at : now(),
-                'deactivated_by' => $to === 'deactivated' ? $request->attributes->get('admin_identity')['user']->id : null,
+                'deactivated_by' => $to === 'deactivated' ? $admin->id : null,
                 'deactivated_at' => $to === 'deactivated' ? now() : null,
             ])->save();
-            Log::info('Tour status changed.', ['tour_id' => $locked->id, 'status' => $to, 'admin_id' => $request->attributes->get('admin_identity')['user']->id, 'version' => $locked->version]);
+            Log::info('Tour status changed.', ['tour_id' => $locked->id, 'status' => $to, 'admin_id' => $admin->id, 'version' => $locked->version]);
         }, 3);
-
-        return redirect()->route('admin.tours.show', $tour)->with('status', 'Tour '.($to === 'deapproved' ? 'deapproved' : $to).'.');
     }
 }

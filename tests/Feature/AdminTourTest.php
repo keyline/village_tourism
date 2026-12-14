@@ -77,9 +77,9 @@ class AdminTourTest extends TestCase
         $this->assertSame(0, $tour->photos()->count());
         $this->get(route('admin.tours.edit', $tour))->assertOk()->assertSee('https://youtu.be/dQw4w9WgXcQ');
 
-        $this->put(route('admin.tours.update', $tour), [...$data, 'youtube_video_urls' => ['https://www.youtube.com/shorts/dQw4w9WgXcQ'], 'version' => 1])->assertRedirect();
+        $this->put(route('admin.tours.update', $tour), [...$data, 'youtube_video_urls' => ['https://www.youtube.com/shorts/dQw4w9WgXcQ'], 'version' => 2])->assertRedirect();
         $this->assertSame(['https://www.youtube.com/shorts/dQw4w9WgXcQ'], $tour->fresh()->youtube_video_urls);
-        $this->put(route('admin.tours.update', $tour), [...$data, 'youtube_video_urls' => [], 'version' => 2])->assertRedirect();
+        $this->put(route('admin.tours.update', $tour), [...$data, 'youtube_video_urls' => [], 'version' => 3])->assertRedirect();
         $this->assertSame([], $tour->fresh()->youtube_video_urls);
     }
 
@@ -105,7 +105,7 @@ class AdminTourTest extends TestCase
         $this->get(route('admin.tours.show', $tour))->assertOk()->assertSee($matching->user->name);
 
         $this->get(route('admin.tours.edit', $tour))->assertOk()->assertSee('value="'.$matching->id.'" checked', false);
-        $this->put(route('admin.tours.update', $tour), [...$data, 'version' => 1])->assertRedirect();
+        $this->put(route('admin.tours.update', $tour), [...$data, 'version' => 2])->assertRedirect();
         $this->assertCount(0, $tour->villagers()->get());
     }
 
@@ -128,7 +128,7 @@ class AdminTourTest extends TestCase
         $this->withCookie('admin_token', 'invalid')->get(route('admin.tours.photos.show', [$tour, $photo, 'original']))->assertRedirect(route('admin.login'));
         $this->signIn();
         $this->get(route('admin.tours.index'))->assertOk()->assertSee('Show Photos (2)')->assertSee('Waterfall');
-        $this->put(route('admin.tours.update', $tour), [...$data, 'version' => 1, 'remove_photo_ids' => [$photo->id], 'photos' => [
+        $this->put(route('admin.tours.update', $tour), [...$data, 'version' => 2, 'remove_photo_ids' => [$photo->id], 'photos' => [
             ['file' => UploadedFile::fake()->image('new.jpg'), 'description' => 'Village trail'],
         ]])->assertRedirect();
         $this->assertSame(2, $tour->photos()->count());
@@ -153,7 +153,7 @@ class AdminTourTest extends TestCase
             ->assertDontSee('name="category_id"', false);
         $this->post(route('admin.tours.store'), $data)->assertRedirect();
         $tour = Tour::query()->firstOrFail();
-        $this->assertSame('pending', $tour->status);
+        $this->assertSame('approved', $tour->status);
         $this->assertSame($data['youtube_video_urls'], $tour->youtube_video_urls);
         $this->get(route('admin.tours.show', $tour))->assertOk()->assertSee('Open on YouTube');
         $this->assertSame(['Cultural', 'Craft'], $tour->types);
@@ -161,14 +161,14 @@ class AdminTourTest extends TestCase
         $this->assertSame(1, $tour->communities()->count());
         $this->get(route('admin.tours.show', $tour))->assertOk()->assertSee($data['name'])->assertSee($community->name);
 
-        $this->post(route('admin.tours.approve', $tour), ['version' => 1])->assertRedirect();
+        $this->post(route('admin.tours.approve', $tour), ['version' => 2])->assertConflict();
         $this->assertSame('approved', $tour->fresh()->status);
         $this->post(route('admin.tours.deapprove', $tour), ['version' => 1])->assertConflict();
         $this->post(route('admin.tours.deapprove', $tour), ['version' => 2])->assertRedirect();
         $this->assertSame('deapproved', $tour->fresh()->status);
         $this->post(route('admin.tours.approve', $tour), ['version' => 3, 'status' => 'approved'])->assertStatus(422);
         $this->put(route('admin.tours.update', $tour), $data + ['version' => 3])->assertRedirect();
-        $this->assertSame('pending', $tour->fresh()->status);
+        $this->assertSame('deapproved', $tour->fresh()->status);
         $this->post(route('admin.tours.deactivate', $tour), ['version' => 4])->assertRedirect();
         $this->assertSame('deactivated', $tour->fresh()->status);
         $this->assertDatabaseCount('tour_reviews', 3);
@@ -216,7 +216,7 @@ class AdminTourTest extends TestCase
         $this->put(route('admin.tours.update', $tour), [...$data, 'version' => $tour->version])->assertRedirect()->assertSessionHasNoErrors();
     }
 
-    public function test_approved_tour_returns_to_pending_after_edit_and_inactive_master_blocks_approval(): void
+    public function test_admin_edit_keeps_tour_approval_and_inactive_master_blocks_reapproval(): void
     {
         $this->signIn();
         $category = Category::factory()->create(['name' => 'Service']);
@@ -225,15 +225,16 @@ class AdminTourTest extends TestCase
         $data = $this->details($category, $first, $second, $community);
         $this->post(route('admin.tours.store'), $data)->assertRedirect();
         $tour = Tour::query()->firstOrFail();
+        $this->post(route('admin.tours.deapprove', $tour), ['version' => 2])->assertRedirect();
         $community->forceFill(['status' => 'disabled'])->save();
-        $this->post(route('admin.tours.approve', $tour), ['version' => 1])->assertConflict();
+        $this->post(route('admin.tours.approve', $tour), ['version' => 3])->assertConflict();
         $community->forceFill(['status' => 'active'])->save();
-        $this->post(route('admin.tours.approve', $tour), ['version' => 1])->assertRedirect();
-        $this->put(route('admin.tours.update', $tour), $data + ['version' => 2])->assertRedirect();
-        $this->assertSame('pending', $tour->fresh()->status);
-        $this->assertNull($tour->fresh()->reviewed_by);
-
         $this->post(route('admin.tours.approve', $tour), ['version' => 3])->assertRedirect();
+        $this->put(route('admin.tours.update', $tour), $data + ['version' => 4])->assertRedirect();
+        $this->assertSame('approved', $tour->fresh()->status);
+        $this->assertNotNull($tour->fresh()->reviewed_by);
+
+        $this->post(route('admin.tours.approve', $tour), ['version' => 5])->assertConflict();
         $this->assertSame('approved', $tour->fresh()->status);
     }
 
@@ -253,15 +254,19 @@ class AdminTourTest extends TestCase
 
     public function test_imported_pending_tour_requires_village_mapping_before_approval(): void
     {
-        $this->signIn();
+        $admin = $this->signIn();
         $category = Category::factory()->create(['name' => 'Service']);
         [$first, $second] = $this->villages();
         $community = Community::factory()->create();
         $data = $this->details($category, $first, $second, $community);
-        $this->post(route('admin.tours.store'), $data)->assertRedirect();
-        $tour = Tour::query()->firstOrFail();
-        $tour->villages()->detach();
-        $tour->forceFill(['source_location' => 'Pottangi, Deomali and nearby villages'])->save();
+        $tour = new Tour;
+        $tour->fill([
+            'category_id' => $category->id, 'name' => $data['name'],
+            'short_description' => $data['short_description'],
+            'description' => $data['description'], 'types' => $data['types'],
+        ]);
+        $tour->forceFill(['created_by' => $admin->id, 'source_location' => 'Pottangi, Deomali and nearby villages'])->save();
+        $tour->communities()->attach($community);
 
         $this->get(route('admin.tours.show', $tour))->assertOk()->assertSee('Pottangi, Deomali and nearby villages');
         $this->post(route('admin.tours.approve', $tour), ['version' => 1])->assertConflict();
@@ -289,5 +294,29 @@ class AdminTourTest extends TestCase
         $otherDistrict->forceFill(['status' => 'disabled'])->save();
         $this->post(route('admin.tours.store'), [...$data, 'district_id' => $otherDistrict->id, 'village_ids' => [$otherVillage->id]])->assertSessionHasErrors('district_id');
         $this->assertDatabaseCount('tours', 0);
+    }
+
+    public function test_unmapped_tour_explains_why_approval_is_blocked_and_can_be_approved_after_mapping(): void
+    {
+        $admin = $this->signIn();
+        $category = Category::factory()->create(['name' => 'Service']);
+        $tour = new Tour;
+        $tour->fill(['name' => 'Unmapped craft trail', 'short_description' => 'Village crafts', 'description' => 'Discover local craft traditions.', 'types' => ['Cultural'], 'category_id' => $category->id]);
+        $tour->forceFill(['created_by' => $admin->id, 'status' => 'pending'])->save();
+        $details = route('admin.tours.show', $tour);
+        $this->get($details)->assertOk()->assertSee('Village mapping is missing.')
+            ->assertSee('disabled>Approve</button>', false);
+        $this->post(route('admin.tours.approve', $tour), ['version' => 1])->assertConflict()
+            ->assertViewIs('admin.action-conflict')->assertSee('Select at least one village before approving this tour.')
+            ->assertSee($details, false)->assertSee(route('admin.tours.edit', $tour), false)->assertDontSee('Something is broken');
+        $this->assertSame('pending', $tour->fresh()->status);
+        $this->assertSame(1, $tour->fresh()->version);
+        $this->assertDatabaseCount('tour_reviews', 0);
+        [$first, $second] = $this->villages();
+        $this->put(route('admin.tours.update', $tour), [...$this->details($category, $first, $second, Community::factory()->create()), 'version' => 1])
+            ->assertRedirect()->assertSessionHasNoErrors();
+        $this->post(route('admin.tours.approve', $tour), ['version' => $tour->fresh()->version])->assertRedirect($details);
+        $this->assertSame('approved', $tour->fresh()->status);
+        $this->assertDatabaseCount('tour_reviews', 1);
     }
 }

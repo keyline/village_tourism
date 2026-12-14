@@ -19,14 +19,12 @@ class VillagerWorkspaceLayout extends StatelessWidget {
     AppRoutes.villagerWorkspacePath,
     AppRoutes.villagerListingsPath,
     AppRoutes.villagerEnquiriesPath,
-    AppRoutes.villagerRegistrationsPath,
   ];
-  static const _labels = ['Overview', 'Listings', 'Enquiries', 'Events'];
+  static const _labels = ['Overview', 'Listings', 'Enquiries'];
   static const _icons = [
     Icons.dashboard_outlined,
     Icons.inventory_2_outlined,
     Icons.mail_outline_rounded,
-    Icons.event_available_outlined,
   ];
 
   @override
@@ -39,7 +37,9 @@ class VillagerWorkspaceLayout extends StatelessWidget {
       appBar: AppBar(
         automaticallyImplyLeading: false,
         title: Text(
-          index == 0 ? 'My workspace' : _labels[index.clamp(0, 3)],
+          index == 0
+              ? 'My workspace'
+              : _labels[index.clamp(0, _labels.length - 1)],
           style: Theme.of(context).textTheme.titleMedium,
         ),
         surfaceTintColor: Colors.transparent,

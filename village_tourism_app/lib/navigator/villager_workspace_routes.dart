@@ -13,10 +13,21 @@ import '../screens/villager_content/villager_content_editor_screen.dart';
 import '../screens/villager_content/villager_content_section_screen.dart';
 import '../screens/villager_content/villager_content_details_screen.dart';
 import '../screens/not_found/not_found_screen.dart';
+import '../screens/enquiries/enquiry_details_screen.dart';
 import 'app_routes.dart';
 import 'villager_destination.dart';
 
 List<RouteBase> villagerWorkspaceRoutes() => [
+  GoRoute(
+    path: AppRoutes.villagerEnquiryDetailsPath,
+    name: AppRoutes.villagerEnquiryDetails,
+    redirect: (context, state) => villagerWorkspaceRedirect(context),
+    builder: (context, state) => EnquiryDetailsScreen(
+      key: state.pageKey,
+      id: int.tryParse(state.pathParameters['enquiryId'] ?? '') ?? 0,
+      host: true,
+    ),
+  ),
   ShellRoute(
     redirect: (context, state) => villagerWorkspaceRedirect(context),
     builder: (context, state, child) =>
@@ -36,12 +47,6 @@ List<RouteBase> villagerWorkspaceRoutes() => [
         path: AppRoutes.villagerEnquiriesPath,
         name: AppRoutes.villagerEnquiries,
         builder: (context, state) => const VillagerRequestsScreen(),
-      ),
-      GoRoute(
-        path: AppRoutes.villagerRegistrationsPath,
-        name: AppRoutes.villagerRegistrations,
-        builder: (context, state) =>
-            const VillagerRequestsScreen(registrations: true),
       ),
     ],
   ),

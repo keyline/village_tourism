@@ -1,3 +1,5 @@
+import 'package:setu/data/demo_villager_workspace.dart';
+
 import 'helpers/fake_location_repository.dart';
 import 'helpers/fake_tourist_catalog_repository.dart';
 import 'helpers/fake_tourist_repository.dart';
@@ -37,6 +39,7 @@ void main() {
         addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
         await tester.pumpWidget(
           TourismApp(
+            initialActivities: demoHostRequests(),
             catalogRepository: FakeTouristCatalogRepository(),
             locationRepository: FakeLocationRepository(),
             touristRepository: FakeTouristRepository(),
@@ -119,13 +122,15 @@ void main() {
         await tester.pump(const Duration(seconds: 5));
         await tester.pumpAndSettle();
         tester.view.resetViewInsets();
-        router.go('/villager/workspace/registrations');
+        router.go('/villager/workspace/enquiries');
         await tester.pumpAndSettle();
         await tapVisible(
           tester,
           find.byKey(const ValueKey('received-HOST-RSVP-1')),
         );
-        expect(find.text('Event schedule'), findsOneWidget);
+        expect(find.text('Event schedule'), findsNothing);
+        expect(find.byKey(const Key('host-reply')), findsOneWidget);
+        expect(find.text('Registration confirmed'), findsNothing);
         expect(tester.takeException(), isNull);
         router.go('/villager/workspace/listings/pattachitra');
         await tester.pumpAndSettle();

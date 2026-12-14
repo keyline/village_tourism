@@ -71,7 +71,6 @@ class _ListingRequestFormState extends State<ListingRequestForm> {
   Widget build(BuildContext context) {
     final profile = context.watch<TouristSessionProvider>().profile;
     if (profile == null) return const SizedBox.shrink();
-    final isEvent = widget.listing.type == ListingType.event;
     return Form(
       key: _formKey,
       child: AutofillGroup(
@@ -83,7 +82,7 @@ class _ListingRequestFormState extends State<ListingRequestForm> {
               phoneController: _phone,
               email: profile.email,
             ),
-            if (!isEvent) ...[
+            ...[
               const SizedBox(height: 12),
               TextFormField(
                 key: const Key('request-message'),
@@ -119,7 +118,7 @@ class _ListingRequestFormState extends State<ListingRequestForm> {
             FilledButton(
               key: const Key('submit-request'),
               onPressed: _submitting ? null : _submit,
-              child: Text(isEvent ? 'Confirm registration' : 'Send enquiry'),
+              child: const Text('Send enquiry'),
             ),
           ],
         ),

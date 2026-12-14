@@ -1,6 +1,10 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>@yield('title') | {{ config('app.name') }}</title>
     <x-brand-head />
+@if (request()->attributes->get('admin_identity'))
+<meta name="admin-session" data-refresh-url="{{ route('admin.refresh') }}" data-login-url="{{ route('admin.login') }}" data-expires-in="{{ max(0, request()->attributes->get('admin_identity')['exp'] - now()->timestamp) }}" data-csrf-token="{{ csrf_token() }}">
+<script src="{{ asset('admin-session.js') }}?v={{ filemtime(public_path('admin-session.js')) }}" defer></script>
+@endif
 @include('admin.partials.styles')
 <link rel="stylesheet" href="{{ asset('admin-pages.css') }}?v={{ filemtime(public_path('admin-pages.css')) }}">
 </head><body>

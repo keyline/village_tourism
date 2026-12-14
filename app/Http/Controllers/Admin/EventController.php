@@ -8,6 +8,7 @@ use App\Models\District;
 use App\Models\Event;
 use App\Models\EventType;
 use App\Models\State;
+use App\Models\User;
 use App\Models\Village;
 use App\Services\AdminContentForms;
 use App\Services\AdminContentPhotos;
@@ -59,7 +60,9 @@ class EventController extends Controller
                 $event->villages()->sync($data['village_ids']);
                 $event->villagers()->sync($data['villager_ids']);
                 $photos->save($event, $photoData);
-                Log::info('Event added for review.', ['event_id' => $event->id, 'admin_id' => $event->created_by]);
+                $event->refresh();
+                $this->changeStatus($request->attributes->get('admin_identity')['user'], $event, ['pending'], 'approved', $event->version);
+                Log::info('Event added and approved.', ['event_id' => $event->id, 'admin_id' => $event->created_by]);
 
                 return $event;
             }, 3);
@@ -68,7 +71,7 @@ class EventController extends Controller
             throw $exception;
         }
 
-        return redirect()->route('admin.events.show', $event)->with('status', 'Event added for review.');
+        return redirect()->route('admin.events.show', $event)->with('status', 'Event added and approved.');
     }
 
     public function show(Request $request, Event $event): View
@@ -95,12 +98,12 @@ class EventController extends Controller
                 abort_unless($locked->version === $request->integer('version'), 409, 'This event has changed. Reload it before editing.');
                 $data['attributes']['types'] = $typeSelection->types($data['attributes']['types'] ?? [], $data['new_event_type_name']);
                 $locked->fill($data['attributes']);
-                $locked->forceFill(['status' => $locked->status === 'deactivated' ? 'deactivated' : 'pending', 'reviewed_by' => null, 'reviewed_at' => null, 'version' => $locked->version + 1])->save();
+                $locked->forceFill(['version' => $locked->version + 1])->save();
                 $locked->villages()->sync($data['village_ids']);
                 $locked->villagers()->sync($data['villager_ids']);
                 $removedPaths = $photos->updateExisting($locked->load('photos'), $photoData);
                 $photos->save($locked, $photoData);
-                Log::info($locked->status === 'deactivated' ? 'Event updated while deactivated.' : 'Event updated for review.', ['event_id' => $locked->id, 'admin_id' => $request->attributes->get('admin_identity')['user']->id, 'version' => $locked->version]);
+                Log::info('Event updated by admin.', ['event_id' => $locked->id, 'admin_id' => $request->attributes->get('admin_identity')['user']->id, 'status' => $locked->status, 'version' => $locked->version]);
 
                 return $removedPaths;
             }, 3);
@@ -110,7 +113,7 @@ class EventController extends Controller
         }
         Storage::disk('local')->delete($removedPaths);
 
-        return redirect()->route('admin.events.show', $event)->with('status', $event->status === 'deactivated' ? 'Event updated. It remains deactivated.' : 'Event updated and sent for review.');
+        return redirect()->route('admin.events.show', $event)->with('status', 'Event updated. Approval status is unchanged.');
     }
 
     public function approve(Request $request, Event $event): RedirectResponse
@@ -157,9 +160,17 @@ class EventController extends Controller
     {
         abort_if(array_diff(array_keys($request->except('_token')), ['version']) !== [], 422);
         $request->validate(['version' => ['required', 'integer', 'min:1']]);
-        DB::transaction(function () use ($request, $event, $from, $to): void {
+        $this->changeStatus($request->attributes->get('admin_identity')['user'], $event, $from, $to, $request->integer('version'));
+
+        return redirect()->route('admin.events.show', $event)->with('status', 'Event '.($to === 'deapproved' ? 'deapproved' : $to).'.');
+    }
+
+    /** @param list<string> $from */
+    private function changeStatus(User $admin, Event $event, array $from, string $to, int $expectedVersion): void
+    {
+        DB::transaction(function () use ($admin, $event, $from, $to, $expectedVersion): void {
             $locked = Event::query()->whereKey($event->id)->lockForUpdate()->firstOrFail();
-            abort_unless($locked->version === $request->integer('version') && in_array($locked->status, $from, true), 409, 'This event has changed. Reload it before continuing.');
+            abort_unless($locked->version === $expectedVersion && in_array($locked->status, $from, true), 409, 'This event has changed. Reload it before continuing.');
             if ($to === 'approved') {
                 app(ContentOwnership::class)->assertPublishable($locked);
                 abort_unless(Category::query()->active()->whereKey($locked->category_id)->lockForUpdate()->first(), 409, 'The listing category is inactive.');
@@ -176,20 +187,18 @@ class EventController extends Controller
                 'event_id' => $locked->id,
                 'version' => $locked->version,
                 'decision' => $to,
-                'reviewed_by' => $request->attributes->get('admin_identity')['user']->id,
+                'reviewed_by' => $admin->id,
                 'created_at' => now(),
             ]);
             $locked->forceFill([
                 'status' => $to,
                 'version' => $locked->version + 1,
-                'reviewed_by' => $to === 'deactivated' ? $locked->reviewed_by : $request->attributes->get('admin_identity')['user']->id,
+                'reviewed_by' => $to === 'deactivated' ? $locked->reviewed_by : $admin->id,
                 'reviewed_at' => $to === 'deactivated' ? $locked->reviewed_at : now(),
-                'deactivated_by' => $to === 'deactivated' ? $request->attributes->get('admin_identity')['user']->id : null,
+                'deactivated_by' => $to === 'deactivated' ? $admin->id : null,
                 'deactivated_at' => $to === 'deactivated' ? now() : null,
             ])->save();
-            Log::info('Event status changed.', ['event_id' => $locked->id, 'status' => $to, 'admin_id' => $request->attributes->get('admin_identity')['user']->id, 'version' => $locked->version]);
+            Log::info('Event status changed.', ['event_id' => $locked->id, 'status' => $to, 'admin_id' => $admin->id, 'version' => $locked->version]);
         }, 3);
-
-        return redirect()->route('admin.events.show', $event)->with('status', 'Event '.($to === 'deapproved' ? 'deapproved' : $to).'.');
     }
 }
