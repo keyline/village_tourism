@@ -1,9 +1,11 @@
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 
+import '../providers/connection_provider.dart';
 import 'app_constants.dart';
+import 'connection_interceptor.dart';
 
-Dio createApiClient({String? baseUrl}) {
+Dio createApiClient({String? baseUrl, ConnectionProvider? connection}) {
   const configuredUrl = AppConstants.baseUrl;
   if (kReleaseMode && baseUrl == null && configuredUrl.isEmpty) {
     throw StateError('Configure API_BASE_URL for release builds.');
@@ -21,7 +23,7 @@ Dio createApiClient({String? baseUrl}) {
       'API_BASE_URL must be a valid API URL; releases require HTTPS.',
     );
   }
-  return Dio(
+  final client = Dio(
     BaseOptions(
       baseUrl: url.endsWith('/') ? url : '$url/',
       connectTimeout: AppConstants.connectTimeout,
@@ -30,4 +32,8 @@ Dio createApiClient({String? baseUrl}) {
       headers: {'Accept': 'application/json'},
     ),
   );
+  if (connection != null) {
+    client.interceptors.add(ConnectionInterceptor(connection, client));
+  }
+  return client;
 }

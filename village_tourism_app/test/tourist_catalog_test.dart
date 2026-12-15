@@ -8,6 +8,8 @@ import 'package:provider/provider.dart';
 import 'package:setu/app.dart';
 import 'package:setu/data/tourist_catalog_repository.dart';
 import 'package:setu/models/tourist_listing.dart';
+import 'package:setu/models/app_update_policy.dart';
+import 'package:setu/providers/app_update_provider.dart';
 import 'package:setu/providers/tourist_catalog_provider.dart';
 import 'package:setu/screens/listing_details/tourist_listing_details_screen.dart';
 import 'package:setu/widgets/tourist_listing_card.dart';
@@ -309,11 +311,18 @@ void main() {
   });
 
   testWidgets('pending network request shows a loading state', (tester) async {
+    final updates = AppUpdateProvider(
+      platform: MobilePlatform.android,
+      loadVersion: () async => '0.1.0',
+      loadPolicy: (_) async => const AppUpdatePolicy(),
+    );
+    await updates.check();
     final pending = Completer<TouristCatalogPage>();
     final repository = FakeTouristCatalogRepository()
       ..loader = (_, _) => pending.future;
     await tester.pumpWidget(
       TourismApp(
+        appUpdate: updates,
         catalogRepository: repository,
         locationRepository: FakeLocationRepository(),
         touristRepository: FakeTouristRepository(),

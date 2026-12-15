@@ -1,5 +1,7 @@
 import 'package:dio/dio.dart';
 
+import '../providers/connection_provider.dart';
+
 import '../models/enquiry.dart';
 import '../service/api_client.dart';
 
@@ -11,9 +13,10 @@ typedef EnquiryPage = ({
 });
 
 class EnquiryRepository {
-  EnquiryRepository({this._client});
+  EnquiryRepository({this._client, this._connection});
+  final ConnectionProvider? _connection;
   Dio? _client;
-  Dio get _dio => _client ??= createApiClient();
+  Dio get _dio => _client ??= createApiClient(connection: _connection);
   Options _authorized(String token) =>
       Options(headers: {'Authorization': 'Bearer $token'});
 

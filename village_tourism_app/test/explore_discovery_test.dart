@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:setu/models/tourist_listing.dart';
+import 'package:setu/screens/explore/widgets/explore_brand_header.dart';
+import 'package:setu/widgets/notifications_button.dart';
 import 'package:setu/widgets/tourist_listing_card.dart';
 import 'package:setu/screens/listing_details/tourist_listing_details_screen.dart';
 import 'package:setu/screens/search/search_screen.dart';
@@ -26,6 +28,42 @@ Finder attractionText(String text) => find.descendant(
 );
 
 void main() {
+  for (final size in [
+    const Size(390, 844),
+    const Size(320, 568),
+    const Size(640, 360),
+  ]) {
+    testWidgets(
+      'Home brand header stays fixed while content scrolls at $size',
+      (tester) async {
+        tester.view.physicalSize = size;
+        tester.view.devicePixelRatio = 1;
+        tester.platformDispatcher.textScaleFactorTestValue = 1.5;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        await pumpCatalog(tester, FakeTouristCatalogRepository());
+        final header = find.byType(ExploreBrandHeader);
+        final before = tester.getRect(header);
+        await tester.drag(
+          find.byType(CustomScrollView).first,
+          const Offset(0, -550),
+        );
+        await tester.pumpAndSettle();
+        expect(
+          tester
+              .state<ScrollableState>(find.byType(Scrollable).first)
+              .position
+              .pixels,
+          greaterThan(0),
+        );
+        expect(tester.getRect(header), before);
+        expect(find.byType(NotificationsButton).hitTestable(), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
+  }
+
   testWidgets('village banner opens the database village directory', (
     tester,
   ) async {

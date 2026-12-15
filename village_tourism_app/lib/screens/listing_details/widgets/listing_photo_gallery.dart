@@ -4,9 +4,14 @@ import '../../../theme/app_theme.dart';
 import '../../../widgets/app_image.dart';
 
 class ListingPhotoGallery extends StatefulWidget {
-  const ListingPhotoGallery({required this.photos, super.key});
+  const ListingPhotoGallery({
+    required this.photos,
+    this.photoBuilder,
+    super.key,
+  });
 
   final List<String> photos;
+  final Widget Function(int index, bool thumbnail)? photoBuilder;
 
   @override
   State<ListingPhotoGallery> createState() => _ListingPhotoGalleryState();
@@ -41,7 +46,9 @@ class _ListingPhotoGalleryState extends State<ListingPhotoGallery> {
                   itemBuilder: (context, index) => Semantics(
                     image: true,
                     label: 'Listing photo ${index + 1}',
-                    child: AppImage(asset: widget.photos[index]),
+                    child:
+                        widget.photoBuilder?.call(index, false) ??
+                        AppImage(asset: widget.photos[index]),
                   ),
                 ),
                 if (widget.photos.length > 1)
@@ -105,7 +112,9 @@ class _ListingPhotoGalleryState extends State<ListingPhotoGallery> {
                             child: SizedBox(
                               width: 52,
                               height: 48,
-                              child: AppImage(asset: widget.photos[index]),
+                              child:
+                                  widget.photoBuilder?.call(index, true) ??
+                                  AppImage(asset: widget.photos[index]),
                             ),
                           ),
                         ),

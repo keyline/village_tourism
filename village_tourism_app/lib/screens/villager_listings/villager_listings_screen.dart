@@ -7,6 +7,7 @@ import '../../providers/notifications_provider.dart';
 import '../../models/villager_listing.dart';
 import '../../navigator/app_routes.dart';
 import '../../providers/villager_content_provider.dart';
+import '../../providers/villager_onboarding_provider.dart';
 import '../../providers/villager_workspace_provider.dart';
 import '../../widgets/workspace_body.dart';
 import '../villager_workspace/widgets/workspace_load_status.dart';
@@ -24,6 +25,14 @@ class _VillagerListingsScreenState extends State<VillagerListingsScreen> {
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<VillagerWorkspaceProvider>();
+    final name =
+        context
+            .watch<VillagerOnboardingProvider>()
+            .application
+            ?.registration
+            .name
+            .trim() ??
+        '';
     final items = provider.listings.where(
       (item) => _status == null || item.status == _status,
     );
@@ -37,6 +46,11 @@ class _VillagerListingsScreenState extends State<VillagerListingsScreen> {
       },
       children: [
         const WorkspaceLoadStatus(),
+        Text(
+          name.isEmpty ? 'Welcome back' : 'Welcome back, $name',
+          style: Theme.of(context).textTheme.titleLarge,
+        ),
+        const SizedBox(height: 16),
         FilledButton.icon(
           onPressed: () => context.pushNamed(AppRoutes.villagerContentChooser),
           icon: const Icon(Icons.add_rounded, size: 18),

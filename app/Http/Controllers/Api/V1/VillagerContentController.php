@@ -7,6 +7,7 @@ use App\Http\Resources\VillagerContentResource;
 use App\Services\ContentModules;
 use App\Services\VillagerContent;
 use App\Services\VillagerListings;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -49,7 +50,15 @@ class VillagerContentController extends Controller
 
     public function show(Request $request, string $module, int $content, ContentModules $modules, VillagerContent $submissions): VillagerContentResource
     {
-        return new VillagerContentResource($submissions->owned($request, $module, $content)->load($modules->relations($module)));
+        $record = $submissions->owned($request, $module, $content)->load([
+            ...$modules->relations($module), 'creator.villagerProfile', 'villagers.user',
+            'villages.airports' => fn (BelongsToMany $relation) => $relation->where('airports.status', 'active')->orderBy('airports.name'),
+            'villages.railStations' => fn (BelongsToMany $relation) => $relation->where('rail_stations.status', 'active')->orderBy('rail_stations.name'),
+        ]);
+        $resource = new VillagerContentResource($record);
+        $resource->includePreview = true;
+
+        return $resource;
     }
 
     public function store(Request $request, string $module, VillagerContent $submissions): VillagerContentResource

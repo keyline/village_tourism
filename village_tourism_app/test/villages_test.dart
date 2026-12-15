@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:setu/navigator/app_routes.dart';
 import 'package:setu/screens/search/search_screen.dart';
 import 'package:setu/screens/villages/villages_screen.dart';
 
@@ -8,9 +9,8 @@ import 'helpers/catalog_test_helpers.dart';
 import 'helpers/fake_tourist_catalog_repository.dart';
 
 Future<void> browseVillages(WidgetTester tester) async {
-  await tester.ensureVisible(find.byTooltip('Browse villages'));
-  await tester.pumpAndSettle();
-  await tester.tap(find.byTooltip('Browse villages'));
+  GoRouter.of(tester.element(find.byType(Scaffold).first))
+      .pushNamed(AppRoutes.villages);
   await tester.pumpAndSettle();
 }
 

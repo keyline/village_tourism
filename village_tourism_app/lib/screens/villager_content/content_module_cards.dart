@@ -3,12 +3,54 @@ import 'package:provider/provider.dart';
 
 import '../../models/villager_content.dart';
 import '../../providers/villager_content_provider.dart';
+import '../../theme/app_theme.dart';
 import '../../theme/listing_icons.dart';
-import '../../widgets/account_option_card.dart';
 
 class ContentModuleCards extends StatelessWidget {
   const ContentModuleCards({required this.onSelected, super.key});
   final ValueChanged<ContentSection> onSelected;
+
+  Widget _gridCard(BuildContext context, ContentSection module) {
+    final text = Theme.of(context).textTheme;
+    return Card(
+      margin: EdgeInsets.zero,
+      elevation: 0,
+      color: Colors.white,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+        side: const BorderSide(color: AppColors.line),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: () => onSelected(module),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 16),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(
+                listingModuleIcon(module.id),
+                size: 28,
+                color: AppColors.forest,
+              ),
+              const SizedBox(height: 10),
+              Text(
+                module.label,
+                style: text.labelMedium,
+                textAlign: TextAlign.center,
+              ),
+              const SizedBox(height: 8),
+              Text(
+                '${module.counts['pending'] ?? 0} awaiting review\n${module.counts['approved'] ?? 0} approved',
+                style: text.labelSmall,
+                textAlign: TextAlign.center,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -25,21 +67,22 @@ class ContentModuleCards extends StatelessWidget {
             child: const Text('Retry listing options'),
           ),
         ],
-        for (final module in provider.modules)
+        for (var row = 0; row < provider.modules.length; row += 3)
           Padding(
-            padding: const EdgeInsets.only(bottom: 10),
-            child: AccountOptionCard(
-              title: module.label,
-              description:
-                  module.counts.values.fold<int>(
-                        0,
-                        (sum, value) => sum + value,
-                      ) ==
-                      0
-                  ? 'Create and manage your ${module.label.toLowerCase()}.'
-                  : '${module.counts['pending'] ?? 0} awaiting review, ${module.counts['approved'] ?? 0} approved',
-              icon: listingModuleIcon(module.id),
-              onTap: () => onSelected(module),
+            padding: const EdgeInsets.only(bottom: 12),
+            child: IntrinsicHeight(
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 10,
+                children: [
+                  for (var column = 0; column < 3; column++)
+                    Expanded(
+                      child: row + column < provider.modules.length
+                          ? _gridCard(context, provider.modules[row + column])
+                          : const SizedBox.shrink(),
+                    ),
+                ],
+              ),
             ),
           ),
       ],

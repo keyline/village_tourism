@@ -12,6 +12,7 @@ class TouristSignInScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return AccountPageLayout(
       title: 'Tourist sign-in',
+      centerContent: true,
       heading: 'A little closer to your next journey',
       description: 'Sign in with email to register for events and send enquiries. You can always browse as a guest.',
       icon: Icons.mail_outline_rounded,

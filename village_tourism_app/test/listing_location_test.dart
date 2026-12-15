@@ -140,7 +140,7 @@ void main() {
       ),
     );
     final location = tester.getRect(find.text('Dasmantpur, Koraput, Odisha'));
-    final maps = tester.getRect(find.byType(TextButton));
+    final maps = tester.getRect(find.byType(FilledButton));
     expect(location.right, lessThan(maps.left));
     expect(location.center.dy, maps.center.dy);
     expect(tester.getSize(find.byType(ListingLocation)).height, 48);
@@ -170,7 +170,7 @@ void main() {
         ),
       );
       final count = find.text(' \u00b7 +1 village');
-      final maps = find.byType(TextButton);
+      final maps = find.byType(FilledButton);
       expect(count, findsOneWidget);
       expect(find.text('Koraput, Odisha'), findsOneWidget);
       expect(tester.getRect(count).right, lessThan(tester.getRect(maps).left));

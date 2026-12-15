@@ -1,5 +1,7 @@
 import 'package:dio/dio.dart';
 
+import '../providers/connection_provider.dart';
+
 import '../models/listing.dart';
 import '../models/listing_category.dart';
 import '../models/villager_listing.dart';
@@ -7,9 +9,10 @@ import '../service/api_client.dart';
 import '../service/api_endpoints.dart';
 
 class VillagerListingRepository {
-  VillagerListingRepository({this._client});
+  VillagerListingRepository({this._client, this._connection});
+  final ConnectionProvider? _connection;
   Dio? _client;
-  Dio get _dio => _client ??= createApiClient();
+  Dio get _dio => _client ??= createApiClient(connection: _connection);
   Options _authorized(String token) =>
       Options(headers: {'Authorization': 'Bearer $token'});
 

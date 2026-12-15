@@ -21,6 +21,7 @@ class VillagerApprovalScreen extends StatelessWidget {
     final reason = application.rejectionReason;
     return AccountPageLayout(
       title: 'Villager application',
+      centerContent: true,
       heading: rejected
           ? 'Your application needs changes'
           : 'Your application is under review',
@@ -32,7 +33,7 @@ class VillagerApprovalScreen extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Align(
-            alignment: Alignment.centerLeft,
+            alignment: Alignment.center,
             child: Text(
               status.label,
               style: text.labelLarge?.copyWith(

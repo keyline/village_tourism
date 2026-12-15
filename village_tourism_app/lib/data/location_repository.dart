@@ -1,5 +1,7 @@
 import 'package:dio/dio.dart';
 
+import '../providers/connection_provider.dart';
+
 import '../models/tourism_state.dart';
 import '../models/tourism_district.dart';
 import '../models/village.dart';
@@ -7,10 +9,11 @@ import '../service/api_client.dart';
 import '../service/api_endpoints.dart';
 
 class LocationRepository {
-  LocationRepository({this._client});
+  LocationRepository({this._client, this._connection});
+  final ConnectionProvider? _connection;
 
   Dio? _client;
-  Dio get _dio => _client ??= createApiClient();
+  Dio get _dio => _client ??= createApiClient(connection: _connection);
 
   Future<List<TourismState>> fetchStates() async {
     final response = await _dio.get<Map<String, dynamic>>(

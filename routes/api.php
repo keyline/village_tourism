@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Api\V1\AppBannerController;
+use App\Http\Controllers\Api\V1\AppUpdateSettingController;
 use App\Http\Controllers\Api\V1\CategoryController;
 use App\Http\Controllers\Api\V1\NotificationController;
 use App\Http\Controllers\Api\V1\StateController;
@@ -20,6 +21,7 @@ use App\Http\Middleware\AuthenticateTourist;
 use App\Http\Middleware\AuthenticateVillager;
 use Illuminate\Support\Facades\Route;
 
+Route::get('/v1/app-settings/app-updates', [AppUpdateSettingController::class, 'show'])->middleware('throttle:120,1')->name('api.v1.app-update-settings.show');
 Route::get('/v1/app-settings/banners', [AppBannerController::class, 'index'])->middleware('throttle:120,1')->name('api.v1.app-banners.index');
 Route::get('/v1/app-settings/banners/{appBanner}/image', [AppBannerController::class, 'image'])->whereNumber('appBanner')->name('api.v1.app-banners.image');
 

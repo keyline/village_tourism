@@ -1,5 +1,7 @@
 import 'package:dio/dio.dart';
 
+import '../providers/connection_provider.dart';
+
 import '../models/app_notification.dart';
 import '../service/api_client.dart';
 
@@ -13,9 +15,10 @@ typedef NotificationPage = ({
 typedef NotificationRead = ({AppNotification item, int unreadCount});
 
 class NotificationRepository {
-  NotificationRepository({this._client});
+  NotificationRepository({this._client, this._connection});
+  final ConnectionProvider? _connection;
   Dio? _client;
-  Dio get _dio => _client ??= createApiClient();
+  Dio get _dio => _client ??= createApiClient(connection: _connection);
   Options _authorized(String token) =>
       Options(headers: {'Authorization': 'Bearer $token'});
   String _path(bool host) => '${host ? 'villager' : 'tourist'}/notifications';

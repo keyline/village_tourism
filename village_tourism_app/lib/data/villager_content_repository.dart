@@ -3,6 +3,8 @@ import 'dart:typed_data';
 
 import 'package:dio/dio.dart';
 
+import '../providers/connection_provider.dart';
+
 import '../models/listing_photo.dart';
 import '../models/villager_content.dart';
 import '../service/api_client.dart';
@@ -10,9 +12,10 @@ import '../service/app_constants.dart';
 import '../service/api_endpoints.dart';
 
 class VillagerContentRepository {
-  VillagerContentRepository({this._client});
+  VillagerContentRepository({this._client, this._connection});
+  final ConnectionProvider? _connection;
   Dio? _client;
-  Dio get _dio => _client ??= createApiClient();
+  Dio get _dio => _client ??= createApiClient(connection: _connection);
   Options _authorized(String token) =>
       Options(headers: {'Authorization': 'Bearer $token'});
 

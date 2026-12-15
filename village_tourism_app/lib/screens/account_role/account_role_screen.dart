@@ -14,6 +14,7 @@ class AccountRoleScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => AccountPageLayout(
     title: 'Choose your role',
+    centerContent: true,
     heading: 'There is a place for you at SETU',
     description: 'Discover local experiences or join the community that makes them possible.',
     icon: Icons.people_outline_rounded,

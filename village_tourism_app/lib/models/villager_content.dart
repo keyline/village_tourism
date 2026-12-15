@@ -1,5 +1,7 @@
 import 'package:flutter/foundation.dart';
 
+import 'tourist_listing.dart';
+
 @immutable
 class ContentSection {
   const ContentSection({
@@ -143,6 +145,7 @@ class VillagerContentRecord {
     this.photos = const [],
     this.displayValues = const {},
     this.descriptionHtml = '',
+    this.preview,
   });
   factory VillagerContentRecord.fromJson(Map<String, dynamic> json) =>
       VillagerContentRecord(
@@ -153,6 +156,12 @@ class VillagerContentRecord {
         version: json['version'] as int,
         values: Map<String, dynamic>.from(json['values'] as Map),
         descriptionHtml: json['description_html'] as String? ?? '',
+        preview: json['preview'] is Map
+            ? TouristListing.fromJson({
+                ...Map<String, dynamic>.from(json['preview'] as Map),
+                'photos': [],
+              }, Uri())
+            : null,
         updatedAt: DateTime.parse(json['updated_at'] as String),
         displayValues: Map<String, String>.from(
           json['display_values'] as Map? ?? const {},
@@ -168,6 +177,7 @@ class VillagerContentRecord {
   final int version;
   final Map<String, dynamic> values;
   final String descriptionHtml;
+  final TouristListing? preview;
   final DateTime updatedAt;
   final List<ContentPhoto> photos;
   final Map<String, String> displayValues;

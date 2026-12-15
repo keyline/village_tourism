@@ -4,7 +4,8 @@ import 'package:url_launcher/url_launcher.dart';
 import '../../models/villager_content.dart';
 import '../../models/youtube_video.dart';
 import '../../theme/app_theme.dart';
-import '../../theme/listing_icons.dart';
+import '../../widgets/listing_photo_placeholder.dart';
+import '../listing_details/widgets/listing_photo_gallery.dart';
 import 'content_photo_fields.dart';
 
 Future<void> openContentLink(BuildContext context, Uri uri) async {
@@ -23,90 +24,43 @@ Future<void> openContentLink(BuildContext context, Uri uri) async {
   }
 }
 
-class ContentPreviewGallery extends StatefulWidget {
+class ContentPreviewGallery extends StatelessWidget {
   const ContentPreviewGallery({required this.record, super.key});
   final VillagerContentRecord record;
-  @override
-  State<ContentPreviewGallery> createState() => _ContentPreviewGalleryState();
-}
-
-class _ContentPreviewGalleryState extends State<ContentPreviewGallery> {
-  int _page = 0;
 
   @override
   Widget build(BuildContext context) {
-    final record = widget.record;
+    if (record.photos.isEmpty) {
+      return ListingPhotoPlaceholder(module: record.module);
+    }
+    final descriptions = record.photos
+        .where((photo) => photo.description.isNotEmpty)
+        .map((photo) => photo.description)
+        .join(' \u00b7 ');
     return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+      crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        ClipRRect(
-          borderRadius: BorderRadius.circular(16),
-          child: AspectRatio(
-            aspectRatio: 1.65,
-            child: ColoredBox(
-              color: AppColors.sage,
-              child: record.photos.isEmpty
-                  ? Icon(
-                      listingModuleIcon(record.module),
-                      color: AppColors.forest,
-                      size: 48,
-                    )
-                  : Stack(
-                      children: [
-                        PageView.builder(
-                          key: const Key('content-preview-gallery'),
-                          itemCount: record.photos.length,
-                          onPageChanged: (value) =>
-                              setState(() => _page = value),
-                          itemBuilder: (context, index) => Semantics(
-                            image: true,
-                            label: record.photos[index].description.isEmpty
-                                ? 'Listing photo ${index + 1}'
-                                : record.photos[index].description,
-                            child: ContentPhotoPreview(
-                              key: ValueKey(
-                                '${record.id}-${record.version}-${record.photos[index].id}',
-                              ),
-                              module: record.module,
-                              recordId: record.id,
-                              photoId: record.photos[index].id,
-                              thumbnail: false,
-                            ),
-                          ),
-                        ),
-                        if (record.photos.length > 1)
-                          Positioned(
-                            right: 10,
-                            bottom: 10,
-                            child: Container(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 9,
-                                vertical: 4,
-                              ),
-                              decoration: BoxDecoration(
-                                color: AppColors.ink.withValues(alpha: .8),
-                                borderRadius: BorderRadius.circular(6),
-                              ),
-                              child: Text(
-                                '${_page + 1} / ${record.photos.length}',
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 11,
-                                ),
-                              ),
-                            ),
-                          ),
-                      ],
-                    ),
-            ),
+        ListingPhotoGallery(
+          key: const Key('content-preview-gallery'),
+          photos: record.photos.map((photo) => '${photo.id}').toList(),
+          photoBuilder: (index, thumbnail) => ContentPhotoPreview(
+            key: ValueKey((
+              record.id,
+              record.version,
+              record.photos[index].id,
+              thumbnail,
+            )),
+            module: record.module,
+            recordId: record.id,
+            photoId: record.photos[index].id,
+            thumbnail: thumbnail,
           ),
         ),
-        if (record.photos.isNotEmpty &&
-            record.photos[_page].description.isNotEmpty)
+        if (descriptions.isNotEmpty)
           Padding(
-            padding: const EdgeInsets.only(top: 7),
+            padding: const EdgeInsets.only(top: 8),
             child: Text(
-              record.photos[_page].description,
+              descriptions,
               style: Theme.of(context).textTheme.bodySmall,
             ),
           ),

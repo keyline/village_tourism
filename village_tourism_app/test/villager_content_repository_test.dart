@@ -41,6 +41,58 @@ void main() {
   });
   tearDown(() => repository.close());
 
+  test(
+    'owner detail parses map and visitor content without public photo URLs',
+    () async {
+      client.httpClientAdapter = CaptureContentAdapter((request, body) async {
+        expect(request.headers['Authorization'], 'Bearer test-token');
+        return jsonResponse({
+          'data': {
+            ...contentJson(),
+            'photos': [
+              {'id': 8, 'description': 'Private image'},
+            ],
+            'preview': {
+              'id': 7,
+              'module': 'tours',
+              'name': 'Craft walk',
+              'description': 'Discover our community.',
+              'description_html': '<p>Discover our community.</p>',
+              'state': {'id': 21, 'name': 'Odisha'},
+              'district': {'id': 42, 'name': 'Koraput'},
+              'villages': [
+                {
+                  'id': 41,
+                  'name': 'Dasmantpur',
+                  'latitude': 19.04568,
+                  'longitude': 82.921246,
+                  'airports': ['Local Airport'],
+                  'rail_stations': ['Local Station'],
+                },
+              ],
+              'types': ['Cultural'],
+              'communities': ['Weavers, makers'],
+              'details': {'Communities': 'Weavers, makers'},
+              'photos': [],
+              'youtube_video_urls': [],
+              'contact_numbers': [],
+              'can_enquire': false,
+            },
+          },
+        });
+      });
+      final record = await repository.fetchRecord('test-token', 'tours', 7);
+      expect(record.photos.single.id, 8);
+      expect(record.preview!.photos, isEmpty);
+      expect(record.preview!.communities, ['Weavers, makers']);
+      expect(record.preview!.locationsForMap.single.latitude, 19.04568);
+      expect(record.preview!.travelConnections.single.airports, [
+        'Local Airport',
+      ]);
+      expect(record.preview!.canEnquire, isFalse);
+    },
+  );
+
   test('authenticated metadata and paginated records use centralized module endpoints', () async {
     final pages = <int>[];
     client.httpClientAdapter = CaptureContentAdapter((request, body) async {

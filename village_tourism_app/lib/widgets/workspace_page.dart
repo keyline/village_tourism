@@ -8,18 +8,25 @@ class WorkspacePage extends StatelessWidget {
     required this.title,
     required this.child,
     this.onBack,
+    this.bottomNavigationBar,
     this.fallbackRoute = AppRoutes.villagerListings,
     super.key,
   });
   final String title;
   final Widget child;
   final VoidCallback? onBack;
+  final Widget? bottomNavigationBar;
   final String fallbackRoute;
 
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      title: Text(title, style: Theme.of(context).textTheme.titleSmall),
+      title: Text(
+        title,
+        maxLines: 1,
+        overflow: TextOverflow.ellipsis,
+        style: Theme.of(context).textTheme.titleSmall,
+      ),
       surfaceTintColor: Colors.transparent,
       scrolledUnderElevation: 0,
       leading: IconButton(
@@ -32,6 +39,7 @@ class WorkspacePage extends StatelessWidget {
                 : context.goNamed(fallbackRoute),
       ),
     ),
+    bottomNavigationBar: bottomNavigationBar,
     body: SafeArea(top: false, child: child),
   );
 }

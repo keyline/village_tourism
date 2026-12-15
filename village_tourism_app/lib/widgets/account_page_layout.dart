@@ -11,6 +11,7 @@ class AccountPageLayout extends StatelessWidget {
     required this.description,
     required this.icon,
     required this.child,
+    this.centerContent = false,
     this.onBack,
     super.key,
   });
@@ -20,6 +21,7 @@ class AccountPageLayout extends StatelessWidget {
   final String description;
   final IconData icon;
   final Widget child;
+  final bool centerContent;
   final VoidCallback? onBack;
 
   @override
@@ -30,6 +32,7 @@ class AccountPageLayout extends StatelessWidget {
         backgroundColor: AppColors.background,
         surfaceTintColor: Colors.transparent,
         scrolledUnderElevation: 0,
+        centerTitle: centerContent,
         title: Text(title, style: text.titleSmall),
         leading: IconButton(
           tooltip: 'Back',
@@ -54,7 +57,9 @@ class AccountPageLayout extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Align(
-                    alignment: Alignment.centerLeft,
+                    alignment: centerContent
+                        ? Alignment.center
+                        : Alignment.centerLeft,
                     child: Container(
                       padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(
@@ -65,11 +70,29 @@ class AccountPageLayout extends StatelessWidget {
                     ),
                   ),
                   const SizedBox(height: 14),
-                  Text(heading, style: text.titleLarge),
+                  Text(
+                    heading,
+                    style: text.titleLarge,
+                    textAlign: centerContent
+                        ? TextAlign.center
+                        : TextAlign.start,
+                  ),
                   const SizedBox(height: 6),
-                  Text(description, style: text.bodySmall),
+                  Text(
+                    description,
+                    style: text.bodySmall,
+                    textAlign: centerContent
+                        ? TextAlign.center
+                        : TextAlign.start,
+                  ),
                   const SizedBox(height: 18),
-                  child,
+                  if (centerContent)
+                    DefaultTextStyle.merge(
+                      textAlign: TextAlign.center,
+                      child: child,
+                    )
+                  else
+                    child,
                 ],
               ),
             ),

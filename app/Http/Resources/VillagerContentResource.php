@@ -9,6 +9,8 @@ use Illuminate\Http\Resources\Json\JsonResource;
 
 class VillagerContentResource extends JsonResource
 {
+    public bool $includePreview = false;
+
     /** @return array<string, mixed> */
     public function toArray(Request $request): array
     {
@@ -66,6 +68,13 @@ class VillagerContentResource extends JsonResource
             'status' => $this->status, 'version' => $this->version,
             'updated_at' => $this->updated_at->toISOString(), 'values' => $values, 'display_values' => $displayValues,
             'description_html' => $descriptionHtml,
+            'preview' => $this->when($this->includePreview, function () use ($request): array {
+                $preview = (new TouristListingResource($this->resource))->resolve($request);
+                $preview['photos'] = [];
+                $preview['can_enquire'] = false;
+
+                return $preview;
+            }),
             'photos' => $this->photos->map(fn ($photo): array => ['id' => $photo->id, 'description' => $photo->description])->all()];
     }
 }

@@ -211,10 +211,6 @@ class _TouristCatalogViewState extends State<TouristCatalogView> {
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      if (!widget.searchPage) ...[
-                        const ExploreBrandHeader(),
-                        const SizedBox(height: 20),
-                      ],
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -578,7 +574,23 @@ class _TouristCatalogViewState extends State<TouristCatalogView> {
         ),
       ),
     );
-    if (!widget.searchPage) return body;
+    if (!widget.searchPage) {
+      return Column(
+        children: [
+          Align(
+            alignment: Alignment.topCenter,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 1040),
+              child: const Padding(
+                padding: EdgeInsets.fromLTRB(16, 12, 16, 8),
+                child: ExploreBrandHeader(),
+              ),
+            ),
+          ),
+          Expanded(child: body),
+        ],
+      );
+    }
     return Scaffold(
       appBar: AppBar(
         title: const Text('Search & discover'),

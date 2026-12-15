@@ -9,6 +9,7 @@ class VillagerRegistrationScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => const AccountPageLayout(
     title: 'Villager registration',
+    centerContent: true,
     heading: 'Bring your community to SETU',
     description: 'Your mobile number is verified. Add your details to submit your profile for manual review.',
     icon: Icons.cottage_outlined,

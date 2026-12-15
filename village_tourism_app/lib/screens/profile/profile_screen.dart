@@ -26,7 +26,13 @@ class ProfileScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
-                Text('Profile', style: Theme.of(context).textTheme.titleLarge),
+                Text(
+                  'Profile',
+                  style: Theme.of(context).textTheme.titleLarge,
+                  textAlign: profile == null
+                      ? TextAlign.center
+                      : TextAlign.start,
+                ),
                 const SizedBox(height: 20),
                 if (profile == null)
                   const GuestProfile()

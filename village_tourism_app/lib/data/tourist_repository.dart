@@ -1,12 +1,15 @@
 import 'package:dio/dio.dart';
 
+import '../providers/connection_provider.dart';
+
 import '../models/tourist_profile.dart';
 import '../service/api_client.dart';
 
 class TouristRepository {
-  TouristRepository({this._client});
+  TouristRepository({this._client, this._connection});
+  final ConnectionProvider? _connection;
   Dio? _client;
-  Dio get _dio => _client ??= createApiClient();
+  Dio get _dio => _client ??= createApiClient(connection: _connection);
   Options _authorized(String token) =>
       Options(headers: {'Authorization': 'Bearer $token'});
 

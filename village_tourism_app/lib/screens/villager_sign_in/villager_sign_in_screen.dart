@@ -8,6 +8,7 @@ class VillagerSignInScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) => const AccountPageLayout(
     title: 'Villager access',
+    centerContent: true,
     heading: 'Sign in or join your community',
     description: 'Verify your mobile number. We will open your existing application or help you register a new profile.',
     icon: Icons.phone_android_rounded,

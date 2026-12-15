@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\AirportController;
 use App\Http\Controllers\Admin\AnnouncementController;
 use App\Http\Controllers\Admin\AppBannerController;
 use App\Http\Controllers\Admin\AppContactSettingController;
+use App\Http\Controllers\Admin\AppUpdateSettingController;
 use App\Http\Controllers\Admin\AttractionController;
 use App\Http\Controllers\Admin\AttractionTypeController;
 use App\Http\Controllers\Admin\CategoryController;
@@ -57,6 +58,8 @@ Route::post('/admin/logout', [DashboardController::class, 'destroy'])->name('adm
 
 Route::middleware(AuthenticateSuperAdmin::class)->group(function (): void {
     Route::delete('/admin/{module}/{content}', [ContentDeletionController::class, 'destroy'])->whereIn('module', array_keys(ContentModules::MODELS))->whereNumber('content')->name('admin.content.destroy');
+    Route::get('/admin/app-settings/app-updates', [AppUpdateSettingController::class, 'edit'])->name('admin.app-update-settings.edit');
+    Route::put('/admin/app-settings/app-updates', [AppUpdateSettingController::class, 'update'])->name('admin.app-update-settings.update');
     Route::get('/admin/app-settings/contact-details', [AppContactSettingController::class, 'edit'])->name('admin.app-contact-settings.edit');
     Route::put('/admin/app-settings/contact-details', [AppContactSettingController::class, 'update'])->name('admin.app-contact-settings.update');
     Route::get('/admin/app-settings/banners', [AppBannerController::class, 'index'])->name('admin.app-banners.index');

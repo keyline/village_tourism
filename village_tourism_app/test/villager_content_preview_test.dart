@@ -3,6 +3,8 @@ import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:setu/models/villager_content.dart';
+import 'package:setu/models/tourist_listing.dart';
+import 'package:setu/screens/listing_details/widgets/listing_details_content.dart';
 import 'package:setu/navigator/app_routes.dart';
 import 'package:setu/screens/villager_approval/villager_approval_screen.dart';
 import 'package:setu/screens/villager_content/villager_content_details_screen.dart';
@@ -16,11 +18,13 @@ VillagerContentRecord sample(
   String module, {
   int id = 7,
   ContentStatus status = ContentStatus.pending,
+  TouristListing? preview,
 }) => VillagerContentRecord(
   id: id,
   module: module,
   name: 'Village craft experience $id',
   status: status,
+  preview: preview,
   version: 1,
   updatedAt: DateTime(2026, 12, 9, 13),
   values: {
@@ -79,6 +83,74 @@ Future<void> openSection(
 }
 
 void main() {
+  for (final status in ContentStatus.values) {
+    testWidgets(
+      '${status.name} owner uses the shared detail layout and a fixed edit action',
+      (tester) async {
+        tester.view.physicalSize = const Size(390, 844);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+        final repository = FakeVillagerContentRepository();
+        repository.items['events'] = [
+          sample(
+            'events',
+            status: status,
+            preview: const TouristListing(
+              id: 7,
+              module: 'events',
+              name: 'Village craft experience 7',
+              state: 'Odisha',
+              district: 'Koraput',
+              villages: ['Dasmantpur'],
+              types: ['Festival'],
+              description: 'Readable long description',
+              details: {'When': 'December'},
+            ),
+          ),
+        ];
+        await openSection(tester, repository, 'events');
+        await tapVisible(tester, find.byKey(const Key('view-content-7')));
+        expect(find.byType(ListingDetailsContent), findsOneWidget);
+        expect(
+          find.text('Private preview'),
+          status == ContentStatus.approved ? findsNothing : findsOneWidget,
+        );
+        expect(find.byKey(const Key('enquire-button')), findsNothing);
+        expect(find.text('Call'), findsNothing);
+        final edit = find.byKey(const Key('edit-preview-content'));
+        expect(
+          find.text(
+            status == ContentStatus.deactivated
+                ? 'Reactivate for review'
+                : 'Edit listing',
+          ),
+          findsOneWidget,
+        );
+        final buttonTop = tester.getTopLeft(edit).dy;
+        await tester.scrollUntilVisible(
+          find.text('December'),
+          120,
+          scrollable: find.byType(Scrollable).first,
+        );
+        expect(find.text('When'), findsOneWidget);
+        expect(find.text('Event schedule'), findsNothing);
+        expect(find.text('From month'), findsNothing);
+        expect(find.text('To month'), findsNothing);
+        expect(find.text('Meet the local makers.'), findsNothing);
+        expect(tester.getTopLeft(edit).dy, buttonTop);
+        expect(repository.photoThumbnailRequests, containsAll([false, true]));
+        await tester.scrollUntilVisible(
+          find.byTooltip('Open in Maps'),
+          -120,
+          scrollable: find.byType(Scrollable).first,
+        );
+        expect(find.byTooltip('Open in Maps'), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
+  }
+
   testWidgets('private preview handles failed loading and refresh with retry', (
     tester,
   ) async {
@@ -97,10 +169,7 @@ void main() {
 
     repository.recordLoader = (_, _, _) async =>
         throw StateError('Unavailable');
-    await tester.drag(
-      find.byType(SingleChildScrollView).last,
-      const Offset(0, 500),
-    );
+    await tester.drag(find.byType(ListView).first, const Offset(0, 500));
     await tester.pumpAndSettle();
     expect(find.text('Retry'), findsOneWidget);
     expect(tester.takeException(), isNull);
@@ -124,20 +193,28 @@ void main() {
         expect(find.byType(VillagerContentDetailsScreen), findsOneWidget);
         expect(repository.photoThumbnailRequests, contains(false));
         expect(find.byType(TextFormField), findsNothing);
-        expect(
-          find.text('Private preview. Visible to visitors after approval.'),
-          findsOneWidget,
-        );
-        expect(find.text('Village craft experience 7'), findsOneWidget);
-        expect(find.text('Dasmantpur, Koraput, Odisha'), findsOneWidget);
-        expect(find.text('The craft workshop'), findsOneWidget);
+        expect(find.text('Private preview'), findsOneWidget);
+        expect(find.text('Village craft experience 7'), findsWidgets);
+
+        expect(find.textContaining('The craft workshop'), findsOneWidget);
         await tester.drag(
           find.byKey(const Key('content-preview-gallery')),
           const Offset(-500, 0),
         );
         await tester.pumpAndSettle();
-        expect(find.text('Meet our makers'), findsOneWidget);
+        expect(find.textContaining('Meet our makers'), findsOneWidget);
         expect(find.text('2 / 2'), findsOneWidget);
+        await tester.scrollUntilVisible(
+          find.text('Dasmantpur, Koraput, Odisha'),
+          120,
+          scrollable: find.byType(Scrollable).first,
+        );
+        expect(find.text('Dasmantpur, Koraput, Odisha'), findsOneWidget);
+        await tester.scrollUntilVisible(
+          find.text('Discover handmade crafts with our village community.'),
+          160,
+          scrollable: find.byType(Scrollable).first,
+        );
         if (module.id != 'accommodations') {
           expect(
             find.text('Discover handmade crafts with our village community.'),
@@ -148,7 +225,7 @@ void main() {
         await tapVisible(tester, find.byKey(const Key('edit-preview-content')));
 
         expect(find.byType(VillagerContentEditorScreen), findsOneWidget);
-        expect(find.text('Village craft experience 7'), findsOneWidget);
+        expect(find.text('Village craft experience 7'), findsWidgets);
         expect(repository.submissions, isEmpty);
         expect(tester.takeException(), isNull);
       },
@@ -201,6 +278,11 @@ void main() {
       await openSection(tester, repository, 'offerings');
       await tapVisible(tester, find.byKey(const Key('view-content-7')));
 
+      await tester.scrollUntilVisible(
+        find.text('Handmade crafts'),
+        120,
+        scrollable: find.byType(Scrollable).first,
+      );
       expect(find.text('Handmade crafts'), findsOneWidget);
       await tapVisible(tester, find.byKey(const ValueKey('preview-video-0')));
 

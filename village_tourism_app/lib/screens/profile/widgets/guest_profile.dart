@@ -14,7 +14,7 @@ class GuestProfile extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Align(
-          alignment: Alignment.centerLeft,
+          alignment: Alignment.center,
           child: Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
@@ -29,11 +29,16 @@ class GuestProfile extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 16),
-        Text('Welcome, traveller', style: text.titleMedium),
+        Text(
+          'Welcome, traveller',
+          style: text.titleMedium,
+          textAlign: TextAlign.center,
+        ),
         const SizedBox(height: 6),
         Text(
           'Explore villages and local experiences freely. Sign in when you want to register for an event or send an enquiry.',
           style: text.bodySmall,
+          textAlign: TextAlign.center,
         ),
         const SizedBox(height: 20),
         FilledButton.icon(
@@ -45,9 +50,10 @@ class GuestProfile extends StatelessWidget {
         Text(
           "We'll send a sign-in code to your email. No password needed.",
           style: text.bodySmall,
+          textAlign: TextAlign.center,
         ),
-        const SizedBox(height: 8),
-        TextButton.icon(
+        const SizedBox(height: 16),
+        FilledButton.icon(
           onPressed: () => context.goNamed(AppRoutes.explore),
           icon: const Icon(Icons.explore_outlined, size: 17),
           label: const Text('Explore villages'),

@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
+import 'package:package_info_plus/package_info_plus.dart';
 
 import 'data/notification_repository.dart';
 
@@ -35,6 +37,13 @@ import 'widgets/app_display_settings.dart';
 import 'widgets/villager_session_monitor.dart';
 import 'widgets/villager_session_restore.dart';
 import 'service/villager_session_store.dart';
+import 'providers/connection_provider.dart';
+import 'service/connection_monitor.dart';
+import 'widgets/connection_guard.dart';
+import 'data/app_update_repository.dart';
+import 'models/app_update_policy.dart';
+import 'providers/app_update_provider.dart';
+import 'widgets/app_update_guard.dart';
 
 class TourismApp extends StatelessWidget {
   const TourismApp({
@@ -48,6 +57,8 @@ class TourismApp extends StatelessWidget {
     this.catalogRepository,
     this.enquiryRepository,
     this.notificationRepository,
+    this.connection,
+    this.appUpdate,
     this.initialActivities = const [],
     super.key,
   });
@@ -62,18 +73,57 @@ class TourismApp extends StatelessWidget {
   final TouristCatalogRepository? catalogRepository;
   final EnquiryRepository? enquiryRepository;
   final NotificationRepository? notificationRepository;
+  final ConnectionProvider? connection;
+  final AppUpdateProvider? appUpdate;
   final Iterable<TouristActivity> initialActivities;
 
   @override
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
+        Provider<AppUpdateRepository>(
+          create: (_) => AppUpdateRepository(),
+          dispose: (_, repository) => repository.close(),
+        ),
+        ChangeNotifierProvider(
+          lazy: false,
+          create: (context) =>
+              (appUpdate ??
+                    AppUpdateProvider(
+                      platform: kIsWeb
+                          ? null
+                          : switch (defaultTargetPlatform) {
+                              TargetPlatform.android => MobilePlatform.android,
+                              TargetPlatform.iOS => MobilePlatform.ios,
+                              _ => null,
+                            },
+                      loadVersion: () async =>
+                          (await PackageInfo.fromPlatform()).version,
+                      loadPolicy: context
+                          .read<AppUpdateRepository>()
+                          .fetchPolicy,
+                      preferences: preferences,
+                    ))
+                ..check(),
+        ),
+        ChangeNotifierProvider(
+          lazy: false,
+          create: (_) => (connection ?? createConnectionProvider())..start(),
+        ),
         Provider<LocationRepository>(
-          create: (_) => locationRepository ?? LocationRepository(),
+          create: (context) =>
+              locationRepository ??
+              LocationRepository(
+                connection: context.read<ConnectionProvider>(),
+              ),
           dispose: (_, repository) => repository.close(),
         ),
         Provider<TouristCatalogRepository>(
-          create: (_) => catalogRepository ?? TouristCatalogRepository(),
+          create: (context) =>
+              catalogRepository ??
+              TouristCatalogRepository(
+                connection: context.read<ConnectionProvider>(),
+              ),
           dispose: (_, repository) => repository.close(),
         ),
         ChangeNotifierProvider(
@@ -92,7 +142,9 @@ class TourismApp extends StatelessWidget {
         ),
         ChangeNotifierProvider(create: (_) => LocationProvider(preferences)),
         Provider<TouristRepository>(
-          create: (_) => touristRepository ?? TouristRepository(),
+          create: (context) =>
+              touristRepository ??
+              TouristRepository(connection: context.read<ConnectionProvider>()),
           dispose: (_, repository) => repository.close(),
         ),
         ChangeNotifierProvider(
@@ -105,7 +157,11 @@ class TourismApp extends StatelessWidget {
           )..restoreSession(),
         ),
         Provider<VillagerRepository>(
-          create: (_) => villagerRepository ?? VillagerRepository(),
+          create: (context) =>
+              villagerRepository ??
+              VillagerRepository(
+                connection: context.read<ConnectionProvider>(),
+              ),
           dispose: (_, repository) => repository.close(),
         ),
         ChangeNotifierProvider(
@@ -123,7 +179,9 @@ class TourismApp extends StatelessWidget {
           ),
         ),
         Provider<EnquiryRepository>(
-          create: (_) => enquiryRepository ?? EnquiryRepository(),
+          create: (context) =>
+              enquiryRepository ??
+              EnquiryRepository(connection: context.read<ConnectionProvider>()),
           dispose: (_, repository) => repository.close(),
         ),
         ChangeNotifierProvider(
@@ -139,7 +197,11 @@ class TourismApp extends StatelessWidget {
           ),
         ),
         Provider<VillagerContentRepository>(
-          create: (_) => contentRepository ?? VillagerContentRepository(),
+          create: (context) =>
+              contentRepository ??
+              VillagerContentRepository(
+                connection: context.read<ConnectionProvider>(),
+              ),
           dispose: (_, repository) => repository.close(),
         ),
         ChangeNotifierProvider(
@@ -150,7 +212,11 @@ class TourismApp extends StatelessWidget {
           ),
         ),
         Provider<VillagerListingRepository>(
-          create: (_) => listingRepository ?? VillagerListingRepository(),
+          create: (context) =>
+              listingRepository ??
+              VillagerListingRepository(
+                connection: context.read<ConnectionProvider>(),
+              ),
           dispose: (_, repository) => repository.close(),
         ),
         ChangeNotifierProvider(
@@ -169,7 +235,11 @@ class TourismApp extends StatelessWidget {
           )..recover(),
         ),
         Provider<NotificationRepository>(
-          create: (_) => notificationRepository ?? NotificationRepository(),
+          create: (context) =>
+              notificationRepository ??
+              NotificationRepository(
+                connection: context.read<ConnectionProvider>(),
+              ),
           dispose: (_, repository) => repository.close(),
         ),
         ChangeNotifierProvider(
@@ -212,8 +282,12 @@ class _RoutedTourismAppState extends State<_RoutedTourismApp> {
         : kThemeAnimationDuration,
     builder: (context, child) => VillagerSessionMonitor(
       child: AppDisplaySettings(
-        child: VillagerSessionRestore(
-          child: TouristSessionRestore(child: child!),
+        child: ConnectionGuard(
+          child: AppUpdateGuard(
+            child: VillagerSessionRestore(
+              child: TouristSessionRestore(child: child!),
+            ),
+          ),
         ),
       ),
     ),

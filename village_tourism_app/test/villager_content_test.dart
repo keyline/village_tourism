@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:setu/models/villager_content.dart';
 import 'package:setu/navigator/app_routes.dart';
 import 'package:setu/screens/villager_content/villager_content_editor_screen.dart';
+import 'package:setu/screens/villager_content/villager_content_chooser_screen.dart';
 import 'package:setu/screens/villager_content/villager_content_section_screen.dart';
 import 'package:setu/screens/villager_approval/villager_approval_screen.dart';
 
@@ -13,6 +14,84 @@ import 'helpers/fake_villager_content_repository.dart';
 import 'helpers/tourist_action_helpers.dart';
 
 void main() {
+  for (final (size, textScale) in [
+    (const Size(390, 844), 1.0),
+    (const Size(320, 568), 2.0),
+    (const Size(640, 360), 1.5),
+  ]) {
+    testWidgets(
+      'listing chooser has a named greeting and a 3 by 2 grid on $size',
+      (tester) async {
+        await openContentWorkspace(tester);
+        tester.view.physicalSize = size;
+        tester.view.devicePixelRatio = 1;
+        tester.platformDispatcher.textScaleFactorTestValue = textScale;
+        addTearDown(tester.view.resetPhysicalSize);
+        addTearDown(tester.view.resetDevicePixelRatio);
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        final router = GoRouter.of(tester.element(find.byType(Scaffold).first));
+        router.pushNamed(AppRoutes.villagerContentChooser);
+        await tester.pumpAndSettle();
+
+        expect(find.text('Welcome back, Bina'), findsOneWidget);
+        final cards = [
+          for (final module in contentSections)
+            tester.getRect(
+              find.ancestor(
+                of: find.text(module.label),
+                matching: find.byType(Card),
+              ),
+            ),
+        ];
+        expect(cards[0].top, cards[1].top);
+        expect(cards[1].top, cards[2].top);
+        expect(cards[3].top, cards[4].top);
+        expect(cards[4].top, cards[5].top);
+        expect(cards[0].right, lessThan(cards[1].left));
+        expect(cards[1].right, lessThan(cards[2].left));
+        expect(cards[0].bottom, lessThan(cards[3].top));
+        expect(find.text('0 awaiting review\n0 approved'), findsNWidgets(6));
+        expect(tester.takeException(), isNull);
+
+        for (final module in contentSections) {
+          await tapVisible(tester, find.text(module.label));
+          expect(find.byType(VillagerContentEditorScreen), findsOneWidget);
+          expect(
+            tester
+                .widget<VillagerContentEditorScreen>(
+                  find.byType(VillagerContentEditorScreen),
+                )
+                .module,
+            module.id,
+          );
+          router.pop();
+          await tester.pumpAndSettle();
+          expect(find.byType(VillagerContentChooserScreen), findsOneWidget);
+          expect(tester.takeException(), isNull);
+        }
+
+        router.goNamed(AppRoutes.villagerListings);
+        await tester.pumpAndSettle();
+        expect(find.text('Welcome back, Bina'), findsOneWidget);
+        expect(find.text('0 awaiting review\n0 approved'), findsNWidgets(6));
+        for (final module in contentSections) {
+          await tapVisible(tester, find.text(module.label));
+          expect(
+            tester
+                .widget<VillagerContentSectionScreen>(
+                  find.byType(VillagerContentSectionScreen),
+                )
+                .module,
+            module.id,
+          );
+          router.pop();
+          await tester.pumpAndSettle();
+          expect(tester.takeException(), isNull);
+        }
+      },
+    );
+  }
+
   testWidgets('event editor contains no registration deadline', (tester) async {
     final repository = await openContentWorkspace(tester);
     await openContentEditor(tester, 'events');

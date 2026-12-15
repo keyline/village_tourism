@@ -23,7 +23,7 @@ class MainLayout extends StatelessWidget {
             NavigationDestination(
               icon: Icon(Icons.explore_outlined, size: 22),
               selectedIcon: Icon(Icons.explore, size: 22),
-              label: 'Explore',
+              label: 'Home',
             ),
             NavigationDestination(
               icon: Icon(Icons.confirmation_number_outlined, size: 22),

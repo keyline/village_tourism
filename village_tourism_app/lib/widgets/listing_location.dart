@@ -133,14 +133,24 @@ class ListingLocation extends StatelessWidget {
             padding: EdgeInsets.only(left: listing.location.isEmpty ? 0 : 8),
             child: Tooltip(
               message: 'Open in Maps',
-              child: TextButton.icon(
+              child: FilledButton(
                 onPressed: () => _openMap(context),
-                icon: const Icon(Icons.map_outlined, size: 16),
-                label: const Text('Maps'),
-                style: TextButton.styleFrom(
-                  padding: const EdgeInsets.symmetric(horizontal: 4),
-                  minimumSize: const Size(48, 48),
+                style: FilledButton.styleFrom(
+                  backgroundColor: const Color(0xFFC2410C),
+                  foregroundColor: Colors.white,
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  minimumSize: const Size(48, 32),
+                  shape: const StadiumBorder(),
+                  tapTargetSize: MaterialTapTargetSize.padded,
                   textStyle: Theme.of(context).textTheme.labelMedium,
+                ),
+                child: const Row(
+                  mainAxisSize: MainAxisSize.min,
+                  spacing: 4,
+                  children: [
+                    Icon(Icons.location_on_outlined, size: 16),
+                    Flexible(child: Text('Maps')),
+                  ],
                 ),
               ),
             ),

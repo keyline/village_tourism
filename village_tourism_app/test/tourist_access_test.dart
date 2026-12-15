@@ -205,7 +205,7 @@ void main() {
       await tester.pumpAndSettle();
       await enterEmail(tester);
       await verifyEmail(tester);
-      await tester.tap(find.text('Explore'));
+      await tester.tap(find.text('Home'));
       await tester.pumpAndSettle();
       expect(
         tester.widget<TextField>(find.byType(TextField)).controller!.text,

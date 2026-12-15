@@ -127,7 +127,7 @@ void main() {
     await tester.pumpAndSettle();
     await tester.pump(const Duration(seconds: 15));
     expect(controller.page, 0);
-    await tester.tap(find.text('Explore').last);
+    await tester.tap(find.text('Home').last);
     await tester.pumpAndSettle();
     await tester.pump(const Duration(seconds: 5));
     await tester.pumpAndSettle();

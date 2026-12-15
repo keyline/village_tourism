@@ -108,7 +108,7 @@ void main() {
         await tapVisible(tester, find.text('Sign out'));
         expect(find.byType(ProfileScreen), findsOneWidget);
         expect(find.text('Welcome, traveller'), findsOneWidget);
-        expect(find.text('Explore'), findsOneWidget);
+        expect(find.text('Home'), findsOneWidget);
         expect(find.text('My Activity'), findsOneWidget);
         router.go('/villager/workspace/listings');
         await tester.pumpAndSettle();
@@ -156,7 +156,7 @@ void main() {
         expect(find.text('Villager account'), findsNothing);
         expect(find.text('My workspace'), findsNothing);
       }
-      await tapVisible(tester, find.text('Explore'));
+      await tapVisible(tester, find.text('Home'));
       expect(find.text('Discover local experiences'), findsOneWidget);
       await tapVisible(tester, find.text('My Activity'));
       expect(find.text('Your enquiries and host replies.'), findsOneWidget);

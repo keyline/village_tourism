@@ -1,5 +1,7 @@
 import 'package:dio/dio.dart';
 
+import '../providers/connection_provider.dart';
+
 import '../models/app_banner.dart';
 import '../models/tourist_listing.dart';
 import '../service/api_client.dart';
@@ -12,9 +14,10 @@ typedef TouristCatalogPage = ({
 });
 
 class TouristCatalogRepository {
-  TouristCatalogRepository({this._client});
+  TouristCatalogRepository({this._client, this._connection});
+  final ConnectionProvider? _connection;
   Dio? _client;
-  Dio get _dio => _client ??= createApiClient();
+  Dio get _dio => _client ??= createApiClient(connection: _connection);
 
   Future<List<AppBanner>> fetchBanners() async {
     final response = await _dio.get<Map<String, dynamic>>(

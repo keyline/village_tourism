@@ -45,6 +45,7 @@ class _VillagerPhoneOtpScreenState extends State<VillagerPhoneOtpScreen> {
     final provider = context.watch<VillagerOnboardingProvider>();
     return AccountPageLayout(
       title: 'Phone verification',
+      centerContent: true,
       heading: 'Verify your mobile number',
       description:
           'Enter the 6-digit code for ${provider.formattedPhone}. Verify to open your account or continue registration.',
@@ -54,7 +55,7 @@ class _VillagerPhoneOtpScreenState extends State<VillagerPhoneOtpScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Align(
-            alignment: Alignment.centerLeft,
+            alignment: Alignment.center,
             child: TextButton(
               onPressed: _changeDetails,
               style: TextButton.styleFrom(minimumSize: const Size(48, 48)),

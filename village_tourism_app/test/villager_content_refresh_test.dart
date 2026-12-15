@@ -33,7 +33,7 @@ void main() {
       GoRouter.of(tester.element(find.byType(Scaffold).first))
           .goNamed(AppRoutes.villagerListings);
       await tester.pumpAndSettle();
-      expect(find.text('1 awaiting review, 0 approved'), findsNWidgets(6));
+      expect(find.text('1 awaiting review\n0 approved'), findsNWidgets(6));
 
       for (final module in contentSections) {
         repository.items[module.id] = [
@@ -49,8 +49,8 @@ void main() {
       );
       await tester.pumpAndSettle();
 
-      expect(find.text('0 awaiting review, 1 approved'), findsNWidgets(6));
-      expect(find.text('1 awaiting review, 0 approved'), findsNothing);
+      expect(find.text('0 awaiting review\n1 approved'), findsNWidgets(6));
+      expect(find.text('1 awaiting review\n0 approved'), findsNothing);
       expect(
         repository.calls.where((call) => call.startsWith('modules:')).length,
         requestsBefore + 1,

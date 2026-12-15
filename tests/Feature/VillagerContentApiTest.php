@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\AccommodationType;
+use App\Models\Airport;
 use App\Models\AttractionType;
 use App\Models\Category;
 use App\Models\Community;
@@ -10,6 +11,7 @@ use App\Models\District;
 use App\Models\EventType;
 use App\Models\OfferingType;
 use App\Models\ProductCategory;
+use App\Models\RailStation;
 use App\Models\State;
 use App\Models\Taluka;
 use App\Models\TourType;
@@ -900,5 +902,34 @@ class VillagerContentApiTest extends TestCase
         $this->assertDatabaseCount($model->getTable(), 0);
         $this->assertDatabaseCount(Str::snake(class_basename($model)).'_reviews', 0);
         $this->assertTrue($admin->fresh()->is_active);
+    }
+
+    #[DataProvider('modules')]
+    public function test_private_owner_details_use_the_tourist_content_format_without_public_photos_or_visibility(string $module): void
+    {
+        [$owner, $token, $data] = $this->submission($module);
+        $path = '/api/v1/villager/content/'.$module;
+        $id = $this->withToken($token)->postJson($path, $data)->assertCreated()->json('data.id');
+        $owner->village->forceFill(['latitude' => '19.0456800', 'longitude' => '82.9212460'])->save();
+        $airport = Airport::query()->create(['name' => 'Local Airport']);
+        $station = RailStation::query()->create(['name' => 'Local Station']);
+        $inactive = Airport::query()->create(['name' => 'Hidden Airport']);
+        $inactive->forceFill(['status' => 'inactive'])->save();
+        $owner->village->airports()->attach([$airport->id, $inactive->id]);
+        $owner->village->railStations()->attach($station->id);
+        $response = $this->getJson($path.'/'.$id)->assertOk()
+            ->assertJsonPath('data.status', 'pending')->assertJsonPath('data.preview.module', $module)
+            ->assertJsonPath('data.preview.name', $data['name'])->assertJsonPath('data.preview.photos', [])
+            ->assertJsonPath('data.preview.can_enquire', false)->assertJsonPath('data.preview.villages.0.latitude', 19.04568)
+            ->assertJsonPath('data.preview.villages.0.airports', ['Local Airport'])
+            ->assertJsonPath('data.preview.villages.0.rail_stations', ['Local Station']);
+        if ($module === 'events') {
+            $this->assertNotEmpty($response->json('data.preview.details.When'));
+            $response->assertJsonMissingPath('data.preview.details.time_mode')->assertJsonMissingPath('data.preview.details.from_date');
+        }
+        $this->getJson('/api/v1/tourist/listings/'.$module.'/'.$id)->assertNotFound();
+        $other = VillagerProfile::factory()->create(['approval_status' => 'approved']);
+        $this->withToken(app(VillagerSession::class)->issue($other->phone))->getJson($path.'/'.$id)->assertNotFound();
+        $this->withToken('invalid')->getJson($path.'/'.$id)->assertUnauthorized();
     }
 }

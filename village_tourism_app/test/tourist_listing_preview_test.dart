@@ -24,6 +24,7 @@ void main() {
           return listing;
         };
         await pumpCatalog(tester, repository);
+        await chooseCatalogModule(tester, listing.moduleLabel);
         await tester.scrollUntilVisible(
           find.byType(TouristListingCard),
           160,

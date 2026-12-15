@@ -52,6 +52,7 @@ class _TouristOtpScreenState extends State<TouristOtpScreen> {
     final session = context.watch<TouristSessionProvider>();
     return AccountPageLayout(
       title: 'Email verification',
+      centerContent: true,
       heading: 'Verify your email',
       description:
           'Enter the 6-digit code for ${session.pendingEmail ?? 'your email address'}.',
@@ -61,7 +62,7 @@ class _TouristOtpScreenState extends State<TouristOtpScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Align(
-            alignment: Alignment.centerLeft,
+            alignment: Alignment.center,
             child: TextButton(
               onPressed: _changeEmail,
               child: const Text('Change email'),
