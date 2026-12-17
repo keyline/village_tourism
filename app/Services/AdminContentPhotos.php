@@ -15,6 +15,8 @@ use Illuminate\Validation\ValidationException;
 
 class AdminContentPhotos
 {
+    private const MAX_STORED_BYTES = 200 * 1024;
+
     private array $writtenPaths = [];
 
     public function validate(Request $request, Tour|Attraction|Event|Accommodation|Offering|LocalBusiness|null $record = null): array
@@ -67,15 +69,14 @@ class AdminContentPhotos
                 if (! $image) {
                     throw ValidationException::withMessages(['photos' => 'A photo could not be decoded.']);
                 }
+                $compressedBytes = $this->compress($image, $dimensions[0], $dimensions[1]);
                 $size = min(360 / max($dimensions[0], $dimensions[1]), 1);
                 $thumbnail = imagescale($image, max(1, (int) round($dimensions[0] * $size)), max(1, (int) round($dimensions[1] * $size)));
                 imagedestroy($image);
                 if (! $thumbnail) {
                     throw ValidationException::withMessages(['photos' => 'A photo thumbnail could not be created.']);
                 }
-                ob_start();
-                imagejpeg($thumbnail, null, 80);
-                $thumbnailBytes = ob_get_clean();
+                $thumbnailBytes = $this->compress($thumbnail, imagesx($thumbnail), imagesy($thumbnail));
                 imagedestroy($thumbnail);
                 $folder = match (true) {
                     $record instanceof Tour => 'tour',
@@ -85,28 +86,60 @@ class AdminContentPhotos
                     $record instanceof Offering => 'offering',
                     $record instanceof LocalBusiness => 'local-business',
                 }.'/'.$record->id.'/'.Str::uuid();
-                $extension = match ($mimeType) {
-                    'image/jpeg' => 'jpg', 'image/png' => 'png', 'image/webp' => 'webp'
-                };
-                $path = $folder.'.'.$extension;
+                $path = $folder.'.jpg';
                 $thumbnailPath = $folder.'-thumbnail.jpg';
                 $newPaths[] = $path;
                 $newPaths[] = $thumbnailPath;
                 $this->writtenPaths[] = $path;
                 $this->writtenPaths[] = $thumbnailPath;
-                $stream = fopen($sourcePath, 'rb');
-                try {
-                    if (! $disk->put($path, $stream) || ! $disk->put($thumbnailPath, $thumbnailBytes)) {
-                        throw ValidationException::withMessages(['photos' => 'A photo could not be stored.']);
-                    }
-                } finally {
-                    fclose($stream);
+                if (! $disk->put($path, $compressedBytes) || ! $disk->put($thumbnailPath, $thumbnailBytes)) {
+                    throw ValidationException::withMessages(['photos' => 'A photo could not be stored.']);
                 }
-                $record->photos()->create(['path' => $path, 'thumbnail_path' => $thumbnailPath, 'mime_type' => $mimeType, 'description' => $photo['description'] ?? null]);
+                $record->photos()->create(['path' => $path, 'thumbnail_path' => $thumbnailPath, 'mime_type' => 'image/jpeg', 'description' => $photo['description'] ?? null]);
             }
         } catch (\Throwable $exception) {
             $disk->delete($newPaths);
             throw $exception;
+        }
+    }
+
+    private function compress(\GdImage $source, int $width, int $height): string
+    {
+        $scale = min(2400 / max($width, $height), 1);
+        $targetWidth = max(1, (int) round($width * $scale));
+        $targetHeight = max(1, (int) round($height * $scale));
+        $canvas = imagecreatetruecolor($targetWidth, $targetHeight);
+        if (! $canvas) {
+            throw ValidationException::withMessages(['photos' => 'A photo could not be compressed.']);
+        }
+        imagefill($canvas, 0, 0, imagecolorallocate($canvas, 255, 255, 255));
+        if (! imagecopyresampled($canvas, $source, 0, 0, 0, 0, $targetWidth, $targetHeight, $width, $height)) {
+            imagedestroy($canvas);
+            throw ValidationException::withMessages(['photos' => 'A photo could not be compressed.']);
+        }
+        while (true) {
+            foreach ([85, 75, 65, 55, 45, 35] as $quality) {
+                ob_start();
+                $encoded = imagejpeg($canvas, null, $quality);
+                $bytes = ob_get_clean();
+                if ($encoded && is_string($bytes) && strlen($bytes) <= self::MAX_STORED_BYTES) {
+                    imagedestroy($canvas);
+
+                    return $bytes;
+                }
+            }
+            $nextWidth = max(1, (int) floor(imagesx($canvas) * 0.8));
+            $nextHeight = max(1, (int) floor(imagesy($canvas) * 0.8));
+            if ($nextWidth === imagesx($canvas) && $nextHeight === imagesy($canvas)) {
+                imagedestroy($canvas);
+                throw ValidationException::withMessages(['photos' => 'A photo could not be compressed to 200 KB.']);
+            }
+            $smaller = imagescale($canvas, $nextWidth, $nextHeight);
+            imagedestroy($canvas);
+            if (! $smaller) {
+                throw ValidationException::withMessages(['photos' => 'A photo could not be compressed.']);
+            }
+            $canvas = $smaller;
         }
     }
 
