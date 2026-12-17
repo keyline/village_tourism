@@ -202,7 +202,8 @@ void main() {
       final pending = update.check();
       await _mount(tester, update: update);
       await tester.pump();
-      expect(find.text('Checking app version...'), findsOneWidget);
+      expect(find.text('Checking app version...'), findsNothing);
+      expect(find.text('SETU'), findsOneWidget);
       expect(find.text('Existing page'), findsNothing);
       response.complete(_required());
       await pending;

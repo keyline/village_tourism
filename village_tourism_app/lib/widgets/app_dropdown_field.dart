@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../theme/app_theme.dart';
-
 class AppDropdownField<T> extends StatelessWidget {
   const AppDropdownField({
     required this.label,
@@ -26,7 +24,9 @@ class AppDropdownField<T> extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Theme(
-      data: theme.copyWith(focusColor: AppColors.sage),
+      data: theme.copyWith(
+        focusColor: Theme.of(context).colorScheme.primaryContainer,
+      ),
       child: ButtonTheme(
         alignedDropdown: true,
         child: DropdownButtonFormField<T>(
@@ -35,12 +35,12 @@ class AppDropdownField<T> extends StatelessWidget {
           style: theme.textTheme.bodyMedium,
           padding: EdgeInsets.zero,
           elevation: 3,
-          dropdownColor: Colors.white,
+          dropdownColor: theme.cardTheme.color,
           borderRadius: BorderRadius.circular(12),
           menuMaxHeight: 280,
           itemHeight: menuMaxLines > 1 ? null : kMinInteractiveDimension,
           icon: const Icon(Icons.keyboard_arrow_down_rounded, size: 18),
-          iconEnabledColor: AppColors.forest,
+          iconEnabledColor: Theme.of(context).colorScheme.primary,
           decoration: InputDecoration(labelText: label, errorMaxLines: 3),
           hint: hint == null ? null : Text(hint!),
           validator: validator,
@@ -66,10 +66,10 @@ class AppDropdownField<T> extends StatelessWidget {
                     ),
                     if (option.key == initialValue) ...[
                       const SizedBox(width: 8),
-                      const Icon(
+                      Icon(
                         Icons.check_rounded,
                         size: 17,
-                        color: AppColors.forest,
+                        color: Theme.of(context).colorScheme.primary,
                       ),
                     ],
                   ],

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:setu/app.dart';
+import 'package:setu/providers/tourist_catalog_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'content_test_helpers.dart';
@@ -14,6 +15,10 @@ Future<void> pumpCatalog(
   FakeTouristCatalogRepository repository, {
   SharedPreferences? preferences,
 }) async {
+  await preferences?.setBool(
+    TouristCatalogProvider.initialStateSelectionKey,
+    true,
+  );
   await tester.pumpWidget(
     TourismApp(
       catalogRepository: repository,
@@ -37,6 +42,13 @@ Future<void> chooseCatalogLocation(
   final button = find.byKey(Key('catalog-$kind'));
   final openedFilters = button.evaluate().isEmpty;
   if (openedFilters) {
+    if (find.byTooltip('Filters').evaluate().isEmpty) {
+      tester
+          .state<ScrollableState>(find.byType(Scrollable).first)
+          .position
+          .jumpTo(0);
+      await tester.pumpAndSettle();
+    }
     await tester.ensureVisible(find.byTooltip('Filters'));
     await tester.pumpAndSettle();
     await tester.tap(find.byTooltip('Filters'));

@@ -67,8 +67,11 @@ class ListingPhotoPreviews extends StatelessWidget {
                                 Icons.close_rounded,
                                 size: 15,
                                 color: enabled
-                                    ? AppColors.ink
-                                    : AppColors.muted,
+                                    ? AppColors.forTheme(context, AppColors.ink)
+                                    : AppColors.forTheme(
+                                        context,
+                                        AppColors.muted,
+                                      ),
                               ),
                             ),
                           ),
@@ -81,12 +84,12 @@ class ListingPhotoPreviews extends StatelessWidget {
               ConstrainedBox(
                 constraints: const BoxConstraints(minHeight: 48),
                 child: index == 0
-                    ? const Center(
+                    ? Center(
                         child: Text(
                           'Cover photo',
                           style: TextStyle(
                             fontSize: 11,
-                            color: AppColors.forest,
+                            color: Theme.of(context).colorScheme.primary,
                           ),
                         ),
                       )

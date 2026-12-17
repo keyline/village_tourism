@@ -27,6 +27,9 @@ void main() async {
       loader.addFont(rootBundle.load('assets/fonts/Manrope-$weight.ttf'));
     }
     await loader.load();
+    await (FontLoader(
+      AppTheme.headingFontFamily,
+    )..addFont(rootBundle.load('assets/fonts/Lora.ttf'))).load();
   });
 
   testWidgets('device font size and bold text cannot change app typography', (
@@ -67,7 +70,7 @@ void main() async {
       );
       expect(
         Theme.of(context).textTheme.titleMedium!.fontFamily,
-        AppTheme.fontFamily,
+        AppTheme.headingFontFamily,
       );
       expect(Theme.of(context).textTheme.bodyMedium!.fontSize, 12);
       final preferences = context.read<AppPreferencesProvider>();

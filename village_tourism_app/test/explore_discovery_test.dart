@@ -155,6 +155,10 @@ void main() {
       await chooseCatalogLocation(tester, 'state', 'odisha');
       await chooseCatalogLocation(tester, 'district', '42');
       await chooseCatalogLocation(tester, 'village', '42');
+      await showSection(
+        tester,
+        find.text('No attractions listed in Jeypore yet.'),
+      );
       expect(
         find.text('No attractions listed in Jeypore yet.'),
         findsOneWidget,
@@ -178,6 +182,7 @@ void main() {
         );
       };
       await chooseCatalogLocation(tester, 'village', '');
+      await showSection(tester, find.text('Retry attractions'));
       expect(find.text('Retry attractions'), findsOneWidget);
       expect(find.text('Experiences (3)'), findsOneWidget);
       repository.loader = null;

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 
 import '../models/tourism_state.dart';
 import '../models/village.dart';
-import '../theme/app_theme.dart';
 
 class LocationBar extends StatelessWidget {
   const LocationBar({
@@ -25,7 +24,7 @@ class LocationBar extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
-        side: const BorderSide(color: AppColors.line),
+        side: BorderSide(color: Theme.of(context).colorScheme.primary),
       ),
       child: IntrinsicHeight(
         child: Row(
@@ -83,7 +82,11 @@ class _LocationControl extends StatelessWidget {
             child: Row(
               children: [
                 if (icon != null) ...[
-                  Icon(icon, size: 17, color: AppColors.forest),
+                  Icon(
+                    icon,
+                    size: 17,
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
                   const SizedBox(width: 6),
                 ],
                 Expanded(
@@ -96,10 +99,10 @@ class _LocationControl extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: 4),
-                const Icon(
+                Icon(
                   Icons.keyboard_arrow_down_rounded,
                   size: 18,
-                  color: AppColors.forest,
+                  color: Theme.of(context).colorScheme.primary,
                 ),
               ],
             ),

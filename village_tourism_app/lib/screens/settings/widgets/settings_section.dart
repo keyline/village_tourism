@@ -22,7 +22,7 @@ class SettingsSection extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
-          side: const BorderSide(color: AppColors.line),
+          side: BorderSide(color: AppColors.forTheme(context, AppColors.line)),
         ),
         child: Column(children: children),
       ),

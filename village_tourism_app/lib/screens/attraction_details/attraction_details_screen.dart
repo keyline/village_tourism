@@ -8,6 +8,7 @@ import '../../models/attraction.dart';
 import '../../models/listing.dart';
 import '../../navigator/app_routes.dart';
 import '../../theme/app_theme.dart';
+import '../../theme/heritage_theme.dart';
 import '../../widgets/app_image.dart';
 import '../../widgets/listing_preview_sheet.dart';
 import '../../widgets/listing_price.dart';
@@ -31,13 +32,16 @@ class AttractionDetailsScreen extends StatelessWidget {
               ),
         );
 
-    return Scaffold(
+    return HeritageScaffold(
       appBar: AppBar(
-        backgroundColor: AppColors.background,
+        flexibleSpace: const HeritageAppBarBackground(),
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         surfaceTintColor: Colors.transparent,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        title: Text('Attraction details', style: text.titleSmall),
+        title: Text(
+          'Attraction details',
+          style:
+              Theme.of(context).appBarTheme.titleTextStyle ?? text.titleSmall,
+        ),
         leading: IconButton(
           tooltip: 'Back',
           icon: const Icon(Icons.arrow_back_rounded, size: 21),
@@ -76,12 +80,14 @@ class AttractionDetailsScreen extends StatelessWidget {
                       vertical: 4,
                     ),
                     decoration: BoxDecoration(
-                      color: AppColors.sage,
+                      color: AppColors.forTheme(context, AppColors.sage),
                       borderRadius: BorderRadius.circular(6),
                     ),
                     child: Text(
                       attraction.category,
-                      style: text.labelSmall?.copyWith(color: AppColors.forest),
+                      style: text.labelSmall?.copyWith(
+                        color: AppColors.forTheme(context, AppColors.forest),
+                      ),
                     ),
                   ),
                   const SizedBox(height: 8),
@@ -90,12 +96,12 @@ class AttractionDetailsScreen extends StatelessWidget {
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Padding(
+                      Padding(
                         padding: EdgeInsets.only(top: 1),
                         child: Icon(
                           Icons.place_outlined,
                           size: 15,
-                          color: AppColors.forest,
+                          color: AppColors.forTheme(context, AppColors.forest),
                         ),
                       ),
                       const SizedBox(width: 5),
@@ -120,11 +126,14 @@ class AttractionDetailsScreen extends StatelessWidget {
                       child: Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Padding(
+                          Padding(
                             padding: EdgeInsets.only(top: 2),
                             child: Icon(
                               Icons.check_circle_outline_rounded,
-                              color: AppColors.forest,
+                              color: AppColors.forTheme(
+                                context,
+                                AppColors.forest,
+                              ),
                               size: 15,
                             ),
                           ),
@@ -149,15 +158,20 @@ class AttractionDetailsScreen extends StatelessWidget {
                     children: [
                       for (final village in attraction.villages)
                         Chip(
-                          avatar: const Icon(
+                          avatar: Icon(
                             Icons.cottage_outlined,
                             size: 16,
-                            color: AppColors.forest,
+                            color: AppColors.forTheme(
+                              context,
+                              AppColors.forest,
+                            ),
                           ),
                           label: Text(village.name),
                           labelStyle: text.labelMedium,
                           backgroundColor: Colors.white,
-                          side: const BorderSide(color: AppColors.line),
+                          side: BorderSide(
+                            color: AppColors.forTheme(context, AppColors.line),
+                          ),
                           visualDensity: VisualDensity.compact,
                         ),
                     ],
@@ -199,7 +213,7 @@ class _ExperienceTile extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
-        side: const BorderSide(color: AppColors.line),
+        side: BorderSide(color: AppColors.forTheme(context, AppColors.line)),
       ),
       child: ListTile(
         contentPadding: const EdgeInsets.all(10),
@@ -230,14 +244,16 @@ class _ExperienceTile extends StatelessWidget {
               const SizedBox(height: 4),
               Text(
                 '${listingPrice(listing)}${listing.priceUnit.isEmpty ? '' : ' / ${listing.priceUnit}'}',
-                style: text.labelLarge?.copyWith(color: AppColors.forest),
+                style: text.labelLarge?.copyWith(
+                  color: AppColors.forTheme(context, AppColors.forest),
+                ),
               ),
             ],
           ),
         ),
-        trailing: const Icon(
+        trailing: Icon(
           Icons.chevron_right_rounded,
-          color: AppColors.muted,
+          color: AppColors.forTheme(context, AppColors.muted),
           size: 18,
         ),
         onTap: () => showListingPreview(context, listing),

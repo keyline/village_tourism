@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../navigator/app_routes.dart';
-import '../theme/app_theme.dart';
+
+import '../theme/heritage_theme.dart';
 
 class AccountPageLayout extends StatelessWidget {
   const AccountPageLayout({
@@ -27,13 +28,17 @@ class AccountPageLayout extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    return Scaffold(
+    return HeritageScaffold(
       appBar: AppBar(
-        backgroundColor: AppColors.background,
+        flexibleSpace: const HeritageAppBarBackground(),
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         surfaceTintColor: Colors.transparent,
-        scrolledUnderElevation: 0,
-        centerTitle: centerContent,
-        title: Text(title, style: text.titleSmall),
+        centerTitle: false,
+        title: Text(
+          title,
+          style:
+              Theme.of(context).appBarTheme.titleTextStyle ?? text.titleSmall,
+        ),
         leading: IconButton(
           tooltip: 'Back',
           icon: const Icon(Icons.arrow_back_rounded, size: 21),
@@ -63,10 +68,14 @@ class AccountPageLayout extends StatelessWidget {
                     child: Container(
                       padding: const EdgeInsets.all(10),
                       decoration: BoxDecoration(
-                        color: AppColors.sage,
+                        color: Theme.of(context).colorScheme.primaryContainer,
                         borderRadius: BorderRadius.circular(12),
                       ),
-                      child: Icon(icon, size: 24, color: AppColors.forest),
+                      child: Icon(
+                        icon,
+                        size: 24,
+                        color: Theme.of(context).colorScheme.primary,
+                      ),
                     ),
                   ),
                   const SizedBox(height: 14),

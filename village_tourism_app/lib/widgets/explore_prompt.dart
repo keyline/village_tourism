@@ -47,11 +47,15 @@ class ExplorePrompt extends StatelessWidget {
                   children: [
                     Container(
                       padding: const EdgeInsets.all(24),
-                      decoration: const BoxDecoration(
-                        color: AppColors.sage,
+                      decoration: BoxDecoration(
+                        color: AppColors.forTheme(context, AppColors.sage),
                         shape: BoxShape.circle,
                       ),
-                      child: Icon(icon, color: AppColors.forest, size: 34),
+                      child: Icon(
+                        icon,
+                        color: AppColors.forTheme(context, AppColors.forest),
+                        size: 34,
+                      ),
                     ),
                     const SizedBox(height: 24),
                     Text(
@@ -62,8 +66,9 @@ class ExplorePrompt extends StatelessWidget {
                     const SizedBox(height: 12),
                     Text(
                       description,
-                      style: Theme.of(context).textTheme.bodyMedium
-                          ?.copyWith(color: AppColors.muted),
+                      style: Theme.of(context).textTheme.bodyMedium?.copyWith(
+                        color: AppColors.forTheme(context, AppColors.muted),
+                      ),
                       textAlign: TextAlign.center,
                     ),
                     const SizedBox(height: 24),

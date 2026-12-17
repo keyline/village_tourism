@@ -30,9 +30,11 @@ class ListingTravelConnections extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: AppColors.forTheme(context, AppColors.panel),
               borderRadius: BorderRadius.circular(10),
-              border: Border.all(color: AppColors.line),
+              border: Border.all(
+                color: AppColors.forTheme(context, AppColors.line),
+              ),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -68,7 +70,7 @@ class ListingTravelConnections extends StatelessWidget {
                               Icon(
                                 transport.icon,
                                 size: 20,
-                                color: AppColors.forest,
+                                color: Theme.of(context).colorScheme.primary,
                               ),
                               const SizedBox(width: 10),
                               Expanded(
@@ -78,7 +80,10 @@ class ListingTravelConnections extends StatelessWidget {
                                     Text(
                                       transport.label,
                                       style: text.labelSmall?.copyWith(
-                                        color: AppColors.muted,
+                                        color: AppColors.forTheme(
+                                          context,
+                                          AppColors.muted,
+                                        ),
                                       ),
                                     ),
                                     const SizedBox(height: 2),

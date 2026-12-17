@@ -141,8 +141,10 @@ void main() {
         'page': 1,
       });
       await provider.reset();
-      expect(provider.attractions, isEmpty);
-      expect(provider.attractionsTotal, 0);
+      expect(provider.attractions.single.name, 'Heritage hill');
+      expect(provider.attractionsTotal, 1);
+      expect(provider.directory.state?.id, 'odisha');
+      expect(provider.directory.district, isNull);
     },
   );
 

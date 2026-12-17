@@ -90,8 +90,12 @@ class TouristListingPreviewSheet extends StatelessWidget {
                       onPressed: () => Navigator.pop(context),
                       tooltip: 'Close preview',
                       style: IconButton.styleFrom(
-                        backgroundColor: AppColors.background,
-                        foregroundColor: AppColors.ink,
+                        backgroundColor: Theme.of(context)
+                            .scaffoldBackgroundColor,
+                        foregroundColor: AppColors.forTheme(
+                          context,
+                          AppColors.ink,
+                        ),
                         minimumSize: const Size(32, 32),
                         fixedSize: const Size(32, 32),
                         padding: EdgeInsets.zero,
@@ -106,7 +110,9 @@ class TouristListingPreviewSheet extends StatelessWidget {
             const SizedBox(height: 8),
             Text(
               listing.moduleLabel,
-              style: text.labelMedium?.copyWith(color: AppColors.forest),
+              style: text.labelMedium?.copyWith(
+                color: AppColors.forTheme(context, AppColors.forest),
+              ),
             ),
             const SizedBox(height: 2),
             Text(listing.name, style: text.titleLarge),
@@ -125,10 +131,10 @@ class TouristListingPreviewSheet extends StatelessWidget {
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Icon(
+                  Icon(
                     Icons.calendar_today_outlined,
                     size: 16,
-                    color: AppColors.forest,
+                    color: AppColors.forTheme(context, AppColors.forest),
                   ),
                   const SizedBox(width: 8),
                   Expanded(child: Text(schedule, style: text.bodyMedium)),

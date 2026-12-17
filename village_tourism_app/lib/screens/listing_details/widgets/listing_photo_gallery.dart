@@ -57,7 +57,10 @@ class _ListingPhotoGalleryState extends State<ListingPhotoGallery> {
                     bottom: 10,
                     child: DecoratedBox(
                       decoration: BoxDecoration(
-                        color: AppColors.ink.withValues(alpha: 0.8),
+                        color: AppColors.forTheme(
+                          context,
+                          AppColors.ink,
+                        ).withValues(alpha: 0.8),
                         borderRadius: BorderRadius.circular(6),
                       ),
                       child: Padding(
@@ -96,8 +99,8 @@ class _ListingPhotoGalleryState extends State<ListingPhotoGallery> {
                           borderRadius: BorderRadius.circular(8),
                           side: BorderSide(
                             color: _currentPhoto == index
-                                ? AppColors.forest
-                                : AppColors.line,
+                                ? Theme.of(context).colorScheme.primary
+                                : AppColors.forTheme(context, AppColors.line),
                             width: _currentPhoto == index ? 2 : 1,
                           ),
                         ),

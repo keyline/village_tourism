@@ -21,10 +21,14 @@ class ListingTypeChip extends StatelessWidget {
     return Semantics(
       selected: selected,
       child: Material(
-        color: selected ? AppColors.forest : Colors.white,
+        color: selected ? Theme.of(context).colorScheme.primary : Colors.white,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
-          side: BorderSide(color: selected ? AppColors.forest : AppColors.line),
+          side: BorderSide(
+            color: selected
+                ? Theme.of(context).colorScheme.primary
+                : AppColors.forTheme(context, AppColors.line),
+          ),
         ),
         child: InkWell(
           onTap: onTap,
@@ -39,13 +43,17 @@ class ListingTypeChip extends StatelessWidget {
                   Icon(
                     icon,
                     size: 16,
-                    color: selected ? Colors.white : AppColors.muted,
+                    color: selected
+                        ? Colors.white
+                        : AppColors.forTheme(context, AppColors.muted),
                   ),
                   const SizedBox(width: 7),
                   Text(
                     label,
                     style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                      color: selected ? Colors.white : AppColors.ink,
+                      color: selected
+                          ? Colors.white
+                          : AppColors.forTheme(context, AppColors.ink),
                     ),
                   ),
                 ],

@@ -10,6 +10,7 @@ import '../../providers/app_session_provider.dart';
 import '../../providers/enquiry_provider.dart';
 import '../../service/api_error.dart';
 import '../../theme/app_theme.dart';
+import '../../theme/heritage_theme.dart';
 import '../../widgets/account_page_layout.dart';
 import '../../widgets/enquiry_reply_form.dart';
 
@@ -99,8 +100,9 @@ class _EnquiryDetailsScreenState extends State<EnquiryDetailsScreen> {
       builder: (context, snapshot) {
         if (snapshot.connectionState != ConnectionState.done ||
             !snapshot.hasData) {
-          return Scaffold(
+          return HeritageScaffold(
             appBar: AppBar(
+              flexibleSpace: const HeritageAppBarBackground(),
               title: const Text('Enquiry'),
               leading: BackButton(onPressed: _back),
             ),
@@ -158,7 +160,7 @@ class _EnquiryDetailsScreenState extends State<EnquiryDetailsScreen> {
               Container(
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  color: AppColors.sage,
+                  color: AppColors.forTheme(context, AppColors.sage),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Column(
@@ -191,7 +193,7 @@ class _EnquiryDetailsScreenState extends State<EnquiryDetailsScreen> {
                 Container(
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
-                    color: AppColors.sage,
+                    color: AppColors.forTheme(context, AppColors.sage),
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: Column(

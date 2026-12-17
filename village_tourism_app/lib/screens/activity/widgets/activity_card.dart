@@ -22,7 +22,7 @@ class ActivityCard extends StatelessWidget {
       color: Colors.white,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(14),
-        side: const BorderSide(color: AppColors.line),
+        side: BorderSide(color: AppColors.forTheme(context, AppColors.line)),
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -80,7 +80,9 @@ class ActivityCard extends StatelessWidget {
               const SizedBox(height: 8),
               Text(
                 'View enquiry →',
-                style: text.labelMedium?.copyWith(color: AppColors.forest),
+                style: text.labelMedium?.copyWith(
+                  color: AppColors.forTheme(context, AppColors.forest),
+                ),
               ),
             ],
           ),

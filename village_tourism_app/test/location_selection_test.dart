@@ -1,12 +1,66 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:provider/provider.dart';
 import 'package:setu/providers/tourist_catalog_provider.dart';
+import 'package:setu/screens/explore/widgets/explore_brand_header.dart';
+import 'package:setu/theme/heritage_theme.dart';
 
 import 'helpers/catalog_test_helpers.dart';
 import 'helpers/fake_tourist_catalog_repository.dart';
 
 void main() {
+  testWidgets('Clear all keeps the state and theme across restart', (
+    tester,
+  ) async {
+    SharedPreferences.setMockInitialValues({});
+    final preferences = await SharedPreferences.getInstance();
+    await pumpCatalog(
+      tester,
+      FakeTouristCatalogRepository(),
+      preferences: preferences,
+    );
+    await chooseCatalogLocation(tester, 'state', 'odisha');
+    await chooseCatalogLocation(tester, 'district', '42');
+    await chooseCatalogLocation(tester, 'village', '41');
+    final catalog = tester
+        .element(find.byType(ExploreBrandHeader))
+        .read<TouristCatalogProvider>();
+    await catalog.setSort('name');
+    await catalog.setQuery('craft');
+    await tester.pumpAndSettle();
+    await tester.tap(find.byTooltip('Filters'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Clear all'));
+    await tester.pumpAndSettle();
+    expect(catalog.directory.state?.id, 'odisha');
+    expect(catalog.directory.district, isNull);
+    expect(catalog.directory.village, isNull);
+    expect(catalog.filters, {
+      'explore_tab': 'experience',
+      'state_id': 21,
+      'sort': 'newest',
+    });
+    expect(
+      HeritageIdentity.of(tester.element(find.byType(ExploreBrandHeader))),
+      HeritageRegion.odisha,
+    );
+    await tester.tap(find.byKey(const Key('catalog-show-listings')));
+    await tester.pumpAndSettle();
+    await tester.pumpWidget(const SizedBox.shrink());
+    await tester.pumpAndSettle();
+    final repository = FakeTouristCatalogRepository();
+    await pumpCatalog(tester, repository, preferences: preferences);
+    expect(repository.calls.last['state_id'], 21);
+    expect(repository.calls.last, isNot(contains('district_id')));
+    expect(repository.calls.last, isNot(contains('village_id')));
+    expect(
+      HeritageIdentity.of(tester.element(find.byType(ExploreBrandHeader))),
+      HeritageRegion.odisha,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets(
     'database location selectors reset child filters and restore after restart',
     (tester) async {
@@ -20,6 +74,11 @@ void main() {
       await chooseCatalogLocation(tester, 'state', 'odisha');
       await chooseCatalogLocation(tester, 'district', '42');
       await chooseCatalogLocation(tester, 'village', '41');
+      await tester.scrollUntilVisible(
+        find.text('Experiences (2)'),
+        160,
+        scrollable: find.byType(Scrollable).first,
+      );
       expect(find.text('Experiences (2)'), findsOneWidget);
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pumpAndSettle();
@@ -31,6 +90,11 @@ void main() {
             .where((call) => call['explore_tab'] == 'experience')
             .single['village_id'],
         '41',
+      );
+      await tester.scrollUntilVisible(
+        find.text('Experiences (2)'),
+        160,
+        scrollable: find.byType(Scrollable).first,
       );
       expect(find.text('Experiences (2)'), findsOneWidget);
     },
@@ -70,9 +134,12 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.byKey(const Key('catalog-state')));
       await tester.pumpAndSettle();
+      expect(find.text('All states'), findsNothing);
+      expect(find.widgetWithText(ListTile, 'Odisha'), findsOneWidget);
+      expect(find.byKey(const ValueKey('location-option-')), findsNothing);
       await tester.binding.handlePopRoute();
       await tester.pumpAndSettle();
-      expect(find.widgetWithText(ListTile, 'All states'), findsOneWidget);
+      expect(find.widgetWithText(ListTile, 'Choose state'), findsOneWidget);
       await tester.tap(find.byKey(const Key('catalog-show-listings')));
       await tester.pumpAndSettle();
       expect(

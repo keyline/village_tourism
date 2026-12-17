@@ -16,8 +16,8 @@ class RequestListingSummary extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Colors.white,
-        border: Border.all(color: AppColors.line),
+        color: Theme.of(context).cardTheme.color,
+        border: Border.all(color: AppColors.forTheme(context, AppColors.line)),
         borderRadius: BorderRadius.circular(14),
       ),
       child: Column(
@@ -63,7 +63,9 @@ class RequestListingSummary extends StatelessWidget {
           const SizedBox(height: 8),
           Text(
             '${listingPrice(listing)}${listing.priceUnit.isEmpty ? '' : ' / ${listing.priceUnit}'}',
-            style: text.labelLarge?.copyWith(color: AppColors.forest),
+            style: text.labelLarge?.copyWith(
+              color: Theme.of(context).colorScheme.primary,
+            ),
           ),
         ],
       ),

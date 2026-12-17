@@ -18,13 +18,13 @@ class GuestProfile extends StatelessWidget {
           child: Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: AppColors.sage,
+              color: AppColors.forTheme(context, AppColors.sage),
               borderRadius: BorderRadius.circular(14),
             ),
-            child: const Icon(
+            child: Icon(
               Icons.person_outline_rounded,
               size: 28,
-              color: AppColors.forest,
+              color: AppColors.forTheme(context, AppColors.forest),
             ),
           ),
         ),

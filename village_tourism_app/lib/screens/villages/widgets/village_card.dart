@@ -36,7 +36,11 @@ class VillageCard extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
-          side: BorderSide(color: selected ? AppColors.forest : AppColors.line),
+          side: BorderSide(
+            color: selected
+                ? AppColors.forTheme(context, AppColors.forest)
+                : AppColors.forTheme(context, AppColors.line),
+          ),
         ),
         child: InkWell(
           onTap: onTap,
@@ -70,7 +74,7 @@ class VillageCard extends StatelessWidget {
                       Text(
                         '$count ${count == 1 ? 'experience' : 'experiences'} to explore',
                         style: text.labelSmall?.copyWith(
-                          color: AppColors.forest,
+                          color: AppColors.forTheme(context, AppColors.forest),
                         ),
                       ),
                     ],
@@ -82,7 +86,7 @@ class VillageCard extends StatelessWidget {
                       ? Icons.check_circle_outline_rounded
                       : Icons.chevron_right_rounded,
                   size: 18,
-                  color: AppColors.forest,
+                  color: AppColors.forTheme(context, AppColors.forest),
                 ),
               ],
             ),

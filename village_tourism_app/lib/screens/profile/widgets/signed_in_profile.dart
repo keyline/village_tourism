@@ -19,9 +19,11 @@ class SignedInProfile extends StatelessWidget {
         Container(
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: AppColors.forTheme(context, AppColors.panel),
             borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: AppColors.line),
+            border: Border.all(
+              color: AppColors.forTheme(context, AppColors.line),
+            ),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -29,12 +31,15 @@ class SignedInProfile extends StatelessWidget {
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const CircleAvatar(
+                  CircleAvatar(
                     radius: 22,
-                    backgroundColor: AppColors.sage,
+                    backgroundColor: AppColors.forTheme(
+                      context,
+                      AppColors.sage,
+                    ),
                     child: Icon(
                       Icons.person_outline_rounded,
-                      color: AppColors.forest,
+                      color: AppColors.forTheme(context, AppColors.forest),
                     ),
                   ),
                   const SizedBox(width: 12),

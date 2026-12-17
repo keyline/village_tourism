@@ -24,7 +24,7 @@ class NotificationCard extends StatelessWidget {
       color: Colors.white,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
-        side: const BorderSide(color: AppColors.line),
+        side: BorderSide(color: AppColors.forTheme(context, AppColors.line)),
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -41,7 +41,7 @@ class NotificationCard extends StatelessWidget {
                       ? Icons.notifications_none_rounded
                       : Icons.notifications_active_outlined,
                   size: 18,
-                  color: AppColors.forest,
+                  color: AppColors.forTheme(context, AppColors.forest),
                 ),
               ),
               const SizedBox(width: 10),
@@ -64,14 +64,19 @@ class NotificationCard extends StatelessWidget {
                     Text(
                       DateFormat('d MMM yyyy · h:mm a')
                           .format(item.date.toLocal()),
-                      style: Theme.of(context).textTheme.labelSmall
-                          ?.copyWith(color: AppColors.muted),
+                      style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                        color: AppColors.forTheme(context, AppColors.muted),
+                      ),
                     ),
                   ],
                 ),
               ),
               const SizedBox(width: 4),
-              const Icon(Icons.chevron_right, size: 18, color: AppColors.muted),
+              Icon(
+                Icons.chevron_right,
+                size: 18,
+                color: AppColors.forTheme(context, AppColors.muted),
+              ),
             ],
           ),
         ),

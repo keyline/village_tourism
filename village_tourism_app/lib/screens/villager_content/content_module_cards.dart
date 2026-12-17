@@ -15,10 +15,10 @@ class ContentModuleCards extends StatelessWidget {
     return Card(
       margin: EdgeInsets.zero,
       elevation: 0,
-      color: Colors.white,
+      color: Theme.of(context).cardTheme.color,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(14),
-        side: const BorderSide(color: AppColors.line),
+        side: BorderSide(color: AppColors.forTheme(context, AppColors.line)),
       ),
       clipBehavior: Clip.antiAlias,
       child: InkWell(
@@ -31,7 +31,7 @@ class ContentModuleCards extends StatelessWidget {
               Icon(
                 listingModuleIcon(module.id),
                 size: 28,
-                color: AppColors.forest,
+                color: Theme.of(context).colorScheme.primary,
               ),
               const SizedBox(height: 10),
               Text(

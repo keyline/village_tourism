@@ -10,6 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:setu/app.dart';
+import 'package:setu/theme/app_theme.dart';
 import 'package:setu/providers/app_session_provider.dart';
 import 'package:setu/screens/main_layout/main_layout.dart';
 import 'package:setu/screens/not_found/not_found_screen.dart';
@@ -73,6 +74,10 @@ void main() {
         );
         await signInVillager(tester, phone);
         expect(find.byType(page), findsOneWidget);
+        expect(
+          Theme.of(tester.element(find.byType(page))).colorScheme.primary,
+          phone == '9000000002' ? JharkhandColors.primary : AppColors.forest,
+        );
         expectNoTouristControls();
         for (final path in [
           '/',

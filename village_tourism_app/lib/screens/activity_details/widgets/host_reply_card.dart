@@ -14,7 +14,7 @@ class HostReplyCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: AppColors.sage,
+        color: AppColors.forTheme(context, AppColors.sage),
         borderRadius: BorderRadius.circular(12),
       ),
       child: Column(

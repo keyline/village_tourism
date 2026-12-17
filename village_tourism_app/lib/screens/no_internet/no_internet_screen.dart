@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../theme/heritage_theme.dart';
+
 import '../../providers/connection_provider.dart';
 import '../../theme/app_theme.dart';
 
@@ -20,7 +22,7 @@ class NoInternetScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    return Scaffold(
+    return HeritageScaffold(
       body: SafeArea(
         child: LayoutBuilder(
           builder: (context, constraints) => SingleChildScrollView(
@@ -38,14 +40,20 @@ class NoInternetScreen extends StatelessWidget {
                         Center(
                           child: Container(
                             padding: const EdgeInsets.all(24),
-                            decoration: const BoxDecoration(
-                              color: AppColors.sage,
+                            decoration: BoxDecoration(
+                              color: AppColors.forTheme(
+                                context,
+                                AppColors.sage,
+                              ),
                               shape: BoxShape.circle,
                             ),
-                            child: const Icon(
+                            child: Icon(
                               Icons.wifi_off_rounded,
                               size: 48,
-                              color: AppColors.forest,
+                              color: AppColors.forTheme(
+                                context,
+                                AppColors.forest,
+                              ),
                             ),
                           ),
                         ),

@@ -7,7 +7,11 @@ import 'package:setu/data/tourist_catalog_repository.dart';
 import 'package:setu/models/tourist_listing.dart';
 import 'package:setu/providers/tourist_catalog_provider.dart';
 import 'package:setu/screens/explore/widgets/explore_listing_tabs.dart';
+import 'package:setu/screens/explore/widgets/jharkhand_explore_results.dart';
 import 'package:setu/screens/listing_details/tourist_listing_details_screen.dart';
+import 'package:setu/theme/app_theme.dart';
+import 'package:setu/theme/heritage_theme.dart';
+import 'package:setu/widgets/tourist_listing_card.dart';
 
 import 'helpers/catalog_test_helpers.dart';
 import 'helpers/content_test_helpers.dart';
@@ -29,6 +33,206 @@ Future<void> selectTab(WidgetTester tester, ExploreTab tab) async {
 }
 
 void main() {
+  for (final reducedMotion in [false, true]) {
+    testWidgets(
+      'Jharkhand tabs follow XD timing and reduced motion $reducedMotion',
+      (tester) async {
+        var selected = ExploreTab.experience;
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.lightFor(
+              JharkhandColors.primary,
+              background: JharkhandColors.background,
+            ),
+            builder: (context, child) => MediaQuery(
+              data: MediaQuery.of(context)
+                  .copyWith(disableAnimations: reducedMotion),
+              child: child!,
+            ),
+            home: HeritageIdentity(
+              region: HeritageRegion.jharkhand,
+              child: Scaffold(
+                body: Align(
+                  alignment: Alignment.topLeft,
+                  child: SizedBox(
+                    width: 391,
+                    height: 48,
+                    child: StatefulBuilder(
+                      builder: (context, setState) => ExploreListingTabs(
+                        selected: selected,
+                        totals: {for (final tab in ExploreTab.values) tab: 0},
+                        onSelected: (tab) => setState(() => selected = tab),
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.ensureVisible(find.byKey(const Key('explore-tab-events')));
+        await tester.pumpAndSettle();
+        final indicator = find.byKey(const Key('explore-tab-indicator'));
+        final start = tester.getTopLeft(indicator).dx;
+        final label = find.text('Events (0)');
+        final initialLabelY = tester.getTopLeft(label).dy;
+        await tester.tap(find.byKey(const Key('explore-tab-events')));
+        await tester.pump();
+        final animation = tester.widget<AnimatedPositioned>(indicator);
+        expect(animation.curve, Curves.easeOut);
+        expect(
+          animation.duration,
+          reducedMotion ? Duration.zero : const Duration(milliseconds: 300),
+        );
+        final end =
+            animation.left! +
+            tester
+                .getTopLeft(
+                  find.descendant(
+                    of: find.byType(ExploreListingTabs),
+                    matching: find.byType(Stack),
+                  ),
+                )
+                .dx;
+        if (!reducedMotion) {
+          expect(tester.getTopLeft(indicator).dx, closeTo(start, .01));
+          await tester.pump(const Duration(milliseconds: 150));
+          expect(
+            tester.getTopLeft(indicator).dx,
+            greaterThan((start + end) / 2),
+          );
+          expect(tester.getTopLeft(indicator).dx, lessThan(end));
+          await tester.pump(const Duration(milliseconds: 150));
+        }
+        expect(selected, ExploreTab.events);
+        expect(tester.getTopLeft(indicator).dx, closeTo(end, .01));
+        expect(tester.getTopLeft(label).dy, closeTo(initialLabelY - 3, .01));
+        expect(
+          tester.getSize(indicator).width,
+          closeTo(tester.getSize(label).width, .01),
+        );
+        expect(
+          tester.widget<Text>(label).style!.color,
+          JharkhandColors.primary,
+        );
+        await tester.ensureVisible(
+          find.byKey(const Key('explore-tab-experience')),
+        );
+        await tester.tap(find.byKey(const Key('explore-tab-experience')));
+        await tester.pump(const Duration(milliseconds: 80));
+        await tester.ensureVisible(
+          find.byKey(const Key('explore-tab-accommodation')),
+        );
+        await tester.tap(find.byKey(const Key('explore-tab-accommodation')));
+        await tester.pumpAndSettle();
+        expect(selected, ExploreTab.accommodation);
+        expect(tester.takeException(), isNull);
+      },
+    );
+  }
+
+  for (final largeText in [false, true]) {
+    testWidgets(
+      'Jharkhand results animate into the XD empty card with large text $largeText',
+      (tester) async {
+        tester.view.physicalSize = const Size(390, 844);
+        tester.view.devicePixelRatio = 1;
+        addTearDown(tester.view.reset);
+        final repository = FakeTouristCatalogRepository()
+          ..listings.removeWhere((listing) => listing.module == 'events');
+        final catalog = catalogFor(repository);
+        addTearDown(catalog.dispose);
+        await catalog.start();
+        await catalog.selectState('odisha');
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.lightFor(
+              JharkhandColors.primary,
+              background: JharkhandColors.background,
+            ),
+            builder: (context, child) => MediaQuery(
+              data: MediaQuery.of(context).copyWith(
+                textScaler: TextScaler.linear(largeText ? 2 : 1),
+                disableAnimations: largeText,
+              ),
+              child: child!,
+            ),
+            home: HeritageIdentity(
+              region: HeritageRegion.jharkhand,
+              child: ChangeNotifierProvider.value(
+                value: catalog,
+                child: Scaffold(
+                  body: CustomScrollView(
+                    slivers: [const JharkhandExploreResults()],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+        await tester.pumpAndSettle();
+        expect(find.byType(TouristListingCard), findsWidgets);
+        await catalog.selectExploreTab(ExploreTab.events);
+        await tester.pump();
+        final message = find.text('No event available at the moment');
+        if (!largeText) {
+          await tester.pump(const Duration(milliseconds: 150));
+          final fade = tester.widget<FadeTransition>(
+            find
+                .ancestor(of: message, matching: find.byType(FadeTransition))
+                .first,
+          );
+          expect(fade.opacity.value, greaterThan(0));
+          expect(fade.opacity.value, lessThan(1));
+        }
+        await tester.pumpAndSettle();
+        expect(message, findsOneWidget);
+        expect(find.byType(TouristListingCard), findsNothing);
+        expect(
+          find.image(
+            const AssetImage('assets/images/xd-jharkhand-empty-events.png'),
+          ),
+          findsOneWidget,
+        );
+        final card = find.byKey(const Key('explore-empty-card'));
+        final decoration =
+            tester
+                    .widget<Container>(
+                      find
+                          .descendant(
+                            of: card,
+                            matching: find.byType(Container),
+                          )
+                          .first,
+                    )
+                    .decoration!
+                as BoxDecoration;
+        expect(decoration.color, Colors.white);
+        expect((decoration.border! as Border).top.color, JharkhandColors.gold);
+        expect(
+          tester.getSize(card).height,
+          greaterThanOrEqualTo(83 * 358 / 391 - .01),
+        );
+        expect(find.text('Clear filters'), findsNothing);
+        expect(catalog.directory.state?.id, 'odisha');
+        repository.loader = (_, _) async => throw Exception('Offline');
+        await catalog.refresh();
+        await tester.pumpAndSettle();
+        expect(message, findsNothing);
+        expect(find.text('Retry'), findsOneWidget);
+        repository.loader = null;
+        await tester.tap(find.text('Retry'));
+        await tester.pumpAndSettle();
+        expect(message, findsOneWidget);
+        await catalog.selectExploreTab(ExploreTab.experience);
+        await tester.pumpAndSettle();
+        expect(find.byType(TouristListingCard), findsWidgets);
+        expect(find.byKey(const Key('explore-empty-card')), findsNothing);
+        expect(tester.takeException(), isNull);
+      },
+    );
+  }
+
   test(
     'tabs preserve area and sort while Search still includes all modules',
     () async {

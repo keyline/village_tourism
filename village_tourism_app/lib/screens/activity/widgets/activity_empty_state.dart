@@ -21,12 +21,12 @@ class ActivityEmptyState extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         const SizedBox(height: 20),
-        const Align(
+        Align(
           alignment: Alignment.centerLeft,
           child: Icon(
             Icons.mail_outline_rounded,
             size: 30,
-            color: AppColors.forest,
+            color: AppColors.forTheme(context, AppColors.forest),
           ),
         ),
         const SizedBox(height: 12),

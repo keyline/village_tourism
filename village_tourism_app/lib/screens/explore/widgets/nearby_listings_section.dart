@@ -5,9 +5,11 @@ import 'package:provider/provider.dart';
 import '../../../navigator/app_routes.dart';
 import '../../../providers/tourist_catalog_provider.dart';
 import '../../../theme/app_theme.dart';
+import '../../../theme/heritage_theme.dart';
 import '../../../theme/listing_icons.dart';
 import '../../../widgets/tourist_listing_card.dart';
 import '../../../widgets/tourist_listing_preview_sheet.dart';
+import 'jharkhand_empty_card.dart';
 
 class NearbyListingsSection extends StatelessWidget {
   const NearbyListingsSection({
@@ -31,15 +33,44 @@ class NearbyListingsSection extends StatelessWidget {
         directory.districtRecord?.name ??
         directory.state?.label;
     final text = Theme.of(context).textTheme;
+    final message = area == null
+        ? 'Where would you like to explore?'
+        : section.error ?? 'No $module listed in $area yet.';
+    final action = TextButton(
+      style: TextButton.styleFrom(
+        foregroundColor: AppColors.forTheme(context, AppColors.brown),
+        padding: EdgeInsets.zero,
+        alignment: Alignment.centerLeft,
+        minimumSize: const Size(48, 40),
+        tapTargetSize: MaterialTapTargetSize.padded,
+      ),
+      onPressed: section.error != null
+          ? () => catalog.loadNearbyListings(module, force: true)
+          : onChooseArea,
+      child: Text(section.error != null ? 'Retry $module' : 'Choose area'),
+    );
     return Column(
       key: Key('nearby-$module'),
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
           children: [
-            Expanded(child: Text(title, style: text.titleMedium)),
+            Expanded(child: Text(title, style: text.titleLarge)),
             if (section.items.isNotEmpty)
               TextButton(
+                style: TextButton.styleFrom(
+                  foregroundColor: AppColors.forTheme(
+                    context,
+                    AppColors.terracotta,
+                  ),
+                  side: HeritageIdentity.of(context) == HeritageRegion.jharkhand
+                      ? const BorderSide(color: JharkhandColors.gold)
+                      : null,
+                  shape:
+                      HeritageIdentity.of(context) == HeritageRegion.jharkhand
+                      ? const StadiumBorder()
+                      : null,
+                ),
                 onPressed: () => context.pushNamed(
                   AppRoutes.search,
                   queryParameters: {'module': module, 'q': ''},
@@ -50,68 +81,91 @@ class NearbyListingsSection extends StatelessWidget {
         ),
         Text(
           area == null ? 'Discover more around your next stop.' : 'In $area',
-          style: text.bodySmall,
+          style: text.bodySmall?.copyWith(
+            color: HeritageIdentity.of(context) == HeritageRegion.jharkhand
+                ? JharkhandColors.primary
+                : null,
+          ),
         ),
         const SizedBox(height: 12),
         if (area == null ||
             section.error != null ||
             (!section.isLoading && section.items.isEmpty))
-          Container(
-            width: double.infinity,
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: AppColors.sage,
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Padding(
-                  padding: const EdgeInsets.only(top: 4),
-                  child: Icon(
-                    listingModuleIcon(module),
-                    color: AppColors.forest,
-                    size: 26,
-                  ),
+          if (HeritageIdentity.of(context) == HeritageRegion.jharkhand)
+            JharkhandEmptyCard(
+              key: Key('nearby-$module-message'),
+              imageAsset: 'assets/images/xd-jharkhand-empty-$module.png',
+              message: message,
+              description: area == null
+                  ? 'Choose a state, district or village to get started.'
+                  : null,
+              action: action,
+            )
+          else
+            Container(
+              key: Key('nearby-$module-message'),
+              width: double.infinity,
+              clipBehavior: Clip.antiAlias,
+              decoration: BoxDecoration(
+                color: HeritageIdentity.of(context).highlightColor,
+                borderRadius: BorderRadius.circular(6),
+              ),
+              foregroundDecoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(6),
+                border: Border.all(
+                  color: AppColors.forTheme(context, AppColors.line),
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        area == null
-                            ? 'Where would you like to explore?'
-                            : section.error ??
-                                  'No $module listed in $area yet.',
-                        style: text.titleSmall,
-                      ),
-                      if (area == null) ...[
-                        const SizedBox(height: 4),
-                        Text(
-                          'Choose a state, district or village to get started.',
-                          style: text.bodySmall,
-                        ),
-                      ],
-                      TextButton(
-                        onPressed: section.error != null
-                            ? () => catalog.loadNearbyListings(
-                                module,
-                                force: true,
-                              )
-                            : onChooseArea,
-                        child: Text(
-                          section.error != null
-                              ? 'Retry $module'
-                              : 'Choose area',
+              ),
+              child: IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    SizedBox(
+                      width: 52,
+                      child: ColoredBox(
+                        color: AppColors.forTheme(
+                          context,
+                          AppColors.brown,
+                        ).withValues(alpha: .65),
+                        child: Center(
+                          child: Icon(
+                            listingModuleIcon(module),
+                            color: AppColors.forTheme(context, AppColors.panel),
+                            size: 25,
+                          ),
                         ),
                       ),
-                    ],
-                  ),
+                    ),
+                    Expanded(
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              message,
+                              style: text.titleSmall?.copyWith(
+                                color: Colors.black,
+                              ),
+                            ),
+                            if (area == null) ...[
+                              const SizedBox(height: 4),
+                              Text(
+                                'Choose a state, district or village to get started.',
+                                style: text.bodySmall?.copyWith(
+                                  color: Colors.black,
+                                ),
+                              ),
+                            ],
+                            action,
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
-              ],
-            ),
-          )
+              ),
+            )
         else if (section.isLoading)
           const Padding(
             padding: EdgeInsets.symmetric(vertical: 30),
@@ -138,6 +192,7 @@ class NearbyListingsSection extends StatelessWidget {
                           child: TouristListingCard(
                             key: ValueKey('nearby-${listing.key}'),
                             listing: listing,
+                            featured: true,
                             onTap: () =>
                                 showTouristListingPreview(context, listing),
                           ),

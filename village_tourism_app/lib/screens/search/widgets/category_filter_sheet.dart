@@ -46,19 +46,19 @@ class CategoryFilterSheet extends StatelessWidget {
                   ChoiceChip(
                     label: Text(category.isEmpty ? 'All categories' : category),
                     selected: category == (selectedCategory ?? ''),
-                    selectedColor: AppColors.forest,
+                    selectedColor: Theme.of(context).colorScheme.primary,
                     backgroundColor: Colors.white,
                     checkmarkColor: Colors.white,
                     labelStyle: Theme.of(context).textTheme.labelMedium
                         ?.copyWith(
                           color: category == (selectedCategory ?? '')
                               ? Colors.white
-                              : AppColors.ink,
+                              : AppColors.forTheme(context, AppColors.ink),
                         ),
                     side: BorderSide(
                       color: category == (selectedCategory ?? '')
-                          ? AppColors.forest
-                          : AppColors.line,
+                          ? Theme.of(context).colorScheme.primary
+                          : AppColors.forTheme(context, AppColors.line),
                     ),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(8),

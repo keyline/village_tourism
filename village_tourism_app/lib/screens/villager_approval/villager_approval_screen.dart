@@ -37,7 +37,9 @@ class VillagerApprovalScreen extends StatelessWidget {
             child: Text(
               status.label,
               style: text.labelLarge?.copyWith(
-                color: rejected ? AppColors.terracotta : AppColors.forest,
+                color: rejected
+                    ? AppColors.terracotta
+                    : Theme.of(context).colorScheme.primary,
               ),
             ),
           ),

@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../theme/app_theme.dart';
-
 class AppStateMessage extends StatelessWidget {
   const AppStateMessage({
     required this.title,
@@ -22,7 +20,7 @@ class AppStateMessage extends StatelessWidget {
     padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 8),
     child: Column(
       children: [
-        Icon(icon, size: 32, color: AppColors.forest),
+        Icon(icon, size: 32, color: Theme.of(context).colorScheme.primary),
         const SizedBox(height: 12),
         Text(
           title,

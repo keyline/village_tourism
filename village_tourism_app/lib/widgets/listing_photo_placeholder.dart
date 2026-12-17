@@ -14,9 +14,9 @@ class ListingPhotoPlaceholder extends StatelessWidget {
       constraints: const BoxConstraints(minHeight: 160),
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 24),
       decoration: BoxDecoration(
-        color: AppColors.sage,
+        color: Theme.of(context).colorScheme.primaryContainer,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: AppColors.line),
+        border: Border.all(color: AppColors.forTheme(context, AppColors.line)),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -24,7 +24,7 @@ class ListingPhotoPlaceholder extends StatelessWidget {
         children: [
           DecoratedBox(
             decoration: BoxDecoration(
-              color: AppColors.background,
+              color: Theme.of(context).scaffoldBackgroundColor,
               shape: BoxShape.circle,
             ),
             child: Padding(
@@ -32,7 +32,7 @@ class ListingPhotoPlaceholder extends StatelessWidget {
               child: Icon(
                 listingModuleIcon(module),
                 size: 28,
-                color: AppColors.forest,
+                color: Theme.of(context).colorScheme.primary,
               ),
             ),
           ),

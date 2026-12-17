@@ -3,7 +3,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../models/listing.dart';
 import '../../navigator/app_routes.dart';
-import '../../theme/app_theme.dart';
+import '../../theme/heritage_theme.dart';
 import 'widgets/listing_event_schedule.dart';
 import 'widgets/listing_host_card.dart';
 import 'widgets/listing_photo_gallery.dart';
@@ -18,13 +18,17 @@ class ListingDetailsScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    return Scaffold(
+    return HeritageScaffold(
       bottomNavigationBar: ListingActionBar(listing: listing),
       appBar: AppBar(
-        backgroundColor: AppColors.background,
+        flexibleSpace: const HeritageAppBarBackground(),
+        backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         surfaceTintColor: Colors.transparent,
-        scrolledUnderElevation: 0,
-        title: Text('Listing details', style: text.titleSmall),
+        title: Text(
+          'Listing details',
+          style:
+              Theme.of(context).appBarTheme.titleTextStyle ?? text.titleSmall,
+        ),
         leading: IconButton(
           tooltip: 'Back',
           icon: const Icon(Icons.arrow_back_rounded, size: 21),

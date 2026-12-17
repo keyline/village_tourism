@@ -1,11 +1,15 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+
+import '../theme/heritage_theme.dart';
+
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../providers/app_update_provider.dart';
+import '../app_branding.dart';
 import '../providers/connection_provider.dart';
 import '../screens/app_update/app_update_screen.dart';
 
@@ -101,7 +105,7 @@ class _AppUpdateGuardState extends State<AppUpdateGuard>
           ),
         ),
         if (!update.isReady)
-          Scaffold(
+          HeritageScaffold(
             body: SafeArea(
               child: Center(
                 child: SingleChildScrollView(
@@ -113,16 +117,31 @@ class _AppUpdateGuardState extends State<AppUpdateGuard>
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
                         if (!update.checkFailed)
-                          const Center(child: CircularProgressIndicator())
+                          Icon(
+                            Icons.spa_outlined,
+                            size: 56,
+                            color: Theme.of(context).colorScheme.primary,
+                          )
                         else
                           const Icon(Icons.info_outline_rounded, size: 40),
                         const SizedBox(height: 16),
                         Text(
                           update.checkFailed
                               ? 'Unable to check app version'
-                              : 'Checking app version...',
+                              : AppBranding.name,
                           textAlign: TextAlign.center,
+                          style: update.checkFailed
+                              ? null
+                              : Theme.of(context).textTheme.headlineMedium,
                         ),
+                        if (!update.checkFailed) ...[
+                          const SizedBox(height: 8),
+                          Text(
+                            'Discover local experiences',
+                            textAlign: TextAlign.center,
+                            style: Theme.of(context).textTheme.bodySmall,
+                          ),
+                        ],
                         if (update.checkFailed) ...[
                           const SizedBox(height: 12),
                           const Text(

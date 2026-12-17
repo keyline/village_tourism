@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
-import 'package:package_info_plus/package_info_plus.dart';
 
 import 'data/notification_repository.dart';
 
@@ -27,6 +26,7 @@ import 'providers/app_session_provider.dart';
 import 'providers/location_provider.dart';
 import 'navigator/app_router.dart';
 import 'theme/app_theme.dart';
+import 'theme/heritage_theme.dart';
 import 'providers/tourist_session_provider.dart';
 import 'providers/tourist_activity_provider.dart';
 import 'providers/villager_onboarding_provider.dart';
@@ -37,6 +37,7 @@ import 'widgets/app_display_settings.dart';
 import 'widgets/villager_session_monitor.dart';
 import 'widgets/villager_session_restore.dart';
 import 'service/villager_session_store.dart';
+import 'service/installed_app_version.dart';
 import 'providers/connection_provider.dart';
 import 'service/connection_monitor.dart';
 import 'widgets/connection_guard.dart';
@@ -44,6 +45,7 @@ import 'data/app_update_repository.dart';
 import 'models/app_update_policy.dart';
 import 'providers/app_update_provider.dart';
 import 'widgets/app_update_guard.dart';
+import 'widgets/initial_state_selection_guard.dart';
 
 class TourismApp extends StatelessWidget {
   const TourismApp({
@@ -97,8 +99,7 @@ class TourismApp extends StatelessWidget {
                               TargetPlatform.iOS => MobilePlatform.ios,
                               _ => null,
                             },
-                      loadVersion: () async =>
-                          (await PackageInfo.fromPlatform()).version,
+                      loadVersion: loadInstalledAppVersion,
                       loadPolicy: context
                           .read<AppUpdateRepository>()
                           .fetchPolicy,
@@ -275,17 +276,24 @@ class _RoutedTourismAppState extends State<_RoutedTourismApp> {
   Widget build(BuildContext context) => MaterialApp.router(
     title: AppBranding.name,
     debugShowCheckedModeBanner: false,
-    theme: AppTheme.light,
+    theme: AppTheme.lightFor(
+      HeritageTheme.selectedRegion(context).primaryColor,
+      background: HeritageTheme.selectedRegion(context).backgroundColor,
+    ),
     routerConfig: _router,
     themeAnimationDuration: context.watch<AppPreferencesProvider>().reduceMotion
         ? Duration.zero
         : kThemeAnimationDuration,
-    builder: (context, child) => VillagerSessionMonitor(
-      child: AppDisplaySettings(
-        child: ConnectionGuard(
-          child: AppUpdateGuard(
-            child: VillagerSessionRestore(
-              child: TouristSessionRestore(child: child!),
+    builder: (context, child) => HeritageTheme(
+      child: VillagerSessionMonitor(
+        child: AppDisplaySettings(
+          child: ConnectionGuard(
+            child: AppUpdateGuard(
+              child: VillagerSessionRestore(
+                child: TouristSessionRestore(
+                  child: InitialStateSelectionGuard(child: child!),
+                ),
+              ),
             ),
           ),
         ),
