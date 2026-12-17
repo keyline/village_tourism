@@ -64,9 +64,11 @@ class TouristListingActionBar extends StatelessWidget {
         .toSet()
         .toList();
     return DecoratedBox(
-      decoration: const BoxDecoration(
-        color: Colors.white,
-        border: Border(top: BorderSide(color: AppColors.line)),
+      decoration: BoxDecoration(
+        color: Theme.of(context).scaffoldBackgroundColor,
+        border: Border(
+          top: BorderSide(color: AppColors.forTheme(context, AppColors.line)),
+        ),
       ),
       child: SafeArea(
         top: false,

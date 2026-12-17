@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../navigator/app_routes.dart';
 import '../providers/notifications_provider.dart';
+import '../theme/heritage_theme.dart';
 
 class NotificationsButton extends StatelessWidget {
   const NotificationsButton({super.key});
@@ -18,7 +19,14 @@ class NotificationsButton extends StatelessWidget {
       icon: Badge(
         isLabelVisible: unread > 0,
         label: Text('$unread'),
-        child: const Icon(Icons.notifications_none_rounded, size: 22),
+        child: HeritageIdentity.of(context) == HeritageRegion.jharkhand
+            ? Image.asset(
+                'assets/images/xd-jharkhand-bell.png',
+                width: 22,
+                height: 22,
+                excludeFromSemantics: true,
+              )
+            : const Icon(Icons.notifications_none_rounded, size: 22),
       ),
     );
   }

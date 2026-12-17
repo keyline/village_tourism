@@ -13,10 +13,7 @@ Future<void> chooseTouristCatalogLocation(
   final stateId = directory.state?.id;
   final districtId = directory.district;
   final options = switch (kind) {
-    'state' => {
-      '': 'All states',
-      for (final state in directory.states) state.id: state.label,
-    },
+    'state' => {for (final state in directory.states) state.id: state.label},
     'district' => {'': 'All districts', ...directory.districts},
     _ => {
       '': 'All villages',

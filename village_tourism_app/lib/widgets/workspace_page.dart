@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
 import '../navigator/app_routes.dart';
+import '../theme/heritage_theme.dart';
 
 class WorkspacePage extends StatelessWidget {
   const WorkspacePage({
@@ -19,16 +20,18 @@ class WorkspacePage extends StatelessWidget {
   final String fallbackRoute;
 
   @override
-  Widget build(BuildContext context) => Scaffold(
+  Widget build(BuildContext context) => HeritageScaffold(
     appBar: AppBar(
+      flexibleSpace: const HeritageAppBarBackground(),
       title: Text(
         title,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
-        style: Theme.of(context).textTheme.titleSmall,
+        style:
+            Theme.of(context).appBarTheme.titleTextStyle ??
+            Theme.of(context).textTheme.titleSmall,
       ),
       surfaceTintColor: Colors.transparent,
-      scrolledUnderElevation: 0,
       leading: IconButton(
         tooltip: 'Back',
         icon: const Icon(Icons.arrow_back_rounded, size: 21),

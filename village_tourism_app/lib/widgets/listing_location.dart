@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../models/listing_map_location.dart';
 import '../models/tourist_listing.dart';
+import '../theme/app_theme.dart';
 import '../screens/villager_content/content_preview_media.dart';
 
 class ListingLocation extends StatelessWidget {
@@ -56,6 +57,8 @@ class ListingLocation extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isJharkhand =
+        Theme.of(context).colorScheme.primary == JharkhandColors.primary;
     final locations = listing.locationsForMap;
     final area = [
       listing.district,
@@ -136,8 +139,8 @@ class ListingLocation extends StatelessWidget {
               child: FilledButton(
                 onPressed: () => _openMap(context),
                 style: FilledButton.styleFrom(
-                  backgroundColor: const Color(0xFFC2410C),
-                  foregroundColor: Colors.white,
+                  backgroundColor: isJharkhand ? null : AppColors.terracotta,
+                  foregroundColor: isJharkhand ? null : Colors.white,
                   padding: const EdgeInsets.symmetric(horizontal: 12),
                   minimumSize: const Size(48, 32),
                   shape: const StadiumBorder(),

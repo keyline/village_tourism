@@ -13,6 +13,8 @@ import 'package:go_router/go_router.dart';
 import 'package:setu/app.dart';
 import 'package:setu/widgets/app_dropdown_field.dart';
 import 'package:setu/screens/villager_workspace/villager_dashboard_screen.dart';
+import 'package:setu/screens/explore/widgets/explore_brand_header.dart';
+import 'package:setu/widgets/notifications_button.dart';
 
 import 'helpers/tourist_action_helpers.dart';
 import 'helpers/villager_onboarding_helpers.dart';
@@ -51,10 +53,17 @@ void main() {
         await tester.pumpAndSettle();
         await signInVillager(tester, '9000000003');
         expect(tester.takeException(), isNull);
+        final header = find.byType(ExploreBrandHeader);
+        final headerBounds = tester.getRect(header);
+        expect(find.byType(NotificationsButton).hitTestable(), findsOneWidget);
+        await tester.drag(find.byType(Scrollable).first, const Offset(0, -200));
+        await tester.pumpAndSettle();
+        expect(tester.getRect(header), headerBounds);
         final router = GoRouter.of(
           tester.element(find.byType(VillagerDashboardScreen)),
         );
         await tapVisible(tester, find.text('Listings'));
+        expect(tester.getRect(header), headerBounds);
         expect(tester.takeException(), isNull);
         await openLegacyListingEditor(tester);
         final photoSection = tester.getRect(
@@ -103,6 +112,7 @@ void main() {
         await tapVisible(tester, find.byTooltip('Back'));
         await tapVisible(tester, find.text('Discard'));
         await tapVisible(tester, find.text('Enquiries'));
+        expect(tester.getRect(header), headerBounds);
         await tapVisible(
           tester,
           find.byKey(const ValueKey('received-HOST-ENQ-1')),

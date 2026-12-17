@@ -1,6 +1,10 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+
+import '../../../theme/app_theme.dart';
+import '../../../theme/heritage_theme.dart';
+
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
@@ -8,6 +12,7 @@ import '../../../models/app_banner.dart';
 import '../../../navigator/app_routes.dart';
 import '../../../providers/tourist_catalog_provider.dart';
 import '../../../widgets/app_image.dart';
+import 'jharkhand_banner_slide.dart';
 
 class ExploreBanners extends StatelessWidget {
   const ExploreBanners({super.key});
@@ -126,6 +131,8 @@ class _ExploreBannersState extends State<_BannerCarousel>
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    final isJharkhand =
+        HeritageIdentity.of(context) == HeritageRegion.jharkhand;
     return Listener(
       onPointerDown: (event) {
         _touches.add(event.pointer);
@@ -133,161 +140,234 @@ class _ExploreBannersState extends State<_BannerCarousel>
       },
       onPointerUp: (event) => _releasePointer(event.pointer),
       onPointerCancel: (event) => _releasePointer(event.pointer),
-      child: SizedBox(
-        height: 218,
-        child: Stack(
-          children: [
-            PageView.builder(
-              key: const Key('explore-banners'),
-              controller: _controller,
-              itemCount: widget.banners.length,
-              onPageChanged: (page) {
-                setState(() => _page = page);
-                _scheduleRotation();
-              },
-              itemBuilder: (context, index) {
-                final banner = widget.banners[index];
-                return Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 1),
-                  child: Material(
-                    clipBehavior: Clip.antiAlias,
-                    borderRadius: BorderRadius.circular(20),
-                    color: const Color(0xFF183B2B),
-                    child: InkWell(
-                      key: ValueKey('explore-banner-$index'),
-                      onTap: () => banner.destination == 'villages'
-                          ? context.pushNamed(AppRoutes.villages)
-                          : context.pushNamed(
-                              AppRoutes.search,
-                              queryParameters: {
-                                'module': banner.destination,
-                                'q': '',
-                              },
-                            ),
-                      child: Stack(
-                        fit: StackFit.expand,
-                        children: [
-                          AppImage(asset: banner.imageUrl),
-                          const DecoratedBox(
-                            decoration: BoxDecoration(
-                              gradient: LinearGradient(
-                                begin: Alignment.centerLeft,
-                                end: Alignment.centerRight,
-                                colors: [Color(0xF0152E23), Color(0x66152E23)],
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final scale = (constraints.maxWidth / 430).clamp(.65, 1.6);
+          return SizedBox(
+            height: isJharkhand ? 267 * scale : 252,
+            child: Stack(
+              children: [
+                PageView.builder(
+                  key: const Key('explore-banners'),
+                  controller: _controller,
+                  itemCount: widget.banners.length,
+                  onPageChanged: (page) {
+                    setState(() => _page = page);
+                    _scheduleRotation();
+                  },
+                  itemBuilder: (context, index) {
+                    final banner = widget.banners[index];
+                    if (isJharkhand) {
+                      return JharkhandBannerSlide(
+                        key: ValueKey('explore-banner-$index'),
+                        banner: banner,
+                        scale: scale,
+                        onTap: () => banner.destination == 'villages'
+                            ? context.pushNamed(AppRoutes.villages)
+                            : context.pushNamed(
+                                AppRoutes.search,
+                                queryParameters: {
+                                  'module': banner.destination,
+                                  'q': '',
+                                },
                               ),
-                            ),
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.all(18),
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Padding(
-                                  padding: const EdgeInsets.only(right: 32),
-                                  child: Text(
-                                    banner.eyebrow,
-                                    maxLines: 1,
-                                    overflow: TextOverflow.ellipsis,
-                                    style: text.labelSmall?.copyWith(
-                                      color: const Color(0xFFF0D6A4),
-                                      fontSize: 9,
-                                      letterSpacing: 1.5,
-                                    ),
-                                  ),
+                      );
+                    }
+                    return Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 1),
+                      child: Material(
+                        clipBehavior: Clip.antiAlias,
+                        borderRadius: BorderRadius.circular(6),
+                        color: const Color(0xFF183B2B),
+                        child: InkWell(
+                          key: ValueKey('explore-banner-$index'),
+                          onTap: () => banner.destination == 'villages'
+                              ? context.pushNamed(AppRoutes.villages)
+                              : context.pushNamed(
+                                  AppRoutes.search,
+                                  queryParameters: {
+                                    'module': banner.destination,
+                                    'q': '',
+                                  },
                                 ),
-                                const SizedBox(height: 10),
-                                Text(
-                                  banner.title,
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: text.titleLarge?.copyWith(
-                                    color: Colors.white,
-                                    fontSize: 21,
-                                    height: 1.25,
-                                  ),
-                                ),
-                                const SizedBox(height: 7),
-                                Text(
-                                  banner.tagline,
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                  style: text.bodySmall?.copyWith(
-                                    color: const Color(0xFFF1F1E9),
-                                  ),
-                                ),
-                                const Spacer(),
-                                Padding(
-                                  padding: const EdgeInsets.only(right: 32),
-                                  child: Row(
-                                    mainAxisSize: MainAxisSize.min,
-                                    children: [
-                                      Flexible(
-                                        child: Text(
-                                          banner.buttonText,
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: text.labelLarge?.copyWith(
-                                            color: Colors.white,
-                                          ),
-                                        ),
-                                      ),
-                                      const SizedBox(width: 8),
-                                      const Icon(
-                                        Icons.arrow_forward_rounded,
-                                        size: 16,
-                                        color: Colors.white,
-                                      ),
+                          child: Stack(
+                            fit: StackFit.expand,
+                            children: [
+                              AppImage(asset: banner.imageUrl),
+                              DecoratedBox(
+                                decoration: BoxDecoration(
+                                  gradient: LinearGradient(
+                                    begin: Alignment.centerLeft,
+                                    end: Alignment.centerRight,
+                                    colors: const [
+                                      Color(0xF0152E23),
+                                      Color(0x66152E23),
                                     ],
                                   ),
                                 ),
-                              ],
-                            ),
+                              ),
+                              Padding(
+                                padding: const EdgeInsets.fromLTRB(
+                                  20,
+                                  20,
+                                  20,
+                                  30,
+                                ),
+                                child: Column(
+                                  crossAxisAlignment: CrossAxisAlignment.start,
+                                  children: [
+                                    Padding(
+                                      padding: const EdgeInsets.only(right: 32),
+                                      child: Text(
+                                        banner.eyebrow,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: text.labelSmall?.copyWith(
+                                          color: const Color(0xFFF0D6A4),
+                                          fontSize: 9,
+                                          letterSpacing: 1.5,
+                                        ),
+                                      ),
+                                    ),
+                                    const SizedBox(height: 10),
+                                    Text(
+                                      banner.title,
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: text.titleLarge?.copyWith(
+                                        color: Colors.white,
+                                        fontSize: 27,
+                                        height: 1.15,
+                                      ),
+                                    ),
+                                    const SizedBox(height: 7),
+                                    Text(
+                                      banner.tagline,
+                                      maxLines: 2,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: text.bodySmall?.copyWith(
+                                        color: const Color(0xFFF1F1E9),
+                                      ),
+                                    ),
+                                    const Spacer(),
+                                    Container(
+                                      margin: const EdgeInsets.only(right: 32),
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 14,
+                                        vertical: 9,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: HeritageIdentity.of(context)
+                                            .highlightColor,
+                                        borderRadius: BorderRadius.circular(24),
+                                        border: Border.all(
+                                          color: AppColors.forTheme(
+                                            context,
+                                            AppColors.gold,
+                                          ),
+                                        ),
+                                      ),
+                                      child: Row(
+                                        mainAxisSize: MainAxisSize.min,
+                                        children: [
+                                          Flexible(
+                                            child: Text(
+                                              banner.buttonText,
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: text.labelLarge?.copyWith(
+                                                color: Theme.of(context)
+                                                    .colorScheme
+                                                    .primary,
+                                              ),
+                                            ),
+                                          ),
+                                          const SizedBox(width: 8),
+                                          Icon(
+                                            Icons.arrow_forward_rounded,
+                                            size: 16,
+                                            color: Theme.of(context)
+                                                .colorScheme
+                                                .primary,
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ],
                           ),
-                        ],
+                        ),
+                      ),
+                    );
+                  },
+                ),
+                if (isJharkhand)
+                  Positioned(
+                    top: 142 * scale,
+                    right: 16 * scale,
+                    width: 139 * scale,
+                    height: 124 * scale,
+                    child: IgnorePointer(
+                      child: Image.asset(
+                        'assets/images/xd-jharkhand-elephant.webp',
+                        fit: BoxFit.contain,
+                        excludeFromSemantics: true,
                       ),
                     ),
                   ),
-                );
-              },
-            ),
-            if (widget.banners.length > 1)
-              Positioned(
-                top: 2,
-                right: 2,
-                child: IconButton(
-                  tooltip: 'Next banner',
-                  onPressed: _nextBanner,
-                  icon: const Icon(
-                    Icons.arrow_forward_rounded,
-                    size: 18,
-                    color: Colors.white,
+                if (widget.banners.length > 1)
+                  Positioned(
+                    top: isJharkhand ? 5 * scale : 2,
+                    right: isJharkhand ? 14 * scale : 2,
+                    child: IconButton(
+                      tooltip: 'Next banner',
+                      onPressed: _nextBanner,
+                      icon: Icon(
+                        Icons.arrow_forward_rounded,
+                        size: isJharkhand ? 22 * scale : 18,
+                        color: Colors.white,
+                      ),
+                    ),
+                  ),
+                Positioned(
+                  bottom: isJharkhand ? 49 * scale : 22,
+                  left: isJharkhand ? 32 * scale : null,
+                  right: isJharkhand ? null : 18,
+                  child: Semantics(
+                    label: 'Banner ${_page + 1} of ${widget.banners.length}',
+                    liveRegion: true,
+                    child: Row(
+                      spacing: isJharkhand ? 2 * scale : 4,
+                      children: [
+                        for (
+                          var index = 0;
+                          index < widget.banners.length;
+                          index++
+                        )
+                          Container(
+                            height: isJharkhand ? 6 * scale : 5,
+                            width: isJharkhand
+                                ? (index == _page ? 21 : 6) * scale
+                                : index == _page
+                                ? 18
+                                : 5,
+                            decoration: BoxDecoration(
+                              color: index == _page
+                                  ? Colors.white
+                                  : Colors.white54,
+                              borderRadius: BorderRadius.circular(3),
+                            ),
+                          ),
+                      ],
+                    ),
                   ),
                 ),
-              ),
-            Positioned(
-              bottom: 22,
-              right: 18,
-              child: Semantics(
-                label: 'Banner ${_page + 1} of ${widget.banners.length}',
-                liveRegion: true,
-                child: Row(
-                  spacing: 4,
-                  children: [
-                    for (var index = 0; index < widget.banners.length; index++)
-                      Container(
-                        height: 5,
-                        width: index == _page ? 18 : 5,
-                        decoration: BoxDecoration(
-                          color: index == _page ? Colors.white : Colors.white54,
-                          borderRadius: BorderRadius.circular(3),
-                        ),
-                      ),
-                  ],
-                ),
-              ),
+              ],
             ),
-          ],
-        ),
+          );
+        },
       ),
     );
   }

@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
 import '../../../models/listing.dart';
-import '../../../theme/app_theme.dart';
 
 class ListingEventSchedule extends StatelessWidget {
   const ListingEventSchedule({required this.listing, super.key});
@@ -30,16 +29,16 @@ class ListingEventSchedule extends StatelessWidget {
           width: double.infinity,
           padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-            color: AppColors.sage,
+            color: Theme.of(context).colorScheme.primaryContainer,
             borderRadius: BorderRadius.circular(12),
           ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Icon(
+              Icon(
                 Icons.event_outlined,
                 size: 20,
-                color: AppColors.forest,
+                color: Theme.of(context).colorScheme.primary,
               ),
               const SizedBox(width: 10),
               Expanded(

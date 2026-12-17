@@ -10,6 +10,10 @@ Future<void> main() async {
   LicenseRegistry.addLicense(() async* {
     final license = await rootBundle.loadString('assets/fonts/OFL.txt');
     yield LicenseEntryWithLineBreaks(['Manrope'], license);
+    final headingLicense = await rootBundle.loadString(
+      'assets/fonts/Lora-OFL.txt',
+    );
+    yield LicenseEntryWithLineBreaks(['Lora'], headingLicense);
   });
   SharedPreferences? preferences;
   try {

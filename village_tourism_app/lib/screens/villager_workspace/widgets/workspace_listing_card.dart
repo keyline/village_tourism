@@ -21,10 +21,10 @@ class WorkspaceListingCard extends StatelessWidget {
       child: Card(
         margin: EdgeInsets.zero,
         elevation: 0,
-        color: Colors.white,
+        color: Theme.of(context).cardTheme.color,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
-          side: const BorderSide(color: AppColors.line),
+          side: BorderSide(color: AppColors.forTheme(context, AppColors.line)),
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -61,10 +61,10 @@ class WorkspaceListingCard extends StatelessWidget {
                     ],
                   ),
                 ),
-                const Icon(
+                Icon(
                   Icons.chevron_right_rounded,
                   size: 18,
-                  color: AppColors.muted,
+                  color: AppColors.forTheme(context, AppColors.muted),
                 ),
               ],
             ),

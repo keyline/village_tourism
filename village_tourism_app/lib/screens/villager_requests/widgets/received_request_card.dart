@@ -18,10 +18,10 @@ class ReceivedRequestCard extends StatelessWidget {
       child: Card(
         margin: EdgeInsets.zero,
         elevation: 0,
-        color: Colors.white,
+        color: Theme.of(context).cardTheme.color,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
-          side: const BorderSide(color: AppColors.line),
+          side: BorderSide(color: AppColors.forTheme(context, AppColors.line)),
         ),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
@@ -44,7 +44,7 @@ class ReceivedRequestCard extends StatelessWidget {
                       child: Text(
                         request.hasReply ? 'Replied' : 'New enquiry',
                         style: text.labelSmall?.copyWith(
-                          color: AppColors.forest,
+                          color: Theme.of(context).colorScheme.primary,
                         ),
                       ),
                     ),

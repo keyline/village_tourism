@@ -13,8 +13,13 @@ class VillageHero extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
+    final isJharkhand =
+        Theme.of(context).colorScheme.primary == JharkhandColors.primary;
+    final overlay = isJharkhand
+        ? const Color(0xFF492713)
+        : const Color(0xFF152E23);
     return ClipRRect(
-      borderRadius: BorderRadius.circular(20),
+      borderRadius: BorderRadius.circular(isJharkhand ? 6 : 20),
       child: Stack(
         children: [
           Positioned.fill(child: AppImage(asset: state.image)),
@@ -25,8 +30,8 @@ class VillageHero extends StatelessWidget {
                   begin: Alignment.centerLeft,
                   end: Alignment.centerRight,
                   colors: [
-                    const Color(0xFF152E23).withValues(alpha: 0.86),
-                    const Color(0xFF152E23).withValues(alpha: 0.18),
+                    overlay.withValues(alpha: 0.86),
+                    overlay.withValues(alpha: 0.18),
                   ],
                 ),
               ),
@@ -61,8 +66,10 @@ class VillageHero extends StatelessWidget {
                 FilledButton.icon(
                   onPressed: onExplore,
                   style: FilledButton.styleFrom(
-                    backgroundColor: const Color(0xFFF7F4E8),
-                    foregroundColor: AppColors.forest,
+                    backgroundColor: isJharkhand
+                        ? null
+                        : const Color(0xFFF7F4E8),
+                    foregroundColor: isJharkhand ? null : AppColors.forest,
                     minimumSize: const Size(48, 44),
                     padding: const EdgeInsets.symmetric(horizontal: 14),
                   ),

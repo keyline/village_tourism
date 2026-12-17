@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 
 import '../../../models/listing.dart';
-import '../../../theme/app_theme.dart';
 import '../../../widgets/listing_price.dart';
 
 class ListingSummary extends StatelessWidget {
@@ -17,14 +16,16 @@ class ListingSummary extends StatelessWidget {
       children: [
         DecoratedBox(
           decoration: BoxDecoration(
-            color: AppColors.sage,
+            color: Theme.of(context).colorScheme.primaryContainer,
             borderRadius: BorderRadius.circular(6),
           ),
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
             child: Text(
               listing.category,
-              style: text.labelSmall?.copyWith(color: AppColors.forest),
+              style: text.labelSmall?.copyWith(
+                color: Theme.of(context).colorScheme.primary,
+              ),
             ),
           ),
         ),
@@ -34,12 +35,12 @@ class ListingSummary extends StatelessWidget {
         Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Padding(
-              padding: EdgeInsets.only(top: 1),
+            Padding(
+              padding: const EdgeInsets.only(top: 1),
               child: Icon(
                 Icons.place_outlined,
                 size: 15,
-                color: AppColors.forest,
+                color: Theme.of(context).colorScheme.primary,
               ),
             ),
             const SizedBox(width: 5),
@@ -63,7 +64,9 @@ class ListingSummary extends StatelessWidget {
           children: [
             Text(
               listingPrice(listing),
-              style: text.titleMedium?.copyWith(color: AppColors.forest),
+              style: text.titleMedium?.copyWith(
+                color: Theme.of(context).colorScheme.primary,
+              ),
             ),
             if (listing.priceUnit.isNotEmpty)
               Text('/ ${listing.priceUnit}', style: text.bodySmall),

@@ -15,9 +15,9 @@ class VillagerApplicationSummary extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: Theme.of(context).cardTheme.color,
         borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppColors.line),
+        border: Border.all(color: AppColors.forTheme(context, AppColors.line)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,

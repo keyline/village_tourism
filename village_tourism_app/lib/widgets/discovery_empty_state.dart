@@ -19,7 +19,11 @@ class DiscoveryEmptyState extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 40),
       child: Column(
         children: [
-          const Icon(Icons.travel_explore, size: 38, color: AppColors.forest),
+          Icon(
+            Icons.travel_explore,
+            size: 38,
+            color: AppColors.forTheme(context, AppColors.forest),
+          ),
           const SizedBox(height: 16),
           Text(
             'A different path, perhaps?',

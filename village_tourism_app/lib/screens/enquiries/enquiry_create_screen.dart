@@ -13,6 +13,7 @@ import '../../providers/enquiry_provider.dart';
 import '../../providers/tourist_session_provider.dart';
 import '../../service/api_error.dart';
 import '../../theme/app_theme.dart';
+import '../../theme/heritage_theme.dart';
 import '../../widgets/account_page_layout.dart';
 import '../listing_request/widgets/request_contact_fields.dart';
 
@@ -105,8 +106,11 @@ class _EnquiryCreateScreenState extends State<EnquiryCreateScreen> {
       future: _listing,
       builder: (context, snapshot) {
         if (!snapshot.hasData) {
-          return Scaffold(
-            appBar: AppBar(title: const Text('Send an enquiry')),
+          return HeritageScaffold(
+            appBar: AppBar(
+              title: const Text('Send an enquiry'),
+              flexibleSpace: const HeritageAppBarBackground(),
+            ),
             body: Center(
               child: snapshot.hasError
                   ? Padding(
@@ -159,7 +163,7 @@ class _EnquiryCreateScreenState extends State<EnquiryCreateScreen> {
               Container(
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  color: AppColors.sage,
+                  color: AppColors.forTheme(context, AppColors.sage),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Column(

@@ -9,14 +9,15 @@ import '../../../navigator/app_routes.dart';
 import '../../../providers/tourist_catalog_provider.dart';
 import '../../../providers/notifications_provider.dart';
 import '../../../theme/app_theme.dart';
+import '../../../theme/heritage_theme.dart';
 import '../../../theme/listing_icons.dart';
 import '../../../widgets/experience_search_field.dart';
-import '../../../widgets/tourist_listing_card.dart';
-import '../../../widgets/tourist_listing_preview_sheet.dart';
 import 'catalog_filters_sheet.dart';
-import 'explore_brand_header.dart';
 import 'explore_banners.dart';
 import 'explore_listing_tabs.dart';
+import 'jharkhand_explore_results.dart';
+import '../../../widgets/tourist_listing_card.dart';
+import '../../../widgets/tourist_listing_preview_sheet.dart';
 import 'nearby_attractions_section.dart';
 import 'nearby_listings_section.dart';
 
@@ -169,6 +170,8 @@ class _TouristCatalogViewState extends State<TouristCatalogView> {
     final catalog = context.watch<TouristCatalogProvider>();
     final directory = catalog.directory;
     final text = Theme.of(context).textTheme;
+    final isJharkhand =
+        HeritageIdentity.of(context) == HeritageRegion.jharkhand;
     final filterCount = [
       directory.state != null,
       directory.district != null,
@@ -185,6 +188,41 @@ class _TouristCatalogViewState extends State<TouristCatalogView> {
         catalog.community == null;
     final hasFilters =
         filterCount > 0 || catalog.module != null || catalog.query.isNotEmpty;
+    final searchRow = Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          child: ExperienceSearchField(
+            controller: _search,
+            hintText: 'Search places, crafts and more',
+            maxLength: 120,
+            onChanged: _queryChanged,
+            onSubmitted: _submit,
+          ),
+        ),
+        const SizedBox(width: 8),
+        Badge(
+          isLabelVisible: filterCount > 0,
+          label: Text('$filterCount'),
+          backgroundColor: Theme.of(context).colorScheme.primary,
+          child: IconButton.outlined(
+            tooltip: 'Filters',
+            onPressed: _openFilters,
+            style: IconButton.styleFrom(
+              minimumSize: const Size(48, 48),
+              backgroundColor: HeritageIdentity.of(context).searchFillColor,
+              side: BorderSide(
+                color: HeritageIdentity.of(context).searchBorderColor,
+              ),
+              shape: RoundedRectangleBorder(
+                borderRadius: BorderRadius.circular(24),
+              ),
+            ),
+            icon: const Icon(Icons.tune_rounded, size: 21),
+          ),
+        ),
+      ],
+    );
     final body = Align(
       alignment: Alignment.topCenter,
       child: ConstrainedBox(
@@ -205,51 +243,44 @@ class _TouristCatalogViewState extends State<TouristCatalogView> {
             physics: const AlwaysScrollableScrollPhysics(),
             keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
             slivers: [
+              SliverToBoxAdapter(
+                child: isJharkhand
+                    ? Column(
+                        key: const Key('catalog-search-band'),
+                        children: [
+                          Padding(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 12,
+                            ),
+                            child: searchRow,
+                          ),
+                          Image.asset(
+                            'assets/images/xd-jharkhand-search-bottom.png',
+                            width: double.infinity,
+                            height: 2.46,
+                            fit: BoxFit.fill,
+                            excludeFromSemantics: true,
+                          ),
+                        ],
+                      )
+                    : Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                        child: searchRow,
+                      ),
+              ),
               SliverPadding(
-                padding: const EdgeInsets.fromLTRB(16, 12, 16, 0),
+                padding: const EdgeInsets.fromLTRB(16, 0, 16, 0),
                 sliver: SliverToBoxAdapter(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Expanded(
-                            child: ExperienceSearchField(
-                              controller: _search,
-                              hintText: 'Search places, crafts and more',
-                              maxLength: 120,
-                              onChanged: _queryChanged,
-                              onSubmitted: _submit,
-                            ),
-                          ),
-                          const SizedBox(width: 8),
-                          Badge(
-                            isLabelVisible: filterCount > 0,
-                            label: Text('$filterCount'),
-                            backgroundColor: AppColors.forest,
-                            child: IconButton.outlined(
-                              tooltip: 'Filters',
-                              onPressed: _openFilters,
-                              style: IconButton.styleFrom(
-                                minimumSize: const Size(48, 48),
-                                backgroundColor: Colors.white,
-                                side: const BorderSide(color: AppColors.line),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(14),
-                                ),
-                              ),
-                              icon: const Icon(Icons.tune_rounded, size: 21),
-                            ),
-                          ),
-                        ],
-                      ),
                       if (catalog.isLoading)
                         const Padding(
                           padding: EdgeInsets.only(top: 8),
                           child: LinearProgressIndicator(minHeight: 2),
                         ),
-                      if (directory.state != null)
+                      if (!isJharkhand && directory.state != null)
                         Padding(
                           padding: const EdgeInsets.only(top: 8),
                           child: InkWell(
@@ -258,10 +289,12 @@ class _TouristCatalogViewState extends State<TouristCatalogView> {
                               padding: const EdgeInsets.symmetric(vertical: 8),
                               child: Row(
                                 children: [
-                                  const Icon(
+                                  Icon(
                                     Icons.location_on_outlined,
                                     size: 15,
-                                    color: AppColors.forest,
+                                    color: Theme.of(context)
+                                        .colorScheme
+                                        .primary,
                                   ),
                                   const SizedBox(width: 4),
                                   Expanded(
@@ -271,8 +304,10 @@ class _TouristCatalogViewState extends State<TouristCatalogView> {
                                         directory.districtRecord?.name,
                                         directory.state?.label,
                                       ].whereType<String>().join(', '),
-                                      style: text.labelMedium?.copyWith(
-                                        color: AppColors.forest,
+                                      style: text.titleMedium?.copyWith(
+                                        color: Theme.of(context)
+                                            .colorScheme
+                                            .primary,
                                       ),
                                       maxLines: 2,
                                       overflow: TextOverflow.ellipsis,
@@ -288,49 +323,96 @@ class _TouristCatalogViewState extends State<TouristCatalogView> {
                       SingleChildScrollView(
                         key: const PageStorageKey('catalog-modules'),
                         scrollDirection: Axis.horizontal,
-                        child: Row(
-                          spacing: 8,
-                          children: [
-                            for (final entry in {
-                              '': 'All',
-                              ...touristListingModules,
-                            }.entries)
-                              ChoiceChip(
-                                avatar: entry.key.isEmpty
-                                    ? null
-                                    : Icon(
-                                        listingModuleIcon(entry.key),
-                                        size: 17,
-                                        color: catalog.module == entry.key
-                                            ? Colors.white
-                                            : AppColors.forest,
-                                      ),
-                                label: Text(entry.value),
-                                showCheckmark: false,
-                                selected: (catalog.module ?? '') == entry.key,
-                                selectedColor: AppColors.forest,
-                                backgroundColor: Colors.white,
-                                labelStyle: text.labelLarge?.copyWith(
-                                  color: (catalog.module ?? '') == entry.key
-                                      ? Colors.white
-                                      : AppColors.ink,
-                                ),
-                                side: BorderSide(
-                                  color: (catalog.module ?? '') == entry.key
-                                      ? AppColors.forest
-                                      : AppColors.line,
-                                ),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(24),
-                                ),
-                                onSelected: (_) => catalog.setModule(
-                                  entry.key.isEmpty ||
-                                          catalog.module == entry.key
+                        child: Theme(
+                          data: isJharkhand
+                              ? Theme.of(context)
+                                    .copyWith(canvasColor: Colors.transparent)
+                              : Theme.of(context),
+                          child: Row(
+                            spacing: 8,
+                            children: [
+                              for (final entry in {
+                                '': 'All',
+                                ...touristListingModules,
+                              }.entries)
+                                ChoiceChip(
+                                  avatar: isJharkhand || entry.key.isEmpty
                                       ? null
-                                      : entry.key,
+                                      : Icon(
+                                          listingModuleIcon(entry.key),
+                                          size: 17,
+                                          color: catalog.module == entry.key
+                                              ? Colors.white
+                                              : Theme.of(context)
+                                                    .colorScheme
+                                                    .primary,
+                                        ),
+                                  label: isJharkhand
+                                      ? Column(
+                                          mainAxisSize: MainAxisSize.min,
+                                          children: [
+                                            if (entry.key.isNotEmpty)
+                                              Image.asset(
+                                                'assets/images/xd-jharkhand-${entry.key.replaceAll('_', '-')}.png',
+                                                height: 58,
+                                                width: 58,
+                                              )
+                                            else
+                                              const SizedBox(
+                                                height: 58,
+                                                width: 58,
+                                                child: Icon(
+                                                  Icons.apps_rounded,
+                                                  size: 30,
+                                                ),
+                                              ),
+                                            const SizedBox(height: 4),
+                                            Text(entry.value),
+                                          ],
+                                        )
+                                      : Text(entry.value),
+                                  showCheckmark: false,
+                                  selected: (catalog.module ?? '') == entry.key,
+                                  selectedColor: isJharkhand
+                                      ? JharkhandColors.highlight
+                                      : Theme.of(context).colorScheme.primary,
+                                  backgroundColor: isJharkhand
+                                      ? Colors.transparent
+                                      : Colors.white,
+                                  labelStyle: text.labelLarge?.copyWith(
+                                    color: isJharkhand
+                                        ? JharkhandColors.primary
+                                        : (catalog.module ?? '') == entry.key
+                                        ? Colors.white
+                                        : AppColors.forTheme(
+                                            context,
+                                            AppColors.ink,
+                                          ),
+                                  ),
+                                  side: BorderSide(
+                                    color: (catalog.module ?? '') == entry.key
+                                        ? Theme.of(context).colorScheme.primary
+                                        : isJharkhand
+                                        ? Colors.transparent
+                                        : AppColors.forTheme(
+                                            context,
+                                            AppColors.line,
+                                          ),
+                                  ),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(
+                                      isJharkhand ? 6 : 24,
+                                    ),
+                                  ),
+                                  onSelected: (_) => catalog.setModule(
+                                    entry.key.isEmpty ||
+                                            catalog.module == entry.key
+                                        ? null
+                                        : entry.key,
+                                  ),
                                 ),
-                              ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
                       if (catalog.category case final String category)
@@ -353,14 +435,33 @@ class _TouristCatalogViewState extends State<TouristCatalogView> {
                             onDeleted: catalog.clearCommunity,
                           ),
                         ),
+                      if (showDiscovery) const SizedBox(height: 14),
+                    ],
+                  ),
+                ),
+              ),
+              if (showDiscovery &&
+                  (catalog.banners.isNotEmpty ||
+                      catalog.isLoadingBanners ||
+                      catalog.bannersError != null))
+                SliverPadding(
+                  padding: EdgeInsets.symmetric(
+                    horizontal: isJharkhand ? 0 : 16,
+                  ),
+                  sliver: const SliverToBoxAdapter(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [ExploreBanners(), SizedBox(height: 22)],
+                    ),
+                  ),
+                ),
+              SliverPadding(
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                sliver: SliverToBoxAdapter(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
                       if (showDiscovery) ...[
-                        const SizedBox(height: 14),
-                        if (catalog.banners.isNotEmpty ||
-                            catalog.isLoadingBanners ||
-                            catalog.bannersError != null) ...[
-                          const ExploreBanners(),
-                          const SizedBox(height: 22),
-                        ],
                         NearbyAttractionsSection(onChooseArea: _openFilters),
                         const SizedBox(height: 24),
                         NearbyListingsSection(
@@ -371,7 +472,12 @@ class _TouristCatalogViewState extends State<TouristCatalogView> {
                         const SizedBox(height: 24),
                         Semantics(
                           header: true,
-                          child: Text('Explore', style: text.titleMedium),
+                          child: Text(
+                            'Explore',
+                            style: isJharkhand
+                                ? text.titleLarge
+                                : text.titleMedium,
+                          ),
                         ),
                         const SizedBox(height: 4),
                         ExploreListingTabs(
@@ -453,7 +559,9 @@ class _TouristCatalogViewState extends State<TouristCatalogView> {
                   ),
                 ),
               ),
-              if (catalog.isLoading)
+              if (isJharkhand && showDiscovery)
+                const JharkhandExploreResults()
+              else if (catalog.isLoading)
                 const SliverToBoxAdapter(
                   child: Padding(
                     padding: EdgeInsets.all(40),
@@ -471,7 +579,7 @@ class _TouristCatalogViewState extends State<TouristCatalogView> {
                               ? Icons.travel_explore
                               : Icons.wifi_off_rounded,
                           size: 36,
-                          color: AppColors.forest,
+                          color: Theme.of(context).colorScheme.primary,
                         ),
                         const SizedBox(height: 12),
                         Text(
@@ -486,6 +594,12 @@ class _TouristCatalogViewState extends State<TouristCatalogView> {
                             style: text.bodySmall,
                           ),
                         TextButton(
+                          style: TextButton.styleFrom(
+                            foregroundColor: AppColors.forTheme(
+                              context,
+                              AppColors.brown,
+                            ),
+                          ),
                           onPressed: catalog.error == null
                               ? _reset
                               : catalog.refresh,
@@ -575,24 +689,11 @@ class _TouristCatalogViewState extends State<TouristCatalogView> {
       ),
     );
     if (!widget.searchPage) {
-      return Column(
-        children: [
-          Align(
-            alignment: Alignment.topCenter,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 1040),
-              child: const Padding(
-                padding: EdgeInsets.fromLTRB(16, 12, 16, 8),
-                child: ExploreBrandHeader(),
-              ),
-            ),
-          ),
-          Expanded(child: body),
-        ],
-      );
+      return body;
     }
-    return Scaffold(
+    return HeritageScaffold(
       appBar: AppBar(
+        flexibleSpace: const HeritageAppBarBackground(),
         title: const Text('Search & discover'),
         leading: BackButton(
           onPressed: () => context.canPop()

@@ -32,7 +32,9 @@ class EnquiryCard extends StatelessWidget {
             children: [
               Text(
                 touristListingModules[enquiry.module]!,
-                style: text.labelSmall?.copyWith(color: AppColors.forest),
+                style: text.labelSmall?.copyWith(
+                  color: Theme.of(context).colorScheme.primary,
+                ),
               ),
               const SizedBox(height: 5),
               Text(enquiry.listingName, style: text.titleSmall),
@@ -59,18 +61,22 @@ class EnquiryCard extends StatelessWidget {
                       vertical: 5,
                     ),
                     decoration: BoxDecoration(
-                      color: AppColors.sage,
+                      color: Theme.of(context).colorScheme.primaryContainer,
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Text(enquiry.statusLabel, style: text.labelSmall),
                   ),
                   Text(
                     DateFormat('d MMM yyyy').format(enquiry.createdAt),
-                    style: text.labelSmall?.copyWith(color: AppColors.muted),
+                    style: text.labelSmall?.copyWith(
+                      color: AppColors.forTheme(context, AppColors.muted),
+                    ),
                   ),
                   Text(
                     enquiry.reference,
-                    style: text.labelSmall?.copyWith(color: AppColors.muted),
+                    style: text.labelSmall?.copyWith(
+                      color: AppColors.forTheme(context, AppColors.muted),
+                    ),
                   ),
                 ],
               ),

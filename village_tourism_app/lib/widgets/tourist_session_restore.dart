@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../theme/heritage_theme.dart';
+
 import 'package:provider/provider.dart';
 
 import '../providers/tourist_session_provider.dart';
@@ -12,7 +15,7 @@ class TouristSessionRestore extends StatelessWidget {
   Widget build(BuildContext context) {
     final session = context.watch<TouristSessionProvider>();
     if (!session.isRestoring && session.restoreError == null) return child;
-    return Scaffold(
+    return HeritageScaffold(
       body: SafeArea(
         child: Center(
           child: Padding(

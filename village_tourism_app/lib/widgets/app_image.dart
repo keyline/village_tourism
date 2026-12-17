@@ -2,7 +2,6 @@ import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
 
-import '../theme/app_theme.dart';
 import '../models/listing_photo.dart';
 
 class AppImage extends StatefulWidget {
@@ -36,12 +35,12 @@ class _AppImageState extends State<AppImage> {
           : AssetImage(widget.asset) as ImageProvider,
       fit: widget.fit,
       excludeFromSemantics: true,
-      errorBuilder: (context, error, stackTrace) => const ColoredBox(
-        color: AppColors.sage,
+      errorBuilder: (context, error, stackTrace) => ColoredBox(
+        color: Theme.of(context).colorScheme.primaryContainer,
         child: Center(
           child: Icon(
             Icons.landscape_outlined,
-            color: AppColors.forest,
+            color: Theme.of(context).colorScheme.primary,
             size: 32,
           ),
         ),

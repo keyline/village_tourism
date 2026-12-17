@@ -44,7 +44,7 @@ class CatalogFiltersSheet extends StatelessWidget {
                     (
                       kind: 'state',
                       label: 'State',
-                      value: directory.state?.label ?? 'All states',
+                      value: directory.state?.label ?? 'Choose state',
                       enabled: !directory.isLoading,
                     ),
                     (
@@ -68,12 +68,14 @@ class CatalogFiltersSheet extends StatelessWidget {
                         tileColor: Colors.white,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12),
-                          side: const BorderSide(color: AppColors.line),
+                          side: BorderSide(
+                            color: Theme.of(context).colorScheme.primary,
+                          ),
                         ),
                         title: Text(
                           field.label,
                           style: text.labelSmall?.copyWith(
-                            color: AppColors.muted,
+                            color: AppColors.forTheme(context, AppColors.muted),
                           ),
                         ),
                         subtitle: Text(
@@ -81,8 +83,8 @@ class CatalogFiltersSheet extends StatelessWidget {
                           style: text.bodyMedium?.copyWith(
                             fontWeight: FontWeight.w600,
                             color: field.enabled
-                                ? AppColors.ink
-                                : AppColors.muted,
+                                ? AppColors.forTheme(context, AppColors.ink)
+                                : AppColors.forTheme(context, AppColors.muted),
                           ),
                         ),
                         trailing: const Icon(Icons.expand_more, size: 20),

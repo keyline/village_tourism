@@ -29,8 +29,8 @@ class ContentRecordCard extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(
-        color: Colors.white,
-        border: Border.all(color: AppColors.line),
+        color: Theme.of(context).cardTheme.color,
+        border: Border.all(color: AppColors.forTheme(context, AppColors.line)),
         borderRadius: BorderRadius.circular(16),
       ),
       child: Column(
@@ -55,12 +55,14 @@ class ContentRecordCard extends StatelessWidget {
                         )
                       : DecoratedBox(
                           decoration: BoxDecoration(
-                            color: AppColors.sage,
+                            color: Theme.of(context)
+                                .colorScheme
+                                .primaryContainer,
                             borderRadius: BorderRadius.circular(10),
                           ),
                           child: Icon(
                             listingModuleIcon(record.module),
-                            color: AppColors.forest,
+                            color: Theme.of(context).colorScheme.primary,
                             size: 28,
                           ),
                         ),

@@ -11,6 +11,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:setu/app.dart';
 import 'package:setu/providers/app_preferences_provider.dart';
+import 'package:setu/providers/tourist_catalog_provider.dart';
 import 'package:setu/models/app_notification.dart';
 import 'package:setu/models/villager_application.dart';
 import 'package:setu/navigator/app_routes.dart';
@@ -176,7 +177,9 @@ void main() async {
         addTearDown(tester.view.resetDevicePixelRatio);
         addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
         addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
-        SharedPreferences.setMockInitialValues({});
+        SharedPreferences.setMockInitialValues({
+          TouristCatalogProvider.initialStateSelectionKey: true,
+        });
         final preferences = await SharedPreferences.getInstance();
         await tester.pumpWidget(
           TourismApp(

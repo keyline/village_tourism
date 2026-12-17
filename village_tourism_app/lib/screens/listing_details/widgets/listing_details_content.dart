@@ -66,7 +66,9 @@ class ListingDetailsContent extends StatelessWidget {
               const SizedBox(height: 10),
               Text(
                 listing.moduleLabel,
-                style: text.labelMedium?.copyWith(color: AppColors.forest),
+                style: text.labelMedium?.copyWith(
+                  color: Theme.of(context).colorScheme.primary,
+                ),
               ),
               const SizedBox(height: 2),
               Text(listing.name, style: text.titleLarge),
@@ -90,9 +92,11 @@ class ListingDetailsContent extends StatelessWidget {
                     margin: const EdgeInsets.only(bottom: 6),
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: AppColors.forTheme(context, AppColors.panel),
                       borderRadius: BorderRadius.circular(10),
-                      border: Border.all(color: AppColors.line),
+                      border: Border.all(
+                        color: AppColors.forTheme(context, AppColors.line),
+                      ),
                     ),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
@@ -100,7 +104,7 @@ class ListingDetailsContent extends StatelessWidget {
                         Text(
                           entry.key,
                           style: text.labelMedium?.copyWith(
-                            color: AppColors.muted,
+                            color: AppColors.forTheme(context, AppColors.muted),
                           ),
                         ),
                         const SizedBox(height: 4),

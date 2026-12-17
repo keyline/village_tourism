@@ -17,11 +17,18 @@ class TouristCatalogProvider extends ChangeNotifier {
     LocationRepository locations, {
     this._preferences,
   }) : directory = VillageDirectoryProvider(locations, requireDistrict: false) {
+    _initialStateSelectionCompleted =
+        _preferences?.getBool(initialStateSelectionKey) ?? false;
     directory.addListener(_notify);
   }
   final TouristCatalogRepository _repository;
   final SharedPreferences? _preferences;
   static const locationPreferenceKey = 'tourist_catalog_location';
+  static const initialStateSelectionKey = 'initial_state_selection_completed';
+  late bool _initialStateSelectionCompleted;
+  bool isRestoringLocation = true;
+  bool get requiresInitialStateSelection =>
+      _preferences != null && !_initialStateSelectionCompleted;
   Future<void> _pendingSave = Future.value();
   final VillageDirectoryProvider directory;
   List<TouristListing> _items = const [];
@@ -121,7 +128,32 @@ class TouristCatalogProvider extends ChangeNotifier {
           : null,
       villageId: saved['village'] is String ? saved['village'] as String : null,
     );
+    if (directory.state != null) _initialStateSelectionCompleted = true;
+    isRestoringLocation = false;
+    _notify();
     if (!_disposed) await refresh();
+  }
+
+  Future<void> completeInitialStateSelection(String id) async {
+    if (!directory.states.any((state) => state.id == id)) {
+      throw ArgumentError.value(id, 'state');
+    }
+    await selectState(id);
+    await _pendingSave;
+    final saved = await _preferences?.setString(
+      locationPreferenceKey,
+      _locationJson,
+    );
+    if (saved == false) throw StateError('Could not save the selected state.');
+    final completed = await _preferences?.setBool(
+      initialStateSelectionKey,
+      true,
+    );
+    if (completed == false) {
+      throw StateError('Could not save the selected state.');
+    }
+    _initialStateSelectionCompleted = true;
+    _notify();
   }
 
   Future<void> enterSearch() async {
@@ -236,7 +268,7 @@ class TouristCatalogProvider extends ChangeNotifier {
     _category = null;
     _community = null;
     _sort = 'newest';
-    await directory.selectState('');
+    directory.selectDistrict(null);
     _saveLocation();
     await refresh();
   }
@@ -472,12 +504,14 @@ class TouristCatalogProvider extends ChangeNotifier {
     if (!_disposed) notifyListeners();
   }
 
+  String get _locationJson => jsonEncode({
+    'state': directory.state?.id,
+    'district': directory.district,
+    'village': directory.village?.id,
+  });
+
   void _saveLocation() {
-    final value = jsonEncode({
-      'state': directory.state?.id,
-      'district': directory.district,
-      'village': directory.village?.id,
-    });
+    final value = _locationJson;
     _pendingSave = _pendingSave.then((_) async {
       try {
         await _preferences?.setString(locationPreferenceKey, value);

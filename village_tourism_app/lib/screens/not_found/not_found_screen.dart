@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../../theme/heritage_theme.dart';
+
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
@@ -13,7 +16,7 @@ class NotFoundScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final session = context.watch<AppSessionProvider>();
-    return Scaffold(
+    return HeritageScaffold(
       body: SafeArea(
         child: ExplorePrompt(
           title: 'Page not found',

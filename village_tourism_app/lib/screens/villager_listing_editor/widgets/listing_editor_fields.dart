@@ -94,8 +94,10 @@ class ListingEditorFields extends StatelessWidget {
         DecoratedBox(
           key: const Key('listing-photo-section'),
           decoration: BoxDecoration(
-            color: Colors.white,
-            border: Border.all(color: AppColors.line),
+            color: Theme.of(context).cardTheme.color,
+            border: Border.all(
+              color: AppColors.forTheme(context, AppColors.line),
+            ),
             borderRadius: BorderRadius.circular(14),
           ),
           child: Padding(

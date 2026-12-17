@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 
-import '../../../theme/app_theme.dart';
+import '../../../theme/heritage_theme.dart';
 
 class WorkspaceStats extends StatelessWidget {
   const WorkspaceStats({required this.values, super.key});
@@ -18,7 +18,7 @@ class WorkspaceStats extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: AppColors.sage,
+                color: HeritageIdentity.of(context).highlightColor,
                 borderRadius: BorderRadius.circular(12),
               ),
               child: Column(

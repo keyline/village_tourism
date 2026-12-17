@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 
 import '../../navigator/app_routes.dart';
 import '../../providers/tourist_catalog_provider.dart';
+import '../../theme/heritage_theme.dart';
 import '../../widgets/tourist_location_selection.dart';
 
 class VillagesScreen extends StatefulWidget {
@@ -28,8 +29,9 @@ class _VillagesScreenState extends State<VillagesScreen> {
     final villages = directory.villages
         .where((village) => village.name.toLowerCase().contains(words))
         .toList();
-    return Scaffold(
+    return HeritageScaffold(
       appBar: AppBar(
+        flexibleSpace: const HeritageAppBarBackground(),
         title: const Text('Discover villages'),
         leading: BackButton(
           onPressed: () => context.canPop()

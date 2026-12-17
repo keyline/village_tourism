@@ -20,7 +20,7 @@ class ListingCard extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(12),
-        side: const BorderSide(color: AppColors.line),
+        side: BorderSide(color: AppColors.forTheme(context, AppColors.line)),
       ),
       child: InkWell(
         onTap: onTap,
@@ -57,7 +57,7 @@ class ListingCard extends StatelessWidget {
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: text.labelSmall?.copyWith(
-                                color: AppColors.forest,
+                                color: Theme.of(context).colorScheme.primary,
                                 fontSize: 9,
                                 letterSpacing: 0,
                               ),
@@ -85,12 +85,12 @@ class ListingCard extends StatelessWidget {
                   Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Padding(
+                      Padding(
                         padding: EdgeInsets.only(top: 2),
                         child: Icon(
                           Icons.place_outlined,
                           size: 12,
-                          color: AppColors.muted,
+                          color: AppColors.forTheme(context, AppColors.muted),
                         ),
                       ),
                       const SizedBox(width: 3),
@@ -128,7 +128,7 @@ class ListingCard extends StatelessWidget {
                       Text(
                         listingPrice(listing),
                         style: text.titleSmall?.copyWith(
-                          color: AppColors.forest,
+                          color: Theme.of(context).colorScheme.primary,
                           fontSize: 12,
                           height: 1.3,
                         ),
@@ -149,7 +149,10 @@ class ListingCard extends StatelessWidget {
                       DateFormat('d MMM yyyy · h:mm a')
                           .format(listing.eventDate!),
                       style: text.bodySmall?.copyWith(
-                        color: AppColors.terracotta,
+                        color: AppColors.forTheme(
+                          context,
+                          AppColors.terracotta,
+                        ),
                         fontSize: 10,
                         height: 1.3,
                       ),

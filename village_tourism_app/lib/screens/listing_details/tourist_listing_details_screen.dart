@@ -7,6 +7,7 @@ import '../../data/tourist_catalog_repository.dart';
 import '../../models/tourist_listing.dart';
 import '../../navigator/app_routes.dart';
 import '../../service/api_error.dart';
+import '../../theme/heritage_theme.dart';
 import 'widgets/tourist_listing_action_bar.dart';
 import 'widgets/listing_details_content.dart';
 
@@ -53,8 +54,9 @@ class _TouristListingDetailsScreenState
 
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
+    return HeritageScaffold(
       appBar: AppBar(
+        flexibleSpace: const HeritageAppBarBackground(),
         title: FutureBuilder<TouristListing>(
           key: ValueKey((widget.module, widget.id)),
           future: _listing,

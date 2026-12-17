@@ -14,16 +14,16 @@ class ExploreFooter extends StatelessWidget {
         Container(
           padding: const EdgeInsets.all(18),
           decoration: BoxDecoration(
-            color: AppColors.sage,
+            color: AppColors.forTheme(context, AppColors.sage),
             borderRadius: BorderRadius.circular(16),
           ),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Icon(
+              Icon(
                 Icons.handshake_outlined,
                 size: 26,
-                color: AppColors.forest,
+                color: AppColors.forTheme(context, AppColors.forest),
               ),
               const SizedBox(width: 14),
               Expanded(
@@ -43,7 +43,11 @@ class ExploreFooter extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 22),
-        const Icon(Icons.spa_outlined, color: AppColors.muted, size: 18),
+        Icon(
+          Icons.spa_outlined,
+          color: AppColors.forTheme(context, AppColors.muted),
+          size: 18,
+        ),
         const SizedBox(height: 6),
         Text(
           AppBranding.tagline,

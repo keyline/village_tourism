@@ -1,7 +1,5 @@
 import 'package:flutter/material.dart';
 
-import '../theme/app_theme.dart';
-
 class LocationPicker extends StatefulWidget {
   const LocationPicker({
     required this.title,
@@ -131,7 +129,7 @@ class _LocationPickerState extends State<LocationPicker> {
                         padding: const EdgeInsets.only(bottom: 4),
                         child: Material(
                           color: isSelected
-                              ? AppColors.sage
+                              ? Theme.of(context).colorScheme.primaryContainer
                               : Colors.transparent,
                           borderRadius: BorderRadius.circular(10),
                           clipBehavior: Clip.antiAlias,
@@ -145,16 +143,18 @@ class _LocationPickerState extends State<LocationPicker> {
                             leading: Icon(
                               widget.icon,
                               size: 19,
-                              color: AppColors.forest,
+                              color: Theme.of(context).colorScheme.primary,
                             ),
                             title: Text(
                               option.value,
                               style: Theme.of(context).textTheme.titleSmall,
                             ),
                             trailing: isSelected
-                                ? const Icon(
+                                ? Icon(
                                     Icons.check_circle_rounded,
-                                    color: AppColors.forest,
+                                    color: Theme.of(context)
+                                        .colorScheme
+                                        .primary,
                                     size: 19,
                                   )
                                 : null,

@@ -4,6 +4,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:webview_flutter/webview_flutter.dart';
 
+import '../../theme/heritage_theme.dart';
 import 'rich_description_controller.dart';
 
 class RichDescriptionEditorScreen extends StatefulWidget {
@@ -211,8 +212,9 @@ class _RichDescriptionEditorScreenState
     onPopInvokedWithResult: (didPop, _) {
       if (!didPop) _leave();
     },
-    child: Scaffold(
+    child: HeritageScaffold(
       appBar: AppBar(
+        flexibleSpace: const HeritageAppBarBackground(),
         title: const Text('Long description'),
         leading: IconButton(
           tooltip: 'Back',

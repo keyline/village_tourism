@@ -143,6 +143,10 @@ void main() {
       await chooseCatalogLocation(tester, 'state', 'odisha');
       await chooseCatalogLocation(tester, 'district', '42');
       await chooseCatalogLocation(tester, 'village', '41');
+      await reveal(
+        tester,
+        offeringText('No offerings listed in Dasmantpur yet.'),
+      );
       expect(
         offeringText('No offerings listed in Dasmantpur yet.'),
         findsOneWidget,
@@ -220,8 +224,10 @@ void main() {
       'page': 1,
     });
     await catalog.reset();
-    expect(catalog.nearbyListings('offerings').items, isEmpty);
-    expect(catalog.nearbyListings('offerings').total, 0);
+    expect(catalog.nearbyListings('offerings').items, hasLength(1));
+    expect(catalog.nearbyListings('offerings').total, 1);
+    expect(catalog.directory.state?.id, 'odisha');
+    expect(catalog.directory.village, isNull);
     expect(catalog.nearbyListings('offerings').isLoading, isFalse);
   });
 
