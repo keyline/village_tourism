@@ -1,7 +1,7 @@
 @extends('admin.layout')
 @section('title', isset($airport) ? 'Edit airport' : 'Add airport')
 @section('section-key', 'airports')
-@section('section-title', 'Airport Master')
+@section('section-title', 'Airport')
 @section('content')
 <x-admin.page-heading :back-url="route('admin.airports.index')" back-label="Back to airports">
     <h1>{{ isset($airport) ? 'Edit airport' : 'Add airport' }}</h1><p class="muted">Enter one airport name.</p>

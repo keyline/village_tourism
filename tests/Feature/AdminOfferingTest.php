@@ -58,6 +58,35 @@ class AdminOfferingTest extends TestCase
         ];
     }
 
+    public function test_only_name_state_district_village_and_type_are_required_on_create_and_edit(): void
+    {
+        $this->signIn();
+        [, $type, $village] = $this->masters();
+        $requiredFields = [
+            'name' => 'Village craft offering',
+            'offering_type_ids' => [$type->id],
+            'state_id' => $village->state_id,
+            'district_id' => $village->district_id,
+            'village_ids' => [$village->id],
+        ];
+
+        $this->get(route('admin.offerings.create'))->assertOk()->assertDontSee('(optional)');
+        $this->post(route('admin.offerings.store'), [])
+            ->assertSessionHasErrors(['name', 'offering_type_ids', 'state_id', 'district_id', 'village_ids']);
+        $this->post(route('admin.offerings.store'), $requiredFields)
+            ->assertRedirect()->assertSessionHasNoErrors();
+
+        $offering = Offering::query()->firstOrFail();
+        $this->assertNull($offering->description);
+        $this->assertNull($offering->location_text);
+        $this->assertSame(0, $offering->photos()->count());
+        $this->get(route('admin.offerings.edit', $offering))->assertOk()->assertDontSee('(optional)');
+
+        $this->put(route('admin.offerings.update', $offering), [...$requiredFields, 'name' => 'Updated craft offering', 'version' => 2])
+            ->assertRedirect()->assertSessionHasNoErrors();
+        $this->assertSame('Updated craft offering', $offering->fresh()->name);
+    }
+
     public function test_admin_can_create_edit_and_review_multi_village_offering(): void
     {
         [$category, $type, $first, $second] = $this->masters();

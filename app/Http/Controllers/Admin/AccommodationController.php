@@ -30,14 +30,17 @@ class AccommodationController extends Controller
         $filters = $request->validate([
             'search' => ['nullable', 'string', 'max:100'],
             'status' => ['nullable', Rule::in(['pending', 'approved', 'deapproved', 'deactivated'])],
+            'state_id' => ['nullable', 'integer', Rule::exists('states', 'id')],
         ]);
 
         return view('admin.accommodations.index', [
-            'accommodations' => Accommodation::query()->with(['accommodationType:id,name', 'taluka:id,name,state_id,district_id', 'taluka.district:id,name', 'taluka.state:id,name', 'contacts', 'photos'])
+            'accommodations' => Accommodation::query()->with(['accommodationType:id,name', 'taluka:id,name,state_id,district_id', 'taluka.district:id,name', 'taluka.state:id,name', 'villages:id,name,state,district', 'contacts', 'photos'])
                 ->when($filters['search'] ?? null, fn ($query, $search) => $query->where('name', 'like', '%'.$search.'%'))
                 ->when($filters['status'] ?? null, fn ($query, $status) => $query->where('status', $status))
+                ->when($filters['state_id'] ?? null, fn ($query, $stateId) => $query->whereHas('villages', fn ($villages) => $villages->where('state_id', $stateId)))
                 ->latest('id')->paginate(15)->withQueryString(),
             'filters' => $filters,
+            'states' => State::query()->orderBy('name')->get(['id', 'name']),
             'admin' => $request->attributes->get('admin_identity')['user'],
         ]);
     }
@@ -177,10 +180,17 @@ class AccommodationController extends Controller
                 app(ContentOwnership::class)->assertPublishable($locked);
                 abort_unless(Category::query()->active()->whereKey($locked->category_id)->lockForUpdate()->first(), 409, 'The listing category is inactive.');
                 abort_unless(AccommodationType::query()->where('status', 'active')->whereKey($locked->accommodation_type_id)->lockForUpdate()->first(), 409, 'The accommodation type is inactive.');
-                $taluka = Taluka::query()->where('status', 'active')->whereKey($locked->taluka_id)->lockForUpdate()->first();
-                abort_unless($taluka, 409, 'The selected Taluka/Block is inactive.');
-                abort_unless(District::query()->whereKey($taluka->district_id)->where('state_id', $taluka->state_id)->where('status', 'active')->lockForUpdate()->first(), 409, 'The selected district is inactive.');
-                abort_unless(State::query()->whereKey($taluka->state_id)->where('status', 'active')->lockForUpdate()->first(), 409, 'The selected state is inactive.');
+                $villages = $locked->villages()->lockForUpdate()->get();
+                abort_if($villages->isEmpty(), 409, 'Select at least one village before approving this accommodation.');
+                abort_unless($villages->every(fn (Village $village): bool => $village->status === 'active'), 409, 'A selected village is inactive.');
+                $location = $villages->first();
+                abort_unless($location->state_id && $location->district_id
+                    && $villages->every(fn (Village $village): bool => $village->state_id === $location->state_id && $village->district_id === $location->district_id), 409, 'Selected villages must share an active district.');
+                abort_unless(District::query()->whereKey($location->district_id)->where('state_id', $location->state_id)->where('status', 'active')->lockForUpdate()->first(), 409, 'The selected district is inactive.');
+                abort_unless(State::query()->whereKey($location->state_id)->where('status', 'active')->lockForUpdate()->first(), 409, 'The selected state is inactive.');
+                if ($locked->taluka_id !== null) {
+                    abort_unless(Taluka::query()->whereKey($locked->taluka_id)->where('state_id', $location->state_id)->where('district_id', $location->district_id)->where('status', 'active')->lockForUpdate()->first(), 409, 'The selected Taluka/Block is inactive or outside the selected district.');
+                }
             }
             DB::table('accommodation_reviews')->insert([
                 'accommodation_id' => $locked->id,

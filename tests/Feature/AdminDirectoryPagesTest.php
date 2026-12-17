@@ -27,7 +27,7 @@ class AdminDirectoryPagesTest extends TestCase
             ->assertSee('class="master-menu"', false)
             ->assertSee('master-menu-trigger active', false)
             ->assertSee('Master</span>', false)
-            ->assertSee('Listing Category Master')
+            ->assertSee('Listing Category')
             ->assertSee('aria-current="page"', false);
 
         $this->get(route('admin.villagers.index'))->assertOk()

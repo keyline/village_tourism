@@ -10,6 +10,7 @@
 <div class="admin-card">
     <form method="get" action="{{ route('admin.events.index') }}" class="directory-filters" role="search">
         <label>Search<input type="search" name="search" value="{{ $filters['search'] ?? '' }}" maxlength="100" placeholder="Event name"></label>
+        @include('admin.partials.state-filter', ['selectedStateId' => $filters['state_id'] ?? null])
         <label>Status<select name="status"><option value="">All statuses</option>@foreach (['pending' => 'Pending', 'approved' => 'Approved', 'deapproved' => 'Deapproved', 'deactivated' => 'Deactivated'] as $value => $label)<option value="{{ $value }}" @selected(($filters['status'] ?? '') === $value)>{{ $label }}</option>@endforeach</select></label>
         <button class="button" type="submit">Apply filters</button><a href="{{ route('admin.events.index') }}">Clear</a>
     </form>

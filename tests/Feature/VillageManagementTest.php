@@ -7,6 +7,7 @@ use App\Models\Community;
 use App\Models\District;
 use App\Models\Headquarter;
 use App\Models\RailStation;
+use App\Models\State;
 use App\Models\Taluka;
 use App\Models\User;
 use App\Models\Village;
@@ -163,13 +164,37 @@ class VillageManagementTest extends TestCase
     public function test_village_validation_and_duplicate_area_are_enforced(): void
     {
         $this->signIn();
-        $this->post(route('admin.villages.store'), [])->assertSessionHasErrors(['name', 'state_id', 'district_id', 'taluka_id', 'location_type']);
+        $this->post(route('admin.villages.store'), [])->assertSessionHasErrors(['name', 'state_id', 'district_id', 'location_type']);
         $this->post(route('admin.villages.store'), $this->villageData('Lake'))->assertRedirect(route('admin.villages.index'));
         $this->post(route('admin.villages.store'), $this->villageData('Lake'))->assertSessionHasErrors('name');
         $this->post(route('admin.villages.store'), [...$this->villageData('Other'), 'status' => 'retired'])->assertStatus(422);
         $wrongDistrict = [...$this->villageData('Other'), 'district_id' => District::where('name', 'Mayurbhanj')->value('id')];
         $this->post(route('admin.villages.store'), $wrongDistrict)->assertSessionHasErrors('taluka_id');
+        $otherStateHq = Headquarter::create(['name' => 'Other state HQ', 'state_id' => State::where('name', 'Jharkhand')->value('id')]);
+        $this->post(route('admin.villages.store'), [...$this->villageData('Other'), 'headquarter_id' => $otherStateHq->id])->assertSessionHasErrors('headquarter_id');
         $this->post(route('admin.villages.store'), [...$this->villageData('Other'), 'latitude' => 95])->assertSessionHasErrors('latitude');
+    }
+
+    public function test_only_location_fields_are_required_for_create_and_update(): void
+    {
+        $this->signIn();
+        $district = District::where('name', 'Koraput')->firstOrFail();
+        $requiredFields = [
+            'state_id' => $district->state_id,
+            'district_id' => $district->id,
+            'location_type' => 'Village',
+            'name' => 'Optional details village',
+        ];
+
+        $this->post(route('admin.villages.store'), $requiredFields)->assertRedirect(route('admin.villages.index'));
+        $village = Village::where('name', 'Optional details village')->firstOrFail();
+        $this->assertNull($village->taluka_id);
+        $this->assertSame(0, $village->airports()->count());
+        $this->assertSame(0, $village->railStations()->count());
+
+        $this->put(route('admin.villages.update', $village), [...$requiredFields, 'name' => 'Updated village'])
+            ->assertRedirect(route('admin.villages.index'));
+        $this->assertSame('Updated village', $village->fresh()->name);
     }
 
     public function test_village_names_are_escaped_in_list(): void

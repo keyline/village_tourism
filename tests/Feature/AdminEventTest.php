@@ -61,6 +61,40 @@ class AdminEventTest extends TestCase
         ];
     }
 
+    public function test_only_event_name_location_and_type_are_required_on_create_and_edit(): void
+    {
+        $this->signIn();
+        Category::factory()->create(['name' => 'Event']);
+        [$village] = $this->villages();
+        $requiredFields = [
+            'name' => 'Village celebration',
+            'state_id' => $village->state_id,
+            'district_id' => $village->district_id,
+            'village_ids' => [$village->id],
+            'types' => ['Festival'],
+        ];
+
+        $this->get(route('admin.events.create'))->assertOk()->assertSee('Event name *')->assertDontSee('(optional)');
+        $this->post(route('admin.events.store'), [])
+            ->assertSessionHasErrors(['name', 'state_id', 'district_id', 'village_ids', 'types']);
+        $this->post(route('admin.events.store'), $requiredFields)
+            ->assertRedirect()->assertSessionHasNoErrors();
+
+        $event = Event::query()->firstOrFail();
+        $this->assertNull($event->description);
+        $this->assertNull($event->time_mode);
+        $this->assertSame('Not set', $event->timeLabel());
+        $this->get(route('admin.events.edit', $event))->assertOk()->assertDontSee('(optional)');
+
+        $this->put(route('admin.events.update', $event), [...$requiredFields, 'name' => 'Updated celebration', 'version' => 2])
+            ->assertRedirect()->assertSessionHasNoErrors();
+        $this->assertSame('Updated celebration', $event->fresh()->name);
+
+        $this->put(route('admin.events.update', $event), [...$requiredFields, 'name' => 'Updated celebration', 'time_mode' => 'dates', 'version' => 3])
+            ->assertRedirect()->assertSessionHasNoErrors();
+        $this->assertSame('Not set', $event->fresh()->timeLabel());
+    }
+
     public function test_admin_can_create_review_and_edit_month_only_event(): void
     {
         $category = Category::factory()->create(['name' => 'Event']);

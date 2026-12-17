@@ -19,7 +19,7 @@ class VillageHqDistanceController extends Controller
     public function __invoke(Request $request): JsonResponse
     {
         $data = $request->validate([
-            'headquarter_id' => ['required', 'integer', Rule::exists('headquarters', 'id')->where('status', 'active')],
+            'headquarter_id' => ['required', 'integer', Rule::exists('headquarters', 'id')->where('state_id', $request->input('state_id'))->where('status', 'active')],
             'state_id' => ['required', 'integer', Rule::exists('states', 'id')->where('status', 'active')],
             'district_id' => ['required', 'integer', Rule::exists('districts', 'id')->where('state_id', $request->input('state_id'))->where('status', 'active')],
             'taluka_id' => ['nullable', 'integer', Rule::exists('talukas', 'id')->where('state_id', $request->input('state_id'))->where('district_id', $request->input('district_id'))->where('status', 'active')],

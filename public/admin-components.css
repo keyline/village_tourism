@@ -11,6 +11,8 @@
 .admin-form-field p { margin: 0; color: #a53d35; font-size: 11px; line-height: 1.4; }
 .admin-search { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 8px; }
 .admin-search__field { display: grid; flex: 1 1 200px; gap: 6px; min-width: 0; }
+.admin-search .state-filter { display: grid; flex: 0 1 240px; gap: 6px; min-width: 175px; }
+.admin-search .state-filter select { width: 100%; min-height: 41px; padding: 9px 11px; border: 1px solid #bbcbbb; border-radius: 8px; background: #fff; color: #24382f; font: inherit; }
 .admin-search button, .admin-search a {
     display: inline-flex; align-items: center; justify-content: center;
     min-height: 40px; padding: 8px 14px; border: 0; border-radius: 8px;

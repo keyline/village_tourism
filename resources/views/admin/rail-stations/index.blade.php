@@ -1,10 +1,10 @@
 @extends('admin.layout')
-@section('title', 'Rail Station Master')
+@section('title', 'Rail Station')
 @section('section-key', 'rail-stations')
-@section('section-title', 'Rail Station Master')
+@section('section-title', 'Rail Station')
 @section('content')
 <x-admin.page-heading>
-    <h1>Rail Station Master</h1><p class="muted">Manage rail stations, one station per row.</p>
+    <h1>Rail Station</h1><p class="muted">Manage rail stations, one station per row.</p>
     <x-slot:actions><a class="button" href="{{ route('admin.rail-stations.create') }}">Add rail station</a></x-slot:actions>
 </x-admin.page-heading>
 <div class="admin-card admin-card--list">

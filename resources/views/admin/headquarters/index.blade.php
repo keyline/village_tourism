@@ -1,19 +1,20 @@
 @extends('admin.layout')
-@section('title', 'HQ Master')
+@section('title', 'HQ')
 @section('section-key', 'headquarters')
-@section('section-title', 'HQ Master')
+@section('section-title', 'HQ')
 @section('content')
 <x-admin.page-heading>
-    <h1>HQ Master</h1><p class="muted">Manage headquarters, one HQ per row.</p>
+    <h1>HQ</h1><p class="muted">Manage headquarters, one HQ per row.</p>
     <x-slot:actions><a class="button" href="{{ route('admin.headquarters.create') }}">Add HQ</a></x-slot:actions>
 </x-admin.page-heading>
 <div class="admin-card admin-card--list">
     <x-admin.search :action="route('admin.headquarters.index')" :query="$search" placeholder="Search HQ name" />
-    <x-admin.table :headers="['S. No.', 'HQ', 'Status', 'Actions']" empty-message="No headquarters found.">
+    <x-admin.table :headers="['S. No.', 'HQ', 'State', 'Status', 'Actions']" empty-message="No headquarters found.">
         @foreach ($headquarters as $headquarter)
             <tr>
                 <td>{{ $headquarters->firstItem() + $loop->index }}</td>
                 <td>{{ $headquarter->name }}</td>
+                <td>{{ $headquarter->state?->name ?? '—' }}</td>
                 <td><span class="badge record-status {{ $headquarter->status === 'active' ? '' : 'inactive' }}">{{ $headquarter->status === 'active' ? 'Active' : 'Inactive' }}</span></td>
                 <td><div class="row-actions">
                     @if ($headquarter->status === 'active')

@@ -106,9 +106,49 @@ class DistrictManagementTest extends TestCase
         Airport::whereKey($data['airport_ids'][0])->update(['status' => 'disabled']);
         $this->post(route('admin.districts.store'), $data)->assertSessionHasErrors('airport_ids.0');
         $data = $this->districtData();
+        $data['headquarter_ids'] = [Headquarter::create(['name' => 'Other state HQ', 'state_id' => State::where('name', 'Jharkhand')->value('id')])->id];
+        $this->post(route('admin.districts.store'), $data)->assertSessionHasErrors('headquarter_ids.0');
+        $data = $this->districtData();
         $data['status'] = 'active';
         $this->post(route('admin.districts.store'), $data)->assertStatus(422);
         $this->assertDatabaseCount('districts', 0);
+    }
+
+    public function test_only_state_and_district_name_are_required_when_creating_or_editing(): void
+    {
+        $this->signIn();
+        $stateId = State::where('name', 'Odisha')->value('id');
+
+        $this->post(route('admin.districts.store'), [])->assertSessionHasErrors(['state_id', 'name']);
+        $this->post(route('admin.districts.store'), ['state_id' => $stateId, 'name' => 'Optional links district'])
+            ->assertRedirect(route('admin.districts.index'));
+
+        $district = District::where('name', 'Optional links district')->firstOrFail();
+        $this->assertCount(0, $district->airports);
+        $this->assertCount(0, $district->railStations);
+        $this->assertCount(0, $district->headquarters);
+        $this->assertCount(0, $district->pins);
+
+        $this->put(route('admin.districts.update', $district), ['state_id' => $stateId, 'name' => 'Updated district'])
+            ->assertRedirect(route('admin.districts.index'));
+        $this->assertSame('Updated district', $district->fresh()->name);
+    }
+
+    public function test_omitted_optional_fields_clear_existing_district_links(): void
+    {
+        $this->signIn();
+        $this->post(route('admin.districts.store'), $this->districtData())->assertRedirect(route('admin.districts.index'));
+        $district = District::firstOrFail();
+
+        $this->put(route('admin.districts.update', $district), [
+            'state_id' => $district->state_id,
+            'name' => $district->name,
+        ])->assertRedirect(route('admin.districts.index'));
+
+        $this->assertCount(0, $district->fresh()->airports);
+        $this->assertCount(0, $district->fresh()->railStations);
+        $this->assertCount(0, $district->fresh()->headquarters);
+        $this->assertCount(0, $district->fresh()->pins);
     }
 
     public function test_demo_districts_are_seeded_once_under_odisha(): void

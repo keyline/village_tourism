@@ -56,6 +56,34 @@ class AdminAttractionTest extends TestCase
         ];
     }
 
+    public function test_only_attraction_name_location_and_type_are_required_on_create_and_edit(): void
+    {
+        $this->signIn();
+        [$village] = $this->villages();
+        $requiredFields = [
+            'name' => 'Village nature site',
+            'state_id' => $village->state_id,
+            'district_id' => $village->district_id,
+            'village_ids' => [$village->id],
+            'types' => ['Natural Heritage'],
+        ];
+
+        $this->post(route('admin.attractions.store'), [])
+            ->assertSessionHasErrors(['name', 'state_id', 'district_id', 'village_ids', 'types']);
+        $this->post(route('admin.attractions.store'), $requiredFields)
+            ->assertRedirect()->assertSessionHasNoErrors();
+
+        $attraction = Attraction::query()->firstOrFail();
+        $this->assertNull($attraction->short_description);
+        $this->assertNull($attraction->description);
+        $this->assertSame(0, $attraction->villagers()->count());
+        $this->assertSame(0, $attraction->photos()->count());
+
+        $this->put(route('admin.attractions.update', $attraction), [...$requiredFields, 'name' => 'Updated nature site', 'version' => 2])
+            ->assertRedirect()->assertSessionHasNoErrors();
+        $this->assertSame('Updated nature site', $attraction->fresh()->name);
+    }
+
     public function test_attraction_photos_can_be_added_and_access_is_scoped_to_the_record(): void
     {
         Storage::fake('local');

@@ -3,7 +3,7 @@
     $videoUrls = is_array($videoUrls) ? $videoUrls : [];
 @endphp
 <fieldset class="content-videos" data-youtube-editor>
-    <legend>YouTube videos (optional)</legend>
+    <legend>{{ $videosLabel ?? 'YouTube videos (optional)' }}</legend>
     <p class="muted">Add up to 5 video links. Select a preview to open YouTube.</p>
     <input type="hidden" name="youtube_video_urls" value="">
     <div class="content-video-rows" data-video-rows>

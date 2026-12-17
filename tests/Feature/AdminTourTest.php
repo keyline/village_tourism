@@ -63,6 +63,31 @@ class AdminTourTest extends TestCase
         ];
     }
 
+    public function test_only_tour_name_location_and_type_are_required_on_create_and_edit(): void
+    {
+        $this->signIn();
+        Category::factory()->create(['name' => 'Service']);
+        [$village] = $this->villages();
+        $requiredFields = [
+            'name' => 'Village nature trail',
+            'state_id' => $village->state_id,
+            'district_id' => $village->district_id,
+            'village_ids' => [$village->id],
+            'types' => ['Cultural'],
+        ];
+
+        $this->post(route('admin.tours.store'), [])->assertSessionHasErrors(['name', 'state_id', 'district_id', 'village_ids', 'types']);
+        $this->post(route('admin.tours.store'), $requiredFields)->assertRedirect()->assertSessionHasNoErrors();
+        $tour = Tour::query()->firstOrFail();
+        $this->assertNull($tour->short_description);
+        $this->assertNull($tour->description);
+        $this->assertSame([], $tour->communities()->pluck('communities.id')->all());
+
+        $this->put(route('admin.tours.update', $tour), [...$requiredFields, 'name' => 'Updated nature trail', 'version' => 2])
+            ->assertRedirect()->assertSessionHasNoErrors();
+        $this->assertSame('Updated nature trail', $tour->fresh()->name);
+    }
+
     public function test_youtube_link_can_be_changed_or_removed_without_uploading_photos(): void
     {
         $this->signIn();

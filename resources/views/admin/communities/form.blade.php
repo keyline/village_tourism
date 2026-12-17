@@ -1,7 +1,7 @@
 @extends('admin.layout')
 @section('title', isset($community) ? 'Edit community' : 'Add community')
 @section('section-key', 'communities')
-@section('section-title', 'Community Master')
+@section('section-title', 'Community')
 @section('content')
 <x-admin.page-heading :back-url="route('admin.communities.index')" back-label="Back to communities">
     <h1>{{ isset($community) ? 'Edit community' : 'Add community' }}</h1><p class="muted">Enter one community name.</p>

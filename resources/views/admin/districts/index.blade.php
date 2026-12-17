@@ -1,14 +1,16 @@
 @extends('admin.layout')
-@section('title', 'District Master')
+@section('title', 'District')
 @section('section-key', 'districts')
-@section('section-title', 'District Master')
+@section('section-title', 'District')
 @section('content')
 <x-admin.page-heading>
-    <h1>District Master</h1><p class="muted">Manage districts under a state.</p>
+    <h1>District</h1><p class="muted">Manage districts under a state.</p>
     <x-slot:actions><a class="button" href="{{ route('admin.districts.create') }}">Add district</a></x-slot:actions>
 </x-admin.page-heading>
 <div class="admin-card admin-card--list">
-    <x-admin.search :action="route('admin.districts.index')" :query="$search" placeholder="Search district name" />
+    <x-admin.search :action="route('admin.districts.index')" :query="$search" :show-clear="(bool) $stateId" placeholder="Search district name">
+        @include('admin.partials.state-filter', ['selectedStateId' => $stateId])
+    </x-admin.search>
     <x-admin.table class="district-table" :headers="['S. No.', 'District', 'State', 'By air', 'By rail', 'Status', 'Actions']" empty-message="No districts found.">
         @foreach ($districts as $district)
             <tr>

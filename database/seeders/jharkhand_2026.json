@@ -1,0 +1,1200 @@
+{
+  "Airports &Railway": [
+    {
+      "A": "Ranchi",
+      "B": "Birsa Munda Airport, Ranchi",
+      "C": "Ranchi; Hatia",
+      "D": "Road connections through Ranchi; onward bus or taxi from the city",
+      "E": "Ranchi",
+      "F": "Air and rail gateway with onward road transfers.",
+      "G": "Ranchi combines an airport, railway access and road connections for travel within the district. Use Ranchi or Hatia as the rail arrival point according to the chosen train. Confirm the exact village or property location and arrange the final road transfer before departure.",
+      "H": "834001"
+    },
+    {
+      "A": "Khunti",
+      "B": "Birsa Munda Airport, Ranchi",
+      "C": "Hatia or Ranchi, followed by road transfer",
+      "D": "Ranchi–Hutar–Khunti; routes through Murhu, Torpa or Arki",
+      "E": "Khunti",
+      "F": "Reach Khunti by road from Ranchi's transport hubs.",
+      "G": "Khunti is approached by road after arriving at Ranchi airport or the Hatia and Ranchi railway stations. The district access page also identifies routes through Murhu, Torpa and Arki. Plan the final connection around the actual village destination, with a pickup point agreed in advance.",
+      "H": "835210"
+    },
+    {
+      "A": "Hazaribagh",
+      "B": "Birsa Munda Airport, Ranchi",
+      "C": "Hazaribagh Town",
+      "D": "Road connections from Ranchi and Patna; local road transfer",
+      "E": "Hazaribagh",
+      "F": "Town rail access and road connections from Ranchi.",
+      "G": "Hazaribagh can be reached through Ranchi airport and an onward road journey, or through Hazaribagh Town railway station when a suitable service is available. Use the town as an arrival base and organise a separate local transfer for destinations elsewhere in the district.",
+      "H": "825301"
+    },
+    {
+      "A": "Ramgarh",
+      "B": "Birsa Munda Airport, Ranchi",
+      "C": "Ramgarh Cantt",
+      "D": "Road connections from Ranchi, Hazaribagh and Bokaro",
+      "E": "Ramgarh",
+      "F": "Road and rail access through the Ramgarh town area.",
+      "G": "Ramgarh is accessible by road from Ranchi, Hazaribagh and Bokaro, with Ranchi airport providing an air gateway. Rail arrivals can be planned through Ramgarh Cantt according to available services. Confirm whether the final stop is in town or elsewhere in the district before arranging pickup.",
+      "H": "829122"
+    },
+    {
+      "A": "Latehar",
+      "B": "Birsa Munda Airport, Ranchi",
+      "C": "Latehar",
+      "D": "Road connection from Ranchi to Latehar; onward local transfer",
+      "E": "Latehar",
+      "F": "Ranchi air gateway and Latehar railway arrival.",
+      "G": "Latehar has its own railway station and a road connection from Ranchi, which also provides the airport gateway. Treat arrival in Latehar town as one stage of the journey. Confirm the separate road route and pickup arrangements for the selected destination within the district.",
+      "H": "829206"
+    },
+    {
+      "A": "Palamu",
+      "B": "Birsa Munda Airport, Ranchi",
+      "C": "Daltonganj, serving Medininagar",
+      "D": "Road connections to Medininagar from Ranchi and neighbouring states",
+      "E": "Medininagar (Daltonganj)",
+      "F": "Use Medininagar and Daltonganj for district arrival.",
+      "G": "Medininagar is the headquarters arrival point for Palamu, with rail access through Daltonganj station. Travellers arriving by air can plan a road transfer from Ranchi. Confirm the destination address carefully because the town and railway station use different names, then arrange the onward local journey.",
+      "H": "822101"
+    },
+    {
+      "A": "East Singhbhum",
+      "B": "Sonari Airport, Jamshedpur (check current passenger services); Birsa Munda Airport, Ranchi alternative",
+      "C": "Tatanagar, Jamshedpur",
+      "D": "Road connections through Jamshedpur, with links towards Kharagpur and Kolkata",
+      "E": "Jamshedpur",
+      "F": "Tatanagar rail arrival with onward road access.",
+      "G": "Jamshedpur provides the main district arrival base, with Tatanagar serving rail passengers. The district page lists Sonari airport and Ranchi as an alternative air gateway. Verify actual flights before choosing an airport, and organise a road transfer from the selected arrival point to the destination.",
+      "H": "831001"
+    },
+    {
+      "A": "Seraikela Kharsawan",
+      "B": "Birsa Munda Airport, Ranchi; Kolkata as an alternative gateway",
+      "C": "Sini Junction; Tatanagar as an alternative arrival hub",
+      "D": "Road access from Sini, Jamshedpur, Chaibasa and Ranchi",
+      "E": "Seraikela",
+      "F": "Sini rail access and transfers through nearby towns.",
+      "G": "Seraikela can be approached through Sini Junction or by road from Jamshedpur, Chaibasa and Ranchi. The district administration lists Ranchi and Kolkata as airport options. Select the gateway around available services and the final village location, then confirm the road transfer with the host.",
+      "H": "833219"
+    },
+    {
+      "A": "West Singhbhum",
+      "B": "Birsa Munda Airport, Ranchi; Sonari, Jamshedpur only after checking services",
+      "C": "Chaibasa; connections through Tatanagar",
+      "D": "Road routes to Chaibasa from Ranchi and Jamshedpur",
+      "E": "Chaibasa",
+      "F": "Chaibasa arrival with Ranchi or Jamshedpur connections.",
+      "G": "Chaibasa is the headquarters base for West Singhbhum and is connected by road with Ranchi and Jamshedpur. Rail journeys may involve a connection through Tatanagar. Choose an airport only after checking current services and allow for a separate road transfer to the intended district destination.",
+      "H": "833201"
+    },
+    {
+      "A": "Dumka",
+      "B": "Deoghar Airport; Ranchi, Patna or Kolkata alternatives",
+      "C": "Dumka, with regional rail connections",
+      "D": "Road connections with neighbouring districts; intercity routes towards Ranchi and Kolkata",
+      "E": "Dumka",
+      "F": "Regional rail and road hub with Deoghar air access.",
+      "G": "Dumka has regional rail connections and road access from neighbouring districts. The administration lists Deoghar among its airport gateways, alongside larger alternatives. Select an arrival point that suits the available flight or train, then arrange local transport from Dumka to the village or property being visited.",
+      "H": "814101"
+    },
+    {
+      "A": "Deoghar",
+      "B": "Deoghar Airport (Baba Baidyanath Airport)",
+      "C": "Jasidih Junction; Deoghar and Baidyanath Dham stations according to route",
+      "D": "Road connections with Giridih, Dumka-region towns and other Jharkhand cities",
+      "E": "Deoghar",
+      "F": "District airport and Jasidih rail gateway.",
+      "G": "Deoghar has an airport and several railway arrival options, with Jasidih Junction identified as the principal rail gateway on the district page. Check the station printed on the ticket because Deoghar and Baidyanath Dham are separate stations. Arrange the onward road transfer for the exact destination.",
+      "H": "814112"
+    },
+    {
+      "A": "Giridih",
+      "B": "Deoghar Airport — suggested regional gateway; confirm onward road transfer",
+      "C": "Giridih via Madhupur; Parasnath as a separate rail gateway",
+      "D": "Road connections with Deoghar, Dhanbad, Bokaro, Hazaribagh and Ranchi",
+      "E": "Giridih",
+      "F": "Choose Giridih or Parasnath rail access by destination.",
+      "G": "Giridih district offers rail approaches through Giridih and Parasnath, with the choice depending on the final destination. Deoghar airport is a suggested regional air gateway. Confirm the selected railway station and arrange an onward road transfer; the district headquarters and individual visitor sites require different travel plans.",
+      "H": "815301"
+    },
+    {
+      "A": "Sahibganj",
+      "B": "Deoghar Airport — suggested regional gateway; Patna or Ranchi alternatives",
+      "C": "Sahibganj",
+      "D": "Road connections through the Sahibganj–Dumka corridor and onward regional routes",
+      "E": "Sahibganj",
+      "F": "Rail arrival in Sahibganj with onward road travel.",
+      "G": "Sahibganj railway station provides a district arrival point, followed by local road travel to the chosen destination. Deoghar is suggested as a regional airport option, while the district page also lists Patna and Ranchi. Compare available services and the complete road transfer before deciding on the gateway.",
+      "H": "816109"
+    },
+    {
+      "A": "Gumla",
+      "B": "Birsa Munda Airport, Ranchi",
+      "C": "Lohardaga; Tori, Latehar, Hatia or Ranchi depending on the journey",
+      "D": "Road connections from Ranchi and Rourkela",
+      "E": "Gumla",
+      "F": "Road transfer from Ranchi or a suitable regional railhead.",
+      "G": "Gumla is reached by road from Ranchi or a suitable railway arrival point. The district page lists Lohardaga, Tori, Latehar, Hatia and Ranchi as rail connections requiring onward travel. Compare the entire journey and agree on a road pickup before travelling to the selected village or property.",
+      "H": "835207"
+    },
+    {
+      "A": "Chatra",
+      "B": "Gaya Airport or Birsa Munda Airport, Ranchi",
+      "C": "Gaya or Koderma; Ranchi as another arrival option, followed by road",
+      "D": "Road routes through Hunterganj, Itkhori, Hazaribagh, Simaria or Ranchi-side towns",
+      "E": "Chatra",
+      "F": "Road-based arrival from Gaya, Koderma or Ranchi.",
+      "G": "Chatra is best planned around a road arrival after using an appropriate airport or railway station. The district access page identifies Gaya, Koderma and Ranchi for rail connections and several road approaches. Select the route for the actual destination and confirm the final local transfer in advance.",
+      "H": "825401"
+    },
+    {
+      "A": "Bokaro",
+      "B": "Birsa Munda Airport, Ranchi",
+      "C": "Bokaro Steel City",
+      "D": "Road access to Bokaro; Naya More bus stand as a town arrival point",
+      "E": "Bokaro Steel City",
+      "F": "Bokaro Steel City railhead and Naya More road arrival.",
+      "G": "Bokaro Steel City railway station is the rail gateway identified by the district administration, while Ranchi is the listed airport option. Naya More is a town bus arrival point. Arrange the final road connection according to the exact sector, village or property address in the district.",
+      "H": "827001"
+    },
+    {
+      "A": "Dhanbad",
+      "B": "Kazi Nazrul Islam Airport, Durgapur; Birsa Munda Airport, Ranchi alternative",
+      "C": "Dhanbad",
+      "D": "Intercity road connections; routes towards Bokaro, Jamshedpur and the Kolkata corridor",
+      "E": "Dhanbad",
+      "F": "Major rail arrival with regional airport alternatives.",
+      "G": "Dhanbad offers railway access and intercity road connections for district travel. The administration identifies Durgapur and Ranchi among the public airport gateways. Choose the arrival point around available services and the onward journey, then arrange a local transfer to the specific property or destination.",
+      "H": "826001"
+    }
+  ],
+  "Zone_Subzone": [
+    {
+      "A": "Ranchi",
+      "C": "Ranchi",
+      "D": "Town",
+      "E": "Birsa Munda Airport, Ranchi",
+      "F": "Ranchi / Hatia",
+      "G": "Ranchi",
+      "I": "0",
+      "L": "State-capital arrival base for exploring the Ranchi plateau.",
+      "M": "Ranchi is a practical arrival and coordination base, with an airport, railway stations and road links to surrounding districts. A city stay can be combined with separate visits to plateau waterfalls and cultural destinations. Choose onward transport according to the actual village or attraction, since district-level access does not establish the last-mile route."
+    },
+    {
+      "A": "Khunti",
+      "C": "Khunti",
+      "D": "Town",
+      "E": "Birsa Munda Airport, Ranchi",
+      "F": "Hatia / Ranchi (major gateways)",
+      "G": "Khunti",
+      "I": "0",
+      "L": "District headquarters for nature and heritage visits south of Ranchi.",
+      "M": "Khunti town provides a starting point for planning travel within Khunti district. Road connections link it with Ranchi and neighbouring areas, while longer rail journeys can be planned through Hatia or Ranchi. Local visits can combine landscape and historical themes after the specific route, host and visitor arrangements have been agreed."
+    },
+    {
+      "A": "Khunti",
+      "B": "Arki",
+      "C": "Ulihatu",
+      "D": "Village",
+      "E": "Birsa Munda Airport, Ranchi",
+      "F": "Hatia / Ranchi (major gateways)",
+      "G": "Khunti",
+      "H": "Munda heritage",
+      "L": "Village associated with the birthplace of Birsa Munda.",
+      "M": "Ulihatu is the birthplace of Birsa Munda and offers a setting for learning about his place in Jharkhand history. The village should be approached as a living community as well as a heritage destination. Arrange local interpretation and respectful visits before promoting household interactions or a guided programme."
+    },
+    {
+      "A": "Hazaribagh",
+      "C": "Hazaribagh",
+      "D": "Town",
+      "E": "Birsa Munda Airport, Ranchi",
+      "F": "Hazaribagh Town",
+      "G": "Hazaribagh",
+      "H": "Sohrai and Khovar artists in the surrounding region",
+      "I": "0",
+      "L": "An urban base for regional painting, museum and archaeological visits.",
+      "M": "Hazaribagh can serve as a base for meeting cultural organisations and learning about the surrounding region. The Sanskriti Museum and associated women artists provide a focused introduction to local painting traditions. Village visits and artwork enquiries should be arranged with the relevant organisation, rather than treated as automatically available daily activities."
+    },
+    {
+      "A": "Hazaribagh",
+      "B": "Barkagaon",
+      "C": "Isko",
+      "D": "Village",
+      "E": "Birsa Munda Airport, Ranchi",
+      "F": "Hazaribagh Town (regional gateway)",
+      "G": "Hazaribagh",
+      "L": "A village destination known for rock-art heritage.",
+      "M": "Isko connects a village setting with painted rock shelters and archaeological interpretation. A visit can focus on the surviving imagery and the relationship between the shelters and their landscape. Use an informed local contact to agree access and interpretation, and keep the painted surfaces undisturbed during observation or photography."
+    },
+    {
+      "A": "Seraikela Kharsawan",
+      "C": "Seraikela",
+      "D": "Town",
+      "E": "Sonari Airport, Jamshedpur (confirm services); Ranchi gateway",
+      "F": "Sini Junction",
+      "G": "Seraikela",
+      "H": "Seraikela Chhau practitioners",
+      "I": "0",
+      "L": "A cultural town associated with the Seraikela Chhau tradition.",
+      "M": "Seraikela is an important centre of the Chhau dance tradition. Its cultural institutions and practitioners offer a starting point for understanding the movement, masks and performance context of this art. A visitor programme should agree rehearsal access or a performance in advance, with appropriate payment and credit for participating artists."
+    },
+    {
+      "A": "East Singhbhum",
+      "B": "Dhalbhumgarh",
+      "C": "Amadubi",
+      "D": "Village",
+      "E": "Sonari Airport, Jamshedpur (confirm services); Ranchi gateway",
+      "F": "Tatanagar (major gateway)",
+      "G": "Jamshedpur",
+      "H": "Paitkar painter families",
+      "L": "A rural cultural destination associated with Paitkar scroll painting.",
+      "M": "Amadubi is associated with Paitkar painting and a community tourism initiative. The village offers a context for understanding storytelling through images and the work of local artists. Plan any demonstration, purchase or cultural interaction through the community organisation, with arrangements and consent confirmed before presenting it as a visitor experience."
+    },
+    {
+      "A": "West Singhbhum",
+      "C": "Chaibasa",
+      "D": "Town",
+      "E": "Sonari Airport, Jamshedpur (confirm services); Ranchi gateway",
+      "F": "Chaibasa; Tatanagar for onward connections",
+      "G": "Chaibasa",
+      "I": "0",
+      "L": "District-headquarters base for travel through West Singhbhum.",
+      "M": "Chaibasa is the headquarters and a useful coordination point for West Singhbhum travel. Road approaches connect with Ranchi and the Jamshedpur area, while rail access can be planned through Chaibasa and Tatanagar. Forest and village components require their own local route planning; the town listing does not imply access to every surrounding destination."
+    },
+    {
+      "A": "Latehar",
+      "B": "Mahuadanr",
+      "C": "Netarhat",
+      "D": "Town",
+      "E": "Birsa Munda Airport, Ranchi",
+      "F": "Ranchi (major gateway)",
+      "G": "Latehar",
+      "I": "83",
+      "J": "23.474002",
+      "K": "84.279156",
+      "L": "A hill-station base for plateau views and a slower landscape visit.",
+      "M": "Netarhat is a hill station in Latehar district, with viewpoints over its plateau and wooded valleys. The Sunrise Point provides a documented location for orienting a visit. Use the town as a base for a locally planned nature itinerary, allowing for changing visibility and confirming the route to each viewpoint."
+    },
+    {
+      "A": "Latehar",
+      "B": "Barwadih",
+      "C": "Betla",
+      "D": "Village",
+      "E": "Birsa Munda Airport, Ranchi",
+      "F": "Barwadih Junction",
+      "G": "Latehar",
+      "I": "65",
+      "J": "23.87",
+      "K": "84.19",
+      "L": "Village gateway to the Betla forest visitor area.",
+      "M": "Betla is a village gateway associated with the national park and the wider Palamu forest landscape. It can serve as a starting point for authorised forest visits and nearby heritage stops. Confirm entry arrangements, accommodation and guide availability with the responsible operators before turning the proposed route into a bookable visit."
+    },
+    {
+      "A": "Deoghar",
+      "C": "Deoghar",
+      "D": "Town",
+      "E": "Deoghar Airport",
+      "F": "Jasidih Junction; Deoghar / Baidyanath Dham",
+      "G": "Deoghar",
+      "I": "0",
+      "L": "A pilgrimage city with air, rail and road access.",
+      "M": "Deoghar provides an arrival base for its pilgrimage district and onward travel in the region. Air access is available through Deoghar Airport, while Jasidih is an important rail gateway. Select the station and local transfer to suit the itinerary, and check current temple or festival arrangements for the intended visit."
+    },
+    {
+      "A": "Dumka",
+      "C": "Dumka",
+      "D": "Town",
+      "E": "Deoghar Airport",
+      "F": "Dumka",
+      "G": "Dumka",
+      "I": "0",
+      "L": "District base for temple villages and Santhal Pargana cultural travel.",
+      "M": "Dumka is a useful base for coordinating visits within its district. Travel can be planned through its rail and road connections, with Deoghar as an airport option. Select specific cultural or temple destinations from the app and confirm their local arrangements, rather than assuming a single town visit covers the wider district."
+    },
+    {
+      "A": "Dumka",
+      "B": "Shikaripara",
+      "C": "Maluti",
+      "D": "Village",
+      "E": "Deoghar Airport",
+      "F": "Rampurhat",
+      "G": "Dumka",
+      "I": "55",
+      "L": "A temple village with continuing worship and built heritage.",
+      "M": "Maluti, also spelled Malooti, brings temple architecture and village life together in the Shikaripara area. A visit can focus on the historic structures and their continuing sacred role. Plan time for careful observation and local explanation, and agree photography and any community interaction with the people responsible for the spaces."
+    },
+    {
+      "A": "Giridih",
+      "B": "Pirtand",
+      "C": "Madhuban",
+      "D": "Village",
+      "E": "Deoghar Airport (regional gateway); Ranchi alternate",
+      "F": "Parasnath",
+      "G": "Giridih",
+      "H": "Jain pilgrimage institutions; local hosts",
+      "L": "A settlement associated with the Parasnath pilgrimage landscape.",
+      "M": "Madhuban is a settlement associated with the Parasnath pilgrimage area in Pirtand block. It provides a useful location for introducing the sacred landscape and organising onward movement. The programme should respect the religious character of the destination and confirm current route arrangements, visitor requirements and local services before promotion."
+    },
+    {
+      "A": "Ramgarh",
+      "C": "Rajrappa",
+      "D": "Village",
+      "E": "Birsa Munda Airport, Ranchi",
+      "F": "Ramgarh Cantonment",
+      "G": "Ramgarh",
+      "H": "Temple and pilgrimage community",
+      "I": "28",
+      "L": "A pilgrimage locality beside a river confluence.",
+      "M": "Rajrappa is associated with the Chhinnamastika temple and the meeting of the Bhairavi and Damodar rivers. The visitor experience combines a sacred setting with a river landscape. Plan local transport through Ramgarh and approach worship, photography and other activities according to the arrangements communicated at the site."
+    },
+    {
+      "A": "Palamu",
+      "C": "Medininagar",
+      "D": "Town",
+      "E": "Birsa Munda Airport, Ranchi",
+      "F": "Daltonganj",
+      "G": "Medininagar",
+      "I": "0",
+      "L": "Palamu headquarters and a rail gateway to the surrounding region.",
+      "M": "Medininagar, also known as Daltonganj, is the headquarters of Palamu district. Its railway station retains the Daltonganj name, an important distinction for visitors planning arrival. The town can support district travel planning and nearby heritage visits, with each onward destination checked for its correct district and local access."
+    },
+    {
+      "A": "Gumla",
+      "C": "Gumla",
+      "D": "Town",
+      "E": "Birsa Munda Airport, Ranchi",
+      "F": "Lohardaga (regional gateway)",
+      "G": "Gumla",
+      "I": "0",
+      "L": "Road-based district headquarters west of Ranchi.",
+      "M": "Gumla town offers a base for arranging travel within its district. The district access guide identifies Ranchi for air arrival and Lohardaga among the rail connections, followed by road travel. Build a visit around specific heritage or landscape stops and confirm local transport to the final village or site."
+    },
+    {
+      "A": "Chatra",
+      "B": "Itkhori",
+      "C": "Itkhori",
+      "D": "Village",
+      "E": "Gaya Airport (regional gateway); Ranchi alternate",
+      "F": "Koderma / Gaya (regional gateways)",
+      "G": "Chatra",
+      "H": "Temple and pilgrimage community",
+      "I": "35",
+      "L": "A settlement associated with the Bhadrakali temple heritage area.",
+      "M": "Itkhori is associated with the Bhadrakali temple complex and is a recognised destination within Chatra district. A visit can focus on the sacred setting and locally explained heritage. Plan the road approach according to the chosen rail or air gateway, and confirm site arrangements before scheduling a group visit."
+    },
+    {
+      "A": "Bokaro",
+      "C": "Bokaro Steel City",
+      "D": "Town",
+      "E": "Birsa Munda Airport, Ranchi",
+      "F": "Bokaro Steel City",
+      "G": "Bokaro Steel City",
+      "I": "0",
+      "L": "A rail and road base for planning travel within Bokaro district.",
+      "M": "Bokaro Steel City provides a practical district arrival point through its railway station and road network. The district access guide identifies Ranchi as an airport gateway and Naya More as a main bus-stand area. Confirm the transfer to the actual accommodation or rural destination when developing a district itinerary."
+    },
+    {
+      "A": "Dhanbad",
+      "C": "Dhanbad",
+      "D": "Town",
+      "E": "Kazi Nazrul Islam Airport, Durgapur; Ranchi alternate",
+      "F": "Dhanbad Junction",
+      "G": "Dhanbad",
+      "I": "0",
+      "L": "A major rail arrival point for eastern Jharkhand travel.",
+      "M": "Dhanbad is an important rail arrival point for travel within eastern Jharkhand. The district guide lists Durgapur and Ranchi among its public-airport options. Visitors can use the city to coordinate onward road journeys and accommodation, with the final route selected around the specific destination rather than the district name alone."
+    }
+  ],
+  "Tour": [
+    {
+      "A": "Ranchi Waterfalls Circuit",
+      "B": "Waterfall viewpoints and the wooded edges of the Ranchi plateau.",
+      "C": "Proposed circuit. Discover the changing scenery around Hundru, Jonha and Dassam waterfalls through a flexible route from Ranchi. Choose stops according to the time available and walking ability, with pauses for landscape photography and local refreshments. A local guide can explain the setting while helping visitors plan the order of visits around weather, daylight and current site access.",
+      "D": "Ranchi – Hundru – Jonha – Dassam",
+      "E": "Ranchi",
+      "F": "Local guides and hosts",
+      "H": "Natural"
+    },
+    {
+      "A": "Khunti: Birsa Munda Heritage and Waterfalls",
+      "B": "Connect places of remembrance with Khunti’s rural landscapes.",
+      "C": "Proposed circuit. Build a thoughtful journey around Ulihatu, associated with Birsa Munda, and the memorial landscape of Dombari Buru. Add Panchghagh or Perwaghagh for time beside the region’s waterfalls. The route can combine public heritage stops with conversations led by a willing local host, giving visitors space to understand history and everyday life without treating private village spaces as attractions.",
+      "D": "Ulihatu – Dombari Buru – Panchghagh or Perwaghagh",
+      "E": "Khunti",
+      "F": "Local guides and hosts",
+      "H": "Natural, Cultural"
+    },
+    {
+      "A": "Hazaribagh Sohrai and Khovar Art Trail",
+      "B": "Meet the wall-painting traditions of Hazaribagh through arranged visits.",
+      "C": "Proposed circuit. Explore Hazaribagh through its Sohrai and Khovar painting traditions, which connect domestic spaces with harvest and marriage seasons. An arranged artist meeting can introduce the earth-colour palette, plant and animal forms, and different ways of making marks. Keep the route small enough for conversation, and let participating artists decide which workspaces, demonstrations and artworks they wish to share.",
+      "D": "Hazaribagh and participating art villages",
+      "E": "Hazaribagh",
+      "F": "Local artisans and hosts",
+      "H": "Cultural"
+    },
+    {
+      "A": "Amadubi Paitkar Painting Encounter",
+      "B": "A village art route centred on narrative painting and local voices.",
+      "C": "Proposed circuit. Make Amadubi’s Paitkar painting tradition the focus of a relaxed cultural visit in East Singhbhum. With prior agreement, meet a practising artist to discuss how a sequence of painted scenes carries a story. Leave time to view finished work and ask about the artist’s materials and subjects, with any purchase or practical session agreed directly with the host.",
+      "D": "Amadubi village and surrounding Dhalbhumgarh area",
+      "E": "East Singhbhum",
+      "F": "Chitrakar artists and local hosts",
+      "H": "Cultural"
+    },
+    {
+      "A": "Seraikela Chhau and Kuchai Silk Route",
+      "B": "Explore two living traditions through performance and textile interpretation.",
+      "C": "Proposed circuit. Pair an introduction to Seraikela Chhau with the silk traditions associated with Kuchai. A prearranged cultural visit can explain the relationship between masks, movement and music, followed by a textile stop to understand tasar fabrics and local production. Build the itinerary around confirmed host availability, allowing separate time for travel between the dance and textile clusters.",
+      "D": "Seraikela – Kuchai / Kharsawan textile cluster",
+      "E": "Seraikela Kharsawan",
+      "F": "Local performers, artisans and hosts",
+      "H": "Cultural"
+    },
+    {
+      "A": "Netarhat Viewpoints and Forest Landscape",
+      "B": "A slower hill-station route with generous time for changing light.",
+      "C": "Proposed circuit. Plan a leisurely stay around Netarhat’s viewpoints, wooded roads and open hill scenery. Select from the sunrise point, Koel View and Magnolia Point, rather than rushing through every stop. The route works best when there is room for weather changes, rest and short walks, with current local advice guiding which paths and public viewpoints are suitable on the day.",
+      "D": "Netarhat – Sunrise Point – Koel View – Magnolia Point",
+      "E": "Latehar",
+      "F": "Local guides and hosts",
+      "H": "Natural"
+    },
+    {
+      "A": "Betla Forest and Palamu Fort Heritage",
+      "B": "Combine authorised forest interpretation with a historic fort landscape.",
+      "C": "Proposed circuit. Use Betla as a base for a proposed route combining an authorised forest visit with the Palamu fort landscape. The experience can bring together habitat interpretation, quiet observation and time to understand the fort setting. Confirm the permitted visitor activities and route with the forest authorities, and allow the programme to change with seasonal access and conservation requirements.",
+      "D": "Betla – Palamu Fort",
+      "E": "Latehar",
+      "F": "Local guides and hosts",
+      "H": "Natural, Cultural"
+    },
+    {
+      "A": "Maluti Temples and Massanjore Landscape",
+      "B": "Terracotta temple detail and reservoir scenery in Dumka district.",
+      "C": "Proposed circuit. Combine Maluti’s temple lanes with the wider landscape around Massanjore for a varied Dumka itinerary. Spend unhurried time observing temple forms and decorative details, then include a separate scenic stop beside the reservoir. A local guide can help distinguish public visitor areas from active worship and residential spaces, while the final route should reflect the time available for road travel.",
+      "D": "Maluti – Dumka – Massanjore",
+      "E": "Dumka",
+      "F": "Local guides and hosts",
+      "H": "Natural, Cultural"
+    },
+    {
+      "A": "Deoghar and Basukinath Pilgrimage Route",
+      "B": "A respectful journey between two important Shiva pilgrimage centres.",
+      "C": "Proposed circuit. Connect Baba Baidyanath Dham in Deoghar with Basukinath in Dumka district through a pilgrimage-focused route. Allow time for worship, temple queues and the streets around each shrine, with a simple refreshment stop between destinations. The pace should follow the traveller’s needs and the local worship calendar; major festival periods require a different plan from an ordinary visiting day.",
+      "D": "Deoghar – Basukinath",
+      "E": "Deoghar; Dumka",
+      "F": "Local guides and hosts",
+      "H": "Cultural"
+    },
+    {
+      "A": "Ramgarh: Patratu and Rajrappa Route",
+      "B": "Reservoir views and a riverside pilgrimage setting.",
+      "C": "Proposed circuit. Discover two contrasting parts of Ramgarh district through a route linking Patratu’s reservoir landscape with Rajrappa’s Chhinnamastika temple setting. Keep the scenic and pilgrimage stops distinct, giving each enough time for a meaningful visit. Road conditions, worship activity and daylight should guide the final schedule, with a local host helping identify suitable public viewpoints and refreshment stops.",
+      "D": "Patratu – Rajrappa",
+      "E": "Ramgarh",
+      "F": "Local guides and hosts",
+      "H": "Natural, Cultural"
+    },
+    {
+      "A": "Parasnath Pilgrimage and Usri Landscape",
+      "B": "A considered itinerary around a sacred hill and Giridih’s scenery.",
+      "C": "Proposed circuit. Design a Giridih visit around the sacred landscape of Parasnath, with Usri Falls as a separate nature stop when time permits. Treat the hill primarily as a place of pilgrimage, following local religious guidance and current visitor rules. Discuss the walking demands and preferred level of participation before choosing the programme; the waterfall visit can be planned independently.",
+      "D": "Parasnath / Shikharji – Giridih – Usri Falls",
+      "E": "Giridih",
+      "F": "Local pilgrimage guides and hosts",
+      "H": "Natural, Cultural"
+    },
+    {
+      "A": "Saranda Forest Landscape Introduction",
+      "B": "Explore the forested setting of western Singhbhum with local guidance.",
+      "C": "Proposed circuit. Create a modest introduction to the Saranda landscape using an established access base such as Manoharpur and only routes confirmed for visitors. Focus on the sal-forest setting, interpretation and observation from permitted public areas. Any meeting with village residents should be arranged through a trusted local host, with the itinerary shaped around community preferences and current access conditions.",
+      "D": "Manoharpur and permitted Saranda visitor routes",
+      "E": "West Singhbhum",
+      "F": "Local guides and hosts",
+      "H": "Natural, Cultural"
+    }
+  ],
+  "Attractions": [
+    {
+      "A": "Ranchi",
+      "B": "Hundru, Ranchi district",
+      "C": "Hundru Waterfall",
+      "D": "A dramatic Subarnarekha waterfall framed by the plateau's exposed rock formations.",
+      "E": "Hundru Waterfall marks a dramatic drop of the Subarnarekha River through Ranchi's plateau landscape. The waterfall and exposed rock formations offer a clear view of the relationship between water and geology in this region. Visitors can appreciate the scenery from established viewing areas, with the appearance of the cascade changing with seasonal river flow.",
+      "F": "Natural Heritage",
+      "G": "Not collected"
+    },
+    {
+      "A": "Ranchi",
+      "B": "Near Taimara village, Ranchi district",
+      "C": "Dassam Falls",
+      "D": "A broad rocky waterfall near Taimara on the Ranchi–Tata corridor.",
+      "E": "Dassam Falls is a prominent waterfall near Taimara village, reached from the Ranchi–Tata road corridor. Water spreads across a rocky escarpment before dropping into the valley below. The combination of forest, exposed stone and moving water makes the site useful for landscape interpretation and photography. Seasonal conditions influence both the water flow and the visitor experience.",
+      "F": "Natural Heritage",
+      "G": "Not collected"
+    },
+    {
+      "A": "Ranchi",
+      "B": "Jonha, Ranchi district",
+      "C": "Jonha Falls",
+      "D": "Also known as Gautamdhara, a waterfall with a distinctive rocky valley setting.",
+      "E": "Jonha Falls, also known as Gautamdhara, takes its name from the nearby village. Its descending water and surrounding rocky landscape provide a different view of the Ranchi plateau from the city's urban attractions. The district tourism account also records a Buddhist temple in the vicinity, giving the destination both a natural setting and a local cultural association.",
+      "F": "Natural & Cultural Heritage",
+      "G": "Not collected"
+    },
+    {
+      "A": "Ranchi",
+      "B": "Morabadi, Ranchi",
+      "C": "Tagore Hill",
+      "D": "A city hill with panoramic views and a connection to the Tagore family.",
+      "E": "Tagore Hill rises above the Morabadi area of Ranchi and combines a city viewpoint with a connection to the Tagore family. The district tourism account associates the hill with Jyotirindranath Tagore. Views across Ranchi and the Ramakrishna Mission Ashram at the foot of the hill add context for visitors interested in landscape, literature and local history.",
+      "F": "Historical & Natural Heritage",
+      "G": "Not collected"
+    },
+    {
+      "A": "Khunti",
+      "B": "Panchghagh, near Khunti town",
+      "C": "Panchghagh Falls",
+      "D": "Five cascades of the Banai River in a wooded rocky landscape.",
+      "E": "Panchghagh is a group of five cascades formed by the Banai River near Khunti. Its character comes from water moving through a broad, rocky and wooded landscape rather than one single vertical drop. The setting provides opportunities to observe river channels and seasonal vegetation, and it can anchor a nature focused visit to the Khunti area.",
+      "F": "Natural Heritage",
+      "G": "Not collected"
+    },
+    {
+      "A": "Khunti",
+      "B": "Fatka panchayat, Torpa block",
+      "C": "Perwaghagh Falls",
+      "D": "A Chata River waterfall surrounded by the forested landscape of Torpa.",
+      "E": "Perwaghagh Falls lies in Fatka panchayat of Torpa block, where the Chata River passes through a forested setting. The waterfall offers a quieter landscape reference for exploring Khunti beyond its better known sites. Its appeal centres on the water, rock formations and surrounding vegetation, with local route conditions and seasonal flow shaping each visit.",
+      "F": "Natural Heritage",
+      "G": "Not collected"
+    },
+    {
+      "A": "Hazaribagh",
+      "B": "Isko village, Barkagaon block",
+      "C": "Isko Rock Art",
+      "D": "Painted rock shelters that introduce the region's archaeological heritage.",
+      "E": "Isko is known for painted rock shelters in the Barkagaon area of Hazaribagh. The surviving figures and markings introduce an archaeological dimension to a region also recognised for living painting traditions. A visit is best centred on careful observation and interpretation of the rock art, keeping painted surfaces untouched and treating the village setting with respect.",
+      "F": "Historical & Cultural Heritage",
+      "G": "Not collected"
+    },
+    {
+      "A": "Hazaribagh",
+      "B": "Dipugarha, Canary Hill Road, Hazaribagh",
+      "C": "Sanskriti Museum and Art Gallery",
+      "D": "A museum connecting Hazaribagh's archaeology with regional art and craft.",
+      "E": "Sanskriti Museum and Art Gallery brings together archaeological material, regional cultural objects and examples of artistic practice in Hazaribagh. The Ministry of Culture's museum directory records collections that include stone tools, pottery and metal objects. It offers visitors an introduction to the region's longer history alongside the art and craft traditions associated with the surrounding area.",
+      "F": "Museum & Cultural Heritage",
+      "G": "Not collected"
+    },
+    {
+      "A": "Ramgarh",
+      "B": "Patratu, Ramgarh district",
+      "C": "Patratu Dam and Valley",
+      "D": "A reservoir and surrounding hills on the scenic Patratu approach.",
+      "E": "Patratu Dam forms a large water body amid the hills of Ramgarh district. Built to support the area's power infrastructure, it has also become a recognised scenic destination. The reservoir and the surrounding valley create contrasting views of water, wooded slopes and winding roads. The landscape can be presented as a nature and regional development story.",
+      "F": "Natural Heritage",
+      "G": "Not collected"
+    },
+    {
+      "A": "Ramgarh",
+      "B": "Rajrappa, Ramgarh district",
+      "C": "Maa Chhinnamastika Temple, Rajrappa",
+      "D": "A living pilgrimage site at the meeting of the Bhairavi and Damodar rivers.",
+      "E": "The Chhinnamastika temple at Rajrappa stands near the confluence of the Bhairavi and Damodar rivers. It is an important place of worship, with other shrines forming part of the temple setting. The destination connects river scenery with continuing religious practice. Visitors should approach it as a living sacred place and follow locally communicated worship and photography customs.",
+      "F": "Cultural Heritage",
+      "G": "Not collected"
+    },
+    {
+      "A": "Latehar",
+      "B": "Netarhat, Mahuadanr block",
+      "C": "Netarhat Sunrise Point",
+      "D": "A plateau viewpoint over wooded hills and the valleys around Netarhat.",
+      "E": "Netarhat Sunrise Point looks out across the wooded hills and valleys of the Netarhat plateau. The district tourism listing identifies it within Mahuadanr block of Latehar. The view offers an introduction to the area's elevated landscape, particularly around dawn. Clouds, mist and visibility change the scene, so sunrise colours should be presented as weather dependent rather than guaranteed.",
+      "F": "Natural Heritage",
+      "G": "Not collected"
+    },
+    {
+      "A": "Latehar",
+      "B": "Betla, Barwadih block",
+      "C": "Betla National Park",
+      "D": "A protected forest landscape within the Palamu Tiger Reserve.",
+      "E": "Betla National Park is a protected forest destination in Barwadih block of Latehar, within the wider Palamu Tiger Reserve landscape. Sal and bamboo forests provide the setting for learning about woodland habitats and wildlife conservation. Visits depend on forest department arrangements and permitted routes. The experience should emphasise the forest ecosystem, with animal sightings treated as a possibility rather than a promise.",
+      "F": "Natural Heritage",
+      "G": "Not collected"
+    },
+    {
+      "A": "Latehar",
+      "B": "Near Betla, Barwadih block",
+      "C": "Palamu Forts",
+      "D": "Two historic fort ruins in the forested landscape near Betla.",
+      "E": "The Palamu Forts are a pair of historic ruins near Betla in Latehar district. Their surviving gateways, walls and elevated setting introduce the political history of the region and its association with Chero rule. The nearby Auranga River and surrounding forest give the site a strong landscape context. It can complement a visit focused on Betla's natural heritage.",
+      "F": "Historical Heritage",
+      "G": "Not collected"
+    },
+    {
+      "A": "Palamu",
+      "B": "Shahpur, near Medininagar",
+      "C": "Shahpur Fort",
+      "D": "A historic fort beside the North Koel near Medininagar.",
+      "E": "Shahpur Fort stands near the North Koel River in the Medininagar area of Palamu. The state culture department associates its construction with descendants of Medini Rai. Its riverbank setting and surviving structure offer an introduction to the region's ruling families and historic settlement patterns. The fort adds a built heritage stop to an exploration of the Palamu district headquarters area.",
+      "F": "Historical Heritage",
+      "G": "Not collected"
+    },
+    {
+      "A": "East Singhbhum",
+      "B": "Dimna, Boram block",
+      "C": "Dimna Lake",
+      "D": "A reservoir near Jamshedpur with the Dalma hills as its backdrop.",
+      "E": "Dimna Lake is a reservoir in Boram block near Jamshedpur, developed by Tata Steel. The surrounding hills and open water make it a recognised scenic outing from the city. Its setting also illustrates the relationship between urban growth, water infrastructure and the wider landscape. Visitors can focus on shoreline views and photography without assuming that recreational services operate every day.",
+      "F": "Natural Heritage",
+      "G": "Not collected"
+    },
+    {
+      "A": "East Singhbhum",
+      "B": "Sakchi, Jamshedpur",
+      "C": "Jubilee Park",
+      "D": "Landscaped gardens and open spaces in the heart of Jamshedpur.",
+      "E": "Jubilee Park is a large public recreation landscape in Jamshedpur's Sakchi area. Its gardens, tree cover and open spaces provide a green setting within the industrial city. The district tourism account highlights its role in walking, outdoor recreation and family visits. It offers a useful urban counterpart to the waterfalls, forests and rural heritage sites elsewhere in the state.",
+      "F": "Natural & Cultural Heritage",
+      "G": "Not collected"
+    },
+    {
+      "A": "Seraikela Kharsawan",
+      "B": "Chandil, Seraikela Kharsawan district",
+      "C": "Chandil Dam",
+      "D": "A Subarnarekha reservoir surrounded by the hills around Chandil.",
+      "E": "Chandil Dam creates a reservoir on the Subarnarekha River in Seraikela Kharsawan district. The broad water surface and surrounding hills provide the main scenic interest. It is a useful location for interpreting how river infrastructure sits within the regional landscape. The destination can be paired with other Chandil area attractions once the specific route and available visitor facilities are confirmed.",
+      "F": "Natural Heritage",
+      "G": "Not collected"
+    },
+    {
+      "A": "West Singhbhum",
+      "B": "Bandgaon block, West Singhbhum",
+      "C": "Hirni Falls",
+      "D": "A forest waterfall at the edge of the Ranchi plateau.",
+      "E": "Hirni Falls lies in Bandgaon block of West Singhbhum, where the Ramgarha River descends through a wooded landscape. The waterfall marks a scenic transition around the edge of the Ranchi plateau. Forest cover, moving water and rocky slopes are the main features to interpret. The site works well as a nature stop within a locally planned district itinerary.",
+      "F": "Natural Heritage",
+      "G": "Not collected"
+    },
+    {
+      "A": "West Singhbhum",
+      "B": "Saranda forest region, West Singhbhum",
+      "C": "Saranda Forest",
+      "D": "An extensive sal forest landscape in southern Jharkhand.",
+      "E": "Saranda is an extensive forest landscape in the southern part of West Singhbhum. Sal trees are a defining feature, alongside other woodland species described by the state forest department. The area is important for understanding forest ecology and elephant habitat. Visitor planning should use authorised local routes and current forest guidance, with conservation and respectful engagement guiding any community component.",
+      "F": "Natural Heritage",
+      "G": "Not collected"
+    },
+    {
+      "A": "Dumka",
+      "B": "Maluti village, Shikaripara block",
+      "C": "Maluti Temples",
+      "D": "A historic temple village in Dumka's Shikaripara area.",
+      "E": "Maluti, also written Malooti, is a historic and religious village in Shikaripara block of Dumka. Its temple setting brings together built heritage, worship and the everyday life of a village. Visitors can approach it as a place for learning about local history and architecture, while recognising that the sacred spaces remain part of a living community.",
+      "F": "Historical & Cultural Heritage",
+      "G": "Not collected"
+    },
+    {
+      "A": "Dumka",
+      "B": "Basukinath, Jarmundi block",
+      "C": "Baba Basukinath Dham",
+      "D": "A major Shiva pilgrimage destination on the Deoghar–Dumka corridor.",
+      "E": "Basukinath Dham is a major place of Shiva worship in Jarmundi block of Dumka. The temple complex is part of the region's pilgrimage landscape and is particularly associated with devotional travel during the Shravan season. Visitors can learn about continuing religious traditions and the town's sacred identity, while following the temple's current arrangements and respecting worshippers.",
+      "F": "Cultural Heritage",
+      "G": "Not collected"
+    },
+    {
+      "A": "Deoghar",
+      "B": "Deoghar city",
+      "C": "Baba Baidyanath Dham Temple",
+      "D": "A revered Shiva temple at the centre of Deoghar's pilgrimage identity.",
+      "E": "Baba Baidyanath Dham is a central landmark of Deoghar and a major place of Shiva worship. The temple is revered in Hindu tradition as one of the twelve Jyotirlingas. Its significance comes from continuing devotion, pilgrimage and the surrounding sacred townscape. A visitor description should foreground this living religious role and direct travellers to current temple arrangements for practical details.",
+      "F": "Cultural Heritage",
+      "G": "Not collected"
+    },
+    {
+      "A": "Deoghar",
+      "B": "Deoghar city",
+      "C": "Naulakha Temple",
+      "D": "A Radha–Krishna temple known for its distinctive architecture.",
+      "E": "Naulakha Temple in Deoghar is dedicated to Radha and Krishna and is associated with the patronage of Rani Charushila. The district tourism description draws a comparison between its design and the Ramakrishna temple at Belur. It offers a focused stop for visitors interested in religious architecture and the different devotional traditions represented within the city.",
+      "F": "Cultural Heritage",
+      "G": "Not collected"
+    },
+    {
+      "A": "Giridih",
+      "B": "Parasnath Hills, Giridih district",
+      "C": "Parasnath Hill / Shikharji",
+      "D": "A sacred hill landscape associated with Jain pilgrimage.",
+      "E": "Parasnath Hill, revered as Shikharji in Jain tradition, is one of Giridih's most significant sacred landscapes. The hillside shrines and pilgrimage routes reflect a long association between faith and the mountain environment. It should be presented primarily as a place of religious significance. Visitors need to respect local customs and confirm suitable access arrangements before planning a climb.",
+      "F": "Cultural & Natural Heritage",
+      "G": "Not collected"
+    },
+    {
+      "A": "Giridih",
+      "B": "Usri River, near Giridih town",
+      "C": "Usri Falls",
+      "D": "A river cascade through a rocky gorge near Giridih.",
+      "E": "Usri Falls is formed where the Usri River passes through a rocky gorge near Giridih. The exposed stone, several streams of falling water and surrounding vegetation create a compact landscape study of river erosion. The waterfall can complement the district's religious and cultural attractions, with its appearance and accessible viewing areas changing according to weather and river conditions.",
+      "F": "Natural Heritage",
+      "G": "Not collected"
+    },
+    {
+      "A": "Sahibganj",
+      "B": "Udhwa, Rajmahal subdivision",
+      "C": "Udhwa Lake Bird Sanctuary",
+      "D": "A protected wetland of two lakes supporting resident and migratory birds.",
+      "E": "Udhwa Lake Bird Sanctuary protects a wetland landscape formed around two lakes in Sahibganj's Rajmahal subdivision. The state forest department identifies it as habitat for both resident and migratory birds, with winter an important period for observation. The site offers opportunities to understand wetland ecology through quiet birdwatching, while keeping disturbance low and recognising that sightings vary.",
+      "F": "Natural Heritage",
+      "G": "Not collected"
+    },
+    {
+      "A": "Sahibganj",
+      "B": "Rajmahal town",
+      "C": "Singhi Dalan and Rajmahal Heritage",
+      "D": "A historic monument within Rajmahal's Ganges riverfront townscape.",
+      "E": "Singhi Dalan is one of the monuments listed by the district administration in historic Rajmahal. The town's position on the Ganges and its association with the Mughal administration of Bengal give the site a wider historical setting. A visit can connect surviving built heritage with the riverfront landscape, using locally verified interpretation to distinguish documented history from later stories.",
+      "F": "Historical Heritage",
+      "G": "Not collected"
+    },
+    {
+      "A": "Gumla",
+      "B": "Anjan village, Gumla district",
+      "C": "Anjan Dham",
+      "D": "A hill and cave pilgrimage setting associated with Anjani and Hanuman.",
+      "E": "Anjan Dham combines a village, hill and cave setting with local traditions associated with Anjani and Hanuman. The district tourism account describes Anjani Gufa and the site's place in religious belief. Visitors can explore the relationship between the landscape and devotional practice, treating stories about Hanuman's birthplace as faith traditions and following current local arrangements for access.",
+      "F": "Cultural & Natural Heritage",
+      "G": "Not collected"
+    }
+  ],
+  "Events": [
+    {
+      "A": "Sarhul",
+      "B": "Festival",
+      "C": "Sarhul marks the arrival of spring through reverence for nature, sal flowers, music and community gathering. In and around Ranchi, public celebrations offer an introduction to an important living tradition. Visitors should follow the host community’s guidance and keep sacred observances distinct from any public procession or cultural programme.",
+      "D": "March–April (indicative); local lunar date to be confirmed",
+      "E": "Ranchi and surrounding communities",
+      "F": "Ranchi",
+      "I": "https://utsav.gov.in/public/view-event/sarhul-mahotsav"
+    },
+    {
+      "A": "Karam / Karma Festival",
+      "B": "Festival",
+      "C": "Karam celebrates the relationship between community life, cultivation and the Karam tree. Singing, dance and ritual observances form part of the occasion, with locally organised celebrations in the Ranchi region. An app listing should identify the actual host and public venue before inviting visitors, since a village observance is not automatically a tourist event.",
+      "D": "August–September, Bhadra month (indicative); local date to be confirmed",
+      "E": "Ranchi region; participating venue to be confirmed",
+      "F": "Ranchi",
+      "I": "https://utsav.gov.in/public/view-event/karam-festival-jawa-festival"
+    },
+    {
+      "A": "Sohrai in Khunti",
+      "B": "Festival",
+      "C": "Sohrai in Khunti is linked with the agricultural calendar and care for cattle. Household and village observances offer insight into the close relationship between farming, animals and community life. A respectful visit should be hosted and arranged locally, with photography and participation discussed beforehand rather than assumed from the festival’s presence in the calendar.",
+      "D": "October–November (indicative in Khunti); village dates to be confirmed",
+      "E": "Participating villages in Khunti district",
+      "F": "Khunti",
+      "I": "https://khunti.nic.in/culture-heritage/"
+    },
+    {
+      "A": "Tusu / Makar Parab",
+      "B": "Festival",
+      "C": "Tusu is a winter harvest celebration recognised in East Singhbhum’s cultural calendar. Songs and decorated festival structures are associated with the occasion, while the form of each local gathering varies. Use this entry to introduce the tradition, then add a verified village or public fair programme once the annual organiser has confirmed visitor arrangements.",
+      "D": "January, around the end of Poush / Makar Sankranti; dates to be confirmed",
+      "E": "East Singhbhum; annual public venue to be confirmed",
+      "F": "East Singhbhum",
+      "I": "https://jamshedpur.nic.in/folk-culture/"
+    },
+    {
+      "A": "Baha Flower Festival",
+      "B": "Festival",
+      "C": "Baha is a spring flower festival associated with Santhal cultural life, with flowers, song and dance forming part of community observance. Jharkhand Tourism includes the tradition in its Chandil cultural information. Visitors should seek an invitation to a suitable public gathering and follow local guidance on which rituals and spaces can be observed or photographed.",
+      "D": "February–March / spring (indicative); host community date to be confirmed",
+      "E": "Chandil region; host venue to be confirmed",
+      "F": "Seraikela Kharsawan",
+      "I": "https://tourism.jharkhand.gov.in/how-to-reach/114/1"
+    },
+    {
+      "A": "Bhagta Parab",
+      "B": "Festival",
+      "C": "Bhagta Parab is a seasonal religious and cultural observance associated with Budha Baba, particularly noted in the Tamar region. Community rituals and local performance traditions may be part of the occasion. An app should present it through the words of local organisers, with attendance restricted to the public portions that the community chooses to share.",
+      "D": "Spring to early summer (indicative); local programme to be confirmed",
+      "E": "Tamar region",
+      "F": "Ranchi",
+      "I": "https://www.jharkhand.gov.in/home/AboutFestivals"
+    },
+    {
+      "A": "Seraikela Chaitra Parva / Chhau Festival",
+      "B": "Festival",
+      "C": "The spring festival season in Seraikela is closely connected with Chhau, bringing masks, expressive movement and live music into public cultural performance. It offers a focused way to encounter the local dance tradition in its home setting. Publish the actual stage, participating groups and performance times only after the annual organiser releases the programme.",
+      "D": "March–April, Chaitra season (indicative); annual schedule to be confirmed",
+      "E": "Seraikela; festival venue to be confirmed",
+      "F": "Seraikela Kharsawan",
+      "I": "https://jharkhandculture.com/node/105"
+    },
+    {
+      "A": "Shravani Mela, Deoghar",
+      "B": "Festival",
+      "C": "During the month of Shravan, Deoghar becomes a major centre of pilgrimage to Baba Baidyanath Dham. The mela is primarily a devotional gathering, with a large flow of worshippers and special local arrangements. A visitor-facing listing should link to the district’s current guidance and distinguish general travel information from any separately arranged temple or accommodation service.",
+      "D": "July–August, Shravan month (indicative); annual dates to be confirmed",
+      "E": "Baba Baidyanath Dham and designated mela areas, Deoghar",
+      "F": "Deoghar",
+      "I": "https://deoghar.nic.in/shrawani-mela-2/"
+    },
+    {
+      "A": "Maha Shivratri at Baidyanath Dham",
+      "B": "Festival",
+      "C": "Maha Shivratri is an important occasion in Deoghar’s temple calendar, centred on devotion to Shiva at Baidyanath Dham. Visitors can learn about the pilgrimage setting while respecting worshippers and temple procedures. Confirm the year’s queue arrangements, permitted visiting areas and any public cultural programme before publishing a detailed itinerary or promising access.",
+      "D": "February–March (indicative); annual lunar date to be confirmed",
+      "E": "Baba Baidyanath Dham, Deoghar",
+      "F": "Deoghar",
+      "I": "https://deoghar.nic.in/shrawani-mela-2/"
+    },
+    {
+      "A": "Jagannath Rath Yatra, Ranchi",
+      "B": "Festival",
+      "C": "Ranchi’s Jagannath temple at Dhurwa is associated with the annual Rath Yatra celebration. The occasion brings worshippers together around the chariot tradition and its religious setting. A useful visitor listing should provide the officially announced procession arrangements, public access points and timings once available, while keeping temple worship at the centre of the description.",
+      "D": "June–July (indicative); annual lunar date to be confirmed",
+      "E": "Jagannath Mandir, Dhurwa, Ranchi",
+      "F": "Ranchi",
+      "I": "https://cm.jharkhand.gov.in/jagannath-mandir-dhurwa-ranchi"
+    },
+    {
+      "A": "Itkhori Mahotsav",
+      "B": "Festival",
+      "C": "Itkhori Mahotsav brings cultural programming to the Bhadrakali temple setting in Chatra district. Music, dance and exhibitions provide a public introduction to regional heritage alongside the site’s religious significance. Use the annual district announcement to confirm the event dates and programme, and treat older festival listings as background rather than as a current booking schedule.",
+      "D": "February (indicative); final 2027 programme to be confirmed",
+      "E": "Bhadrakali temple premises, Itkhori",
+      "F": "Chatra",
+      "I": "https://chatra.nic.in/notice/expression-of-interest-eoi-for-selection-of-event-and-celebrity-management-agency-for-rajkiya-itkhori-mahotsav-2027/"
+    },
+    {
+      "A": "Kartik Chhath in Deoghar",
+      "B": "Festival",
+      "C": "Chhath is part of Deoghar’s festival calendar and centres on devotion to the sun, with offerings associated with sunset and sunrise. The Kartik observance provides an opportunity to understand a living tradition through respectful observation. Visitors should use only locally designated public areas and allow worshippers space, with photography guided by the people taking part.",
+      "D": "October–November, Kartik (indicative); annual lunar dates to be confirmed",
+      "E": "Deoghar; designated public worship locations to be confirmed",
+      "F": "Deoghar",
+      "I": "https://deoghar.nic.in/culture-heritage/"
+    }
+  ],
+  "Accomodation": [
+    {
+      "A": "Hotel Prabhat Vihar (JTDC), Netarhat",
+      "B": "Latehar",
+      "C": "Mahuadanr",
+      "D": "9102403883"
+    },
+    {
+      "A": "Hotel Birsa Vihar (JTDC), Ranchi",
+      "B": "Ranchi",
+      "D": "7632987037"
+    },
+    {
+      "A": "Hotel Van Vihar (JTDC), Betla",
+      "B": "Latehar",
+      "C": "Barwadih",
+      "D": "9102403882"
+    },
+    {
+      "A": "Hotel Natraj Vihar (JTDC), Deoghar",
+      "B": "Deoghar",
+      "D": "9102403877"
+    },
+    {
+      "A": "Hotel Baidanath Vihar (JTDC), Deoghar",
+      "B": "Deoghar",
+      "D": "9102403877"
+    },
+    {
+      "A": "Hotel Ratan Vihar (JTDC), Dhanbad",
+      "B": "Dhanbad",
+      "D": "9102403878"
+    },
+    {
+      "A": "Tourist Complex (JTDC), Tenughat",
+      "B": "Bokaro",
+      "C": "Petarwar",
+      "D": "9102403879"
+    },
+    {
+      "A": "Tourist Complex (JTDC), Itkhori",
+      "B": "Chatra",
+      "C": "Itkhori",
+      "D": "9102403881"
+    },
+    {
+      "A": "Hotel Basuki Vihar (JTDC), Basukinath",
+      "B": "Dumka",
+      "C": "Jarmundi",
+      "D": "9102403876"
+    },
+    {
+      "A": "Tourist Complex (JTDC), Trikut",
+      "B": "Deoghar",
+      "D": "7091591308"
+    },
+    {
+      "A": "Sarovar Vihar (JTDC), Patratu Lake Resort",
+      "B": "Ramgarh",
+      "C": "Patratu",
+      "D": "9905900149"
+    },
+    {
+      "A": "Radisson Blu Hotel, Ranchi",
+      "B": "Ranchi",
+      "D": "0651-6602222"
+    },
+    {
+      "A": "Chanakya BNR Hotel, Ranchi",
+      "B": "Ranchi",
+      "D": "0651-3106900 / 9234062550"
+    },
+    {
+      "A": "Ginger Jamshedpur",
+      "B": "East Singhbhum",
+      "D": "0657-6663333"
+    },
+    {
+      "A": "The Sonnet, Jamshedpur",
+      "B": "East Singhbhum",
+      "D": "0657-6619000"
+    },
+    {
+      "A": "Ramada by Wyndham Jamshedpur Bistupur",
+      "B": "East Singhbhum",
+      "D": "0657-6605000"
+    },
+    {
+      "A": "Hotel Imperial Heights, Deoghar",
+      "B": "Deoghar",
+      "D": "9123461616 / 9123462626"
+    }
+  ],
+  "Offerings": [
+    {
+      "A": "Hazaribagh art villages",
+      "B": "Sohrai Painting",
+      "C": "Discover a painting tradition associated with the harvest season and the walls of rural homes in the Hazaribagh region. Plant and animal forms offer a starting point for conversations with participating artists. An arranged introduction can include viewing available artwork and learning how the maker interprets inherited visual ideas in their own practice.",
+      "D": "Hazaribagh district; participating artist venue to be confirmed",
+      "E": "Hazaribagh",
+      "F": "Art / Painting",
+      "G": "https://hazaribag.nic.in/culture-heritage/"
+    },
+    {
+      "A": "Hazaribagh art villages",
+      "B": "Khovar Painting",
+      "C": "Khovar painting is associated with marriage-season decoration in Hazaribagh. Its contrasting surfaces and patterned marks make a distinctive introduction to the region’s visual traditions. A hosted visit can focus on how an artist works with line, texture and familiar natural forms, while any hands-on session or sale of contemporary artwork should be arranged in advance.",
+      "D": "Hazaribagh district; participating artist venue to be confirmed",
+      "E": "Hazaribagh",
+      "F": "Art / Painting",
+      "G": "https://www.trijharkhand.in/en/tribal-and-folk-paintings-of-india-old"
+    },
+    {
+      "A": "Amadubi",
+      "B": "Paitkar Narrative Painting",
+      "C": "Meet the story-centred painting tradition associated with Amadubi’s Chitrakar artists. Sequential scenes can introduce mythology, social life and the natural world through a painter’s own explanations. Arrange a visit to view available work and discuss its themes; demonstrations, commissions and purchases depend on the individual artist’s interest and current availability.",
+      "D": "Amadubi, Dhalbhumgarh area",
+      "E": "East Singhbhum",
+      "F": "Art / Narrative Painting",
+      "G": "https://tourism.jharkhand.gov.in/destination-image-gallery/54"
+    },
+    {
+      "A": "Nawasanghar / Jarusadih area",
+      "B": "Jadopatia Scroll Painting",
+      "C": "Jadopatia painting is a narrative tradition linked with the Santhal Parganas region. Artists documented in the Nawasanghar and Jarusadih area of Dumka use painted sequences to present stories and cultural themes. A carefully arranged artist conversation can introduce the form without assuming that all painters share the same subjects or that a public workshop operates daily.",
+      "D": "Nawasanghar / Jarusadih area, Masliya region",
+      "E": "Dumka",
+      "F": "Art / Scroll Painting",
+      "G": "https://www.trijharkhand.in/en/tribal-and-folk-paintings-of-india-old"
+    },
+    {
+      "A": "Karge Rege",
+      "B": "Dhokra Metal Craft",
+      "C": "Dhokra offers an introduction to metal casting through the relationship between a clay form, wax modelling and the final cast object. A Ministry of Tribal Affairs account documents the craft in Karge Rege village in Ranchi district. An arranged encounter can focus on the maker’s finished pieces and process, with any demonstration agreed beforehand.",
+      "D": "Karge Rege village, Ranchi district",
+      "E": "Ranchi",
+      "F": "Craft / Metalwork",
+      "G": "https://tribex.tribal.gov.in/repository/details/Mg%3D%3D"
+    },
+    {
+      "A": "Kuchai / Kharsawan textile cluster",
+      "B": "Kuchai Tasar Silk Textiles",
+      "C": "Explore tasar silk through fabrics associated with the Kuchai textile tradition. A textile-focused visit can introduce texture, weaving and the journey from fibre to finished cloth through the explanation of a willing artisan or seller. Confirm the exact production or retail stop first, and let the host distinguish locally made pieces from wider regional stock.",
+      "D": "Kuchai and Kharsawan area",
+      "E": "Seraikela Kharsawan",
+      "F": "Textile / Tasar Silk",
+      "G": "https://search.ipindia.gov.in/GIRPublicSearch/Application/Details/889"
+    },
+    {
+      "A": "Mansumaria and surrounding craft clusters",
+      "B": "Bamboo Utility Craft",
+      "C": "Bamboo craft connects everyday usefulness with skilled making through baskets, household objects and contemporary designs. JHARCRAFT identifies bamboo activity at Mansumaria in East Singhbhum. A proposed encounter can introduce finished products and the maker’s approach to shaping and joining the material, with workshop access and available pieces confirmed through a participating host.",
+      "D": "Mansumaria area",
+      "E": "East Singhbhum",
+      "F": "Craft / Bamboo",
+      "G": "https://www.jharcraft.in/handicrafts/"
+    },
+    {
+      "A": "Bundu craft cluster",
+      "B": "Terracotta Objects and Jewellery",
+      "C": "Bundu’s terracotta cluster is documented by JHARCRAFT as producing decorative objects, jewellery and household pieces. The craft offers a way to explore how clay becomes an individual maker’s practical or ornamental design. An arranged visit can focus on available finished work, with a making session offered only if the participating group confirms its capacity.",
+      "D": "Bundu area",
+      "E": "Ranchi",
+      "F": "Craft / Terracotta / Jewellery",
+      "G": "https://www.jharcraft.in/handicrafts/"
+    },
+    {
+      "A": "Khunti lac craft clusters",
+      "B": "Lac Bangles and Decorative Craft",
+      "C": "Khunti’s lac economy includes cultivation, processing and craft work by local self-help groups. Bangles and decorative pieces provide an accessible introduction to the material and the people who work with it. A proposed visit should be matched to a willing maker, with the process, available products and any practical demonstration agreed before travellers arrive.",
+      "D": "Khunti district; participating craft group to be confirmed",
+      "E": "Khunti",
+      "F": "Craft / Jewellery / Lac",
+      "G": "https://khunti.nic.in/lac-one-district-one-product/"
+    },
+    {
+      "A": "Ranchi (retail access)",
+      "B": "Jharkhand Wooden Utility Craft",
+      "C": "Wooden household and decorative objects form part of Jharkhand’s wider craft tradition. Ranchi provides a practical retail starting point for discovering pieces made in different production clusters. Ask the seller about the maker, material and place of origin, and treat a proposed studio encounter as a separate arrangement rather than an automatic part of shopping.",
+      "D": "Ranchi; JHARCRAFT retail locations, producer origin to be confirmed",
+      "E": "Ranchi",
+      "F": "Craft / Wood",
+      "G": "https://www.jharcraft.in/emporium/"
+    },
+    {
+      "A": "Seraikela",
+      "B": "Chhau Mask Craft",
+      "C": "Seraikela’s masks are closely connected with the characters and expression of Chhau dance. Their making brings together shaped forms, layers of material and carefully chosen colour. An arranged meeting with a mask maker can introduce this relationship between craft and performance, while commissioned or decorative pieces should be discussed according to the maker’s own practice.",
+      "D": "Seraikela and participating mask-maker studios",
+      "E": "Seraikela Kharsawan",
+      "F": "Art / Craft / Performance Masks",
+      "G": "https://jharkhandculture.com/node/41"
+    },
+    {
+      "A": "Seraikela",
+      "B": "Chhau Performance Introduction",
+      "C": "Encounter Seraikela Chhau through a confirmed public performance or an introduction arranged with practitioners. Masks, stylised movement and live musical accompaniment work together to communicate stories and moods. A small-group discussion can help visitors understand what they are watching, but rehearsals, teaching sessions and private performances depend entirely on the participating group’s agreement.",
+      "D": "Seraikela; confirmed performance venue required",
+      "E": "Seraikela Kharsawan",
+      "F": "Performing Art / Cultural Experience",
+      "G": "https://ich.unesco.org/en/RL/chhau-dance-00337"
+    },
+    {
+      "A": "Ranchi",
+      "B": "Dhuska and Jharkhand Flavours",
+      "C": "Introduce visitors to Jharkhand’s food through dhuska, a fried preparation associated with rice and pulses, alongside locally available accompaniments. A hosted tasting can also discuss regional dishes listed by state tourism, such as pitha and arsa. Build the menu with the actual cook or vendor, checking ingredients and seasonal availability before presenting it as a bookable experience.",
+      "D": "Ranchi; participating cook or vendor to be confirmed",
+      "E": "Ranchi",
+      "F": "Local Homemade Flavours / Food Experience",
+      "G": "https://tourism.jharkhand.gov.in/eat-out"
+    },
+    {
+      "A": "Deoghar",
+      "B": "Deoghar Peda",
+      "C": "Deoghar’s food culture includes peda made with khoya, offering a simple introduction to the city’s sweet-making tradition. A tasting or shopping stop can explore differences between producers and how the sweet is prepared for sale. Confirm the actual vendor, ingredients and packaging requirements before adding this entry to a visitor itinerary or product catalogue.",
+      "D": "Deoghar; participating sweet maker to be confirmed",
+      "E": "Deoghar",
+      "F": "Local Homemade Flavours / Sweets",
+      "G": "https://deoghar.nic.in/culture-heritage/"
+    }
+  ],
+  "Local Business": [
+    {
+      "A": "JHARCRAFT — Jharkhand Silk, Textile and Handicraft Development Corporation",
+      "B": "Tasar silk; handloom; handicrafts",
+      "D": "0651-2280042",
+      "E": "Ratu Road, Ranchi",
+      "F": "https://www.jharcraft.in/",
+      "G": "Jharkhand textiles and handicrafts; producer and emporium enquiries",
+      "H": "JHARCRAFT is a Jharkhand government enterprise working with silk, textiles and handicrafts. Its Ranchi office provides a useful starting point for identifying emporiums, artisan products and producer connections. Ask the organisation to confirm the appropriate retail outlet or community contact for the craft and location required."
+    },
+    {
+      "A": "Tribal Women Artists Cooperative (Sanskriti)",
+      "B": "Sohrai and Khovar paintings",
+      "D": "8084211028",
+      "E": "Dipugarha, Hazaribagh",
+      "F": "https://www.buluimam.com/",
+      "G": "Women artists' paintings; Sohrai and Khovar heritage",
+      "H": "The Tribal Women Artists Cooperative, associated with Sanskriti in Hazaribagh, presents Sohrai and Khovar paintings by women artists. It offers a focused connection to the region's visual heritage and original artworks. Visitors should arrange enquiries, artwork viewing and any artist interaction directly with the organisation."
+    },
+    {
+      "A": "Kalamandir — The Celluloid Chapter Art Foundation",
+      "B": "Cultural programmes; artisan and community livelihoods",
+      "D": "9431113055 / 9471144695",
+      "E": "Bistupur, Jamshedpur, East Singhbhum",
+      "F": "https://kalamandir.org/",
+      "G": "Traditional performing arts; crafts; community cultural programmes",
+      "H": "Kalamandir is a Jamshedpur organisation working with traditional arts, craft practices and community livelihoods in the Kolhan region. Its programmes connect cultural preservation with local participation. Contact the organisation to discuss appropriate artisan introductions, cultural activities or community visits, with availability and arrangements agreed in advance."
+    },
+    {
+      "A": "Tribes India — Ashok Nagar, Ranchi",
+      "B": "Tribal handicrafts; handloom; artisan products",
+      "D": "0651-2245368 / 0651-2240328",
+      "E": "Ashok Nagar, Ranchi",
+      "F": "https://trifed.tribal.gov.in/en/ranchi",
+      "G": "Tribal craft and textile retail",
+      "H": "This Tribes India outlet is listed at the TRIFED regional office in Ashok Nagar, Ranchi. It provides a retail connection to tribal handicrafts and artisan products. The collection may include work from different Indian states, so confirm Jharkhand origin and current stock when selecting products for the app."
+    },
+    {
+      "A": "Jharkhand State Khadi and Village Industries Board",
+      "B": "Khadi; village-industry products",
+      "C": "Suman Pathak",
+      "D": "9264493900",
+      "E": "Ratu Road, Ranchi",
+      "F": "http://www.jharkhandkhadi.net/",
+      "G": "Khadi and village-industry producer connections",
+      "H": "The Jharkhand State Khadi and Village Industries Board is a public institution connected with khadi and village industries. Its Ranchi office can be approached for relevant institutional and producer information. Confirm which showroom, producer group or programme handles the requested products before offering a retail visit or activity."
+    },
+    {
+      "A": "Amadubi-Panijiya Rural Tourism Centre",
+      "B": "Community tourism; Paitkar art",
+      "E": "Amadubi-Panijiya, East Singhbhum",
+      "F": "https://www.kalayatraa.org/",
+      "G": "Paitkar scroll painting; community cultural experiences",
+      "H": "Amadubi-Panijiya Rural Tourism Centre is a community tourism initiative associated with local painting and cultural traditions. Its programme is linked to the Amadubi Panijiya Gramin Paryatan Samiti and mentorship from Kalamandir. Enquire about appropriate Paitkar artist interactions and community activities before planning a visit or promoting an experience."
+    }
+  ],
+  "Guide Tour Agency": [
+    {
+      "A": "Mobile Plaza Tour & Travels",
+      "C": "9836468178 / 9831390524",
+      "D": "Kumhartoli, Ranchi",
+      "E": "Tour agency (organization)"
+    },
+    {
+      "A": "Latehar Tourism",
+      "C": "9470938399",
+      "D": "Latehar",
+      "E": "Tour agency (organization)"
+    },
+    {
+      "A": "JTDC Tourist Information Center — Headquarters",
+      "C": "9102403884",
+      "D": "Ranchi",
+      "E": "Official tourism enquiry"
+    },
+    {
+      "A": "JTDC Tourist Information Center — Deoghar",
+      "C": "9102403877",
+      "D": "Deoghar",
+      "E": "Official tourism enquiry"
+    },
+    {
+      "A": "JTDC Tourist Information Center — Parasnath",
+      "C": "7091591310",
+      "D": "Parasnath, Giridih",
+      "E": "Official tourism enquiry"
+    },
+    {
+      "A": "JTDC Tourist Information Center — Dhanbad",
+      "C": "0326-2311022",
+      "D": "Dhanbad",
+      "E": "Official tourism enquiry"
+    }
+  ]
+}

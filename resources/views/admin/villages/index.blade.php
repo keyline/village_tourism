@@ -1,14 +1,16 @@
 @extends('admin.layout')
-@section('title', 'Village Master')
+@section('title', 'Village')
 @section('section-key', 'villages')
-@section('section-title', 'Village Master')
+@section('section-title', 'Village')
 @section('content')
 <x-admin.page-heading>
-    <h1>Village Master</h1><p class="muted">Manage locations, travel connections and availability.</p>
+    <h1>Village</h1><p class="muted">Manage locations, travel connections and availability.</p>
     <x-slot:actions><a class="button" href="{{ route('admin.villages.create') }}">Add village</a></x-slot:actions>
 </x-admin.page-heading>
 <div class="admin-card admin-card--list">
-    <x-admin.search :action="route('admin.villages.index')" :query="$search" placeholder="Search name, district or state" />
+    <x-admin.search :action="route('admin.villages.index')" :query="$search" :show-clear="(bool) $stateId" placeholder="Search name or district">
+        @include('admin.partials.state-filter', ['selectedStateId' => $stateId])
+    </x-admin.search>
     <x-admin.table :headers="['S. No.', 'Location', 'Type', 'Taluka', 'District', 'State', 'Status', 'Actions']" empty-message="No villages found.">
         @foreach ($villages as $village)
             <tr>

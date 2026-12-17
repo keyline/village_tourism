@@ -26,8 +26,8 @@ class AdminContentForms
             'youtube_video_urls' => ['nullable', 'array', 'list', 'max:5'],
             'youtube_video_urls.*' => ['required', 'string', 'url', 'max:2048', 'distinct', new YouTubeVideoUrl],
             'name' => ['required', 'string', 'max:150'],
-            'short_description' => ['required', 'string', 'max:500', new MaxWords(MaxWords::SHORT_DESCRIPTION)],
-            'description' => ['required', 'string', 'max:10000', new MaxWords(MaxWords::DESCRIPTION, html: true)],
+            'short_description' => ['nullable', 'string', 'max:500', new MaxWords(MaxWords::SHORT_DESCRIPTION)],
+            'description' => ['nullable', 'string', 'max:10000', new MaxWords(MaxWords::DESCRIPTION, html: true)],
             'category_id' => ['required', 'integer', Rule::exists('categories', 'id')->where('status', 'active')->whereIn('name', Category::LISTING_NAMES)],
             'state_id' => ['required', 'integer', Rule::exists('states', 'id')->where('status', 'active')],
             'district_id' => ['required', 'integer', Rule::exists('districts', 'id')->where('state_id', $request->input('state_id'))->where('status', 'active')],
@@ -42,7 +42,7 @@ class AdminContentForms
             'version' => [$tour ? 'required' : 'prohibited', 'integer', 'min:1'],
         ]);
 
-        $data = $this->sanitizeDescription($data, required: true);
+        $data = $this->sanitizeDescription($data, required: false);
 
         return [
             'attributes' => collect($data)->only(['name', 'short_description', 'description', 'category_id', 'types', 'youtube_video_urls'])->all(),
@@ -61,8 +61,8 @@ class AdminContentForms
             'youtube_video_urls' => ['nullable', 'array', 'list', 'max:5'],
             'youtube_video_urls.*' => ['required', 'string', 'url', 'max:2048', 'distinct', new YouTubeVideoUrl],
             'name' => ['required', 'string', 'max:150'],
-            'short_description' => ['required', 'string', 'max:500', new MaxWords(MaxWords::SHORT_DESCRIPTION)],
-            'description' => ['required', 'string', 'max:10000', new MaxWords(MaxWords::DESCRIPTION, html: true)],
+            'short_description' => ['nullable', 'string', 'max:500', new MaxWords(MaxWords::SHORT_DESCRIPTION)],
+            'description' => ['nullable', 'string', 'max:10000', new MaxWords(MaxWords::DESCRIPTION, html: true)],
             'state_id' => ['required', 'integer', Rule::exists('states', 'id')->where('status', 'active')],
             'district_id' => ['required', 'integer', Rule::exists('districts', 'id')->where('state_id', $request->input('state_id'))->where('status', 'active')],
             'village_ids' => ['required', 'array', 'list', 'min:1'],
@@ -73,7 +73,7 @@ class AdminContentForms
             'version' => [$attraction ? 'required' : 'prohibited', 'integer', 'min:1'],
         ]);
 
-        $data = $this->sanitizeDescription($data, required: true);
+        $data = $this->sanitizeDescription($data, required: false);
 
         return [
             'attributes' => collect($data)->only(['name', 'short_description', 'description', 'types', 'youtube_video_urls'])->all(),
@@ -92,7 +92,7 @@ class AdminContentForms
             'youtube_video_urls.*' => ['required', 'string', 'url', 'max:2048', 'distinct', new YouTubeVideoUrl],
             'name' => ['required', 'string', 'max:150'],
             'short_description' => ['nullable', 'string', 'max:500', new MaxWords(MaxWords::SHORT_DESCRIPTION)],
-            'description' => ['required', 'string', 'max:10000', new MaxWords(MaxWords::DESCRIPTION, html: true)],
+            'description' => ['nullable', 'string', 'max:10000', new MaxWords(MaxWords::DESCRIPTION, html: true)],
             'category_id' => ['required', 'integer', Rule::exists('categories', 'id')->where('status', 'active')->whereIn('name', Category::LISTING_NAMES)],
             'state_id' => ['required', 'integer', Rule::exists('states', 'id')->where('status', 'active')],
             'district_id' => ['required', 'integer', Rule::exists('districts', 'id')->where('state_id', $request->input('state_id'))->where('status', 'active')],
@@ -101,26 +101,27 @@ class AdminContentForms
             'types' => [Rule::requiredIf(! $request->filled('new_event_type_name')), 'array', 'list'],
             'types.*' => ['required', 'string', 'distinct', Rule::exists('event_types', 'name')->where('status', 'active')],
             'new_event_type_name' => ['nullable', 'string', 'min:2', 'max:100', 'not_regex:/[<>\pC]/u'],
-            'time_mode' => ['required', Rule::in(['dates', 'months'])],
-            'from_date' => ['required_if:time_mode,dates', 'prohibited_unless:time_mode,dates', 'date_format:Y-m-d', 'before_or_equal:to_date'],
-            'to_date' => ['required_if:time_mode,dates', 'prohibited_unless:time_mode,dates', 'date_format:Y-m-d', 'after_or_equal:from_date'],
-            'from_month' => ['required_if:time_mode,months', 'prohibited_unless:time_mode,months', 'integer', 'between:1,12'],
-            'to_month' => ['required_if:time_mode,months', 'prohibited_unless:time_mode,months', 'integer', 'between:1,12'],
+            'time_mode' => ['nullable', Rule::in(['dates', 'months'])],
+            'from_date' => ['nullable', 'prohibited_unless:time_mode,dates', 'date_format:Y-m-d', 'before_or_equal:to_date'],
+            'to_date' => ['nullable', 'prohibited_unless:time_mode,dates', 'date_format:Y-m-d', 'after_or_equal:from_date'],
+            'from_month' => ['nullable', 'prohibited_unless:time_mode,months', 'integer', 'between:1,12'],
+            'to_month' => ['nullable', 'prohibited_unless:time_mode,months', 'integer', 'between:1,12'],
             'contact_number' => ['nullable', 'string', 'max:25', new PhoneNumber],
             'email' => ['nullable', 'email:rfc', 'max:254'],
             'website' => ['nullable', 'url', 'starts_with:http://,https://', 'max:2048'],
             'version' => [$event ? 'required' : 'prohibited', 'integer', 'min:1'],
         ]);
 
-        $data = $this->sanitizeDescription($data, required: true);
+        $data = $this->sanitizeDescription($data, required: false);
 
         return [
             'attributes' => [
                 ...collect($data)->only(['name', 'short_description', 'description', 'category_id', 'types', 'time_mode', 'contact_number', 'email', 'website', 'youtube_video_urls'])->all(),
-                'from_date' => $data['time_mode'] === 'dates' ? $data['from_date'] : null,
-                'to_date' => $data['time_mode'] === 'dates' ? $data['to_date'] : null,
-                'from_month' => $data['time_mode'] === 'months' ? $data['from_month'] : null,
-                'to_month' => $data['time_mode'] === 'months' ? $data['to_month'] : null,
+                'time_mode' => $data['time_mode'] ?? null,
+                'from_date' => ($data['time_mode'] ?? null) === 'dates' ? ($data['from_date'] ?? null) : null,
+                'to_date' => ($data['time_mode'] ?? null) === 'dates' ? ($data['to_date'] ?? null) : null,
+                'from_month' => ($data['time_mode'] ?? null) === 'months' ? ($data['from_month'] ?? null) : null,
+                'to_month' => ($data['time_mode'] ?? null) === 'months' ? ($data['to_month'] ?? null) : null,
             ],
             'village_ids' => $data['village_ids'],
             'villager_ids' => app(AdminVillagerAssignments::class)->validatedIds($request, $data['village_ids']),
@@ -142,8 +143,8 @@ class AdminContentForms
             'accommodation_type_id' => ['required', 'integer', Rule::exists('accommodation_types', 'id')->where('status', 'active')],
             'state_id' => ['required', 'integer', Rule::exists('states', 'id')->where('status', 'active')],
             'district_id' => ['required', 'integer', Rule::exists('districts', 'id')->where('state_id', $request->input('state_id'))->where('status', 'active')],
-            'taluka_id' => ['required', 'integer', Rule::exists('talukas', 'id')->where('state_id', $request->input('state_id'))->where('district_id', $request->input('district_id'))->where('status', 'active')],
-            'village_ids' => ['sometimes', 'array', 'list'],
+            'taluka_id' => ['nullable', 'integer', Rule::exists('talukas', 'id')->where('state_id', $request->input('state_id'))->where('district_id', $request->input('district_id'))->where('status', 'active')],
+            'village_ids' => ['required', 'array', 'list', 'min:1'],
             'village_ids.*' => ['required', 'integer', 'distinct', Rule::exists('villages', 'id')->where('state_id', $request->input('state_id'))->where('district_id', $request->input('district_id'))->where('status', 'active')],
             'contact_numbers' => ['sometimes', 'array', 'list', 'max:10'],
             'contact_numbers.*' => ['required', 'string', 'distinct', 'max:25', new PhoneNumber],
@@ -155,8 +156,8 @@ class AdminContentForms
         return [
             'attributes' => collect($data)->only(['name', 'short_description', 'description', 'category_id', 'accommodation_type_id', 'taluka_id', 'youtube_video_urls'])->all(),
             'contact_numbers' => $data['contact_numbers'] ?? [],
-            'village_ids' => $data['village_ids'] ?? [],
-            'villager_ids' => app(AdminVillagerAssignments::class)->validatedIds($request, $data['village_ids'] ?? []),
+            'village_ids' => $data['village_ids'],
+            'villager_ids' => app(AdminVillagerAssignments::class)->validatedIds($request, $data['village_ids']),
         ];
     }
 
@@ -169,8 +170,8 @@ class AdminContentForms
             'youtube_video_urls.*' => ['required', 'string', 'url', 'max:2048', 'distinct', new YouTubeVideoUrl],
             'name' => ['required', 'string', 'max:150'],
             'short_description' => ['nullable', 'string', 'max:500', new MaxWords(MaxWords::SHORT_DESCRIPTION)],
-            'description' => ['required', 'string', 'max:10000', new MaxWords(MaxWords::DESCRIPTION, html: true)],
-            'location_text' => ['required', 'string', 'max:255'],
+            'description' => ['nullable', 'string', 'max:10000', new MaxWords(MaxWords::DESCRIPTION, html: true)],
+            'location_text' => ['nullable', 'string', 'max:255'],
             'link' => ['nullable', 'url', 'starts_with:http://,https://', 'max:2048'],
             'category_id' => ['required', 'integer', Rule::exists('categories', 'id')->where('status', 'active')->whereIn('name', Category::LISTING_NAMES)],
             'offering_type_ids' => [Rule::requiredIf(! $request->filled('new_offering_type_name')), 'array', 'list'],
@@ -183,7 +184,7 @@ class AdminContentForms
             'version' => [$offering ? 'required' : 'prohibited', 'integer', 'min:1'],
         ]);
 
-        $data = $this->sanitizeDescription($data, required: true);
+        $data = $this->sanitizeDescription($data, required: false);
 
         return [
             'attributes' => collect($data)->only(['name', 'short_description', 'description', 'location_text', 'link', 'category_id', 'youtube_video_urls'])->all(),
@@ -207,9 +208,9 @@ class AdminContentForms
             'youtube_video_urls.*' => ['required', 'string', 'url', 'max:2048', 'distinct', new YouTubeVideoUrl],
             'name' => ['required', 'string', 'max:150'],
             'short_description' => ['nullable', 'string', 'max:500', new MaxWords(MaxWords::SHORT_DESCRIPTION)],
-            'description' => ['required', 'string', 'max:10000', new MaxWords(MaxWords::DESCRIPTION, html: true)],
-            'contact_person' => ['required', 'string', 'max:150'],
-            'contact_number' => ['required', 'string', 'max:30', new PhoneNumber],
+            'description' => ['nullable', 'string', 'max:10000', new MaxWords(MaxWords::DESCRIPTION, html: true)],
+            'contact_person' => ['nullable', 'string', 'max:150'],
+            'contact_number' => ['nullable', 'string', 'max:30', new PhoneNumber],
             'website' => ['nullable', 'url', 'starts_with:http://,https://', 'max:2048'],
             'category_id' => ['required', 'integer', Rule::exists('categories', 'id')->where('status', 'active')->whereIn('name', Category::LISTING_NAMES)],
             'offering_type_ids' => [Rule::requiredIf(! $request->filled('new_offering_type_name')), 'array', 'list'],
@@ -224,11 +225,16 @@ class AdminContentForms
             'village_ids.*' => ['required', 'integer', 'distinct', Rule::exists('villages', 'id')->where('state_id', $request->input('state_id'))->where('district_id', $request->input('district_id'))->where('status', 'active')],
             'version' => [$localBusiness ? 'required' : 'prohibited', 'integer', 'min:1'],
         ]);
-        $description = $descriptions->sanitize($data['description']);
-        if (preg_replace('/[\s\x{00A0}]+/u', '', html_entity_decode(strip_tags($description), ENT_QUOTES | ENT_HTML5, 'UTF-8')) === '') {
-            throw ValidationException::withMessages(['description' => 'Enter a description with text.']);
+        if (isset($data['description'])) {
+            $description = $descriptions->sanitize($data['description']);
+            if (preg_replace('/[\s\x{00A0}]+/u', '', html_entity_decode(strip_tags($description), ENT_QUOTES | ENT_HTML5, 'UTF-8')) === '') {
+                if (preg_replace('/[\s\x{00A0}]+/u', '', html_entity_decode(strip_tags($data['description']), ENT_QUOTES | ENT_HTML5, 'UTF-8')) !== '') {
+                    throw ValidationException::withMessages(['description' => 'Enter a description with text.']);
+                }
+                $description = null;
+            }
+            $data['description'] = $description;
         }
-        $data['description'] = $description;
 
         return [
             'attributes' => collect($data)->only(['name', 'short_description', 'description', 'contact_person', 'contact_number', 'website', 'category_id', 'youtube_video_urls'])->all(),

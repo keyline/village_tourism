@@ -30,14 +30,17 @@ class EventController extends Controller
         $filters = $request->validate([
             'search' => ['nullable', 'string', 'max:100'],
             'status' => ['nullable', Rule::in(['pending', 'approved', 'deapproved', 'deactivated'])],
+            'state_id' => ['nullable', 'integer', Rule::exists('states', 'id')],
         ]);
 
         return view('admin.events.index', [
             'events' => Event::query()->with(['villages:id,name,district,state', 'photos'])
                 ->when($filters['search'] ?? null, fn ($query, $search) => $query->where('name', 'like', '%'.$search.'%'))
                 ->when($filters['status'] ?? null, fn ($query, $status) => $query->where('status', $status))
+                ->when($filters['state_id'] ?? null, fn ($query, $stateId) => $query->whereHas('villages', fn ($villages) => $villages->where('state_id', $stateId)))
                 ->latest('id')->paginate(15)->withQueryString(),
             'filters' => $filters,
+            'states' => State::query()->orderBy('name')->get(['id', 'name']),
             'admin' => $request->attributes->get('admin_identity')['user'],
         ]);
     }

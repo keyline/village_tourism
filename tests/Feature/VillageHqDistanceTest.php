@@ -33,7 +33,7 @@ class VillageHqDistanceTest extends TestCase
     {
         $state = State::query()->where('name', 'Odisha')->firstOrFail();
         $district = District::query()->firstOrCreate(['state_id' => $state->id, 'name' => 'Koraput']);
-        $headquarter = Headquarter::query()->firstOrCreate(['name' => 'Koraput']);
+        $headquarter = Headquarter::query()->firstOrCreate(['name' => 'Koraput', 'state_id' => $state->id]);
         DB::table('district_headquarter')->insert(['district_id' => $district->id, 'headquarter_id' => $headquarter->id]);
 
         return [

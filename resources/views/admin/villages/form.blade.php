@@ -1,7 +1,7 @@
 @extends('admin.layout')
 @section('title', isset($village) ? 'Edit village' : 'Add village')
 @section('section-key', 'villages')
-@section('section-title', 'Village Master')
+@section('section-title', 'Village')
 @section('content')
 @php
     $selectedState = old('state_id', $village->state_id ?? '');
@@ -18,18 +18,18 @@
     @if (isset($village)) @method('PUT') @endif
     <section class="village-form-section"><div class="village-section-heading"><span>01</span><div><h2>Location</h2><p>Choose the administrative area, then enter the place name.</p></div></div>
         <div class="village-form-grid">
-            <div class="admin-form-field"><label for="village-state">State</label><select id="village-state" name="state_id" required><option value="">Select state</option>@foreach ($states as $state)<option value="{{ $state->id }}" @selected((string) $selectedState === (string) $state->id)>{{ $state->name }}</option>@endforeach</select>@error('state_id')<p role="alert">{{ $message }}</p>@enderror</div>
-            <div class="admin-form-field"><label for="village-district">District</label><select id="village-district" name="district_id" required><option value="">Select district</option>@foreach ($districts as $district)<option value="{{ $district->id }}" data-state="{{ $district->state_id }}" @selected((string) $selectedDistrict === (string) $district->id)>{{ $district->name }}</option>@endforeach</select>@error('district_id')<p role="alert">{{ $message }}</p>@enderror</div>
-            <div class="admin-form-field"><label for="village-taluka">Taluka</label><select id="village-taluka" name="taluka_id" required><option value="">Select taluka</option>@foreach ($talukas as $taluka)<option value="{{ $taluka->id }}" data-state="{{ $taluka->state_id }}" data-district="{{ $taluka->district_id }}" @selected((string) $selectedTaluka === (string) $taluka->id)>{{ $taluka->name }}</option>@endforeach</select>@error('taluka_id')<p role="alert">{{ $message }}</p>@enderror</div>
-            <div class="admin-form-field"><label for="village-type">Type</label><select id="village-type" name="location_type" required><option value="">Select town or village</option>@foreach (['Town', 'Village'] as $type)<option value="{{ $type }}" @selected(old('location_type', $village->location_type ?? '') === $type)>{{ $type }}</option>@endforeach</select>@error('location_type')<p role="alert">{{ $message }}</p>@enderror</div>
-            <div class="village-form-full"><x-admin.form-field name="name" label="Location / village name" :value="$village->name ?? null" maxlength="255" required /></div>
+            <div class="admin-form-field"><label for="village-state">State *</label><select id="village-state" name="state_id" required><option value="">Select state</option>@foreach ($states as $state)<option value="{{ $state->id }}" @selected((string) $selectedState === (string) $state->id)>{{ $state->name }}</option>@endforeach</select>@error('state_id')<p role="alert">{{ $message }}</p>@enderror</div>
+            <div class="admin-form-field"><label for="village-district">District *</label><select id="village-district" name="district_id" required><option value="">Select district</option>@foreach ($districts as $district)<option value="{{ $district->id }}" data-state="{{ $district->state_id }}" @selected((string) $selectedDistrict === (string) $district->id)>{{ $district->name }}</option>@endforeach</select>@error('district_id')<p role="alert">{{ $message }}</p>@enderror</div>
+            <div class="admin-form-field"><label for="village-taluka">Taluka</label><select id="village-taluka" name="taluka_id"><option value="">Select taluka</option>@foreach ($talukas as $taluka)<option value="{{ $taluka->id }}" data-state="{{ $taluka->state_id }}" data-district="{{ $taluka->district_id }}" @selected((string) $selectedTaluka === (string) $taluka->id)>{{ $taluka->name }}</option>@endforeach</select>@error('taluka_id')<p role="alert">{{ $message }}</p>@enderror</div>
+            <div class="admin-form-field"><label for="village-type">Type *</label><select id="village-type" name="location_type" required><option value="">Select town or village</option>@foreach (['Town', 'Village'] as $type)<option value="{{ $type }}" @selected(old('location_type', $village->location_type ?? '') === $type)>{{ $type }}</option>@endforeach</select>@error('location_type')<p role="alert">{{ $message }}</p>@enderror</div>
+            <div class="village-form-full"><x-admin.form-field name="name" label="Location / village name *" :value="$village->name ?? null" maxlength="255" required /></div>
         </div>
     </section>
     <section class="village-form-section"><div class="village-section-heading"><span>02</span><div><h2>Travel connections</h2><p>Search and select every applicable airport and railway station.</p></div></div>
         <div class="village-form-grid">
             <x-admin.multi-select name="airport_ids" label="Nearest airports" :options="$airports" :selected="$selectedAirports" placeholder="Search and select airports" />
             <x-admin.multi-select name="rail_station_ids" label="Nearest railway stations" :options="$railStations" :selected="$selectedStations" placeholder="Search and select stations" />
-            <div class="admin-form-field"><label for="village-hq">Nearest HQ</label><select id="village-hq" name="headquarter_id"><option value="">Select headquarter</option>@foreach ($headquarters as $headquarter)<option value="{{ $headquarter->id }}" @selected((string) old('headquarter_id', $village->headquarter_id ?? '') === (string) $headquarter->id)>{{ $headquarter->name }}</option>@endforeach</select>@error('headquarter_id')<p role="alert">{{ $message }}</p>@enderror</div>
+            <div class="admin-form-field"><label for="village-hq">Nearest HQ</label><select id="village-hq" name="headquarter_id"><option value="">Select headquarter</option>@foreach ($headquarters as $headquarter)<option value="{{ $headquarter->id }}" data-state="{{ $headquarter->state_id }}" @selected((string) old('headquarter_id', $village->headquarter_id ?? '') === (string) $headquarter->id)>{{ $headquarter->name }}</option>@endforeach</select>@error('headquarter_id')<p role="alert">{{ $message }}</p>@enderror</div>
             <div class="admin-form-field"><label for="village-distance">Distance from HQ (km)</label><input id="village-distance" type="number" name="hq_distance_km" min="0" max="999999.99" step="0.01" value="{{ old('hq_distance_km', $village->hq_distance_km ?? '') }}" placeholder="e.g. 25" data-distance-url="{{ route('admin.villages.hq-distance') }}"><small id="village-distance-status" role="status" aria-live="polite">Select an HQ and enter a village name or coordinates to calculate driving distance.</small>@error('hq_distance_km')<p role="alert">{{ $message }}</p>@enderror</div>
         </div>
     </section>
@@ -305,7 +305,7 @@
         if (name?.value.trim() && state.value && district.value) lookupTimer = setTimeout(() => lookup(), 650);
     };
     const updateTalukas = () => { updateOptions(taluka, option => option.dataset.district === district.value && option.dataset.state === state.value); locationChanged(); };
-    state.addEventListener('change', () => { updateOptions(district, option => option.dataset.state === state.value); taluka.value = ''; updateTalukas(); });
+    state.addEventListener('change', () => { updateOptions(district, option => option.dataset.state === state.value); updateOptions(headquarter, option => option.dataset.state === state.value); taluka.value = ''; updateTalukas(); });
     district.addEventListener('change', updateTalukas);
     taluka.addEventListener('change', locationChanged);
     name?.addEventListener('input', locationChanged);
@@ -317,6 +317,7 @@
     mapClose.addEventListener('click', () => { closeMap(); mapButton.focus(); });
     updateOptions(district, option => option.dataset.state === state.value);
     updateOptions(taluka, option => option.dataset.district === district.value && option.dataset.state === state.value);
+    updateOptions(headquarter, option => option.dataset.state === state.value);
     if (headquarter.value && !distance.value && ((latitude.value && longitude.value) || name?.value.trim())) scheduleDistance();
 })();
 </script>

@@ -46,6 +46,8 @@ class AdminAccommodationTest extends TestCase
     /** @return array<string, mixed> */
     private function details(Category $category, AccommodationType $type, Taluka $taluka): array
     {
+        $village = Village::factory()->create(['state_id' => $taluka->state_id, 'district_id' => $taluka->district_id]);
+
         return [
             'name' => 'Hotel Hello Jeypore',
             'category_id' => $category->id,
@@ -53,11 +55,45 @@ class AdminAccommodationTest extends TestCase
             'state_id' => $taluka->state_id,
             'district_id' => $taluka->district_id,
             'taluka_id' => $taluka->id,
+            'village_ids' => [$village->id],
             'contact_numbers' => ['06854 231127', '+91 9876543210'],
         ];
     }
 
-    public function test_accommodation_villagers_follow_optional_selected_villages(): void
+    public function test_only_name_state_district_village_and_type_are_required_on_create_and_edit(): void
+    {
+        $this->signIn();
+        [, $type, $taluka] = $this->masters();
+        $village = Village::factory()->create(['state_id' => $taluka->state_id, 'district_id' => $taluka->district_id]);
+        $requiredFields = [
+            'name' => 'Village guest house',
+            'accommodation_type_id' => $type->id,
+            'state_id' => $taluka->state_id,
+            'district_id' => $taluka->district_id,
+            'village_ids' => [$village->id],
+        ];
+
+        $this->get(route('admin.accommodations.create'))->assertOk()->assertDontSee('(optional)');
+        $this->post(route('admin.accommodations.store'), [])
+            ->assertSessionHasErrors(['name', 'accommodation_type_id', 'state_id', 'district_id', 'village_ids']);
+        $this->post(route('admin.accommodations.store'), $requiredFields)
+            ->assertRedirect()->assertSessionHasNoErrors();
+
+        $accommodation = Accommodation::query()->firstOrFail();
+        $this->assertNull($accommodation->taluka_id);
+        $this->assertNull($accommodation->short_description);
+        $this->assertNull($accommodation->description);
+        $this->assertSame(0, $accommodation->contacts()->count());
+        $this->get(route('admin.accommodations.index'))->assertOk()->assertSee('Village guest house');
+        $this->get(route('admin.accommodations.show', $accommodation))->assertOk()->assertSee('Village guest house');
+        $this->get(route('admin.accommodations.edit', $accommodation))->assertOk()->assertDontSee('(optional)');
+
+        $this->put(route('admin.accommodations.update', $accommodation), [...$requiredFields, 'name' => 'Updated guest house', 'version' => 2])
+            ->assertRedirect()->assertSessionHasNoErrors();
+        $this->assertSame('Updated guest house', $accommodation->fresh()->name);
+    }
+
+    public function test_accommodation_villagers_follow_selected_villages(): void
     {
         $this->signIn();
         [$category, $type, $taluka] = $this->masters();
@@ -66,7 +102,7 @@ class AdminAccommodationTest extends TestCase
         $villager = VillagerProfile::factory()->create(['village_id' => $village->id]);
         $data = $this->details($category, $type, $taluka);
 
-        $this->get(route('admin.accommodations.create'))->assertOk()->assertSee('Villagers (optional)');
+        $this->get(route('admin.accommodations.create'))->assertOk()->assertSee('Villagers');
         $this->post(route('admin.accommodations.store'), [...$data, 'villager_ids' => [$villager->id]])->assertSessionHasErrors('villager_ids');
         $this->post(route('admin.accommodations.store'), [...$data, 'village_ids' => [$otherVillage->id], 'villager_ids' => [$villager->id]])->assertSessionHasErrors('villager_ids');
         $this->post(route('admin.accommodations.store'), [...$data, 'village_ids' => [$village->id], 'villager_ids' => [$villager->id]])->assertRedirect();
@@ -76,7 +112,7 @@ class AdminAccommodationTest extends TestCase
         $this->get(route('admin.accommodations.show', $accommodation))->assertOk()->assertSee($villager->user->name);
 
         $this->put(route('admin.accommodations.update', $accommodation), [...$data, 'version' => 2])->assertRedirect();
-        $this->assertCount(0, $accommodation->villages()->get());
+        $this->assertCount(1, $accommodation->villages()->get());
         $this->assertCount(0, $accommodation->villagers()->get());
     }
 
@@ -91,7 +127,7 @@ class AdminAccommodationTest extends TestCase
         $this->get(route('admin.accommodations.create'))->assertOk()->assertDontSee('name="category_id"', false)
             ->assertSee('id="accommodation-state"', false)->assertSee('id="accommodation-district"', false)
             ->assertSee('data-district-id="'.$taluka->district_id.'"', false)->assertSee('Hotel')
-            ->assertSeeInOrder(['Taluka/Block', 'Locations / villages (optional)']);
+            ->assertSeeInOrder(['Taluka/Block', 'Locations / villages *']);
         $this->post(route('admin.accommodations.store'), $data)->assertRedirect()->assertSessionHasNoErrors();
         $accommodation = Accommodation::query()->firstOrFail();
         $this->assertSame('approved', $accommodation->status);

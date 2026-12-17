@@ -1,10 +1,10 @@
 @extends('admin.layout')
-@section('title', 'Airport Master')
+@section('title', 'Airport')
 @section('section-key', 'airports')
-@section('section-title', 'Airport Master')
+@section('section-title', 'Airport')
 @section('content')
 <x-admin.page-heading>
-    <h1>Airport Master</h1><p class="muted">Manage airports, one airport per row.</p>
+    <h1>Airport</h1><p class="muted">Manage airports, one airport per row.</p>
     <x-slot:actions><a class="button" href="{{ route('admin.airports.create') }}">Add airport</a></x-slot:actions>
 </x-admin.page-heading>
 <div class="admin-card admin-card--list">
