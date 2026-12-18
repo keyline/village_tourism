@@ -108,8 +108,13 @@ class _EnquiryCreateScreenState extends State<EnquiryCreateScreen> {
         if (!snapshot.hasData) {
           return HeritageScaffold(
             appBar: AppBar(
-              title: const Text('Send an enquiry'),
+              title: const Text(
+                'Send an enquiry',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
               flexibleSpace: const HeritageAppBarBackground(),
+              actions: heritageAppBarActions(context),
             ),
             body: Center(
               child: snapshot.hasError

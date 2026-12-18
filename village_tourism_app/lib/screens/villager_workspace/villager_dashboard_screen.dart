@@ -56,6 +56,16 @@ class VillagerDashboardScreen extends StatelessWidget {
         ),
         const SizedBox(height: 12),
         WorkspaceStats(
+          onSelected: (label) => label == 'New enquiries'
+              ? context.goNamed(AppRoutes.villagerEnquiries)
+              : context.goNamed(
+                  AppRoutes.villagerListings,
+                  queryParameters: {
+                    'status': label == 'Approved listings'
+                        ? 'approved'
+                        : 'pending',
+                  },
+                ),
           values: {
             'Approved listings':
                 content.count('approved') +

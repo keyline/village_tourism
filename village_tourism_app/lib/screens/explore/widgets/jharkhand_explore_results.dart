@@ -15,11 +15,12 @@ class JharkhandExploreResults extends StatelessWidget {
   Widget build(BuildContext context) {
     final catalog = context.watch<TouristCatalogProvider>();
     final items = catalog.items;
+    final scale = (MediaQuery.sizeOf(context).width / 430).clamp(.65, 1.2);
     final duration = MediaQuery.disableAnimationsOf(context)
         ? Duration.zero
         : const Duration(milliseconds: 300);
     return SliverPadding(
-      padding: const EdgeInsets.symmetric(horizontal: 16),
+      padding: EdgeInsets.symmetric(horizontal: 20 * scale),
       sliver: SliverLayoutBuilder(
         builder: (context, constraints) {
           final columns = (constraints.crossAxisExtent / 180).floor().clamp(
@@ -42,11 +43,11 @@ class JharkhandExploreResults extends StatelessWidget {
                     : _errorState(context, catalog);
               } else {
                 content = Padding(
-                  padding: const EdgeInsets.only(bottom: 10),
+                  padding: EdgeInsets.only(bottom: 20 * scale),
                   child: IntrinsicHeight(
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
-                      spacing: 10,
+                      spacing: 15 * scale,
                       children: [
                         for (var column = 0; column < columns; column++)
                           Expanded(
@@ -124,7 +125,7 @@ class JharkhandExploreResults extends StatelessWidget {
         'accommodations',
         'No accommodation available at the moment',
       ),
-      ExploreTab.events => ('events', 'No event available at the moment'),
+      ExploreTab.events => ('events', 'No events available at the moment'),
     };
     return JharkhandEmptyCard(
       key: const Key('explore-empty-card'),
@@ -139,10 +140,18 @@ class JharkhandExploreResults extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(4, 36, 4, 36),
       child: Column(
         children: [
-          Icon(
-            Icons.wifi_off_rounded,
-            size: 36,
-            color: Theme.of(context).colorScheme.primary,
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              shape: BoxShape.circle,
+              border: Border.all(color: Theme.of(context).colorScheme.primary),
+            ),
+            child: Icon(
+              Icons.wifi_off_rounded,
+              size: 36,
+              color: Theme.of(context).colorScheme.primary,
+            ),
           ),
           const SizedBox(height: 12),
           Text(

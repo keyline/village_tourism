@@ -174,7 +174,7 @@ void main() {
         expect(find.byType(TouristListingCard), findsWidgets);
         await catalog.selectExploreTab(ExploreTab.events);
         await tester.pump();
-        final message = find.text('No event available at the moment');
+        final message = find.text('No events available at the moment');
         if (!largeText) {
           await tester.pump(const Duration(milliseconds: 150));
           final fade = tester.widget<FadeTransition>(
@@ -211,7 +211,7 @@ void main() {
         expect((decoration.border! as Border).top.color, JharkhandColors.gold);
         expect(
           tester.getSize(card).height,
-          greaterThanOrEqualTo(83 * 358 / 391 - .01),
+          greaterThanOrEqualTo(83 * tester.getSize(card).width / 391 - .01),
         );
         expect(find.text('Clear filters'), findsNothing);
         expect(catalog.directory.state?.id, 'odisha');

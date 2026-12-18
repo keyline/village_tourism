@@ -92,11 +92,13 @@ class _VillagerContentEditorScreenState
               ?.map((id) => id.toString())
               .toSet() ??
           {if (registration?.village != null) registration!.village!.id};
-      final state = stateId == null
-          ? null
-          : _directory.states
-                .where((state) => state.databaseId == stateId)
-                .firstOrNull;
+      final state = _directory.states
+          .where(
+            (state) => stateId == null
+                ? state.id == registration?.state?.id
+                : state.databaseId == stateId,
+          )
+          .firstOrNull;
       if (state != null) {
         await _directory.selectState(state.id);
         if (!mounted) return;
@@ -328,6 +330,15 @@ class _VillagerContentEditorScreenState
                       ))
                         _field(field),
                       ContentLocationFields(
+                        showState:
+                            values.original != null ||
+                            _directory.state == null ||
+                            _directory.state?.id !=
+                                context
+                                    .watch<VillagerOnboardingProvider>()
+                                    .draft
+                                    ?.state
+                                    ?.id,
                         talukaField: talukaField == null
                             ? null
                             : _field(talukaField),

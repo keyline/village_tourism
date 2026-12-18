@@ -11,6 +11,23 @@ const touristListingModules = {
   'local-businesses': 'Local businesses',
 };
 
+String listingModuleLabel(String? module, {bool plural = false}) {
+  if (plural) {
+    return module == 'accommodations'
+        ? 'Accommodations'
+        : touristListingModules[module] ?? 'Listings';
+  }
+  return switch (module) {
+    'tours' => 'Tour',
+    'attractions' => 'Attraction',
+    'events' => 'Event',
+    'accommodations' => 'Accommodation',
+    'offerings' => 'Offering',
+    'local-businesses' => 'Local Business',
+    _ => 'Listing',
+  };
+}
+
 enum ExploreTab {
   experience('Explore Experience'),
   accommodation('Explore Accommodation'),

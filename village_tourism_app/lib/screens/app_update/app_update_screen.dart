@@ -70,11 +70,11 @@ class _AppUpdateScreenState extends State<AppUpdateScreen> {
                           child: Container(
                             padding: const EdgeInsets.all(24),
                             decoration: BoxDecoration(
-                              color: AppColors.forTheme(
-                                context,
-                                AppColors.sage,
-                              ),
+                              color: Colors.white,
                               shape: BoxShape.circle,
+                              border: Border.all(
+                                color: Theme.of(context).colorScheme.primary,
+                              ),
                             ),
                             child: Icon(
                               Icons.system_update_rounded,

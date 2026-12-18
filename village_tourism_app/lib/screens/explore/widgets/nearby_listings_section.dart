@@ -33,6 +33,27 @@ class NearbyListingsSection extends StatelessWidget {
         directory.districtRecord?.name ??
         directory.state?.label;
     final text = Theme.of(context).textTheme;
+    final isJharkhand =
+        HeritageIdentity.of(context) == HeritageRegion.jharkhand;
+    final scale = (MediaQuery.sizeOf(context).width / 430).clamp(.65, 1.2);
+    final heading = Text(
+      title,
+      style: isJharkhand
+          ? text.titleLarge?.copyWith(height: 32 / 24)
+          : text.titleLarge,
+    );
+    final location = Text(
+      area == null ? 'Discover more around your next stop.' : 'In $area',
+      style: isJharkhand
+          ? text.bodySmall?.copyWith(
+              color: JharkhandColors.primary,
+              fontSize: 12 * scale,
+              fontWeight: FontWeight.w500,
+              height: 15 / 12,
+              letterSpacing: 0,
+            )
+          : text.bodySmall,
+    );
     final message = area == null
         ? 'Where would you like to explore?'
         : section.error ?? 'No $module listed in $area yet.';
@@ -54,40 +75,77 @@ class NearbyListingsSection extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Row(
+          crossAxisAlignment: isJharkhand
+              ? CrossAxisAlignment.start
+              : CrossAxisAlignment.center,
           children: [
-            Expanded(child: Text(title, style: text.titleLarge)),
+            Expanded(
+              child: isJharkhand
+                  ? Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [heading, location],
+                    )
+                  : heading,
+            ),
             if (section.items.isNotEmpty)
               TextButton(
+                key: Key('nearby-$module-view-all'),
                 style: TextButton.styleFrom(
                   foregroundColor: AppColors.forTheme(
                     context,
                     AppColors.terracotta,
                   ),
-                  side: HeritageIdentity.of(context) == HeritageRegion.jharkhand
-                      ? const BorderSide(color: JharkhandColors.gold)
+                  backgroundColor: isJharkhand
+                      ? JharkhandColors.background
                       : null,
-                  shape:
-                      HeritageIdentity.of(context) == HeritageRegion.jharkhand
-                      ? const StadiumBorder()
+                  side: isJharkhand
+                      ? BorderSide(color: JharkhandColors.gold, width: scale)
+                      : null,
+                  shape: isJharkhand ? const StadiumBorder() : null,
+                  minimumSize: isJharkhand
+                      ? Size(79 * scale, 25 * scale)
+                      : null,
+                  padding: isJharkhand
+                      ? EdgeInsets.fromLTRB(
+                          9 * scale,
+                          5 * scale,
+                          8 * scale,
+                          5 * scale,
+                        )
+                      : null,
+                  textStyle: isJharkhand
+                      ? TextStyle(
+                          fontFamily: AppTheme.jharkhandFontFamily,
+                          fontSize: 12 * scale,
+                          height: 15 / 12,
+                          fontWeight: FontWeight.w500,
+                        )
                       : null,
                 ),
                 onPressed: () => context.pushNamed(
                   AppRoutes.search,
                   queryParameters: {'module': module, 'q': ''},
                 ),
-                child: const Text('View all'),
+                child: isJharkhand
+                    ? Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          const Text('View All'),
+                          SizedBox(width: 4 * scale),
+                          Image.asset(
+                            'assets/images/xd-jharkhand-view-all-arrow.png',
+                            width: 11.885 * scale,
+                            height: 6.394 * scale,
+                            excludeFromSemantics: true,
+                          ),
+                        ],
+                      )
+                    : const Text('View all'),
               ),
           ],
         ),
-        Text(
-          area == null ? 'Discover more around your next stop.' : 'In $area',
-          style: text.bodySmall?.copyWith(
-            color: HeritageIdentity.of(context) == HeritageRegion.jharkhand
-                ? JharkhandColors.primary
-                : null,
-          ),
-        ),
-        const SizedBox(height: 12),
+        if (!isJharkhand) location,
+        SizedBox(height: isJharkhand ? 12 * scale : 12),
         if (area == null ||
             section.error != null ||
             (!section.isLoading && section.items.isEmpty))

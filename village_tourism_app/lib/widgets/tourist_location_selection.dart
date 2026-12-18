@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../providers/tourist_catalog_provider.dart';
+import 'app_selection_sheet.dart';
 import 'location_picker.dart';
 
 Future<void> chooseTouristCatalogLocation(
@@ -31,12 +32,9 @@ Future<void> chooseTouristCatalogLocation(
     _ => 'Choose village',
   };
   FocusManager.instance.primaryFocus?.unfocus();
-  final result = await showModalBottomSheet<String>(
+  final result = await showAppSelectionSheet<String>(
     context: context,
     useRootNavigator: true,
-    isScrollControlled: true,
-    useSafeArea: true,
-    constraints: const BoxConstraints(maxWidth: 600),
     builder: (_) => LocationPicker(
       title: title,
       searchHint: 'Search locations',

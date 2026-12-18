@@ -57,6 +57,7 @@ class _TouristListingDetailsScreenState
     return HeritageScaffold(
       appBar: AppBar(
         flexibleSpace: const HeritageAppBarBackground(),
+        actions: heritageAppBarActions(context),
         title: FutureBuilder<TouristListing>(
           key: ValueKey((widget.module, widget.id)),
           future: _listing,

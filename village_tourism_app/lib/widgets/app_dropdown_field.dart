@@ -32,16 +32,29 @@ class AppDropdownField<T> extends StatelessWidget {
         child: DropdownButtonFormField<T>(
           initialValue: initialValue,
           isExpanded: true,
-          style: theme.textTheme.bodyMedium,
+          style: theme.textTheme.bodyMedium?.copyWith(
+            fontSize: 13,
+            height: 1.3,
+            fontWeight: FontWeight.w500,
+          ),
           padding: EdgeInsets.zero,
           elevation: 3,
           dropdownColor: theme.cardTheme.color,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(6),
           menuMaxHeight: 280,
           itemHeight: menuMaxLines > 1 ? null : kMinInteractiveDimension,
           icon: const Icon(Icons.keyboard_arrow_down_rounded, size: 18),
           iconEnabledColor: Theme.of(context).colorScheme.primary,
-          decoration: InputDecoration(labelText: label, errorMaxLines: 3),
+          decoration: InputDecoration(
+            labelText: label,
+            errorMaxLines: 3,
+            isDense: true,
+            contentPadding: const EdgeInsets.symmetric(
+              horizontal: 12,
+              vertical: 12,
+            ),
+            constraints: const BoxConstraints(minHeight: 48),
+          ),
           hint: hint == null ? null : Text(hint!),
           validator: validator,
           selectedItemBuilder: (_) => [

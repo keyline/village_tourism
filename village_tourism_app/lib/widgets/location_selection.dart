@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../data/demo_locations.dart';
 import '../providers/location_provider.dart';
+import 'app_selection_sheet.dart';
 import 'location_picker.dart';
 
 Future<void> chooseTourismState(BuildContext context) async {
@@ -46,12 +47,9 @@ Future<void> chooseTourismVillage(BuildContext context) async {
 
 Future<String?> _showPicker(BuildContext context, LocationPicker picker) {
   FocusManager.instance.primaryFocus?.unfocus();
-  return showModalBottomSheet<String>(
+  return showAppSelectionSheet<String>(
     context: context,
     useRootNavigator: true,
-    isScrollControlled: true,
-    useSafeArea: true,
-    constraints: const BoxConstraints(maxWidth: 600),
     builder: (context) => picker,
   );
 }

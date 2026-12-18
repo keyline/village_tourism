@@ -31,13 +31,19 @@ class AccountPageLayout extends StatelessWidget {
     return HeritageScaffold(
       appBar: AppBar(
         flexibleSpace: const HeritageAppBarBackground(),
+        actions: heritageAppBarActions(context),
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         surfaceTintColor: Colors.transparent,
         centerTitle: false,
         title: Text(
           title,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
           style:
-              Theme.of(context).appBarTheme.titleTextStyle ?? text.titleSmall,
+              Theme.of(context).appBarTheme.titleTextStyle ??
+              text.titleSmall?.copyWith(
+                color: Theme.of(context).colorScheme.primary,
+              ),
         ),
         leading: IconButton(
           tooltip: 'Back',
@@ -66,14 +72,17 @@ class AccountPageLayout extends StatelessWidget {
                         ? Alignment.center
                         : Alignment.centerLeft,
                     child: Container(
-                      padding: const EdgeInsets.all(10),
+                      padding: const EdgeInsets.all(12),
                       decoration: BoxDecoration(
-                        color: Theme.of(context).colorScheme.primaryContainer,
-                        borderRadius: BorderRadius.circular(12),
+                        color: Colors.white,
+                        shape: BoxShape.circle,
+                        border: Border.all(
+                          color: Theme.of(context).colorScheme.primary,
+                        ),
                       ),
                       child: Icon(
                         icon,
-                        size: 24,
+                        size: 30,
                         color: Theme.of(context).colorScheme.primary,
                       ),
                     ),

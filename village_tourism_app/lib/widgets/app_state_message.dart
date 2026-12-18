@@ -20,7 +20,19 @@ class AppStateMessage extends StatelessWidget {
     padding: const EdgeInsets.symmetric(vertical: 24, horizontal: 8),
     child: Column(
       children: [
-        Icon(icon, size: 32, color: Theme.of(context).colorScheme.primary),
+        Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            shape: BoxShape.circle,
+            border: Border.all(color: Theme.of(context).colorScheme.primary),
+          ),
+          child: Icon(
+            icon,
+            size: 32,
+            color: Theme.of(context).colorScheme.primary,
+          ),
+        ),
         const SizedBox(height: 12),
         Text(
           title,

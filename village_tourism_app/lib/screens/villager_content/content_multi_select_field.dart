@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../widgets/app_selection_sheet.dart';
+
 class ContentMultiSelectField extends StatelessWidget {
   const ContentMultiSelectField({
     required this.label,
@@ -22,88 +24,61 @@ class ContentMultiSelectField extends StatelessWidget {
     FocusManager.instance.primaryFocus?.unfocus();
     final selection = Set<String>.of(selected);
     var search = '';
-    final result = await showModalBottomSheet<Set<String>>(
+    final result = await showAppSelectionSheet<Set<String>>(
       context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
       builder: (context) => StatefulBuilder(
         builder: (context, update) {
           final choices = options.entries
               .where((entry) => entry.value.toLowerCase().contains(search))
               .toList();
-          return SafeArea(
-            top: false,
-            child: Padding(
-              padding: EdgeInsets.fromLTRB(
-                16,
-                16,
-                16,
-                16 + MediaQuery.viewInsetsOf(context).bottom,
+          return AppSelectionSheet(
+            title: label,
+            actions: [
+              TextButton(
+                onPressed: () => update(selection.clear),
+                child: const Text('Clear all'),
               ),
-              child: SizedBox(
-                height: MediaQuery.sizeOf(context).height * .65,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Expanded(
-                      child: ListView(
-                        children: [
-                          Row(
-                            children: [
-                              Expanded(
-                                child: Text(
-                                  label,
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .titleMedium,
-                                ),
-                              ),
-                              TextButton(
-                                onPressed: () => update(selection.clear),
-                                child: const Text('Clear all'),
-                              ),
-                            ],
-                          ),
-                          TextField(
-                            key: const Key('content-choice-search'),
-                            decoration: const InputDecoration(
-                              labelText: 'Search',
-                            ),
-                            onChanged: (value) => update(
-                              () => search = value.toLowerCase().trim(),
-                            ),
-                          ),
-                          const SizedBox(height: 8),
-                          for (final option in choices)
-                            CheckboxListTile(
-                              value: selection.contains(option.key),
-                              title: Text(option.value),
-                              controlAffinity: ListTileControlAffinity.leading,
-                              onChanged: (checked) => update(() {
-                                if (checked == true) {
-                                  selection.add(option.key);
-                                } else {
-                                  selection.remove(option.key);
-                                }
-                              }),
-                            ),
-                          if (choices.isEmpty)
-                            const Padding(
-                              padding: EdgeInsets.all(16),
-                              child: Text('No matching options are available.'),
-                            ),
-                        ],
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    FilledButton(
-                      key: const Key('confirm-content-choices'),
-                      onPressed: () => Navigator.pop(context, selection),
-                      child: const Text('Done'),
-                    ),
-                  ],
-                ),
+            ],
+            searchField: TextField(
+              key: const Key('content-choice-search'),
+              style: Theme.of(context).textTheme.bodyMedium
+                  ?.copyWith(fontSize: 13, height: 1.3),
+              decoration: const InputDecoration(
+                hintText: 'Search',
+                prefixIcon: Icon(Icons.search_rounded, size: 18),
               ),
+              onChanged: (value) =>
+                  update(() => search = value.toLowerCase().trim()),
+            ),
+            sliver: choices.isEmpty
+                ? const SliverToBoxAdapter(
+                    child: Padding(
+                      padding: EdgeInsets.all(16),
+                      child: Text('No matching options are available.'),
+                    ),
+                  )
+                : SliverList.builder(
+                    itemCount: choices.length,
+                    itemBuilder: (context, index) {
+                      final option = choices[index];
+                      return CheckboxListTile(
+                        value: selection.contains(option.key),
+                        title: Text(option.value),
+                        controlAffinity: ListTileControlAffinity.leading,
+                        onChanged: (checked) => update(() {
+                          if (checked == true) {
+                            selection.add(option.key);
+                          } else {
+                            selection.remove(option.key);
+                          }
+                        }),
+                      );
+                    },
+                  ),
+            footer: FilledButton(
+              key: const Key('confirm-content-choices'),
+              onPressed: () => Navigator.pop(context, selection),
+              child: const Text('Done'),
             ),
           );
         },
@@ -131,6 +106,12 @@ class ContentMultiSelectField extends StatelessWidget {
           enabled: onChanged != null,
           errorText: field.errorText,
           errorMaxLines: 3,
+          isDense: true,
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 12,
+            vertical: 12,
+          ),
+          constraints: const BoxConstraints(minHeight: 48),
         ),
         child: Row(
           children: [
@@ -143,6 +124,8 @@ class ContentMultiSelectField extends StatelessWidget {
                           .join(', '),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.bodyMedium
+                    ?.copyWith(fontSize: 13, height: 1.3),
               ),
             ),
             const SizedBox(width: 8),

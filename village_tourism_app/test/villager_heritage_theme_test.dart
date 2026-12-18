@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:setu/app.dart';
 import 'package:setu/data/demo_locations.dart';
@@ -10,6 +11,8 @@ import 'package:setu/models/villager_application.dart';
 import 'package:setu/models/villager_registration.dart';
 import 'package:setu/navigator/app_routes.dart';
 import 'package:setu/providers/tourist_catalog_provider.dart';
+import 'package:setu/providers/villager_onboarding_provider.dart';
+import 'package:setu/providers/village_directory_provider.dart';
 import 'package:setu/screens/explore/widgets/explore_brand_header.dart';
 import 'package:setu/screens/villager_content/content_module_cards.dart';
 import 'package:setu/theme/heritage_theme.dart';
@@ -17,13 +20,115 @@ import 'package:setu/theme/app_theme.dart';
 
 import 'helpers/fake_listing_repository.dart';
 import 'helpers/fake_location_repository.dart';
+import 'helpers/fake_notification_repository.dart';
 import 'helpers/fake_tourist_catalog_repository.dart';
 import 'helpers/fake_tourist_repository.dart';
 import 'helpers/fake_villager_content_repository.dart';
 import 'helpers/fake_villager_repository.dart';
 import 'helpers/villager_onboarding_helpers.dart';
+import 'helpers/tourist_action_helpers.dart';
 
 void main() {
+  testWidgets(
+    'registration follows the unsaved state without losing form data',
+    (tester) async {
+      tester.platformDispatcher.defaultRouteNameTestValue = '/villager/sign-in';
+      addTearDown(tester.platformDispatcher.clearDefaultRouteNameTestValue);
+      SharedPreferences.setMockInitialValues({
+        TouristCatalogProvider.locationPreferenceKey: jsonEncode({
+          'state': 'odisha',
+        }),
+      });
+      final preferences = await SharedPreferences.getInstance();
+      final repository = FakeVillagerRepository(applications: []);
+      await tester.pumpWidget(
+        TourismApp(
+          preferences: preferences,
+          locationRepository: FakeLocationRepository(),
+          catalogRepository: FakeTouristCatalogRepository(),
+          touristRepository: FakeTouristRepository(),
+          notificationRepository: FakeNotificationRepository(),
+          contentRepository: FakeVillagerContentRepository(),
+          listingRepository: FakeListingRepository(),
+          villagerRepository: repository,
+        ),
+      );
+      await tester.pumpAndSettle();
+      await signInVillager(tester);
+      await fillVillagerDetails(tester, name: 'Sita');
+      final context = tester.element(find.byType(AppBar));
+      final directory = context.read<VillageDirectoryProvider>();
+      final owner = context.read<VillagerOnboardingProvider>();
+      final catalog = context.read<TouristCatalogProvider>();
+
+      void expectRegion(HeritageRegion region) {
+        final headerContext = tester.element(find.byType(AppBar));
+        final theme = Theme.of(headerContext);
+        expect(HeritageIdentity.of(headerContext), region);
+        expect(theme.colorScheme.primary, region.primaryColor);
+        expect(theme.scaffoldBackgroundColor, region.backgroundColor);
+        expect(
+          theme.textTheme.bodyMedium!.fontFamily,
+          region == HeritageRegion.jharkhand
+              ? AppTheme.jharkhandFontFamily
+              : AppTheme.fontFamily,
+        );
+        final submit = find.byKey(const Key('villager-continue'));
+        expect(
+          Theme.of(tester.element(submit)).colorScheme.primary,
+          region.primaryColor,
+        );
+        expect(
+          find.descendant(
+            of: find.byKey(const Key('villager-first-name')),
+            matching: find.text('Sita'),
+          ),
+          findsOneWidget,
+        );
+        expect(catalog.directory.state?.id, 'odisha');
+        expect(owner.draft, isNull);
+        expect(owner.verifiedPhone, '9876543210');
+        expect(tester.takeException(), isNull);
+      }
+
+      expectRegion(HeritageRegion.neutral);
+      await selectVillagerVillage(
+        tester,
+        stateId: 'jharkhand',
+        village: 'Amadubi',
+      );
+      expectRegion(HeritageRegion.jharkhand);
+      expect(find.byType(HeritageHeaderArtwork), findsWidgets);
+      await tapVisible(tester, find.byKey(const Key('villager-state')));
+      await tapVisible(tester, find.text('Odisha').last);
+      expectRegion(HeritageRegion.odisha);
+      expect(directory.district, isNull);
+      expect(directory.village, isNull);
+      await tapVisible(tester, find.byKey(const Key('villager-state')));
+      await tapVisible(tester, find.text('Select state').last);
+      expectRegion(HeritageRegion.neutral);
+      await selectVillagerVillage(
+        tester,
+        stateId: 'jharkhand',
+        village: 'Amadubi',
+      );
+      expectRegion(HeritageRegion.jharkhand);
+      await tapVisible(tester, find.byKey(const Key('villager-continue')));
+      expect(
+        repository.applications['9876543210']!.registration.firstName,
+        'Sita',
+      );
+      expect(owner.draft?.state?.id, 'jharkhand');
+      final approvalContext = tester.element(find.byType(AppBar));
+      expect(HeritageIdentity.of(approvalContext), HeritageRegion.jharkhand);
+      expect(
+        Theme.of(approvalContext).colorScheme.primary,
+        JharkhandColors.primary,
+      );
+      expect(tester.takeException(), isNull);
+    },
+  );
+
   for (final village in [raghurajpurVillage, amadubiVillage]) {
     testWidgets(
       '${village.state.label} villager pages follow the profile state theme',

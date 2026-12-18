@@ -10,6 +10,7 @@ class ContentLocationFields extends StatelessWidget {
     required this.villageRequired,
     required this.onChanged,
     required this.onParentChanged,
+    this.showState = true,
     this.talukaField,
     super.key,
   });
@@ -17,30 +18,33 @@ class ContentLocationFields extends StatelessWidget {
   final bool villageRequired;
   final VoidCallback onChanged;
   final VoidCallback onParentChanged;
+  final bool showState;
   final Widget? talukaField;
 
   @override
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      AppDropdownField<String>(
-        key: ValueKey('content-state-${directory.state?.id}'),
-        label: 'State',
-        initialValue: directory.state?.id ?? '',
-        options: {
-          '': 'Select state',
-          for (final state in directory.states) state.id: state.label,
-        },
-        validator: (value) =>
-            value == null || value.isEmpty ? 'Choose a state.' : null,
-        onChanged: directory.isLoading || directory.states.isEmpty
-            ? null
-            : (value) async {
-                onParentChanged();
-                await directory.selectState(value ?? '');
-              },
-      ),
-      const SizedBox(height: 12),
+      if (showState) ...[
+        AppDropdownField<String>(
+          key: ValueKey('content-state-${directory.state?.id}'),
+          label: 'State',
+          initialValue: directory.state?.id ?? '',
+          options: {
+            '': 'Select state',
+            for (final state in directory.states) state.id: state.label,
+          },
+          validator: (value) =>
+              value == null || value.isEmpty ? 'Choose a state.' : null,
+          onChanged: directory.isLoading || directory.states.isEmpty
+              ? null
+              : (value) async {
+                  onParentChanged();
+                  await directory.selectState(value ?? '');
+                },
+        ),
+        const SizedBox(height: 12),
+      ],
       AppDropdownField<String>(
         key: ValueKey(
           'content-district-${directory.state?.id}-${directory.district}',

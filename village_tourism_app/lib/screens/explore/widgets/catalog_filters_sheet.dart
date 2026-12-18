@@ -3,6 +3,7 @@ import 'package:provider/provider.dart';
 
 import '../../../providers/tourist_catalog_provider.dart';
 import '../../../theme/app_theme.dart';
+import '../../../theme/heritage_theme.dart';
 import '../../../widgets/tourist_location_selection.dart';
 
 class CatalogFiltersSheet extends StatelessWidget {
@@ -15,18 +16,42 @@ class CatalogFiltersSheet extends StatelessWidget {
     final catalog = context.watch<TouristCatalogProvider>();
     final directory = catalog.directory;
     final text = Theme.of(context).textTheme;
-    return FractionallySizedBox(
-      heightFactor: .85,
+    final isJharkhand =
+        HeritageIdentity.of(context) == HeritageRegion.jharkhand;
+    return ConstrainedBox(
+      constraints: BoxConstraints(
+        maxHeight: MediaQuery.sizeOf(context).height * .85,
+      ),
       child: SafeArea(
         top: false,
         child: Column(
+          mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
+            Center(
+              child: Container(
+                margin: const EdgeInsets.only(top: 12, bottom: 6),
+                width: 28,
+                height: 3,
+                decoration: BoxDecoration(
+                  color: Theme.of(context).colorScheme.primary
+                      .withValues(alpha: .4),
+                  borderRadius: BorderRadius.circular(3),
+                ),
+              ),
+            ),
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 0, 12, 8),
+              padding: const EdgeInsets.fromLTRB(16, 0, 8, 4),
               child: Row(
                 children: [
-                  Expanded(child: Text('Filters', style: text.titleLarge)),
+                  Expanded(
+                    child: Text(
+                      'Filters',
+                      style: isJharkhand
+                          ? text.titleLarge?.copyWith(fontSize: 20)
+                          : text.titleLarge,
+                    ),
+                  ),
                   TextButton(
                     onPressed: onReset,
                     child: const Text('Clear all'),
@@ -34,9 +59,10 @@ class CatalogFiltersSheet extends StatelessWidget {
                 ],
               ),
             ),
-            Expanded(
+            Flexible(
               child: ListView(
-                padding: const EdgeInsets.symmetric(horizontal: 20),
+                shrinkWrap: true,
+                padding: const EdgeInsets.symmetric(horizontal: 16),
                 children: [
                   Text('Location', style: text.titleSmall),
                   const SizedBox(height: 8),
@@ -65,9 +91,15 @@ class CatalogFiltersSheet extends StatelessWidget {
                       child: ListTile(
                         key: Key('catalog-${field.kind}'),
                         enabled: field.enabled,
+                        dense: true,
+                        minTileHeight: 56,
+                        minVerticalPadding: 6,
+                        contentPadding: const EdgeInsets.symmetric(
+                          horizontal: 12,
+                        ),
                         tileColor: Colors.white,
                         shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(6),
                           side: BorderSide(
                             color: Theme.of(context).colorScheme.primary,
                           ),
@@ -75,19 +107,29 @@ class CatalogFiltersSheet extends StatelessWidget {
                         title: Text(
                           field.label,
                           style: text.labelSmall?.copyWith(
+                            fontWeight: FontWeight.w500,
+                            height: 1.2,
                             color: AppColors.forTheme(context, AppColors.muted),
                           ),
                         ),
                         subtitle: Text(
                           field.value,
                           style: text.bodyMedium?.copyWith(
-                            fontWeight: FontWeight.w600,
+                            fontSize: 13,
+                            fontWeight: isJharkhand
+                                ? FontWeight.w500
+                                : FontWeight.w600,
+                            height: 1.3,
                             color: field.enabled
                                 ? AppColors.forTheme(context, AppColors.ink)
                                 : AppColors.forTheme(context, AppColors.muted),
                           ),
                         ),
-                        trailing: const Icon(Icons.expand_more, size: 20),
+                        trailing: Icon(
+                          Icons.expand_more,
+                          size: 18,
+                          color: Theme.of(context).colorScheme.primary,
+                        ),
                         onTap: () =>
                             chooseTouristCatalogLocation(context, field.kind),
                       ),
@@ -106,13 +148,33 @@ class CatalogFiltersSheet extends StatelessWidget {
                       child: const Text('Retry locations'),
                     ),
                   ],
-                  const SizedBox(height: 24),
+                  const SizedBox(height: 8),
                   Text('Sort by', style: text.titleSmall),
                   const SizedBox(height: 8),
                   DropdownButtonFormField<String>(
                     key: ValueKey('catalog-sort-${catalog.sort}'),
                     initialValue: catalog.sort,
                     isExpanded: true,
+                    borderRadius: BorderRadius.circular(6),
+                    dropdownColor: Theme.of(context).cardTheme.color,
+                    menuMaxHeight: 280,
+                    icon: const Icon(
+                      Icons.keyboard_arrow_down_rounded,
+                      size: 18,
+                    ),
+                    iconEnabledColor: Theme.of(context).colorScheme.primary,
+                    style: text.bodyMedium?.copyWith(
+                      fontSize: 13,
+                      fontWeight: FontWeight.w500,
+                    ),
+                    decoration: const InputDecoration(
+                      isDense: true,
+                      contentPadding: EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 12,
+                      ),
+                      constraints: BoxConstraints(minHeight: 48),
+                    ),
                     items: const [
                       DropdownMenuItem(
                         value: 'newest',
@@ -127,13 +189,13 @@ class CatalogFiltersSheet extends StatelessWidget {
                       if (value != null) catalog.setSort(value);
                     },
                   ),
-                  const SizedBox(height: 20),
+                  const SizedBox(height: 16),
                 ],
               ),
             ),
             const Divider(height: 1),
             Padding(
-              padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
+              padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
               child: FilledButton(
                 key: const Key('catalog-show-listings'),
                 onPressed: () => Navigator.of(context).pop(),

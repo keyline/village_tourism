@@ -47,6 +47,7 @@ const contentVillages = [
 Future<FakeVillagerContentRepository> openContentWorkspace(
   WidgetTester tester, {
   FakeVillagerContentRepository? repository,
+  FakeVillagerRepository? villagerRepository,
   String phone = '9000000003',
 }) async {
   tester.platformDispatcher.defaultRouteNameTestValue = '/villager/sign-in';
@@ -57,7 +58,7 @@ Future<FakeVillagerContentRepository> openContentWorkspace(
       catalogRepository: FakeTouristCatalogRepository(),
       touristRepository: FakeTouristRepository(),
       contentRepository: content,
-      villagerRepository: FakeVillagerRepository(),
+      villagerRepository: villagerRepository ?? FakeVillagerRepository(),
       listingRepository: FakeListingRepository(),
       locationRepository: FakeLocationRepository(
         states: [contentState],
@@ -103,13 +104,13 @@ Future<void> fillContentLocation(
   WidgetTester tester, {
   bool villages = true,
 }) async {
-  await tapVisible(
-    tester,
-    find.byWidgetPredicate(
-      (widget) => widget is AppDropdownField<String> && widget.label == 'State',
-    ),
+  final stateField = find.byWidgetPredicate(
+    (widget) => widget is AppDropdownField<String> && widget.label == 'State',
   );
-  await tapVisible(tester, find.text('Odisha').last);
+  if (stateField.evaluate().isNotEmpty) {
+    await tapVisible(tester, stateField);
+    await tapVisible(tester, find.text('Odisha').last);
+  }
   await tapVisible(
     tester,
     find.byWidgetPredicate(

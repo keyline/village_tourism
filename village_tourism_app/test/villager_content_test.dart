@@ -3,6 +3,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:setu/models/villager_content.dart';
+import 'package:setu/models/villager_application.dart';
+import 'package:setu/models/villager_registration.dart';
+import 'package:setu/widgets/app_dropdown_field.dart';
 import 'package:setu/navigator/app_routes.dart';
 import 'package:setu/screens/villager_content/villager_content_editor_screen.dart';
 import 'package:setu/screens/villager_content/villager_content_chooser_screen.dart';
@@ -11,9 +14,42 @@ import 'package:setu/screens/villager_approval/villager_approval_screen.dart';
 
 import 'helpers/content_test_helpers.dart';
 import 'helpers/fake_villager_content_repository.dart';
+import 'helpers/fake_villager_repository.dart';
 import 'helpers/tourist_action_helpers.dart';
 
 void main() {
+  testWidgets('profiles without a state can still choose a listing location', (
+    tester,
+  ) async {
+    final repository = await openContentWorkspace(
+      tester,
+      villagerRepository: FakeVillagerRepository(
+        applications: [
+          VillagerApplication(
+            registration: const VillagerRegistration(
+              firstName: 'Bina',
+              phone: '9000000003',
+            ),
+            submittedAt: DateTime(2026, 12, 1),
+            status: VillagerApprovalStatus.approved,
+          ),
+        ],
+      ),
+    );
+    await openContentEditor(tester, 'events');
+    expect(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is AppDropdownField<String> && widget.label == 'State',
+      ),
+      findsOneWidget,
+    );
+    await fillContentFields(tester, 'events');
+    await tapVisible(tester, find.byKey(const Key('submit-content')));
+    expect(repository.submissions.single['state_id'], 21);
+    expect(tester.takeException(), isNull);
+  });
+
   for (final (size, textScale) in [
     (const Size(390, 844), 1.0),
     (const Size(320, 568), 2.0),
@@ -84,6 +120,10 @@ void main() {
                 .module,
             module.id,
           );
+          expect(
+            find.text('No ${module.label.toLowerCase()} yet.'),
+            findsOneWidget,
+          );
           router.pop();
           await tester.pumpAndSettle();
           expect(tester.takeException(), isNull);
@@ -115,6 +155,13 @@ void main() {
         final repository = await openContentWorkspace(tester);
         await openContentEditor(tester, module.id);
         expect(find.byType(VillagerContentEditorScreen), findsOneWidget);
+        expect(
+          find.byWidgetPredicate(
+            (widget) =>
+                widget is AppDropdownField<String> && widget.label == 'State',
+          ),
+          findsNothing,
+        );
         expect(find.byKey(const Key('content-category_id')), findsNothing);
         if (module.id == 'accommodations') {
           expect(find.text('Taluka/Block'), findsOneWidget);
@@ -320,6 +367,13 @@ void main() {
       );
     };
     await tapVisible(tester, find.text('Refresh choices'));
+    expect(
+      find.byWidgetPredicate(
+        (widget) =>
+            widget is AppDropdownField<String> && widget.label == 'State',
+      ),
+      findsNothing,
+    );
     expect(find.text('Community experience'), findsOneWidget);
     await tapVisible(tester, find.byKey(const Key('submit-content')));
     expect(repository.submissions, isEmpty);
@@ -385,7 +439,7 @@ void main() {
       60,
       scrollable: find
           .descendant(
-            of: find.byType(ListView).last,
+            of: find.byType(CustomScrollView).last,
             matching: find.byType(Scrollable),
           )
           .first,

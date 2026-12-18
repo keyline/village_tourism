@@ -22,16 +22,29 @@ class TouristListingCard extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final isJharkhand =
         HeritageIdentity.of(context) == HeritageRegion.jharkhand;
-    final radius = isJharkhand ? 6.0 : 18.0;
+    final isJharkhandGrid = isJharkhand && !featured;
+    final isJharkhandFeatured = isJharkhand && featured;
+    final scale = (MediaQuery.sizeOf(context).width / 430).clamp(.65, 1.2);
+    final radius = isJharkhandGrid
+        ? 9 * scale
+        : isJharkhand
+        ? 6.0
+        : 18.0;
     final location = [
       ...listing.villages.take(1),
       listing.district,
       listing.state,
     ].where((value) => value.isNotEmpty).toSet().join(', ');
     final thumbnail = ClipRRect(
-      borderRadius: BorderRadius.vertical(top: Radius.circular(radius)),
+      borderRadius: isJharkhandGrid
+          ? BorderRadius.circular(radius)
+          : BorderRadius.vertical(top: Radius.circular(radius)),
       child: AspectRatio(
-        aspectRatio: isJharkhand ? 1.45 : 16 / 9,
+        aspectRatio: isJharkhandGrid
+            ? 182 / 169
+            : isJharkhand
+            ? 1.45
+            : 16 / 9,
         child: Stack(
           fit: StackFit.expand,
           children: [
@@ -57,7 +70,9 @@ class TouristListingCard extends StatelessWidget {
                     vertical: 3,
                   ),
                   decoration: BoxDecoration(
-                    color: isJharkhand
+                    color: isJharkhandGrid
+                        ? Colors.black.withValues(alpha: .57)
+                        : isJharkhand
                         ? JharkhandColors.olive.withValues(alpha: .9)
                         : Colors.white.withValues(alpha: .96),
                     borderRadius: BorderRadius.circular(5),
@@ -125,9 +140,22 @@ class TouristListingCard extends StatelessWidget {
         Text(
           listing.name,
           style: text.titleSmall?.copyWith(
-            fontSize: featured ? 16 : 13,
-            height: 1.3,
-            color: featured
+            fontSize: isJharkhandGrid
+                ? 15 * scale
+                : isJharkhandFeatured
+                ? 18 * scale
+                : featured
+                ? 16
+                : 13,
+            height: isJharkhandGrid
+                ? 19 / 15
+                : isJharkhandFeatured
+                ? 23 / 18
+                : 1.3,
+            letterSpacing: isJharkhand ? 0 : null,
+            color: isJharkhandGrid
+                ? JharkhandColors.primary
+                : featured
                 ? AppColors.forTheme(context, AppColors.panel)
                 : AppColors.forTheme(context, AppColors.ink),
           ),
@@ -135,13 +163,31 @@ class TouristListingCard extends StatelessWidget {
           overflow: TextOverflow.ellipsis,
         ),
         if (location.isNotEmpty) ...[
-          const SizedBox(height: 4),
+          SizedBox(
+            height: isJharkhandGrid
+                ? 2 * scale
+                : isJharkhandFeatured
+                ? 0
+                : 4,
+          ),
           Text(
             location,
             style: text.bodySmall?.copyWith(
-              fontSize: 10.5,
-              height: 1.35,
-              color: featured
+              fontSize: isJharkhandGrid
+                  ? 14 * scale
+                  : isJharkhandFeatured
+                  ? 13 * scale
+                  : 10.5,
+              fontWeight: isJharkhand ? FontWeight.w500 : null,
+              letterSpacing: isJharkhand ? 0 : null,
+              height: isJharkhandGrid
+                  ? 18 / 14
+                  : isJharkhandFeatured
+                  ? 17 / 13
+                  : 1.35,
+              color: isJharkhandGrid
+                  ? JharkhandColors.olive
+                  : featured
                   ? isJharkhand
                         ? const Color(0xFFCCB58B)
                         : const Color(0xFFE3E4CE)
@@ -152,10 +198,18 @@ class TouristListingCard extends StatelessWidget {
           ),
         ],
         if (listing.types.isNotEmpty) ...[
-          const SizedBox(height: 5),
+          SizedBox(
+            height: isJharkhandGrid
+                ? 2 * scale
+                : isJharkhandFeatured
+                ? 8 * scale
+                : 5,
+          ),
           Text(
             listing.types.join(' \u00b7 '),
             style: text.labelSmall?.copyWith(
+              fontSize: isJharkhand ? 9 * scale : null,
+              fontWeight: isJharkhand ? FontWeight.w500 : null,
               color: featured
                   ? isJharkhand
                         ? const Color(0xFFEBDEC7)
@@ -164,7 +218,7 @@ class TouristListingCard extends StatelessWidget {
                   ? JharkhandColors.gold
                   : AppColors.terracotta,
               letterSpacing: 0,
-              height: 1.3,
+              height: isJharkhand ? 11 / 9 : 1.3,
             ),
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
@@ -173,23 +227,52 @@ class TouristListingCard extends StatelessWidget {
       ],
     );
     return Material(
-      color: featured
+      color: isJharkhandGrid
+          ? Colors.transparent
+          : featured
           ? isJharkhand
-                ? JharkhandColors.olive
+                ? listing.module == 'attractions'
+                      ? JharkhandColors.primary
+                      : JharkhandColors.olive
                 : AppColors.forest
           : AppColors.forTheme(context, AppColors.panel),
-      clipBehavior: Clip.antiAlias,
+      clipBehavior: isJharkhandGrid ? Clip.none : Clip.antiAlias,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(radius),
-        side: BorderSide(color: AppColors.forTheme(context, AppColors.line)),
+        side: isJharkhandGrid
+            ? BorderSide.none
+            : BorderSide(color: AppColors.forTheme(context, AppColors.line)),
       ),
       child: InkWell(
         onTap: onTap,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            thumbnail,
-            Padding(padding: const EdgeInsets.all(10), child: content),
+            if (isJharkhandGrid)
+              Container(
+                padding: EdgeInsets.all(2 * scale),
+                decoration: BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.circular(radius),
+                  border: Border.all(color: JharkhandColors.gold, width: scale),
+                ),
+                child: thumbnail,
+              )
+            else
+              thumbnail,
+            Padding(
+              padding: isJharkhandGrid
+                  ? EdgeInsets.only(top: 8 * scale)
+                  : isJharkhandFeatured
+                  ? EdgeInsets.fromLTRB(
+                      14 * scale,
+                      8 * scale,
+                      14 * scale,
+                      13 * scale,
+                    )
+                  : const EdgeInsets.all(10),
+              child: content,
+            ),
           ],
         ),
       ),

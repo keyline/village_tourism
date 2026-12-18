@@ -4,6 +4,7 @@ import 'package:go_router/go_router.dart';
 import '../../../models/tourist_listing.dart';
 import '../../../navigator/app_routes.dart';
 import '../../../theme/app_theme.dart';
+import '../../../widgets/app_selection_sheet.dart';
 import '../../villager_content/content_preview_media.dart';
 
 class TouristListingActionBar extends StatelessWidget {
@@ -14,39 +15,18 @@ class TouristListingActionBar extends StatelessWidget {
   Future<void> _call(BuildContext context, List<String> numbers) async {
     final number = numbers.length == 1
         ? numbers.single
-        : await showModalBottomSheet<String>(
+        : await showAppSelectionSheet<String>(
             context: context,
-            showDragHandle: true,
-            useSafeArea: true,
-            isScrollControlled: true,
-            constraints: BoxConstraints(
-              maxWidth: 600,
-              maxHeight: MediaQuery.sizeOf(context).height * .75,
-            ),
-            builder: (sheetContext) => SafeArea(
-              top: false,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
+            builder: (sheetContext) => AppSelectionSheet(
+              title: 'Choose a number to call',
+              sliver: SliverList.list(
                 children: [
-                  Text(
-                    'Choose a number to call',
-                    style: Theme.of(context).textTheme.titleMedium,
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 8),
-                  Flexible(
-                    child: ListView(
-                      shrinkWrap: true,
-                      children: [
-                        for (final number in numbers)
-                          ListTile(
-                            leading: const Icon(Icons.phone_outlined),
-                            title: Text(number),
-                            onTap: () => Navigator.pop(sheetContext, number),
-                          ),
-                      ],
+                  for (final number in numbers)
+                    ListTile(
+                      leading: const Icon(Icons.phone_outlined, size: 18),
+                      title: Text(number),
+                      onTap: () => Navigator.pop(sheetContext, number),
                     ),
-                  ),
                 ],
               ),
             ),
@@ -96,6 +76,9 @@ class TouristListingActionBar extends StatelessWidget {
                       label: const Text('Enquire'),
                       style: FilledButton.styleFrom(
                         padding: const EdgeInsets.symmetric(horizontal: 10),
+                         shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(10),
+                          ),
                       ),
                     ),
                   ),
@@ -113,10 +96,12 @@ class TouristListingActionBar extends StatelessWidget {
                         icon: const Icon(Icons.phone_outlined, size: 18),
                         label: const Text('Call'),
                         style: OutlinedButton.styleFrom(
+                          backgroundColor: AppColors.forTheme(context, JharkhandColors.olive),
                           minimumSize: const Size(48, 48),
                           padding: const EdgeInsets.symmetric(horizontal: 10),
                           shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(12),
+                            borderRadius: BorderRadius.circular(10),
+                           side: BorderSide(color: AppColors.forTheme(context, JharkhandColors.olive)),
                           ),
                         ),
                       ),

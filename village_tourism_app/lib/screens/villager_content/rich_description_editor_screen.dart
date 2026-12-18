@@ -215,21 +215,28 @@ class _RichDescriptionEditorScreenState
     child: HeritageScaffold(
       appBar: AppBar(
         flexibleSpace: const HeritageAppBarBackground(),
-        title: const Text('Long description'),
+        title: const Text(
+          'Long description',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
         leading: IconButton(
           tooltip: 'Back',
           onPressed: _leave,
           icon: const Icon(Icons.arrow_back),
         ),
-        actions: [
-          TextButton(
-            onPressed:
-                _ready && !_failed && !_committing && _validationError == null
-                ? _finish
-                : null,
-            child: Text(_committing ? 'Saving?' : 'Done'),
-          ),
-        ],
+        actions: heritageAppBarActions(
+          context,
+          actions: [
+            TextButton(
+              onPressed:
+                  _ready && !_failed && !_committing && _validationError == null
+                  ? _finish
+                  : null,
+              child: Text(_committing ? 'Saving?' : 'Done'),
+            ),
+          ],
+        ),
       ),
       body: SafeArea(
         child: Column(

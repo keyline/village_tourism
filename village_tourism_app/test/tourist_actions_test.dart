@@ -159,7 +159,7 @@ void main() {
       await enterEmail(tester);
       await verifyEmail(tester);
       expect(find.byType(ActivityScreen), findsOneWidget);
-      expect(find.text('Make room for a new story'), findsOneWidget);
+      expect(find.text('No enquiries yet'), findsOneWidget);
       expect(find.text('Preview sample activity'), findsNothing);
       expect(find.byType(ActivityCard), findsNothing);
       expect(find.textContaining('Demo mode'), findsNothing);

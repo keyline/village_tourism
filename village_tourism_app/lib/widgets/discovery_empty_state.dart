@@ -19,14 +19,22 @@ class DiscoveryEmptyState extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 40),
       child: Column(
         children: [
-          Icon(
-            Icons.travel_explore,
-            size: 38,
-            color: AppColors.forTheme(context, AppColors.forest),
+          Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              shape: BoxShape.circle,
+              border: Border.all(color: Theme.of(context).colorScheme.primary),
+            ),
+            child: Icon(
+              Icons.travel_explore,
+              size: 38,
+              color: AppColors.forTheme(context, AppColors.forest),
+            ),
           ),
           const SizedBox(height: 16),
           Text(
-            'A different path, perhaps?',
+            'No matching listings',
             style: text.titleMedium,
             textAlign: TextAlign.center,
           ),

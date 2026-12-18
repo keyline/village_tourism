@@ -202,6 +202,23 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('No listings found'), findsOneWidget);
     expect(find.byType(TouristListingCard), findsNothing);
+    final catalog = tester
+        .element(find.byType(Scaffold).first)
+        .read<TouristCatalogProvider>();
+    await catalog.setModule('events');
+    await tester.pumpAndSettle();
+    expect(find.text('No events found'), findsOneWidget);
+    await catalog.setModule('accommodations');
+    await tester.pumpAndSettle();
+    expect(find.text('No accommodations found'), findsOneWidget);
+    await catalog.setModule(null);
+    await tester.pumpAndSettle();
+    await tester.scrollUntilVisible(
+      find.text('No listings found'),
+      160,
+      scrollable: find.byType(Scrollable).first,
+    );
+    expect(find.text('No listings found'), findsOneWidget);
   });
 
   testWidgets(

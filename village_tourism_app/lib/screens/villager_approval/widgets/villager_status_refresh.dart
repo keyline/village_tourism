@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../../providers/villager_onboarding_provider.dart';
+import '../../../theme/heritage_theme.dart';
 
 class VillagerStatusRefresh extends StatefulWidget {
   const VillagerStatusRefresh({super.key});
@@ -54,6 +55,9 @@ class _VillagerStatusRefreshState extends State<VillagerStatusRefresh>
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         OutlinedButton.icon(
+          style: HeritageIdentity.of(context) == HeritageRegion.jharkhand
+              ? Theme.of(context).filledButtonTheme.style
+              : null,
           onPressed: provider.isBusy ? null : () => provider.refreshStatus(),
           icon: const Icon(Icons.refresh_rounded, size: 17),
           label: Text(

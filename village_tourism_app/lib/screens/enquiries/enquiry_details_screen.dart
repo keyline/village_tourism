@@ -103,7 +103,12 @@ class _EnquiryDetailsScreenState extends State<EnquiryDetailsScreen> {
           return HeritageScaffold(
             appBar: AppBar(
               flexibleSpace: const HeritageAppBarBackground(),
-              title: const Text('Enquiry'),
+              actions: heritageAppBarActions(context),
+              title: const Text(
+                'Enquiry',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
               leading: BackButton(onPressed: _back),
             ),
             body: Center(
@@ -160,8 +165,11 @@ class _EnquiryDetailsScreenState extends State<EnquiryDetailsScreen> {
               Container(
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  color: AppColors.forTheme(context, AppColors.sage),
+                  color: Colors.white,
                   borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
+                    color: AppColors.forTheme(context, AppColors.line),
+                  ),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -193,8 +201,11 @@ class _EnquiryDetailsScreenState extends State<EnquiryDetailsScreen> {
                 Container(
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
-                    color: AppColors.forTheme(context, AppColors.sage),
+                    color: Colors.white,
                     borderRadius: BorderRadius.circular(12),
+                    border: Border.all(
+                      color: AppColors.forTheme(context, AppColors.line),
+                    ),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,

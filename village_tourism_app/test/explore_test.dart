@@ -6,6 +6,7 @@ import 'package:setu/data/demo_listings.dart';
 import 'package:setu/data/demo_locations.dart';
 import 'package:setu/models/listing.dart';
 import 'package:setu/providers/tourist_catalog_provider.dart';
+import 'package:setu/screens/explore/widgets/catalog_filters_sheet.dart';
 import 'package:setu/widgets/tourist_listing_card.dart';
 
 import 'helpers/catalog_test_helpers.dart';
@@ -122,6 +123,46 @@ void main() {
       'craft',
     );
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('compact filters fit their content and scroll on short screens', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    for (final size in [
+      const Size(390, 844),
+      const Size(320, 568),
+      const Size(640, 360),
+    ]) {
+      tester.view.physicalSize = size;
+      await pumpCatalog(tester, FakeTouristCatalogRepository());
+      await tester.tap(find.byTooltip('Filters'));
+      await tester.pumpAndSettle();
+      final sheet = find.byType(CatalogFiltersSheet);
+      if (size.height == 844) {
+        expect(tester.getSize(sheet).height, lessThan(size.height * .7));
+      }
+      final footer = find.byKey(const Key('catalog-show-listings'));
+      final footerPosition = tester.getTopLeft(footer);
+      expect(tester.getBottomLeft(footer).dy, lessThanOrEqualTo(size.height));
+      await tester.scrollUntilVisible(
+        find.byType(DropdownButtonFormField<String>),
+        120,
+        scrollable: find.descendant(
+          of: sheet,
+          matching: find.byType(Scrollable),
+        ),
+      );
+      expect(tester.getTopLeft(footer), footerPosition);
+      await tester.tap(footer);
+      await tester.pumpAndSettle();
+      expect(sheet, findsNothing);
+      expect(tester.takeException(), isNull);
+      await tester.pumpWidget(const SizedBox.shrink());
+      await tester.pumpAndSettle();
+    }
   });
 
   testWidgets(

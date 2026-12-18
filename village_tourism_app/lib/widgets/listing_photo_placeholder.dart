@@ -24,8 +24,9 @@ class ListingPhotoPlaceholder extends StatelessWidget {
         children: [
           DecoratedBox(
             decoration: BoxDecoration(
-              color: Theme.of(context).scaffoldBackgroundColor,
+              color: Colors.white,
               shape: BoxShape.circle,
+              border: Border.all(color: Theme.of(context).colorScheme.primary),
             ),
             child: Padding(
               padding: const EdgeInsets.all(14),

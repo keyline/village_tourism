@@ -4,6 +4,7 @@ import 'package:provider/provider.dart';
 import '../providers/app_session_provider.dart';
 import '../providers/tourist_catalog_provider.dart';
 import '../providers/villager_onboarding_provider.dart';
+import '../widgets/notifications_button.dart';
 import 'app_theme.dart';
 
 enum HeritageRegion {
@@ -217,14 +218,12 @@ class HeritageAppBarBackground extends StatelessWidget {
       showPattern: region != HeritageRegion.jharkhand,
       child: Stack(
         children: [
-          if (region != HeritageRegion.neutral)
+          if (region == HeritageRegion.odisha)
             Positioned(
               right: 58,
-              bottom: region == HeritageRegion.jharkhand
-                  ? AppTheme.headerBorderHeight
-                  : 4,
-              width: region == HeritageRegion.odisha ? 112 : 82,
-              height: region == HeritageRegion.odisha ? 112 : 75,
+              bottom: 4,
+              width: 112,
+              height: 112,
               child: const HeritageHeaderArtwork(),
             ),
           if (region == HeritageRegion.jharkhand)
@@ -238,6 +237,42 @@ class HeritageAppBarBackground extends StatelessWidget {
       ),
     );
   }
+}
+
+List<Widget>? heritageAppBarActions(
+  BuildContext context, {
+  List<Widget>? actions,
+  bool showNotifications = true,
+}) {
+  if (HeritageIdentity.of(context) != HeritageRegion.jharkhand) {
+    return [...?actions, if (showNotifications) const NotificationsButton()];
+  }
+  return [
+    const SizedBox(
+      width: 82,
+      child: Align(
+        alignment: Alignment.bottomCenter,
+        child: Padding(
+          padding: EdgeInsets.only(
+            bottom:
+                AppTheme.headerBorderHeight +
+                AppTheme.jharkhandHeaderArtworkGap,
+          ),
+          child: SizedBox(
+            height: AppTheme.jharkhandHeaderArtworkHeight,
+            child: HeritageHeaderArtwork(),
+          ),
+        ),
+      ),
+    ),
+    SizedBox(
+      width: 58,
+      child: showNotifications
+          ? const Center(child: NotificationsButton())
+          : null,
+    ),
+    ...?actions,
+  ];
 }
 
 class HeritageBorder extends StatelessWidget {

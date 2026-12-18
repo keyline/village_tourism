@@ -23,15 +23,26 @@ class ActivityEmptyState extends StatelessWidget {
         const SizedBox(height: 20),
         Align(
           alignment: Alignment.centerLeft,
-          child: Icon(
-            Icons.mail_outline_rounded,
-            size: 30,
-            color: AppColors.forTheme(context, AppColors.forest),
+          child: Container(
+            padding: const EdgeInsets.all(12),
+            decoration: BoxDecoration(
+              color: Colors.white,
+              shape: BoxShape.circle,
+              border: Border.all(
+                color: Theme.of(context).colorScheme.primary,
+                width: 1.5,
+              ),
+            ),
+            child: Icon(
+              Icons.mail_outline_rounded,
+              size: 30,
+              color: AppColors.forTheme(context, AppColors.forest),
+            ),
           ),
         ),
         const SizedBox(height: 12),
         Text(
-          filtered ? 'Nothing here yet' : 'Make room for a new story',
+          filtered ? 'No matching enquiries' : 'No enquiries yet',
           style: text.titleMedium,
         ),
         const SizedBox(height: 6),
@@ -39,7 +50,7 @@ class ActivityEmptyState extends StatelessWidget {
           isGuest
               ? 'Sign in to view your enquiries and replies. You can keep exploring as a guest.'
               : filtered
-              ? 'Your matching requests will appear here.'
+              ? 'Try another filter to see your enquiries.'
               : 'Your enquiries and replies will appear here once you submit a request.',
           style: text.bodySmall,
         ),

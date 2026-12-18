@@ -160,6 +160,10 @@ class _TouristCatalogViewState extends State<TouristCatalogView> {
       useRootNavigator: true,
       isScrollControlled: true,
       useSafeArea: true,
+      showDragHandle: false,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(16)),
+      ),
       constraints: const BoxConstraints(maxWidth: 600),
       builder: (_) => CatalogFiltersSheet(onReset: _reset),
     );
@@ -329,13 +333,19 @@ class _TouristCatalogViewState extends State<TouristCatalogView> {
                                     .copyWith(canvasColor: Colors.transparent)
                               : Theme.of(context),
                           child: Row(
-                            spacing: 8,
+                            spacing: isJharkhand ? 40 : 8,
                             children: [
                               for (final entry in {
                                 '': 'All',
                                 ...touristListingModules,
                               }.entries)
                                 ChoiceChip(
+                                  padding: isJharkhand
+                                      ? const EdgeInsets.symmetric(vertical: 8)
+                                      : null,
+                                  labelPadding: isJharkhand
+                                      ? EdgeInsets.zero
+                                      : null,
                                   avatar: isJharkhand || entry.key.isEmpty
                                       ? null
                                       : Icon(
@@ -351,21 +361,37 @@ class _TouristCatalogViewState extends State<TouristCatalogView> {
                                       ? Column(
                                           mainAxisSize: MainAxisSize.min,
                                           children: [
-                                            if (entry.key.isNotEmpty)
-                                              Image.asset(
-                                                'assets/images/xd-jharkhand-${entry.key.replaceAll('_', '-')}.png',
-                                                height: 58,
-                                                width: 58,
-                                              )
-                                            else
-                                              const SizedBox(
-                                                height: 58,
-                                                width: 58,
-                                                child: Icon(
-                                                  Icons.apps_rounded,
-                                                  size: 30,
+                                            Stack(
+                                              clipBehavior: Clip.none,
+                                              alignment: Alignment.bottomCenter,
+                                              children: [
+                                                Image.asset(
+                                                  'assets/images/xd-jharkhand-${entry.key.isEmpty ? 'all' : entry.key.replaceAll('_', '-')}.png',
+                                                  height: 58,
+                                                  width: 58,
                                                 ),
-                                              ),
+                                                if ((catalog.module ?? '') ==
+                                                    entry.key)
+                                                  Positioned(
+                                                    bottom: -1.5,
+                                                    child: Container(
+                                                      key: Key(
+                                                        'catalog-active-module-${entry.key.isEmpty ? 'all' : entry.key}',
+                                                      ),
+                                                      width: 10,
+                                                      height: 10,
+                                                      decoration:
+                                                          const BoxDecoration(
+                                                            color:
+                                                                JharkhandColors
+                                                                    .gold,
+                                                            shape:
+                                                                BoxShape.circle,
+                                                          ),
+                                                    ),
+                                                  ),
+                                              ],
+                                            ),
                                             const SizedBox(height: 4),
                                             Text(entry.value),
                                           ],
@@ -374,7 +400,7 @@ class _TouristCatalogViewState extends State<TouristCatalogView> {
                                   showCheckmark: false,
                                   selected: (catalog.module ?? '') == entry.key,
                                   selectedColor: isJharkhand
-                                      ? JharkhandColors.highlight
+                                      ? Colors.transparent
                                       : Theme.of(context).colorScheme.primary,
                                   backgroundColor: isJharkhand
                                       ? Colors.transparent
@@ -390,10 +416,11 @@ class _TouristCatalogViewState extends State<TouristCatalogView> {
                                           ),
                                   ),
                                   side: BorderSide(
-                                    color: (catalog.module ?? '') == entry.key
-                                        ? Theme.of(context).colorScheme.primary
-                                        : isJharkhand
+                                    width: isJharkhand ? 0 : 1,
+                                    color: isJharkhand
                                         ? Colors.transparent
+                                        : (catalog.module ?? '') == entry.key
+                                        ? Theme.of(context).colorScheme.primary
                                         : AppColors.forTheme(
                                             context,
                                             AppColors.line,
@@ -574,16 +601,27 @@ class _TouristCatalogViewState extends State<TouristCatalogView> {
                     padding: const EdgeInsets.fromLTRB(20, 36, 20, 36),
                     child: Column(
                       children: [
-                        Icon(
-                          catalog.error == null
-                              ? Icons.travel_explore
-                              : Icons.wifi_off_rounded,
-                          size: 36,
-                          color: Theme.of(context).colorScheme.primary,
+                        Container(
+                          padding: const EdgeInsets.all(12),
+                          decoration: BoxDecoration(
+                            color: Colors.white,
+                            shape: BoxShape.circle,
+                            border: Border.all(
+                              color: Theme.of(context).colorScheme.primary,
+                            ),
+                          ),
+                          child: Icon(
+                            catalog.error == null
+                                ? Icons.travel_explore
+                                : Icons.wifi_off_rounded,
+                            size: 36,
+                            color: Theme.of(context).colorScheme.primary,
+                          ),
                         ),
                         const SizedBox(height: 12),
                         Text(
-                          catalog.error ?? 'No listings found',
+                          catalog.error ??
+                              'No ${listingModuleLabel(catalog.module, plural: true).toLowerCase()} found',
                           textAlign: TextAlign.center,
                           style: text.titleSmall,
                         ),
@@ -694,7 +732,12 @@ class _TouristCatalogViewState extends State<TouristCatalogView> {
     return HeritageScaffold(
       appBar: AppBar(
         flexibleSpace: const HeritageAppBarBackground(),
-        title: const Text('Search & discover'),
+        actions: heritageAppBarActions(context),
+        title: const Text(
+          'Search & discover',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
         leading: BackButton(
           onPressed: () => context.canPop()
               ? context.pop()

@@ -4,6 +4,7 @@ import '../models/listing_map_location.dart';
 import '../models/tourist_listing.dart';
 import '../theme/app_theme.dart';
 import '../screens/villager_content/content_preview_media.dart';
+import 'app_selection_sheet.dart';
 
 class ListingLocation extends StatelessWidget {
   const ListingLocation({required this.listing, super.key});
@@ -13,39 +14,19 @@ class ListingLocation extends StatelessWidget {
     final locations = listing.locationsForMap;
     final place = locations.length == 1
         ? locations.first
-        : await showModalBottomSheet<ListingMapLocation>(
+        : await showAppSelectionSheet<ListingMapLocation>(
             context: context,
-            showDragHandle: true,
-            useSafeArea: true,
-            isScrollControlled: true,
-            constraints: BoxConstraints(
-              maxWidth: 600,
-              maxHeight: MediaQuery.sizeOf(context).height * .75,
-            ),
-            builder: (sheetContext) => SafeArea(
-              top: false,
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
+            builder: (sheetContext) => AppSelectionSheet(
+              title: 'Choose a location',
+              sliver: SliverList.list(
                 children: [
-                  Text(
-                    'Choose a location',
-                    style: Theme.of(context).textTheme.titleMedium,
-                  ),
-                  const SizedBox(height: 8),
-                  Flexible(
-                    child: ListView(
-                      shrinkWrap: true,
-                      children: [
-                        for (final location in locations)
-                          ListTile(
-                            leading: const Icon(Icons.location_on_outlined),
-                            title: Text(location.label),
-                            trailing: const Icon(Icons.open_in_new, size: 18),
-                            onTap: () => Navigator.pop(sheetContext, location),
-                          ),
-                      ],
+                  for (final location in locations)
+                    ListTile(
+                      leading: const Icon(Icons.location_on_outlined, size: 18),
+                      title: Text(location.label),
+                      trailing: const Icon(Icons.open_in_new, size: 18),
+                      onTap: () => Navigator.pop(sheetContext, location),
                     ),
-                  ),
                 ],
               ),
             ),

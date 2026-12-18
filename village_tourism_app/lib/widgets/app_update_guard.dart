@@ -123,7 +123,23 @@ class _AppUpdateGuardState extends State<AppUpdateGuard>
                             color: Theme.of(context).colorScheme.primary,
                           )
                         else
-                          const Icon(Icons.info_outline_rounded, size: 40),
+                          Center(
+                            child: Container(
+                              padding: const EdgeInsets.all(12),
+                              decoration: BoxDecoration(
+                                color: Colors.white,
+                                shape: BoxShape.circle,
+                                border: Border.all(
+                                  color: Theme.of(context).colorScheme.primary,
+                                ),
+                              ),
+                              child: Icon(
+                                Icons.info_outline_rounded,
+                                size: 40,
+                                color: Theme.of(context).colorScheme.primary,
+                              ),
+                            ),
+                          ),
                         const SizedBox(height: 16),
                         Text(
                           update.checkFailed

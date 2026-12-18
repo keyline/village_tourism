@@ -88,7 +88,7 @@ class _VillagerRequestsScreenState extends State<VillagerRequestsScreen> {
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 24),
             child: Text(
-              'No enquiries here yet.',
+              'No matching enquiries.',
               textAlign: TextAlign.center,
               style: text.bodySmall,
             ),

@@ -44,6 +44,8 @@ abstract final class JharkhandColors {
 
 abstract final class AppTheme {
   static const jharkhandHeaderHeight = 80.0;
+  static const jharkhandHeaderArtworkHeight = 68.0;
+  static const jharkhandHeaderArtworkGap = 6.0;
   static const headerBorderHeight = 5.1;
   static const fontFamily = 'Manrope';
   static const headingFontFamily = 'Lora';
@@ -186,11 +188,13 @@ abstract final class AppTheme {
       outlinedButtonTheme: OutlinedButtonThemeData(style: actionButtonStyle),
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: background,
-        indicatorColor: isJharkhand ? JharkhandColors.highlight : primary,
+        indicatorColor: primary,
         iconTheme: WidgetStateProperty.resolveWith(
           (states) => IconThemeData(
-            color: !isJharkhand && states.contains(WidgetState.selected)
-                ? AppColors.panel
+            color: states.contains(WidgetState.selected)
+                ? isJharkhand
+                      ? Colors.white
+                      : AppColors.panel
                 : primary,
           ),
         ),
@@ -204,11 +208,7 @@ abstract final class AppTheme {
             fontWeight: states.contains(WidgetState.selected)
                 ? FontWeight.w700
                 : FontWeight.w500,
-            color: states.contains(WidgetState.selected)
-                ? primary
-                : isJharkhand
-                ? primary
-                : AppColors.muted,
+            color: states.contains(WidgetState.selected) ? primary : muted,
           ),
         ),
       ),
@@ -217,12 +217,14 @@ abstract final class AppTheme {
             ? jharkhandHeaderHeight + headerBorderHeight
             : null,
         centerTitle: isJharkhand ? false : null,
+        leadingWidth: isJharkhand ? 48 : null,
+        titleSpacing: isJharkhand ? 8 : null,
         titleTextStyle: isJharkhand
-            ? const TextStyle(
+            ? TextStyle(
                 fontFamily: jharkhandFontFamily,
                 fontSize: 16,
                 fontWeight: FontWeight.w500,
-                color: Colors.black,
+                color: primary,
               )
             : null,
         backgroundColor: isJharkhand ? Colors.white : background,
@@ -236,6 +238,17 @@ abstract final class AppTheme {
       ),
       cardTheme: CardThemeData(color: panel, elevation: 0),
       dialogTheme: DialogThemeData(backgroundColor: background),
+      popupMenuTheme: PopupMenuThemeData(
+        color: Colors.white,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(6)),
+        textStyle: TextStyle(
+          fontFamily: bodyFont,
+          fontSize: 13,
+          fontWeight: FontWeight.w500,
+          height: 1.3,
+          color: ink,
+        ),
+      ),
       bottomSheetTheme: BottomSheetThemeData(
         backgroundColor: background,
         showDragHandle: true,

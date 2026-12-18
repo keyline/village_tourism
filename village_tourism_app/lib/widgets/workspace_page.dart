@@ -11,6 +11,7 @@ class WorkspacePage extends StatelessWidget {
     this.onBack,
     this.bottomNavigationBar,
     this.fallbackRoute = AppRoutes.villagerListings,
+    this.showNotifications = true,
     super.key,
   });
   final String title;
@@ -18,18 +19,24 @@ class WorkspacePage extends StatelessWidget {
   final VoidCallback? onBack;
   final Widget? bottomNavigationBar;
   final String fallbackRoute;
+  final bool showNotifications;
 
   @override
   Widget build(BuildContext context) => HeritageScaffold(
     appBar: AppBar(
       flexibleSpace: const HeritageAppBarBackground(),
+      actions: heritageAppBarActions(
+        context,
+        showNotifications: showNotifications,
+      ),
       title: Text(
         title,
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
         style:
             Theme.of(context).appBarTheme.titleTextStyle ??
-            Theme.of(context).textTheme.titleSmall,
+            Theme.of(context).textTheme.titleSmall
+                ?.copyWith(color: Theme.of(context).colorScheme.primary),
       ),
       surfaceTintColor: Colors.transparent,
       leading: IconButton(

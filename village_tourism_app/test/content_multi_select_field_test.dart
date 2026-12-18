@@ -36,13 +36,13 @@ void main() {
       final done = find.byKey(const Key('confirm-content-choices'));
       expect(done.hitTestable(), findsOneWidget);
       final initialPosition = tester.getTopLeft(done);
-      await tester.drag(find.byType(ListView), const Offset(0, -600));
+      await tester.drag(find.byType(CustomScrollView), const Offset(0, -600));
       await tester.pumpAndSettle();
       expect(tester.getTopLeft(done), initialPosition);
       expect(done.hitTestable(), findsOneWidget);
 
       if (scenario.keyboard > 0) {
-        await tester.drag(find.byType(ListView), const Offset(0, 1200));
+        await tester.drag(find.byType(CustomScrollView), const Offset(0, 1200));
         await tester.pumpAndSettle();
         await tester.tap(find.byKey(const Key('content-choice-search')));
         tester.view.viewInsets = FakeViewPadding(bottom: scenario.keyboard);

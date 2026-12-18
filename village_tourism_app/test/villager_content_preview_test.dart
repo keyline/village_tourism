@@ -251,7 +251,11 @@ void main() {
         tester,
         find.byKey(const ValueKey('filter-deactivated')),
       );
-      expect(find.text('No inactive listings.'), findsOneWidget);
+      expect(find.text('No inactive offerings.'), findsOneWidget);
+      expect(
+        find.text('Choose another filter to see your offerings.'),
+        findsOneWidget,
+      );
       expect(find.byKey(const Key('add-content')), findsOneWidget);
       expect(tester.takeException(), isNull);
     },

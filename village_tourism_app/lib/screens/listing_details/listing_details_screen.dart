@@ -22,12 +22,18 @@ class ListingDetailsScreen extends StatelessWidget {
       bottomNavigationBar: ListingActionBar(listing: listing),
       appBar: AppBar(
         flexibleSpace: const HeritageAppBarBackground(),
+        actions: heritageAppBarActions(context),
         backgroundColor: Theme.of(context).scaffoldBackgroundColor,
         surfaceTintColor: Colors.transparent,
         title: Text(
           'Listing details',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
           style:
-              Theme.of(context).appBarTheme.titleTextStyle ?? text.titleSmall,
+              Theme.of(context).appBarTheme.titleTextStyle ??
+              text.titleSmall?.copyWith(
+                color: Theme.of(context).colorScheme.primary,
+              ),
         ),
         leading: IconButton(
           tooltip: 'Back',

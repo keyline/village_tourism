@@ -14,6 +14,8 @@ import '../screens/villager_content/villager_content_section_screen.dart';
 import '../screens/villager_content/villager_content_details_screen.dart';
 import '../screens/not_found/not_found_screen.dart';
 import '../screens/enquiries/enquiry_details_screen.dart';
+import '../models/villager_listing.dart';
+import '../models/villager_content.dart';
 import 'app_routes.dart';
 import 'villager_destination.dart';
 
@@ -41,7 +43,16 @@ List<RouteBase> villagerWorkspaceRoutes() => [
       GoRoute(
         path: AppRoutes.villagerListingsPath,
         name: AppRoutes.villagerListings,
-        builder: (context, state) => const VillagerListingsScreen(),
+        builder: (context, state) => VillagerListingsScreen(
+          key: ValueKey(state.uri.toString()),
+          initialStatus:
+              [ListingApprovalStatus.approved, ListingApprovalStatus.pending]
+                  .where(
+                    (status) =>
+                        status.name == state.uri.queryParameters['status'],
+                  )
+                  .firstOrNull,
+        ),
       ),
       GoRoute(
         path: AppRoutes.villagerEnquiriesPath,
@@ -85,8 +96,13 @@ List<RouteBase> villagerWorkspaceRoutes() => [
     name: AppRoutes.villagerContentSection,
     redirect: (context, state) => villagerWorkspaceRedirect(context),
     builder: (context, state) => VillagerContentSectionScreen(
-      key: ValueKey('section-${state.pathParameters['module']}'),
+      key: ValueKey(
+        'section-${state.pathParameters['module']}-${state.uri.query}',
+      ),
       module: state.pathParameters['module']!,
+      initialStatus: ContentStatus.values
+          .where((status) => status.name == state.uri.queryParameters['status'])
+          .firstOrNull,
     ),
   ),
   GoRoute(

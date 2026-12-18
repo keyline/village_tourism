@@ -3,6 +3,8 @@ import 'package:go_router/go_router.dart';
 
 import '../models/tourist_listing.dart';
 import '../navigator/app_routes.dart';
+import '../theme/app_theme.dart';
+import '../theme/heritage_theme.dart';
 
 void openListingCategory(
   BuildContext context,
@@ -35,10 +37,19 @@ class ListingCategoryTags extends StatelessWidget {
         .toSet();
     if (categories.isEmpty) return const SizedBox.shrink();
     final text = Theme.of(context).textTheme;
+    final border = HeritageIdentity.of(context) == HeritageRegion.jharkhand
+        ? const BorderSide(
+            color: JharkhandColors.olive,
+            // style: BorderStyle.solid,
+            // width: 1,
+          )
+        : null;
     final tags = [
       for (final category in categories)
         if (!interactive)
           Chip(
+            side: border,
+            shape: border == null ? null : const StadiumBorder(),
             label: Text(category, maxLines: 1, overflow: TextOverflow.ellipsis),
             labelStyle: text.labelMedium,
             visualDensity: VisualDensity.compact,
@@ -46,6 +57,8 @@ class ListingCategoryTags extends StatelessWidget {
           )
         else
           ActionChip(
+            side: border,
+            shape: border == null ? null : const StadiumBorder(),
             tooltip: 'Browse ${listing.moduleLabel}: $category',
             label: Text(category, maxLines: 1, overflow: TextOverflow.ellipsis),
             labelStyle: text.labelMedium,

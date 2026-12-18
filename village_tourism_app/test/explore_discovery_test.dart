@@ -58,7 +58,7 @@ void main() {
           greaterThan(0),
         );
         expect(tester.getRect(header), before);
-        expect(find.byType(NotificationsButton).hitTestable(), findsOneWidget);
+        expect(find.byType(NotificationsButton).hitTestable(), findsNothing);
         expect(tester.takeException(), isNull);
       },
     );

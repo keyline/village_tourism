@@ -30,6 +30,7 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
     final feed = context.watch<NotificationsProvider>();
     return WorkspacePage(
       title: 'Notifications',
+      showNotifications: false,
       fallbackRoute: AppRoutes.profile,
       child: WorkspaceBody(
         onRefresh: () => feed.load(refresh: true),

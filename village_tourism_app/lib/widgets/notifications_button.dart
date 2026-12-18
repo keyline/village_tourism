@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
 import '../navigator/app_routes.dart';
+import '../providers/app_session_provider.dart';
 import '../providers/notifications_provider.dart';
 import '../theme/heritage_theme.dart';
 
@@ -11,6 +12,12 @@ class NotificationsButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final role = context.select<AppSessionProvider?, AppRole?>(
+      (session) => session?.role,
+    );
+    if (role == null || role == AppRole.guest) {
+      return const SizedBox.shrink();
+    }
     final feed = context.watch<NotificationsProvider>();
     final unread = feed.unreadCount;
     return IconButton(

@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../../../models/village.dart';
 import '../../../providers/village_directory_provider.dart';
+import '../../../widgets/app_selection_sheet.dart';
 import 'villager_village_picker.dart';
 
 class VillagerVillageField extends StatelessWidget {
@@ -15,10 +16,8 @@ class VillagerVillageField extends StatelessWidget {
     final stateId = directory.state?.id;
     final districtId = directory.district;
     final villages = List<Village>.of(directory.villages);
-    final selection = await showModalBottomSheet<Set<String>>(
+    final selection = await showAppSelectionSheet<Set<String>>(
       context: context,
-      isScrollControlled: true,
-      useSafeArea: true,
       builder: (_) => VillagerVillagePicker(
         villages: villages,
         selectedIds: directory.selectedVillages
@@ -69,6 +68,12 @@ class VillagerVillageField extends StatelessWidget {
                 errorText: field.errorText,
                 errorMaxLines: 3,
                 enabled: directory.canSelectVillage,
+                isDense: true,
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 12,
+                ),
+                constraints: const BoxConstraints(minHeight: 48),
               ),
               child: Row(
                 children: [
@@ -77,7 +82,8 @@ class VillagerVillageField extends StatelessWidget {
                       directory.selectedVillages.isEmpty
                           ? 'Select villages'
                           : '${directory.selectedVillages.length} selected',
-                      style: Theme.of(context).textTheme.bodyMedium,
+                      style: Theme.of(context).textTheme.bodyMedium
+                          ?.copyWith(fontSize: 13, height: 1.3),
                     ),
                   ),
                   const Icon(Icons.keyboard_arrow_down_rounded, size: 18),

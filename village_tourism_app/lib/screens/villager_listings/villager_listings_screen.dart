@@ -15,13 +15,14 @@ import '../villager_content/content_module_cards.dart';
 import '../villager_workspace/widgets/workspace_listing_card.dart';
 
 class VillagerListingsScreen extends StatefulWidget {
-  const VillagerListingsScreen({super.key});
+  const VillagerListingsScreen({this.initialStatus, super.key});
+  final ListingApprovalStatus? initialStatus;
   @override
   State<VillagerListingsScreen> createState() => _VillagerListingsScreenState();
 }
 
 class _VillagerListingsScreenState extends State<VillagerListingsScreen> {
-  ListingApprovalStatus? _status;
+  late ListingApprovalStatus? _status = widget.initialStatus;
   @override
   Widget build(BuildContext context) {
     final provider = context.watch<VillagerWorkspaceProvider>();
@@ -57,10 +58,31 @@ class _VillagerListingsScreenState extends State<VillagerListingsScreen> {
           label: const Text('Create listing'),
         ),
         const SizedBox(height: 16),
+        if (widget.initialStatus case final status?) ...[
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  '${status.label} listings',
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+              ),
+              TextButton(
+                onPressed: () => context.goNamed(AppRoutes.villagerListings),
+                child: const Text('View all'),
+              ),
+            ],
+          ),
+          const SizedBox(height: 8),
+        ],
         ContentModuleCards(
           onSelected: (module) => context.pushNamed(
             AppRoutes.villagerContentSection,
             pathParameters: {'module': module.id},
+            queryParameters: {
+              if (widget.initialStatus case final status?)
+                'status': status.name,
+            },
           ),
         ),
         if (provider.listings.isNotEmpty) ...[
@@ -96,7 +118,14 @@ class _VillagerListingsScreenState extends State<VillagerListingsScreen> {
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 24),
               child: Text(
-                'No listings here yet.',
+                switch (_status) {
+                  null => 'No listings yet.',
+                  ListingApprovalStatus.pending =>
+                    'No listings awaiting review.',
+                  ListingApprovalStatus.approved => 'No approved listings.',
+                  ListingApprovalStatus.rejected => 'No listings need changes.',
+                  ListingApprovalStatus.retired => 'No inactive listings.',
+                },
                 textAlign: TextAlign.center,
                 style: Theme.of(context).textTheme.bodySmall,
               ),

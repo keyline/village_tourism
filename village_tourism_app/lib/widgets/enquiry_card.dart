@@ -19,6 +19,10 @@ class EnquiryCard extends StatelessWidget {
       margin: const EdgeInsets.only(bottom: 10),
       clipBehavior: Clip.antiAlias,
       color: Colors.white,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(12),
+        side: BorderSide(color: AppColors.forTheme(context, AppColors.line)),
+      ),
       child: InkWell(
         key: ValueKey('enquiry-${enquiry.id}'),
         onTap: () => context.pushNamed(

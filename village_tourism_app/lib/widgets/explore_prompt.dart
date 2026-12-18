@@ -48,8 +48,11 @@ class ExplorePrompt extends StatelessWidget {
                     Container(
                       padding: const EdgeInsets.all(24),
                       decoration: BoxDecoration(
-                        color: AppColors.forTheme(context, AppColors.sage),
+                        color: Colors.white,
                         shape: BoxShape.circle,
+                        border: Border.all(
+                          color: Theme.of(context).colorScheme.primary,
+                        ),
                       ),
                       child: Icon(
                         icon,

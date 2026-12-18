@@ -65,7 +65,9 @@ class ExploreBrandHeader extends StatelessWidget {
             top: region == HeritageRegion.odisha ? null : -6,
             bottom: region == HeritageRegion.odisha ? 0 : null,
             width: region == HeritageRegion.odisha ? 112 : 82,
-            height: region == HeritageRegion.odisha ? 112 : 75,
+            height: region == HeritageRegion.odisha
+                ? 112
+                : AppTheme.jharkhandHeaderArtworkHeight,
             child: const HeritageHeaderArtwork(),
           ),
         ConstrainedBox(

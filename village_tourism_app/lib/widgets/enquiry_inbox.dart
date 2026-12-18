@@ -61,7 +61,21 @@ class EnquiryInbox extends StatelessWidget {
             padding: const EdgeInsets.symmetric(vertical: 28),
             child: Column(
               children: [
-                const Icon(Icons.mail_outline_rounded, size: 32),
+                Container(
+                  padding: const EdgeInsets.all(12),
+                  decoration: BoxDecoration(
+                    color: Colors.white,
+                    shape: BoxShape.circle,
+                    border: Border.all(
+                      color: Theme.of(context).colorScheme.primary,
+                    ),
+                  ),
+                  child: Icon(
+                    Icons.mail_outline_rounded,
+                    size: 32,
+                    color: Theme.of(context).colorScheme.primary,
+                  ),
+                ),
                 const SizedBox(height: 12),
                 Text('No enquiries yet', style: text.titleMedium),
                 const SizedBox(height: 6),

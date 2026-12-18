@@ -32,7 +32,12 @@ class _VillagesScreenState extends State<VillagesScreen> {
     return HeritageScaffold(
       appBar: AppBar(
         flexibleSpace: const HeritageAppBarBackground(),
-        title: const Text('Discover villages'),
+        actions: heritageAppBarActions(context),
+        title: const Text(
+          'Discover villages',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
         leading: BackButton(
           onPressed: () => context.canPop()
               ? context.pop()
