@@ -63,6 +63,31 @@ class AdminTourTest extends TestCase
         ];
     }
 
+    public function test_only_tour_name_location_and_type_are_required_on_create_and_edit(): void
+    {
+        $this->signIn();
+        Category::factory()->create(['name' => 'Service']);
+        [$village] = $this->villages();
+        $requiredFields = [
+            'name' => 'Village nature trail',
+            'state_id' => $village->state_id,
+            'district_id' => $village->district_id,
+            'village_ids' => [$village->id],
+            'types' => ['Cultural'],
+        ];
+
+        $this->post(route('admin.tours.store'), [])->assertSessionHasErrors(['name', 'state_id', 'district_id', 'village_ids', 'types']);
+        $this->post(route('admin.tours.store'), $requiredFields)->assertRedirect()->assertSessionHasNoErrors();
+        $tour = Tour::query()->firstOrFail();
+        $this->assertNull($tour->short_description);
+        $this->assertNull($tour->description);
+        $this->assertSame([], $tour->communities()->pluck('communities.id')->all());
+
+        $this->put(route('admin.tours.update', $tour), [...$requiredFields, 'name' => 'Updated nature trail', 'version' => 2])
+            ->assertRedirect()->assertSessionHasNoErrors();
+        $this->assertSame('Updated nature trail', $tour->fresh()->name);
+    }
+
     public function test_youtube_link_can_be_changed_or_removed_without_uploading_photos(): void
     {
         $this->signIn();
@@ -124,6 +149,12 @@ class AdminTourTest extends TestCase
         $this->assertSame(2, $tour->photos()->count());
         $photo = $tour->photos()->firstOrFail();
         Storage::disk('local')->assertExists([$photo->path, $photo->thumbnail_path]);
+        $this->assertLessThanOrEqual(200 * 1024, Storage::disk('local')->size($photo->path));
+        $this->assertLessThanOrEqual(200 * 1024, Storage::disk('local')->size($photo->thumbnail_path));
+        $pngPhoto = $tour->photos()->orderBy('id')->skip(1)->firstOrFail();
+        $this->assertSame('image/jpeg', $pngPhoto->mime_type);
+        $this->assertStringEndsWith('.jpg', $pngPhoto->path);
+        $this->assertLessThanOrEqual(200 * 1024, Storage::disk('local')->size($pngPhoto->path));
         $this->get(route('admin.tours.photos.show', [$tour, $photo, 'original']))->assertOk()->assertHeader('Content-Type', 'image/jpeg');
         $this->withCookie('admin_token', 'invalid')->get(route('admin.tours.photos.show', [$tour, $photo, 'original']))->assertRedirect(route('admin.login'));
         $this->signIn();
@@ -134,6 +165,37 @@ class AdminTourTest extends TestCase
         $this->assertSame(2, $tour->photos()->count());
         Storage::disk('local')->assertMissing([$photo->path, $photo->thumbnail_path]);
         $this->get(route('admin.tours.photos.show', [$tour, $photo, 'original']))->assertNotFound();
+    }
+
+    public function test_detailed_photo_is_recompressed_below_200_kb(): void
+    {
+        Storage::fake('local');
+        $this->signIn();
+        $category = Category::factory()->create(['name' => 'Service']);
+        [$first, $second] = $this->villages();
+        $data = $this->details($category, $first, $second, Community::factory()->create());
+        $source = imagecreatetruecolor(1200, 900);
+        for ($y = 0; $y < 900; $y += 5) {
+            for ($x = 0; $x < 1200; $x += 5) {
+                $colour = imagecolorallocate($source, ($x * 29 + $y * 17) % 256, ($x * 11 + $y * 37) % 256, ($x * 43 + $y * 13) % 256);
+                imagefilledrectangle($source, $x, $y, $x + 4, $y + 4, $colour);
+            }
+        }
+        $path = tempnam(sys_get_temp_dir(), 'setu-photo-');
+        imagejpeg($source, $path, 95);
+        imagedestroy($source);
+        $this->assertGreaterThan(200 * 1024, filesize($path));
+        try {
+            $this->post(route('admin.tours.store'), [...$data, 'photos' => [
+                ['file' => new UploadedFile($path, 'detailed.jpg', 'image/jpeg', null, true)],
+            ]])->assertRedirect()->assertSessionHasNoErrors();
+        } finally {
+            unlink($path);
+        }
+        $photo = Tour::query()->firstOrFail()->photos()->firstOrFail();
+        $this->assertLessThanOrEqual(200 * 1024, Storage::disk('local')->size($photo->path));
+        $this->assertLessThanOrEqual(200 * 1024, Storage::disk('local')->size($photo->thumbnail_path));
+        $this->assertSame('image/jpeg', $photo->mime_type);
     }
 
     public function test_super_admin_can_create_edit_and_review_a_multi_location_tour(): void

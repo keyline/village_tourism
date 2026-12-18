@@ -27,9 +27,9 @@
         <div class="registration-details-full"><dt>Long description</dt><dd><x-admin.listing-description :value="$accommodation->description" /></dd></div>
         <div class="registration-details-full"><dt>Short description</dt><dd>{{ $accommodation->short_description ?: '?' }}</dd></div>
         <div><dt>Accommodation type</dt><dd>{{ $accommodation->accommodationType->name }}</dd></div>
-        <div><dt>State</dt><dd>{{ $accommodation->taluka->state?->name ?? '—' }}</dd></div>
-        <div><dt>District</dt><dd>{{ $accommodation->taluka->district?->name ?? '—' }}</dd></div>
-        <div><dt>Taluka/Block</dt><dd>{{ $accommodation->taluka->name }}</dd></div>
+        <div><dt>State</dt><dd>{{ $accommodation->taluka?->state?->name ?? $accommodation->villages->first()?->state ?? '—' }}</dd></div>
+        <div><dt>District</dt><dd>{{ $accommodation->taluka?->district?->name ?? $accommodation->villages->first()?->district ?? '—' }}</dd></div>
+        <div><dt>Taluka/Block</dt><dd>{{ $accommodation->taluka?->name ?? '—' }}</dd></div>
         <div><dt>Locations</dt><dd>{{ $accommodation->villages->pluck('name')->join(', ') ?: 'Not selected' }}</dd></div>
         <div><dt>Villagers</dt><dd>{{ $accommodation->villagers->pluck('user.name')->join(', ') ?: 'Not selected' }}</dd></div>
         <div><dt>Contact numbers</dt><dd>{{ $accommodation->contacts->pluck('number')->join(', ') ?: '—' }}</dd></div>

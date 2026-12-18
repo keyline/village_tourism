@@ -1,10 +1,10 @@
 @extends('admin.layout')
-@section('title', 'State Master')
+@section('title', 'State')
 @section('section-key', 'states')
-@section('section-title', 'State Master')
+@section('section-title', 'State')
 @section('content')
 <x-admin.page-heading>
-    <h1>State Master</h1><p class="muted">Manage availability of Odisha and Jharkhand.</p>
+    <h1>State</h1><p class="muted">Manage availability of Odisha and Jharkhand.</p>
 </x-admin.page-heading>
 <div class="admin-card admin-card--list">
     <x-admin.table :headers="['S. No.', 'State', 'Status', 'Actions']" empty-message="No states found.">

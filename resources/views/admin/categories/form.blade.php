@@ -1,7 +1,7 @@
 @extends('admin.layout')
 @section('title', isset($category) ? 'Edit category' : 'Add category')
 @section('section-key', 'categories')
-@section('section-title', 'Listing Category Master')
+@section('section-title', 'Listing Category')
 @section('content')
 <x-admin.page-heading :back-url="route('admin.categories.index')" back-label="Back to categories">
     <h1>{{ isset($category) ? 'Edit category' : 'Add category' }}</h1><p class="muted">Enter a listing category name.</p>

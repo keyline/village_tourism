@@ -1,7 +1,7 @@
 @extends('admin.layout')
 @section('title', isset($taluka) ? 'Edit Taluka' : 'Add Taluka')
 @section('section-key', 'talukas')
-@section('section-title', 'Taluka Master')
+@section('section-title', 'Taluka')
 @section('content')
 <x-admin.page-heading :back-url="route('admin.talukas.index')" back-label="Back to Talukas">
     <h1>{{ isset($taluka) ? 'Edit Taluka' : 'Add Taluka' }}</h1><p class="muted">Select the state and district for this Taluka.</p>

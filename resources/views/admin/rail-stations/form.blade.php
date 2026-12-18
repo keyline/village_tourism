@@ -1,7 +1,7 @@
 @extends('admin.layout')
 @section('title', isset($station) ? 'Edit rail station' : 'Add rail station')
 @section('section-key', 'rail-stations')
-@section('section-title', 'Rail Station Master')
+@section('section-title', 'Rail Station')
 @section('content')
 <x-admin.page-heading :back-url="route('admin.rail-stations.index')" back-label="Back to rail stations">
     <h1>{{ isset($station) ? 'Edit rail station' : 'Add rail station' }}</h1><p class="muted">Enter one rail station name.</p>

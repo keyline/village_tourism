@@ -58,7 +58,7 @@ class CategoryManagementTest extends TestCase
     {
         $admin = $this->signIn();
         $this->seed(CategorySeeder::class);
-        $this->get(route('admin.categories.index'))->assertOk()->assertSee('Listing Category Master');
+        $this->get(route('admin.categories.index'))->assertOk()->assertSee('Listing Category');
         $category = Category::where('name', 'Event')->firstOrFail();
 
         $this->get(route('admin.categories.index', ['search' => 'Eve']))->assertOk()->assertSee('Event')->assertSee('aria-current="page"', false)->assertSee('aria-label="Deactivate Event"', false);

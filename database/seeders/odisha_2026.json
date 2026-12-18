@@ -1,0 +1,3307 @@
+{
+  "Airports &Railway": [
+    {
+      "A": "Khordha",
+      "B": "Biju Patnaik International Airport, Bhubaneswar",
+      "C": "Khordha Road / Bhubaneswar",
+      "D": "NH-16; local road via Khordha or Bhubaneswar",
+      "E": "Khordha",
+      "F": "Gateway to the capital, craft institutions and Chilika wetlands.",
+      "G": "Gateway to the capital, craft institutions and Chilika wetlands. Use the identified rail or air gateway and arrange a local road transfer to the actual village or property. Confirm the available service and final pickup point before departure.",
+      "H": "752056"
+    },
+    {
+      "A": "Puri",
+      "B": "Biju Patnaik International Airport, Bhubaneswar",
+      "C": "Puri",
+      "D": "Road from Bhubaneswar via Pipili",
+      "E": "Puri",
+      "F": "Coastal pilgrimage and craft villages.",
+      "G": "Coastal pilgrimage and craft villages. Use the identified rail or air gateway and arrange a local road transfer to the actual village or property. Confirm the available service and final pickup point before departure.",
+      "H": "752002"
+    },
+    {
+      "A": "Cuttack",
+      "B": "Biju Patnaik International Airport, Bhubaneswar",
+      "C": "Cuttack",
+      "D": "NH-16; local roads toward Badamba and Mahanga",
+      "E": "Cuttack",
+      "F": "River city and access to textile and archaeological heritage.",
+      "G": "River city and access to textile and archaeological heritage. Use the identified rail or air gateway and arrange a local road transfer to the actual village or property. Confirm the available service and final pickup point before departure.",
+      "H": "753001"
+    },
+    {
+      "A": "Jajpur",
+      "B": "Biju Patnaik International Airport, Bhubaneswar",
+      "C": "Jajpur Keonjhar Road (regional rail gateway)",
+      "D": "Road via Chandikhole or Jajpur Road",
+      "E": "Jajpur",
+      "F": "Buddhist heritage and regional pilgrimage destinations.",
+      "G": "Buddhist heritage and regional pilgrimage destinations. Use the identified rail or air gateway and arrange a local road transfer to the actual village or property. Confirm the available service and final pickup point before departure.",
+      "H": "755001"
+    },
+    {
+      "A": "Kendrapara",
+      "B": "Biju Patnaik International Airport, Bhubaneswar",
+      "C": "Cuttack (regional gateway)",
+      "D": "Road from Bhubaneswar or Cuttack to Kendrapara",
+      "E": "Kendrapara",
+      "F": "Gateway to delta villages and mangrove habitats.",
+      "G": "Gateway to delta villages and mangrove habitats. Use the identified rail or air gateway and arrange a local road transfer to the actual village or property. Confirm the available service and final pickup point before departure.",
+      "H": "754211"
+    },
+    {
+      "A": "Bhadrak",
+      "B": "Biju Patnaik International Airport, Bhubaneswar",
+      "C": "Bhadrak",
+      "D": "NH-16; road onward toward Chandbali",
+      "E": "Bhadrak",
+      "F": "Coastal and river-side travel base.",
+      "G": "Coastal and river-side travel base. Use the identified rail or air gateway and arrange a local road transfer to the actual village or property. Confirm the available service and final pickup point before departure.",
+      "H": "756100"
+    },
+    {
+      "A": "Ganjam",
+      "B": "Biju Patnaik International Airport, Bhubaneswar",
+      "C": "Chhatrapur / Brahmapur",
+      "D": "NH-16; roads through Brahmapur and Chhatrapur",
+      "E": "Chhatrapur",
+      "F": "Coast, sacred hills and community conservation sites.",
+      "G": "Coast, sacred hills and community conservation sites. Use the identified rail or air gateway and arrange a local road transfer to the actual village or property. Confirm the available service and final pickup point before departure."
+    },
+    {
+      "A": "Kandhamal",
+      "B": "Biju Patnaik International Airport, Bhubaneswar",
+      "C": "Rairakhol / Brahmapur (regional gateways)",
+      "D": "Routes from Bhubaneswar via Nayagarh or from Sambalpur via Boudh",
+      "E": "Phulbani",
+      "F": "Highland base for Kandhamal forest and spice landscapes.",
+      "G": "Highland base for Kandhamal forest and spice landscapes. Use the identified rail or air gateway and arrange a local road transfer to the actual village or property. Confirm the available service and final pickup point before departure.",
+      "H": "762001"
+    },
+    {
+      "A": "Koraput",
+      "B": "Visakhapatnam International Airport (regional gateway)",
+      "C": "Koraput Junction / Jeypore",
+      "D": "Road from Jeypore or Visakhapatnam; confirm hill-road access",
+      "E": "Koraput",
+      "F": "Eastern Ghats, valleys, weaving and waterfall landscapes.",
+      "G": "Eastern Ghats, valleys, weaving and waterfall landscapes. Use the identified rail or air gateway and arrange a local road transfer to the actual village or property. Confirm the available service and final pickup point before departure.",
+      "H": "764020"
+    },
+    {
+      "A": "Mayurbhanj",
+      "B": "Biju Patnaik International Airport, Bhubaneswar",
+      "C": "Balasore (regional gateway); Baripada for selected services",
+      "D": "Road from Balasore to Baripada; onward toward forest entry points",
+      "E": "Baripada",
+      "F": "Arrival base for Similipal and Chhau heritage.",
+      "G": "Arrival base for Similipal and Chhau heritage. Use the identified rail or air gateway and arrange a local road transfer to the actual village or property. Confirm the available service and final pickup point before departure.",
+      "H": "757001"
+    },
+    {
+      "A": "Balasore",
+      "B": "Biju Patnaik International Airport, Bhubaneswar",
+      "C": "Balasore",
+      "D": "NH-16; onward roads to Chandipur and Talsari",
+      "E": "Balasore",
+      "F": "Northern coastal and forest destinations.",
+      "G": "Northern coastal and forest destinations. Use the identified rail or air gateway and arrange a local road transfer to the actual village or property. Confirm the available service and final pickup point before departure.",
+      "H": "756001"
+    },
+    {
+      "A": "Keonjhar",
+      "B": "Biju Patnaik International Airport, Bhubaneswar",
+      "C": "Kendujhar",
+      "D": "Road via Keonjhar town; onward to Ghatagaon and waterfall sites",
+      "E": "Keonjhar",
+      "F": "Forested uplands, sacred sites and waterfalls.",
+      "G": "Forested uplands, sacred sites and waterfalls. Use the identified rail or air gateway and arrange a local road transfer to the actual village or property. Confirm the available service and final pickup point before departure.",
+      "H": "758002"
+    },
+    {
+      "A": "Dhenkanal",
+      "B": "Biju Patnaik International Airport, Bhubaneswar",
+      "C": "Dhenkanal",
+      "D": "Road from Cuttack or Bhubaneswar through Dhenkanal",
+      "E": "Dhenkanal",
+      "F": "Craft village and religious heritage gateway.",
+      "G": "Craft village and religious heritage gateway. Use the identified rail or air gateway and arrange a local road transfer to the actual village or property. Confirm the available service and final pickup point before departure.",
+      "H": "759001"
+    },
+    {
+      "A": "Angul",
+      "B": "Biju Patnaik International Airport, Bhubaneswar",
+      "C": "Angul",
+      "D": "Road through Dhenkanal and Angul; local transfer toward Satkosia",
+      "E": "Angul",
+      "F": "River and forest tourism base.",
+      "G": "River and forest tourism base. Use the identified rail or air gateway and arrange a local road transfer to the actual village or property. Confirm the available service and final pickup point before departure.",
+      "H": "759122"
+    },
+    {
+      "A": "Sambalpur",
+      "B": "Veer Surendra Sai Airport, Jharsuguda",
+      "C": "Sambalpur Junction",
+      "D": "Road from Jharsuguda; onward toward Burla, Hirakud and Huma",
+      "E": "Sambalpur",
+      "F": "Western Odisha weaving and reservoir landscapes.",
+      "G": "Western Odisha weaving and reservoir landscapes. Use the identified rail or air gateway and arrange a local road transfer to the actual village or property. Confirm the available service and final pickup point before departure.",
+      "H": "768001"
+    },
+    {
+      "A": "Bargarh",
+      "B": "Veer Surendra Sai Airport, Jharsuguda",
+      "C": "Bargarh Road / Sambalpur (regional gateway)",
+      "D": "Road from Sambalpur to Bargarh; onward toward Paikmal",
+      "E": "Bargarh",
+      "F": "Handloom clusters, theatre traditions and forested foothills.",
+      "G": "Handloom clusters, theatre traditions and forested foothills. Use the identified rail or air gateway and arrange a local road transfer to the actual village or property. Confirm the available service and final pickup point before departure.",
+      "H": "768028"
+    },
+    {
+      "A": "Sundargarh",
+      "B": "Veer Surendra Sai Airport, Jharsuguda",
+      "C": "Jharsuguda Junction / Rourkela (regional gateways)",
+      "D": "Road from Jharsuguda or Rourkela into the district",
+      "E": "Sundargarh",
+      "F": "Western district with industrial and rural cultural landscapes.",
+      "G": "Western district with industrial and rural cultural landscapes. Use the identified rail or air gateway and arrange a local road transfer to the actual village or property. Confirm the available service and final pickup point before departure."
+    }
+  ],
+  "Zone_Subzone": [
+    {
+      "A": "Khordha",
+      "C": "Khordha",
+      "D": "Town",
+      "E": "Biju Patnaik International Airport, Bhubaneswar",
+      "F": "Khordha Road / Bhubaneswar",
+      "G": "Khordha",
+      "I": "0",
+      "L": "Gateway to the capital, craft institutions and Chilika wetlands.",
+      "M": "District headquarters used as a coordination and arrival point for nearby rural visits. Arrange transport from this town to the specific host or attraction."
+    },
+    {
+      "A": "Puri",
+      "C": "Puri",
+      "D": "Town",
+      "E": "Biju Patnaik International Airport, Bhubaneswar",
+      "F": "Puri",
+      "G": "Puri",
+      "I": "0",
+      "L": "Coastal pilgrimage and craft villages.",
+      "M": "District headquarters used as a coordination and arrival point for nearby rural visits. Arrange transport from this town to the specific host or attraction."
+    },
+    {
+      "A": "Cuttack",
+      "C": "Cuttack",
+      "D": "Town",
+      "E": "Biju Patnaik International Airport, Bhubaneswar",
+      "F": "Cuttack",
+      "G": "Cuttack",
+      "I": "0",
+      "L": "River city and access to textile and archaeological heritage.",
+      "M": "District headquarters used as a coordination and arrival point for nearby rural visits. Arrange transport from this town to the specific host or attraction."
+    },
+    {
+      "A": "Jajpur",
+      "C": "Jajpur",
+      "D": "Town",
+      "E": "Biju Patnaik International Airport, Bhubaneswar",
+      "F": "Jajpur Keonjhar Road (regional rail gateway)",
+      "G": "Jajpur",
+      "I": "0",
+      "L": "Buddhist heritage and regional pilgrimage destinations.",
+      "M": "District headquarters used as a coordination and arrival point for nearby rural visits. Arrange transport from this town to the specific host or attraction."
+    },
+    {
+      "A": "Kendrapara",
+      "C": "Kendrapara",
+      "D": "Town",
+      "E": "Biju Patnaik International Airport, Bhubaneswar",
+      "F": "Cuttack (regional gateway)",
+      "G": "Kendrapara",
+      "I": "0",
+      "L": "Gateway to delta villages and mangrove habitats.",
+      "M": "District headquarters used as a coordination and arrival point for nearby rural visits. Arrange transport from this town to the specific host or attraction."
+    },
+    {
+      "A": "Bhadrak",
+      "C": "Bhadrak",
+      "D": "Town",
+      "E": "Biju Patnaik International Airport, Bhubaneswar",
+      "F": "Bhadrak",
+      "G": "Bhadrak",
+      "I": "0",
+      "L": "Coastal and river-side travel base.",
+      "M": "District headquarters used as a coordination and arrival point for nearby rural visits. Arrange transport from this town to the specific host or attraction."
+    },
+    {
+      "A": "Ganjam",
+      "C": "Chhatrapur",
+      "D": "Town",
+      "E": "Biju Patnaik International Airport, Bhubaneswar",
+      "F": "Chhatrapur / Brahmapur",
+      "G": "Chhatrapur",
+      "I": "0",
+      "L": "Coast, sacred hills and community conservation sites.",
+      "M": "District headquarters used as a coordination and arrival point for nearby rural visits. Arrange transport from this town to the specific host or attraction."
+    },
+    {
+      "A": "Kandhamal",
+      "C": "Phulbani",
+      "D": "Town",
+      "E": "Biju Patnaik International Airport, Bhubaneswar",
+      "F": "Rairakhol / Brahmapur (regional gateways)",
+      "G": "Phulbani",
+      "I": "0",
+      "L": "Highland base for Kandhamal forest and spice landscapes.",
+      "M": "District headquarters used as a coordination and arrival point for nearby rural visits. Arrange transport from this town to the specific host or attraction."
+    },
+    {
+      "A": "Koraput",
+      "C": "Koraput",
+      "D": "Town",
+      "E": "Visakhapatnam International Airport (regional gateway)",
+      "F": "Koraput Junction / Jeypore",
+      "G": "Koraput",
+      "I": "0",
+      "L": "Eastern Ghats, valleys, weaving and waterfall landscapes.",
+      "M": "District headquarters used as a coordination and arrival point for nearby rural visits. Arrange transport from this town to the specific host or attraction."
+    },
+    {
+      "A": "Mayurbhanj",
+      "C": "Baripada",
+      "D": "Town",
+      "E": "Biju Patnaik International Airport, Bhubaneswar",
+      "F": "Balasore (regional gateway); Baripada for selected services",
+      "G": "Baripada",
+      "I": "0",
+      "L": "Arrival base for Similipal and Chhau heritage.",
+      "M": "District headquarters used as a coordination and arrival point for nearby rural visits. Arrange transport from this town to the specific host or attraction."
+    },
+    {
+      "A": "Balasore",
+      "C": "Balasore",
+      "D": "Town",
+      "E": "Biju Patnaik International Airport, Bhubaneswar",
+      "F": "Balasore",
+      "G": "Balasore",
+      "I": "0",
+      "L": "Northern coastal and forest destinations.",
+      "M": "District headquarters used as a coordination and arrival point for nearby rural visits. Arrange transport from this town to the specific host or attraction."
+    },
+    {
+      "A": "Keonjhar",
+      "C": "Keonjhar",
+      "D": "Town",
+      "E": "Biju Patnaik International Airport, Bhubaneswar",
+      "F": "Kendujhar",
+      "G": "Keonjhar",
+      "I": "0",
+      "L": "Forested uplands, sacred sites and waterfalls.",
+      "M": "District headquarters used as a coordination and arrival point for nearby rural visits. Arrange transport from this town to the specific host or attraction."
+    },
+    {
+      "A": "Dhenkanal",
+      "C": "Dhenkanal",
+      "D": "Town",
+      "E": "Biju Patnaik International Airport, Bhubaneswar",
+      "F": "Dhenkanal",
+      "G": "Dhenkanal",
+      "I": "0",
+      "L": "Craft village and religious heritage gateway.",
+      "M": "District headquarters used as a coordination and arrival point for nearby rural visits. Arrange transport from this town to the specific host or attraction."
+    },
+    {
+      "A": "Angul",
+      "C": "Angul",
+      "D": "Town",
+      "E": "Biju Patnaik International Airport, Bhubaneswar",
+      "F": "Angul",
+      "G": "Angul",
+      "I": "0",
+      "L": "River and forest tourism base.",
+      "M": "District headquarters used as a coordination and arrival point for nearby rural visits. Arrange transport from this town to the specific host or attraction."
+    },
+    {
+      "A": "Sambalpur",
+      "C": "Sambalpur",
+      "D": "Town",
+      "E": "Veer Surendra Sai Airport, Jharsuguda",
+      "F": "Sambalpur Junction",
+      "G": "Sambalpur",
+      "I": "0",
+      "L": "Western Odisha weaving and reservoir landscapes.",
+      "M": "District headquarters used as a coordination and arrival point for nearby rural visits. Arrange transport from this town to the specific host or attraction."
+    },
+    {
+      "A": "Bargarh",
+      "C": "Bargarh",
+      "D": "Town",
+      "E": "Veer Surendra Sai Airport, Jharsuguda",
+      "F": "Bargarh Road / Sambalpur (regional gateway)",
+      "G": "Bargarh",
+      "I": "0",
+      "L": "Handloom clusters, theatre traditions and forested foothills.",
+      "M": "District headquarters used as a coordination and arrival point for nearby rural visits. Arrange transport from this town to the specific host or attraction."
+    },
+    {
+      "A": "Sundargarh",
+      "C": "Sundargarh",
+      "D": "Town",
+      "E": "Veer Surendra Sai Airport, Jharsuguda",
+      "F": "Jharsuguda Junction / Rourkela (regional gateways)",
+      "G": "Sundargarh",
+      "I": "0",
+      "L": "Western district with industrial and rural cultural landscapes.",
+      "M": "District headquarters used as a coordination and arrival point for nearby rural visits. Arrange transport from this town to the specific host or attraction."
+    },
+    {
+      "A": "Puri",
+      "C": "Raghurajpur",
+      "D": "Village",
+      "E": "Biju Patnaik International Airport, Bhubaneswar",
+      "F": "Puri",
+      "G": "Puri",
+      "H": "Pattachitra artists and Gotipua heritage",
+      "L": "Rural artist settlement known for painting, engraving and dance traditions.",
+      "M": "Rural artist settlement known for painting, engraving and dance traditions. Plan the visit through an appropriate local host or public site. Confirm travel details, permissions and any organised activity before arrival."
+    },
+    {
+      "A": "Puri",
+      "C": "Pipili",
+      "D": "Town",
+      "E": "Biju Patnaik International Airport, Bhubaneswar",
+      "F": "Puri / Bhubaneswar",
+      "G": "Puri",
+      "H": "Applique artisans",
+      "L": "Craft centre known for stitched decorative textiles and temple canopies.",
+      "M": "Craft centre known for stitched decorative textiles and temple canopies. Plan the visit through an appropriate local host or public site. Confirm travel details, permissions and any organised activity before arrival."
+    },
+    {
+      "A": "Puri",
+      "B": "Krushnaprasad",
+      "C": "Satapada",
+      "D": "Village",
+      "E": "Biju Patnaik International Airport, Bhubaneswar",
+      "F": "Puri",
+      "G": "Puri",
+      "H": "Local lagoon communities",
+      "L": "Chilika lakeside settlement and dolphin-watching departure area.",
+      "M": "Chilika lakeside settlement and dolphin-watching departure area. Plan the visit through an appropriate local host or public site. Confirm travel details, permissions and any organised activity before arrival."
+    },
+    {
+      "A": "Khordha",
+      "B": "Tangi",
+      "C": "Mangalajodi",
+      "D": "Village",
+      "E": "Biju Patnaik International Airport, Bhubaneswar",
+      "F": "Tangi",
+      "G": "Khordha",
+      "H": "Community conservation and birding",
+      "L": "Wetland village with community-led bird conservation and birdwatching.",
+      "M": "Wetland village with community-led bird conservation and birdwatching. Plan the visit through an appropriate local host or public site. Confirm travel details, permissions and any organised activity before arrival."
+    },
+    {
+      "A": "Cuttack",
+      "B": "Badamba",
+      "C": "Maniabandha",
+      "D": "Village",
+      "E": "Biju Patnaik International Airport, Bhubaneswar",
+      "F": "Cuttack (regional gateway)",
+      "G": "Cuttack",
+      "H": "Handloom weavers",
+      "L": "Weaving settlement known for traditional bandha and Khandua fabrics.",
+      "M": "Weaving settlement known for traditional bandha and Khandua fabrics. Plan the visit through an appropriate local host or public site. Confirm travel details, permissions and any organised activity before arrival."
+    },
+    {
+      "A": "Cuttack",
+      "B": "Mahanga",
+      "C": "Lalitagiri",
+      "D": "Village",
+      "E": "Biju Patnaik International Airport, Bhubaneswar",
+      "F": "Cuttack (regional gateway)",
+      "G": "Cuttack",
+      "L": "Village setting for an ancient Buddhist archaeological complex.",
+      "M": "Village setting for an ancient Buddhist archaeological complex. Plan the visit through an appropriate local host or public site. Confirm travel details, permissions and any organised activity before arrival."
+    },
+    {
+      "A": "Dhenkanal",
+      "C": "Sadeibarani",
+      "D": "Village",
+      "E": "Biju Patnaik International Airport, Bhubaneswar",
+      "F": "Dhenkanal",
+      "G": "Dhenkanal",
+      "H": "Dhokra artisans",
+      "I": "15",
+      "L": "Metal casting craft village with living workshops.",
+      "M": "Metal casting craft village with living workshops. Plan the visit through an appropriate local host or public site. Confirm travel details, permissions and any organised activity before arrival."
+    },
+    {
+      "A": "Sambalpur",
+      "C": "Kardola",
+      "D": "Village",
+      "E": "Veer Surendra Sai Airport, Jharsuguda",
+      "F": "Sambalpur Junction",
+      "G": "Sambalpur",
+      "H": "Sambalpuri Ikat weavers",
+      "L": "Weavers’ village near Burla with a tradition of patterned handloom textiles.",
+      "M": "Weavers’ village near Burla with a tradition of patterned handloom textiles. Plan the visit through an appropriate local host or public site. Confirm travel details, permissions and any organised activity before arrival."
+    },
+    {
+      "A": "Ganjam",
+      "C": "Bhetnoi",
+      "D": "Village",
+      "E": "Biju Patnaik International Airport, Bhubaneswar",
+      "F": "Brahmapur (regional gateway)",
+      "G": "Chhatrapur",
+      "H": "Community blackbuck conservation",
+      "L": "Village near Asika where free-ranging blackbuck are protected by local residents.",
+      "M": "Village near Asika where free-ranging blackbuck are protected by local residents. Plan the visit through an appropriate local host or public site. Confirm travel details, permissions and any organised activity before arrival."
+    },
+    {
+      "A": "Ganjam",
+      "C": "Rambha",
+      "D": "Town",
+      "E": "Biju Patnaik International Airport, Bhubaneswar",
+      "F": "Brahmapur / Balugaon (regional gateways)",
+      "G": "Chhatrapur",
+      "H": "Lake-side communities",
+      "L": "Southern Chilika lakeside town with views of islands and water.",
+      "M": "Southern Chilika lakeside town with views of islands and water. Plan the visit through an appropriate local host or public site. Confirm travel details, permissions and any organised activity before arrival."
+    },
+    {
+      "A": "Kandhamal",
+      "B": "Daringbadi",
+      "C": "Daringbadi",
+      "D": "Town",
+      "E": "Biju Patnaik International Airport, Bhubaneswar",
+      "F": "Brahmapur (regional gateway)",
+      "G": "Phulbani",
+      "L": "Highland destination surrounded by wooded hills and agricultural plots.",
+      "M": "Highland destination surrounded by wooded hills and agricultural plots. Plan the visit through an appropriate local host or public site. Confirm travel details, permissions and any organised activity before arrival."
+    },
+    {
+      "A": "Koraput",
+      "B": "Kotpad",
+      "C": "Kotpad",
+      "D": "Town",
+      "E": "Visakhapatnam International Airport (regional gateway)",
+      "F": "Jeypore (regional gateway)",
+      "G": "Koraput",
+      "H": "Kotpad textile artisans",
+      "L": "Textile centre associated with naturally dyed handwoven fabrics.",
+      "M": "Textile centre associated with naturally dyed handwoven fabrics. Plan the visit through an appropriate local host or public site. Confirm travel details, permissions and any organised activity before arrival."
+    },
+    {
+      "A": "Bargarh",
+      "B": "Paikmal",
+      "C": "Paikmal",
+      "D": "Town",
+      "E": "Veer Surendra Sai Airport, Jharsuguda",
+      "F": "Bargarh Road (regional gateway)",
+      "G": "Bargarh",
+      "L": "Foothill destination near the Nrusinghanath shrine.",
+      "M": "Foothill destination near the Nrusinghanath shrine. Plan the visit through an appropriate local host or public site. Confirm travel details, permissions and any organised activity before arrival."
+    }
+  ],
+  "Tour": [
+    {
+      "A": "Puri craft and dance heritage",
+      "B": "Meet the distinctive craft traditions of Raghurajpur and Pipili.",
+      "C": "Proposed circuit. A hosted art visit can focus on painting, fabric applique and the relationship between craft and religious traditions. Discuss sales, demonstrations and performances directly with willing makers.",
+      "D": "Raghurajpur – Pipili",
+      "E": "Puri",
+      "F": "Artisans and local hosts",
+      "H": "Cultural"
+    },
+    {
+      "A": "Chilika birdwatching circuit",
+      "B": "Explore the northern wetland with a conservation-led approach.",
+      "C": "Proposed circuit. Start with a village briefing and arrange a guided wetland boat trip when conditions allow. Observe birds quietly and avoid disturbing nesting or feeding areas.",
+      "D": "Mangalajodi – Chilika",
+      "E": "Khordha",
+      "F": "Community birding guides",
+      "H": "Natural"
+    },
+    {
+      "A": "Satapada lagoon and coastal village route",
+      "B": "Discover the water, islands and rural livelihoods around southern Puri.",
+      "C": "Proposed circuit. Plan a permitted lagoon excursion with a licensed operator. The route is flexible; viewing wildlife depends on season, weather and responsible boating.",
+      "D": "Satapada – Chilika sea mouth",
+      "E": "Puri",
+      "F": "Local boat operators and hosts",
+      "H": "Natural"
+    },
+    {
+      "A": "Buddhist Diamond Triangle",
+      "B": "Link the archaeological sites of Ratnagiri, Udayagiri and Lalitagiri.",
+      "C": "Proposed circuit. Explore excavated monasteries, stupas and sculptures over separate stops. Use an informed guide to explain the religious and historical context; confirm access to monuments and museums.",
+      "D": "Ratnagiri – Udayagiri – Lalitagiri",
+      "E": "Jajpur; Cuttack",
+      "F": "Local heritage guides",
+      "H": "Cultural"
+    },
+    {
+      "A": "Cuttack handloom and river heritage",
+      "B": "Combine traditional weaving with the river city’s cultural heritage.",
+      "C": "Proposed circuit. Arrange a weaver-hosted introduction to tie-and-dye and handloom production, then visit public heritage locations in Cuttack. Workshop access is by agreement.",
+      "D": "Maniabandha – Cuttack",
+      "E": "Cuttack",
+      "F": "Weaver hosts and heritage guides",
+      "H": "Cultural"
+    },
+    {
+      "A": "Dhenkanal craft and sacred hills",
+      "B": "Connect metal-casting craft with spiritual and forest heritage.",
+      "C": "Proposed circuit. Select a workshop visit, a hill shrine and an optional Joranda stop. Ensure artisans consent to photography and that sacred site rules are respected.",
+      "D": "Sadeibarani – Kapilash – Joranda",
+      "E": "Dhenkanal",
+      "F": "Craft artisans and local guides",
+      "H": "Natural, Cultural"
+    },
+    {
+      "A": "Ganjam blackbuck and coastal trail",
+      "B": "Discover protected wildlife and southern Odisha’s coast.",
+      "C": "Proposed circuit. Visit public observation points around Bhetnoi with local guidance. Continue to the hill shrine and coast if time permits, leaving wildlife undisturbed.",
+      "D": "Bhetnoi – Tara Tarini – Gopalpur",
+      "E": "Ganjam",
+      "F": "Local conservation hosts",
+      "H": "Natural, Cultural"
+    },
+    {
+      "A": "Kandhamal highland circuit",
+      "B": "Explore the hill landscapes and local agricultural traditions.",
+      "C": "Proposed circuit. Plan scenic stops and an arranged introduction to regional cultivation or food traditions. Avoid uninvited visits to private or sacred community areas.",
+      "D": "Phulbani – Daringbadi",
+      "E": "Kandhamal",
+      "F": "Local guides and hosts",
+      "H": "Natural, Cultural"
+    },
+    {
+      "A": "Koraput highlands and handloom",
+      "B": "Experience mountain landscapes and textile heritage.",
+      "C": "Proposed circuit. Combine a scenic highland outing with an arranged textile visit. Select routes according to road and weather conditions, and agree on the host programme before travel.",
+      "D": "Koraput – Deomali – Kotpad",
+      "E": "Koraput",
+      "F": "Local guides and weavers",
+      "H": "Natural, Cultural"
+    },
+    {
+      "A": "Similipal landscape and Mayurbhanj arts",
+      "B": "Visit authorized forest areas and explore living performing arts.",
+      "C": "Proposed circuit. Base the journey in Baripada and use authorized forest access. Any Chhau rehearsal or performance must be organised separately with a willing group.",
+      "D": "Baripada – Similipal",
+      "E": "Mayurbhanj",
+      "F": "Nature guides and performance groups",
+      "H": "Natural, Cultural"
+    },
+    {
+      "A": "Balasore tidal coast and forest",
+      "B": "Experience the changing shore and northern forest landscape.",
+      "C": "Proposed circuit. Schedule the beach stop around safe tidal conditions and use the authorized visitor route to the sanctuary. Arrange transport and forest permits independently.",
+      "D": "Chandipur – Kuldiha",
+      "E": "Balasore",
+      "F": "Local nature guides",
+      "H": "Natural"
+    },
+    {
+      "A": "Western handloom and Hirakud circuit",
+      "B": "Connect Sambalpuri weaving with reservoir and forest landscapes.",
+      "C": "Proposed circuit. Arrange a weaving demonstration with an interested household and a separate permitted forest or reservoir visit. Confirm route, opening conditions and transport before booking.",
+      "D": "Kardola – Hirakud – Debrigarh",
+      "E": "Sambalpur; Bargarh",
+      "F": "Weaver hosts and nature guides",
+      "H": "Natural, Cultural"
+    }
+  ],
+  "Attractions": [
+    {
+      "A": "Puri",
+      "B": "Raghurajpur",
+      "C": "Raghurajpur Craft Village",
+      "D": "A village of painters and traditional craft makers.",
+      "E": "The village is associated with Pattachitra, engraved palm leaves and performing arts. Visitors may arrange a hosted encounter with working artisans.",
+      "F": "Cultural Heritage",
+      "G": "Not collected"
+    },
+    {
+      "A": "Puri",
+      "B": "Pipili",
+      "C": "Pipili Applique Craft Centre",
+      "D": "Colourful textile work and craft shops.",
+      "E": "Pipili is known for cut and stitched fabric motifs used for umbrellas, canopies and decorations. Individual demonstrations should be booked directly.",
+      "F": "Cultural Heritage",
+      "G": "Not collected"
+    },
+    {
+      "A": "Puri",
+      "B": "Konark",
+      "C": "Konark Sun Temple",
+      "D": "World Heritage monument dedicated to the Sun.",
+      "E": "The temple has elaborate stone carving and a monumental chariot-like design. A heritage visit can introduce the region’s architectural traditions.",
+      "F": "History",
+      "G": "Not collected"
+    },
+    {
+      "A": "Puri",
+      "B": "Puri town",
+      "C": "Shree Jagannath Temple",
+      "D": "Major pilgrimage shrine and centre of living traditions.",
+      "E": "The temple anchors Puri’s religious life and annual chariot festival. Respect site-specific access, worship and photography rules.",
+      "F": "Cultural Heritage",
+      "G": "Not collected"
+    },
+    {
+      "A": "Puri",
+      "B": "Satapada",
+      "C": "Satapada, Chilika Lake",
+      "D": "Lagoon landscapes and Irrawaddy dolphin habitat.",
+      "E": "This lakeside area offers a view of the lagoon and its connections to coastal waters. Wildlife encounters depend on conditions; use responsible boating practices.",
+      "F": "Natural Heritage",
+      "G": "Not collected"
+    },
+    {
+      "A": "Khordha",
+      "B": "Mangalajodi",
+      "C": "Mangalajodi Wetlands",
+      "D": "Community-led bird conservation area.",
+      "E": "Marshes and aquatic habitats attract resident and seasonal migratory birds. Local guided viewing supports conservation when conducted responsibly.",
+      "F": "Natural Heritage",
+      "G": "Not collected"
+    },
+    {
+      "A": "Khordha",
+      "B": "Bhubaneswar",
+      "C": "Udayagiri and Khandagiri Caves",
+      "D": "Ancient rock-cut caves near the capital.",
+      "E": "The twin hills hold carved chambers and inscriptions associated with the region’s Jain and archaeological heritage.",
+      "F": "History",
+      "G": "Not collected"
+    },
+    {
+      "A": "Khordha",
+      "B": "Dhauli",
+      "C": "Dhauli Shanti Stupa",
+      "D": "Hilltop peace memorial associated with Kalinga history.",
+      "E": "The site links the landscape of historical Kalinga with later Buddhist peace memorial traditions. Visit the public monument and interpretive areas.",
+      "F": "Memorial",
+      "G": "Not collected"
+    },
+    {
+      "A": "Cuttack",
+      "B": "Maniabandha, Badamba",
+      "C": "Maniabandha Handloom Village",
+      "D": "Traditional ikat and Khandua weaving centre.",
+      "E": "The village’s weaving heritage offers insight into yarn preparation and cloth construction. Arrange any meeting or workshop with weavers.",
+      "F": "Cultural Heritage",
+      "G": "Not collected"
+    },
+    {
+      "A": "Cuttack",
+      "B": "Lalitagiri, Mahanga",
+      "C": "Lalitagiri Buddhist Complex",
+      "D": "Excavated Buddhist heritage site.",
+      "E": "Monastic ruins, stupas and archaeological objects provide evidence of Buddhist religious life in historic Odisha.",
+      "F": "History",
+      "G": "Not collected"
+    },
+    {
+      "A": "Cuttack",
+      "B": "Odia Bazar, Cuttack",
+      "C": "Netaji Birth Place Museum",
+      "D": "Museum associated with Subhas Chandra Bose.",
+      "E": "The museum preserves a historical residence and material connected with the nationalist leader’s life. Check museum access before visiting.",
+      "F": "Museum",
+      "G": "Not collected"
+    },
+    {
+      "A": "Jajpur",
+      "B": "Udayagiri",
+      "C": "Udayagiri Buddhist Monastery",
+      "D": "Extensive archaeological monastery complex.",
+      "E": "Ruined monastic buildings, sacred structures and the hillside setting provide a context for the history of Buddhist learning.",
+      "F": "History",
+      "G": "Not collected"
+    },
+    {
+      "A": "Jajpur",
+      "B": "Ratnagiri",
+      "C": "Ratnagiri Buddhist Monastery",
+      "D": "Historic Buddhist monastic and archaeological site.",
+      "E": "Sculptures and excavated remains bear witness to the Buddhist heritage of the Diamond Triangle. Confirm monument and museum access.",
+      "F": "History",
+      "G": "Not collected"
+    },
+    {
+      "A": "Kendrapara",
+      "B": "Bhitarkanika",
+      "C": "Bhitarkanika National Park",
+      "D": "Coastal mangrove ecosystem and wildlife habitat.",
+      "E": "Protected waterways and mangroves support a range of wildlife including estuarine crocodiles. Follow authorised entry and boat arrangements.",
+      "F": "Natural Heritage",
+      "G": "Not collected"
+    },
+    {
+      "A": "Ganjam",
+      "B": "Bhetnoi, near Asika",
+      "C": "Bhetnoi Blackbuck Habitat",
+      "D": "Community-protected blackbuck landscape.",
+      "E": "Agricultural and open-land habitats support free-ranging blackbuck. Observe from approved points without feeding or approaching the animals.",
+      "F": "Natural Heritage",
+      "G": "Not collected"
+    },
+    {
+      "A": "Ganjam",
+      "B": "Tara Tarini hills",
+      "C": "Tara Tarini Temple",
+      "D": "Hill shrine overlooking the Rushikulya landscape.",
+      "E": "A place of religious importance, the site combines devotional traditions with river and hill scenery. Respect shrine visitor requirements.",
+      "F": "Natural & Cultural Heritage",
+      "G": "Not collected"
+    },
+    {
+      "A": "Ganjam",
+      "B": "Gopalpur",
+      "C": "Gopalpur Sea Beach",
+      "D": "Coastal landscape near Brahmapur.",
+      "E": "The shoreline offers a relaxed view of the Bay of Bengal and the surrounding coastal settlement. Check surf and local safety guidance.",
+      "F": "Natural Heritage",
+      "G": "Not collected"
+    },
+    {
+      "A": "Kandhamal",
+      "B": "Daringbadi",
+      "C": "Daringbadi Hill Station",
+      "D": "Forested hills and highland scenery.",
+      "E": "The highland area provides landscapes shaped by forests, cultivated areas and changing seasonal weather. Stay on permitted visitor routes.",
+      "F": "Natural Heritage",
+      "G": "Not collected"
+    },
+    {
+      "A": "Koraput",
+      "B": "Deomali",
+      "C": "Deomali Hills",
+      "D": "Mountain landscape in the Eastern Ghats.",
+      "E": "Deomali’s elevated landscape offers expansive views of the surrounding valleys. Confirm weather, road conditions and permitted access.",
+      "F": "Natural Heritage",
+      "G": "Not collected"
+    },
+    {
+      "A": "Koraput",
+      "B": "Machkund area",
+      "C": "Duduma Waterfall",
+      "D": "Waterfall and gorge in the southern highlands.",
+      "E": "The waterfall is a prominent feature of the Machkund landscape, with rocky terrain and forested slopes. Use designated safe viewpoints.",
+      "F": "Natural Heritage",
+      "G": "Not collected"
+    },
+    {
+      "A": "Koraput",
+      "B": "Gupteswar",
+      "C": "Gupteswar Cave Temple",
+      "D": "Cave shrine in a forest setting.",
+      "E": "The cave shrine brings together limestone landscape and local devotional traditions. Check current access and worship requirements.",
+      "F": "Natural & Cultural Heritage",
+      "G": "Not collected"
+    },
+    {
+      "A": "Mayurbhanj",
+      "B": "Similipal",
+      "C": "Similipal National Park",
+      "D": "Protected forest landscape with diverse wildlife.",
+      "E": "This protected area includes forested hills and important wildlife habitats. Entry and routes are managed by the forest authorities.",
+      "F": "Natural Heritage",
+      "G": "Not collected"
+    },
+    {
+      "A": "Mayurbhanj",
+      "B": "Similipal",
+      "C": "Barehipani Waterfall",
+      "D": "Large waterfall in the forested Similipal landscape.",
+      "E": "The waterfall can be appreciated from authorized viewing sites during permitted forest visits. Seasonal and access restrictions apply.",
+      "F": "Natural Heritage",
+      "G": "Not collected"
+    },
+    {
+      "A": "Balasore",
+      "B": "Chandipur",
+      "C": "Chandipur Beach",
+      "D": "Tidal beach with a broad intertidal shore.",
+      "E": "The retreating and returning tide reveals a changing coastal landscape. Follow local guidance and do not venture into unsafe tidal areas.",
+      "F": "Natural Heritage",
+      "G": "Not collected"
+    },
+    {
+      "A": "Balasore",
+      "B": "Kuldiha",
+      "C": "Kuldiha Wildlife Sanctuary",
+      "D": "Forested protected area in northern Odisha.",
+      "E": "The sanctuary offers opportunities to learn about forest ecology through authorized visits. Wildlife sightings are not guaranteed.",
+      "F": "Natural Heritage",
+      "G": "Not collected"
+    },
+    {
+      "A": "Keonjhar",
+      "B": "Near Keonjhar town",
+      "C": "Sanaghagara Waterfall",
+      "D": "Waterfall set amid upland forest.",
+      "E": "This waterfall is a feature of Keonjhar’s forested hill scenery. Use accessible viewing areas and verify seasonal conditions.",
+      "F": "Natural Heritage",
+      "G": "Not collected"
+    },
+    {
+      "A": "Keonjhar",
+      "B": "Sitabinji",
+      "C": "Sitabinji Fresco Painting Site",
+      "D": "Historical rock shelter with painted evidence.",
+      "E": "The site is associated with early painted imagery and rock-shelter archaeology. Visits should avoid touching or altering historic surfaces.",
+      "F": "History",
+      "G": "Not collected"
+    },
+    {
+      "A": "Dhenkanal",
+      "B": "Sadeibarani",
+      "C": "Sadeibarani Dhokra Craft Village",
+      "D": "A centre of handmade lost-wax metalwork.",
+      "E": "Metal casting traditions continue through artisan-led workshops. A visit can explain the forms and production methods with maker consent.",
+      "F": "Cultural Heritage",
+      "G": "Not collected"
+    },
+    {
+      "A": "Dhenkanal",
+      "B": "Kapilash",
+      "C": "Kapilash Temple",
+      "D": "Sacred shrine in the Kapilash hills.",
+      "E": "Visitors encounter forested hill scenery alongside a shrine dedicated to Shiva. Plan the route according to accessibility and shrine guidelines.",
+      "F": "Natural & Cultural Heritage",
+      "G": "Not collected"
+    },
+    {
+      "A": "Angul",
+      "B": "Satkosia gorge region",
+      "C": "Satkosia Gorge and Tiger Reserve",
+      "D": "Protected river gorge and forest scenery.",
+      "E": "The Mahanadi’s passage through the gorge gives the area its distinctive landscape. Forest entry and any river activity require authorized arrangements.",
+      "F": "Natural Heritage",
+      "G": "Not collected"
+    },
+    {
+      "A": "Sambalpur",
+      "B": "Kardola, Burla area",
+      "C": "Kardola Weavers Village",
+      "D": "Rural centre of Sambalpuri textile craft.",
+      "E": "The village is associated with ikat weaving and local creative traditions. Hosts can explain work patterns when visits are agreed in advance.",
+      "F": "Cultural Heritage",
+      "G": "Not collected"
+    },
+    {
+      "A": "Sambalpur",
+      "B": "Hirakud",
+      "C": "Hirakud Dam and Reservoir",
+      "D": "Major reservoir in western Odisha.",
+      "E": "The reservoir reshapes the regional landscape and offers public viewpoints. Check permissions and designated viewing areas.",
+      "F": "Natural & Cultural Heritage",
+      "G": "Not collected"
+    },
+    {
+      "A": "Bargarh",
+      "B": "Hirakud reservoir fringe",
+      "C": "Debrigarh Wildlife Sanctuary",
+      "D": "Protected forest adjoining reservoir waters.",
+      "E": "Forest and water landscapes provide a setting for regulated nature excursions. Book authorized visits and follow forest regulations.",
+      "F": "Natural Heritage",
+      "G": "Not collected"
+    },
+    {
+      "A": "Bargarh",
+      "B": "Paikmal",
+      "C": "Nrusinghanath Temple",
+      "D": "Sacred foothill shrine near Gandhamardan.",
+      "E": "The shrine is set amid wooded hills and local streams. Visit public religious areas and check whether nearby walking routes are open.",
+      "F": "Natural & Cultural Heritage",
+      "G": "Not collected"
+    }
+  ],
+  "Events": [
+    {
+      "A": "Ratha Jatra",
+      "B": "Festival",
+      "C": "The annual public chariot procession is a central part of Puri’s Jagannath traditions and pilgrimage calendar.",
+      "D": "June–July (lunar calendar; confirm year)",
+      "E": "Puri town",
+      "F": "Puri",
+      "I": "https://odishatourism.gov.in/en/festival-celebrations"
+    },
+    {
+      "A": "Konark Festival",
+      "B": "Festival",
+      "C": "A multi-day programme celebrating classical dance traditions with Konark’s monumental heritage as its backdrop.",
+      "D": "1–5 December (usual schedule; confirm year)",
+      "E": "Open Air Auditorium, Konark",
+      "F": "Puri",
+      "I": "https://odishatourism.gov.in/en/konark-festival"
+    },
+    {
+      "A": "International Sand Art Festival",
+      "B": "Exibit",
+      "C": "Artists create temporary sculptures directly on the beach, linking tourism with visual art and the coastal setting.",
+      "D": "1–5 December (usual schedule; confirm year)",
+      "E": "Chandrabhaga Beach, Konark",
+      "F": "Puri",
+      "I": "https://odishatourism.gov.in/en/international-sand-art-festival"
+    },
+    {
+      "A": "National Chilika Bird Festival",
+      "B": "Other",
+      "C": "Nature-focused event with birdwatching and discussions on the conservation of Chilika’s wetland habitats.",
+      "D": "November–February (season; confirm event dates)",
+      "E": "Mangalajodi and Nalabana, Chilika",
+      "F": "Khordha",
+      "I": "https://odishatourism.gov.in/en/national-chilika-bird-festival"
+    },
+    {
+      "A": "Bali Jatra",
+      "B": "Festival",
+      "C": "A large fair in Cuttack celebrates historic maritime exchange through stalls, local food, craft sales and cultural events.",
+      "D": "October–November (Kartik Purnima; confirm year)",
+      "E": "Cuttack riverfront",
+      "F": "Cuttack",
+      "I": "https://odishatourism.gov.in/en/festival-celebrations"
+    },
+    {
+      "A": "Durga Puja, Cuttack",
+      "B": "Festival",
+      "C": "Public pandals and silver decorative traditions bring craft, worship and community celebrations together.",
+      "D": "September–October (lunar calendar; confirm dates)",
+      "E": "Public venues in Cuttack",
+      "F": "Cuttack",
+      "I": "https://odishatourism.gov.in/en/festival-celebrations"
+    },
+    {
+      "A": "Dhanu Jatra",
+      "B": "Festival",
+      "C": "Open-air theatre in which town streets and public places become settings for a living retelling of Krishna stories.",
+      "D": "December–January (indicative; confirm annual dates)",
+      "E": "Bargarh town",
+      "F": "Bargarh",
+      "I": "https://odishatourism.gov.in/en/festival-celebrations"
+    },
+    {
+      "A": "Nuakhai",
+      "B": "Festival",
+      "C": "Western Odisha harvest observance linked to the new crop, household rituals and gatherings. Visit only host-approved public celebrations.",
+      "D": "August–September (lunar date; confirm year)",
+      "E": "Sambalpur and participating locations",
+      "F": "Sambalpur",
+      "I": "https://odishatourism.gov.in/en/western-odisha"
+    },
+    {
+      "A": "Sital Sasthi",
+      "B": "Festival",
+      "C": "A religious festival in Sambalpur featuring the ceremonial divine wedding and related public processions.",
+      "D": "May–June (indicative; confirm dates)",
+      "E": "Sambalpur",
+      "F": "Sambalpur",
+      "I": "https://odishatourism.gov.in/en/destinations/sambalpur"
+    },
+    {
+      "A": "Mayurbhanj Chhau Festival",
+      "B": "Festival",
+      "C": "Public dance events present the distinctive Mayurbhanj Chhau performance tradition. Confirm the actual programme and participating artists.",
+      "D": "Spring, traditionally around April (confirm dates)",
+      "E": "Baripada / announced venue",
+      "F": "Mayurbhanj",
+      "I": "https://odishatourism.gov.in/en/northern-odisha"
+    },
+    {
+      "A": "Parab Festival",
+      "B": "Festival",
+      "C": "District cultural celebration in Koraput with music, crafts and dances from participating communities.",
+      "D": "November–December (indicative; confirm venue and dates)",
+      "E": "Koraput and announced venues",
+      "F": "Koraput",
+      "I": "https://odishatourism.gov.in/en/"
+    },
+    {
+      "A": "Adivasi Mela",
+      "B": "Exibit",
+      "C": "Public exhibition introducing Odisha’s tribal arts, crafts, food and cultural programmes, with selected producers and performers.",
+      "D": "Annual; confirm schedule and location",
+      "E": "Bhubaneswar (announced venue)",
+      "F": "Khordha",
+      "I": "https://odishatourism.gov.in/en/"
+    }
+  ],
+  "Accomodation": [
+    {
+      "A": "Panthanivas Bhubaneswar (OTDC)",
+      "B": "Khordha",
+      "D": "9078885516"
+    },
+    {
+      "A": "Panthanivas Puri (OTDC)",
+      "B": "Puri",
+      "D": "9078885530"
+    },
+    {
+      "A": "Yatrinivas Konark (OTDC)",
+      "B": "Puri",
+      "D": "9078885526"
+    },
+    {
+      "A": "Panthanivas Barkul (OTDC)",
+      "B": "Khordha",
+      "D": "9078885514"
+    },
+    {
+      "A": "Panthanivas Rambha (OTDC)",
+      "B": "Ganjam",
+      "D": "9078885531"
+    },
+    {
+      "A": "Panthanivas Gopalpur (OTDC)",
+      "B": "Ganjam",
+      "D": "9078885524"
+    },
+    {
+      "A": "Panthanivas Cuttack (OTDC)",
+      "B": "Cuttack",
+      "D": "9078885521"
+    },
+    {
+      "A": "Panthanivas Chandipur (OTDC)",
+      "B": "Balasore",
+      "D": "9078885519"
+    },
+    {
+      "A": "Panthasala Chandaneswar, Talsari (OTDC)",
+      "B": "Balasore",
+      "D": "9078885518"
+    },
+    {
+      "A": "Panthanivas Sambalpur (OTDC)",
+      "B": "Sambalpur",
+      "D": "9078885548"
+    },
+    {
+      "A": "Panthanivas Rourkela (OTDC)",
+      "B": "Sundargarh",
+      "D": "9078885547"
+    },
+    {
+      "A": "Panthanivas Keonjhar (OTDC)",
+      "B": "Keonjhar",
+      "D": "9078885525"
+    },
+    {
+      "A": "Aranyanivas Bhitarkanika (OTDC)",
+      "B": "Kendrapara",
+      "C": "Rajnagar",
+      "D": "8249074343"
+    },
+    {
+      "A": "Aranyanivas Chandbali (OTDC)",
+      "B": "Bhadrak",
+      "D": "9078885517"
+    },
+    {
+      "A": "Dhenkanal Palace",
+      "B": "Dhenkanal",
+      "D": "9437292448"
+    },
+    {
+      "A": "Killa Aali Palace",
+      "B": "Kendrapara",
+      "D": "9437690565"
+    },
+    {
+      "A": "The Belgadia Palace",
+      "B": "Mayurbhanj",
+      "D": "6372407613 / 9692778388"
+    }
+  ],
+  "Offerings": [
+    {
+      "A": "Raghurajpur",
+      "B": "Pattachitra Painting",
+      "C": "Painted narratives on prepared surfaces, often depicting sacred stories and figures. View originals and discuss themes with a participating artist.",
+      "D": "Raghurajpur",
+      "E": "Puri",
+      "F": "Art / Painting",
+      "G": "https://odishatourism.gov.in/en/places/raghurajpur-craft-village"
+    },
+    {
+      "A": "Raghurajpur",
+      "B": "Palm Leaf Engraving",
+      "C": "Fine etched drawings on prepared palm leaves can tell mythological stories or show decorative motifs. Arrange an introduction through an interested maker.",
+      "D": "Raghurajpur",
+      "E": "Puri",
+      "F": "Art / Engraving",
+      "G": "https://odishatourism.gov.in/en/arts-crafts-handloom"
+    },
+    {
+      "A": "Pipili",
+      "B": "Applique Textile Craft",
+      "C": "Colourful fabric forms are cut and sewn onto contrasting cloth to make festive and decorative objects. Select goods directly with the maker or retailer.",
+      "D": "Pipili",
+      "E": "Puri",
+      "F": "Craft / Textile",
+      "G": "https://odishatourism.gov.in/en/places/pipili"
+    },
+    {
+      "A": "Raghurajpur",
+      "B": "Gotipua Dance Introduction",
+      "C": "A performing-arts tradition associated with Raghurajpur’s cultural heritage. Any demonstration or performance must be scheduled with a willing troupe.",
+      "D": "Raghurajpur",
+      "E": "Puri",
+      "F": "Cultural Performance",
+      "G": "https://odishatourism.gov.in/en/places/raghurajpur-craft-village"
+    },
+    {
+      "A": "Cuttack town",
+      "B": "Silver Filigree (Tarakasi)",
+      "C": "Delicate wire-based silver craftsmanship used for jewellery and decorative pieces. Verify material, pricing and maker provenance at purchase.",
+      "D": "Cuttack",
+      "E": "Cuttack",
+      "F": "Jewellery / Metal Craft",
+      "G": "https://odishatourism.gov.in/en/arts-crafts-handloom"
+    },
+    {
+      "A": "Maniabandha",
+      "B": "Khandua and Bandha Handloom",
+      "C": "Traditional textile patterns are produced through resist-dyed yarn and woven cloth. A hosted visit may explain materials and loom work.",
+      "D": "Maniabandha, Badamba",
+      "E": "Cuttack",
+      "F": "Textile / Handloom",
+      "G": "https://odishatourism.gov.in/en/places/maniabandha-handloom-village"
+    },
+    {
+      "A": "Sadeibarani",
+      "B": "Dhokra Bell Metal Craft",
+      "C": "Individual objects are shaped through a lost-wax casting process using clay moulds and metal alloy. Discuss demonstrations and safe workshop access beforehand.",
+      "D": "Sadeibarani",
+      "E": "Dhenkanal",
+      "F": "Craft / Metalwork",
+      "G": "https://odishatourism.gov.in/en/places/sadeibarani-dhokra-handicraft-village"
+    },
+    {
+      "A": "Kardola",
+      "B": "Sambalpuri Ikat",
+      "C": "Traditional patterned textiles are woven from yarns prepared by resist-dye techniques. Ask the maker about materials and production time.",
+      "D": "Kardola, Burla area",
+      "E": "Sambalpur",
+      "F": "Textile / Handloom",
+      "G": "https://odishatourism.gov.in/en/places/kardola-weavers-village"
+    },
+    {
+      "A": "Bargarh weaving clusters",
+      "B": "Sambalpuri Cotton and Silk Textiles",
+      "C": "Western Odisha’s weaving clusters produce patterned sarees and household fabrics. Confirm the actual producer, materials and stock.",
+      "D": "Bargarh district",
+      "E": "Bargarh",
+      "F": "Textile / Handloom",
+      "G": "https://www.sambalpuribastralaya.com/sambalpuri-bastralaya-contacts"
+    },
+    {
+      "A": "Kotpad",
+      "B": "Kotpad Handloom Textiles",
+      "C": "Regional handloom cloth is valued for earth-toned natural-dye traditions and distinctive woven motifs. Arrange an introductory visit to a participating weaver.",
+      "D": "Kotpad",
+      "E": "Koraput",
+      "F": "Textile / Handloom",
+      "G": "https://odishatourism.gov.in/en/arts-crafts-handloom"
+    },
+    {
+      "A": "Brahmapur weaving clusters",
+      "B": "Brahmapuri Patta Silk Sarees",
+      "C": "Silk weaving known for ceremonial sarees and regionally distinctive borders. Ask retailers to confirm fibre and provenance.",
+      "D": "Brahmapur",
+      "E": "Ganjam",
+      "F": "Textile / Handloom",
+      "G": "https://odishatourism.gov.in/en/arts-crafts-handloom"
+    },
+    {
+      "A": "Mayurbhanj craft clusters",
+      "B": "Sabai Grass Craft",
+      "C": "Woven grass is used to make baskets, accessories and utility items. Confirm the participating producer and design availability.",
+      "D": "Mayurbhanj district",
+      "E": "Mayurbhanj",
+      "F": "Craft / Natural Fibre",
+      "G": "https://odishatourism.gov.in/en/arts-crafts-handloom"
+    },
+    {
+      "A": "Mayurbhanj communities",
+      "B": "Mayurbhanj Chhau Experience",
+      "C": "A locally organised performance or interpretation session can introduce movement and narrative traditions. This is not a guaranteed daily show.",
+      "D": "Baripada / participating venue",
+      "E": "Mayurbhanj",
+      "F": "Cultural Performance",
+      "G": "https://odishatourism.gov.in/en/northern-odisha"
+    },
+    {
+      "A": "Kandhamal cultivation clusters",
+      "B": "Kandhamal Turmeric",
+      "C": "A regionally associated spice product; producer meetings, product details and any cultivation visit need local confirmation.",
+      "D": "Kandhamal district",
+      "E": "Kandhamal",
+      "F": "Local homemade flavours / Spice",
+      "G": "https://odishatourism.gov.in/en/southern-odisha"
+    },
+    {
+      "A": "Koraput cultivation clusters",
+      "B": "Koraput Coffee",
+      "C": "Highland-grown coffee can be introduced through an arranged producer or retail visit. Confirm the plantation, product and availability before travel.",
+      "D": "Koraput district",
+      "E": "Koraput",
+      "F": "Local homemade flavours / Coffee",
+      "G": "https://odishatourism.gov.in/en/destinations/koraput"
+    }
+  ],
+  "Local Business": [
+    {
+      "A": "Boyanika — Odisha State Handloom Weavers’ Cooperative Society",
+      "B": "Handloom; textiles",
+      "D": "0674-2395387",
+      "E": "Kharavela Nagar, Bhubaneswar",
+      "F": "https://boyanika.com/",
+      "G": "Odisha handloom retail and producer-linked textiles",
+      "H": "Government-linked cooperative with a published retail and order enquiry service. Contact the office for suitable outlets and stock."
+    },
+    {
+      "A": "Utkalika — Odisha State Cooperative Handicrafts Corporation",
+      "B": "Handicrafts; artisan products",
+      "D": "0674-2586090",
+      "E": "Rasulgarh, Bhubaneswar",
+      "F": "https://crafts.odisha.gov.in/?page_id=226",
+      "G": "Traditional Odisha handicrafts",
+      "H": "State handicraft corporation listed by the Directorate of Handicrafts. Seek information on retail locations and producer referrals."
+    },
+    {
+      "A": "Sambalpuri Bastralaya Handloom Cooperative Society",
+      "B": "Sambalpuri handloom; textiles",
+      "D": "9040588798",
+      "E": "Bargarh",
+      "F": "https://www.sambalpuribastralaya.com/sambalpuri-bastralaya-contacts",
+      "G": "Sarees and regional handloom fabrics",
+      "H": "Cooperative textile retailer with a published public enquiry number. Contact it for product sourcing and current inventory."
+    },
+    {
+      "A": "ORMAS — Odisha Rural Development and Marketing Society",
+      "B": "Rural products; producer marketing support",
+      "D": "0674-2565871 / 0674-2565872",
+      "E": "Unit VIII, Bhubaneswar",
+      "F": "https://ormas.odisha.gov.in/",
+      "G": "Women producer groups and rural enterprise market links",
+      "H": "Government-supported organisation advancing rural producer marketing. It can be approached for referrals rather than treated as an individual artisan or shop."
+    },
+    {
+      "A": "Mangalajodi community ecotourism initiative",
+      "B": "Nature guiding; conservation-related tourism",
+      "E": "Mangalajodi",
+      "F": "https://odishatourism.gov.in/en/places/mangalajodi",
+      "G": "Community-led wetland interpretation",
+      "H": "Odisha Tourism identifies local participation in birding and conservation. The listing is an initiative, not a claim of a named booked guide; obtain an active provider contact locally."
+    },
+    {
+      "A": "Odisha Directorate of Handicrafts",
+      "B": "Artisan support and cluster referrals",
+      "E": "Unit V, Bhubaneswar",
+      "F": "https://crafts.odisha.gov.in/?page_id=226",
+      "G": "Craft clusters and artisan-support referral",
+      "H": "Official handicraft support directory provides access to district handicraft offices. Use it to identify suitable registered makers or participating organisations rather than assuming workshop access."
+    }
+  ],
+  "Guide Tour Agency": [
+    {
+      "A": "Swosti Travels & Exports Pvt. Ltd.",
+      "C": "9338091727 / 9937015933",
+      "D": "Master Canteen Area, Bhubaneswar",
+      "E": "Tour agency (organization)"
+    },
+    {
+      "A": "Bhubaneswar Travel Mart",
+      "C": "9438234898",
+      "D": "Sundarpada, Bhubaneswar",
+      "E": "Tour agency (organization)"
+    },
+    {
+      "A": "Insight Odisha",
+      "C": "8000170001",
+      "D": "Nayapalli, Bhubaneswar",
+      "E": "Tour agency (organization)"
+    },
+    {
+      "A": "Odisha Tourism — Bhubaneswar Tourist Office",
+      "C": "0674-2431299",
+      "D": "Lewis Road, Bhubaneswar",
+      "E": "Official tourism enquiry"
+    },
+    {
+      "A": "Odisha Tourism — Puri Tourist Office",
+      "C": "06752-222664",
+      "D": "VIP Road, Puri",
+      "E": "Official tourism enquiry"
+    },
+    {
+      "A": "Odisha Tourism — Konark Tourist Office",
+      "C": "06758-236821",
+      "D": "Konark",
+      "E": "Official tourism enquiry"
+    },
+    {
+      "A": "Odisha Tourism — Koraput Tourist Office",
+      "C": "9178152451",
+      "D": "Old District Library, Koraput",
+      "E": "Official tourism enquiry"
+    },
+    {
+      "A": "Odisha Tourism — Baripada Tourist Office",
+      "C": "06792-252710",
+      "D": "Baghra Road, Baripada",
+      "E": "Official tourism enquiry"
+    }
+  ],
+  "Read Me - Sources": [
+    {
+      "A": "Prepared for SETU • 17 December 2026 • Matching Jharkhand sample structure"
+    },
+    {
+      "A": "Purpose",
+      "B": "Separate Odisha sample dataset for the SETU village tourism app. The supplied Jharkhand workbook is retained unchanged; this copy follows its ten-tab structure."
+    },
+    {
+      "A": "Coverage",
+      "B": "151 data records across 17 selected districts. Representative sample rather than a complete statewide inventory. Khordha; Puri; Cuttack; Jajpur; Kendrapara; Bhadrak; Ganjam; Kandhamal; Koraput; Mayurbhanj; Balasore; Keonjhar; Dhenkanal; Angul; Sambalpur; Bargarh; Sundargarh."
+    },
+    {
+      "A": "Record counts",
+      "B": "Airports &Railway: 17 | Zone_Subzone: 30 | Tour: 12 | Attractions: 34 | Events: 12 | Accomodation: 17 | Offerings: 15 | Local Business: 6 | Guide Tour Agency: 8"
+    },
+    {
+      "A": "Template compatibility",
+      "B": "The nine data tabs retain the original sheet names, header spelling and column order, including template spellings Accomodation and Offerrings. Trailing unused columns are omitted."
+    },
+    {
+      "A": "Sources and review",
+      "B": "Record-level references are listed below. Sources checked online on 17 December 2026. This is a desk-researched sample, not a field-verified inventory or live availability feed."
+    },
+    {
+      "A": "Blank fields",
+      "B": "Blank means not independently confirmed or not applicable. No fabricated contacts, GPS coordinates, individual guide identities or organiser details are inserted."
+    },
+    {
+      "A": "Tours",
+      "B": "All 12 tours are proposed editorial circuits, not confirmed packages. Verify route, host, guide, transport, fees and activity availability before making them bookable."
+    },
+    {
+      "A": "Events",
+      "B": "Recurring festivals and indicative seasons are given. Confirm the annual dates, actual venue and event-specific organiser contact before publishing a dated event."
+    },
+    {
+      "A": "Location fields",
+      "B": "Taluka uses a named block where identifiable; unconfirmed blocks are blank. Town/Village is a visitor-facing grouping, not a substitute for a verified administrative classification."
+    },
+    {
+      "A": "Travel and distance",
+      "B": "Airport and rail fields include practical regional gateways. Distance from HQ is approximate kilometres, with 0 for the HQ town. PIN refers to an HQ or tourism-office postal locality, not the whole district."
+    },
+    {
+      "A": "GPS",
+      "B": "GPS is blank where a verified geographic anchor was not established. Multi-stop tours do not have a single GPS point."
+    },
+    {
+      "A": "Providers and contacts",
+      "B": "Public accommodation, agency and organisation contacts are included where sourced. Confirm active numbers, operating status, permissions, current pricing and availability before app publication. No SETU partnership is implied."
+    },
+    {
+      "A": "Guide/agency convention",
+      "B": "Names of organisations and tourist information offices occupy First Name; Last Name is blank. There are no invented individual guides."
+    },
+    {
+      "A": "Photo status",
+      "B": "Attractions have photo status Not collected. No images or publication permissions are included."
+    },
+    {
+      "A": "Community experiences",
+      "B": "Art, food and cultural entries are documented products/traditions or access points. Confirm actual maker, provider, availability, consent and pricing before enabling transactions or visits."
+    },
+    {
+      "A": "Source ledger",
+      "B": "Filter the ledger by Sheet or Record to find the website and field-specific notes. Descriptions are original summaries. Linked sources are the factual references."
+    },
+    {
+      "A": "Sheet",
+      "B": "Record",
+      "C": "Source title",
+      "D": "Source URL",
+      "E": "Checked on",
+      "F": "Notes / field verification"
+    },
+    {
+      "A": "Airports &Railway",
+      "B": "Khordha",
+      "C": "Odisha Tourism — East Odisha",
+      "D": "https://odishatourism.gov.in/en/east-odisha",
+      "E": "2026-12-17",
+      "F": "District-level access and practical gateways, not a claim of the physically closest station for every village. PIN refers to the tourism office/HQ postal locality where sourced."
+    },
+    {
+      "A": "Airports &Railway",
+      "B": "Khordha",
+      "C": "Odisha Tourism — How to reach Odisha",
+      "D": "https://odishatourism.gov.in/en/how-to-reach-odisha",
+      "E": "2026-12-17",
+      "F": "Additional source for this record."
+    },
+    {
+      "A": "Airports &Railway",
+      "B": "Khordha",
+      "C": "Government of Odisha — Districts",
+      "D": "https://odisha.gov.in/index.php/en/about-us/districts",
+      "E": "2026-12-17",
+      "F": "Additional source for this record."
+    },
+    {
+      "A": "Airports &Railway",
+      "B": "Khordha",
+      "C": "Odisha Tourism — Tourist office directory",
+      "D": "https://odishatourism.gov.in/en/tourist-offices",
+      "E": "2026-12-17",
+      "F": "Additional source for this record."
+    },
+    {
+      "A": "Airports &Railway",
+      "B": "Puri",
+      "C": "Odisha Tourism — East Odisha",
+      "D": "https://odishatourism.gov.in/en/east-odisha",
+      "E": "2026-12-17",
+      "F": "District-level access and practical gateways, not a claim of the physically closest station for every village. PIN refers to the tourism office/HQ postal locality where sourced."
+    },
+    {
+      "A": "Airports &Railway",
+      "B": "Puri",
+      "C": "Odisha Tourism — How to reach Odisha",
+      "D": "https://odishatourism.gov.in/en/how-to-reach-odisha",
+      "E": "2026-12-17",
+      "F": "Additional source for this record."
+    },
+    {
+      "A": "Airports &Railway",
+      "B": "Puri",
+      "C": "Government of Odisha — Districts",
+      "D": "https://odisha.gov.in/index.php/en/about-us/districts",
+      "E": "2026-12-17",
+      "F": "Additional source for this record."
+    },
+    {
+      "A": "Airports &Railway",
+      "B": "Puri",
+      "C": "Odisha Tourism — Tourist office directory",
+      "D": "https://odishatourism.gov.in/en/tourist-offices",
+      "E": "2026-12-17",
+      "F": "Additional source for this record."
+    },
+    {
+      "A": "Airports &Railway",
+      "B": "Cuttack",
+      "C": "Odisha Tourism — East Odisha",
+      "D": "https://odishatourism.gov.in/en/east-odisha",
+      "E": "2026-12-17",
+      "F": "District-level access and practical gateways, not a claim of the physically closest station for every village. PIN refers to the tourism office/HQ postal locality where sourced."
+    },
+    {
+      "A": "Airports &Railway",
+      "B": "Cuttack",
+      "C": "Odisha Tourism — How to reach Odisha",
+      "D": "https://odishatourism.gov.in/en/how-to-reach-odisha",
+      "E": "2026-12-17",
+      "F": "Additional source for this record."
+    },
+    {
+      "A": "Airports &Railway",
+      "B": "Cuttack",
+      "C": "Government of Odisha — Districts",
+      "D": "https://odisha.gov.in/index.php/en/about-us/districts",
+      "E": "2026-12-17",
+      "F": "Additional source for this record."
+    },
+    {
+      "A": "Airports &Railway",
+      "B": "Cuttack",
+      "C": "Odisha Tourism — Tourist office directory",
+      "D": "https://odishatourism.gov.in/en/tourist-offices",
+      "E": "2026-12-17",
+      "F": "Additional source for this record."
+    },
+    {
+      "A": "Airports &Railway",
+      "B": "Jajpur",
+      "C": "Odisha Tourism — Udayagiri Monastery",
+      "D": "https://odishatourism.gov.in/en/places/udayagiri-monastery",
+      "E": "2026-12-17",
+      "F": "District-level access and practical gateways, not a claim of the physically closest station for every village. PIN refers to the tourism office/HQ postal locality where sourced."
+    },
+    {
+      "A": "Airports &Railway",
+      "B": "Jajpur",
+      "C": "Odisha Tourism — How to reach Odisha",
+      "D": "https://odishatourism.gov.in/en/how-to-reach-odisha",
+      "E": "2026-12-17",
+      "F": "Additional source for this record."
+    },
+    {
+      "A": "Airports &Railway",
+      "B": "Jajpur",
+      "C": "Government of Odisha — Districts",
+      "D": "https://odisha.gov.in/index.php/en/about-us/districts",
+      "E": "2026-12-17",
+      "F": "Additional source for this record."
+    },
+    {
+      "A": "Airports &Railway",
+      "B": "Jajpur",
+      "C": "Odisha Tourism — Tourist office directory",
+      "D": "https://odishatourism.gov.in/en/tourist-offices",
+      "E": "2026-12-17",
+      "F": "Additional source for this record."
+    },
+    {
+      "A": "Airports &Railway",
+      "B": "Kendrapara",
+      "C": "Kendrapara district — How to reach",
+      "D": "https://kendrapara.odisha.gov.in/en/tourism/how-to-reach",
+      "E": "2026-12-17",
+      "F": "District-level access and practical gateways, not a claim of the physically closest station for every village. PIN refers to the tourism office/HQ postal locality where sourced."
+    },
+    {
+      "A": "Airports &Railway",
+      "B": "Kendrapara",
+      "C": "Odisha Tourism — How to reach Odisha",
+      "D": "https://odishatourism.gov.in/en/how-to-reach-odisha",
+      "E": "2026-12-17",
+      "F": "Additional source for this record."
+    },
+    {
+      "A": "Airports &Railway",
+      "B": "Kendrapara",
+      "C": "Government of Odisha — Districts",
+      "D": "https://odisha.gov.in/index.php/en/about-us/districts",
+      "E": "2026-12-17",
+      "F": "Additional source for this record."
+    },
+    {
+      "A": "Airports &Railway",
+      "B": "Kendrapara",
+      "C": "Odisha Tourism — Tourist office directory",
+      "D": "https://odishatourism.gov.in/en/tourist-offices",
+      "E": "2026-12-17",
+      "F": "Additional source for this record."
+    },
+    {
+      "A": "Airports &Railway",
+      "B": "Bhadrak",
+      "C": "Bhadrak district — How to reach",
+      "D": "https://bhadrak.odisha.gov.in/en/tourism/how-to-reach",
+      "E": "2026-12-17",
+      "F": "District-level access and practical gateways, not a claim of the physically closest station for every village. PIN refers to the tourism office/HQ postal locality where sourced."
+    },
+    {
+      "A": "Airports &Railway",
+      "B": "Bhadrak",
+      "C": "Odisha Tourism — How to reach Odisha",
+      "D": "https://odishatourism.gov.in/en/how-to-reach-odisha",
+      "E": "2026-12-17",
+      "F": "Additional source for this record."
+    },
+    {
+      "A": "Airports &Railway",
+      "B": "Bhadrak",
+      "C": "Government of Odisha — Districts",
+      "D": "https://odisha.gov.in/index.php/en/about-us/districts",
+      "E": "2026-12-17",
+      "F": "Additional source for this record."
+    },
+    {
+      "A": "Airports &Railway",
+      "B": "Bhadrak",
+      "C": "Odisha Tourism — Tourist office directory",
+      "D": "https://odishatourism.gov.in/en/tourist-offices",
+      "E": "2026-12-17",
+      "F": "Additional source for this record."
+    },
+    {
+      "A": "Airports &Railway",
+      "B": "Ganjam",
+      "C": "Odisha Tourism — Southern Odisha",
+      "D": "https://odishatourism.gov.in/en/southern-odisha",
+      "E": "2026-12-17",
+      "F": "District-level access and practical gateways, not a claim of the physically closest station for every village. PIN refers to the tourism office/HQ postal locality where sourced."
+    },
+    {
+      "A": "Airports &Railway",
+      "B": "Ganjam",
+      "C": "Odisha Tourism — How to reach Odisha",
+      "D": "https://odishatourism.gov.in/en/how-to-reach-odisha",
+      "E": "2026-12-17",
+      "F": "Additional source for this record."
+    },
+    {
+      "A": "Airports &Railway",
+      "B": "Ganjam",
+      "C": "Government of Odisha — Districts",
+      "D": "https://odisha.gov.in/index.php/en/about-us/districts",
+      "E": "2026-12-17",
+      "F": "Additional source for this record."
+    },
+    {
+      "A": "Airports &Railway",
+      "B": "Kandhamal",
+      "C": "Odisha Health Department — Kandhamal connectivity",
+      "D": "https://health.odisha.gov.in/sites/default/files/2022-11/Kandhamal.pdf#page=30",
+      "E": "2026-12-17",
+      "F": "District-level access and practical gateways, not a claim of the physically closest station for every village. PIN refers to the tourism office/HQ postal locality where sourced."
+    },
+    {
+      "A": "Airports &Railway",
+      "B": "Kandhamal",
+      "C": "Odisha Tourism — How to reach Odisha",
+      "D": "https://odishatourism.gov.in/en/how-to-reach-odisha",
+      "E": "2026-12-17",
+      "F": "Additional source for this record."
+    },
+    {
+      "A": "Airports &Railway",
+      "B": "Kandhamal",
+      "C": "Government of Odisha — Districts",
+      "D": "https://odisha.gov.in/index.php/en/about-us/districts",
+      "E": "2026-12-17",
+      "F": "Additional source for this record."
+    },
+    {
+      "A": "Airports &Railway",
+      "B": "Kandhamal",
+      "C": "Odisha Tourism — Tourist office directory",
+      "D": "https://odishatourism.gov.in/en/tourist-offices",
+      "E": "2026-12-17",
+      "F": "Additional source for this record."
+    },
+    {
+      "A": "Airports &Railway",
+      "B": "Koraput",
+      "C": "Odisha Tourism — Koraput",
+      "D": "https://odishatourism.gov.in/en/destinations/koraput",
+      "E": "2026-12-17",
+      "F": "District-level access and practical gateways, not a claim of the physically closest station for every village. PIN refers to the tourism office/HQ postal locality where sourced."
+    },
+    {
+      "A": "Airports &Railway",
+      "B": "Koraput",
+      "C": "Odisha Tourism — How to reach Odisha",
+      "D": "https://odishatourism.gov.in/en/how-to-reach-odisha",
+      "E": "2026-12-17",
+      "F": "Additional source for this record."
+    },
+    {
+      "A": "Airports &Railway",
+      "B": "Koraput",
+      "C": "Government of Odisha — Districts",
+      "D": "https://odisha.gov.in/index.php/en/about-us/districts",
+      "E": "2026-12-17",
+      "F": "Additional source for this record."
+    },
+    {
+      "A": "Airports &Railway",
+      "B": "Koraput",
+      "C": "Odisha Tourism — Tourist office directory",
+      "D": "https://odishatourism.gov.in/en/tourist-offices",
+      "E": "2026-12-17",
+      "F": "Additional source for this record."
+    },
+    {
+      "A": "Airports &Railway",
+      "B": "Mayurbhanj",
+      "C": "Odisha Tourism — Baripada",
+      "D": "https://odishatourism.gov.in/en/destinations/baripada",
+      "E": "2026-12-17",
+      "F": "District-level access and practical gateways, not a claim of the physically closest station for every village. PIN refers to the tourism office/HQ postal locality where sourced."
+    },
+    {
+      "A": "Airports &Railway",
+      "B": "Mayurbhanj",
+      "C": "Odisha Tourism — How to reach Odisha",
+      "D": "https://odishatourism.gov.in/en/how-to-reach-odisha",
+      "E": "2026-12-17",
+      "F": "Additional source for this record."
+    },
+    {
+      "A": "Airports &Railway",
+      "B": "Mayurbhanj",
+      "C": "Government of Odisha — Districts",
+      "D": "https://odisha.gov.in/index.php/en/about-us/districts",
+      "E": "2026-12-17",
+      "F": "Additional source for this record."
+    },
+    {
+      "A": "Airports &Railway",
+      "B": "Mayurbhanj",
+      "C": "Odisha Tourism — Tourist office directory",
+      "D": "https://odishatourism.gov.in/en/tourist-offices",
+      "E": "2026-12-17",
+      "F": "Additional source for this record."
+    },
+    {
+      "A": "Airports &Railway",
+      "B": "Balasore",
+      "C": "Odisha Tourism — Balasore",
+      "D": "https://odishatourism.gov.in/en/destinations/baleshwar",
+      "E": "2026-12-17",
+      "F": "District-level access and practical gateways, not a claim of the physically closest station for every village. PIN refers to the tourism office/HQ postal locality where sourced."
+    },
+    {
+      "A": "Airports &Railway",
+      "B": "Balasore",
+      "C": "Odisha Tourism — How to reach Odisha",
+      "D": "https://odishatourism.gov.in/en/how-to-reach-odisha",
+      "E": "2026-12-17",
+      "F": "Additional source for this record."
+    },
+    {
+      "A": "Airports &Railway",
+      "B": "Balasore",
+      "C": "Government of Odisha — Districts",
+      "D": "https://odisha.gov.in/index.php/en/about-us/districts",
+      "E": "2026-12-17",
+      "F": "Additional source for this record."
+    },
+    {
+      "A": "Airports &Railway",
+      "B": "Balasore",
+      "C": "Odisha Tourism — Tourist office directory",
+      "D": "https://odishatourism.gov.in/en/tourist-offices",
+      "E": "2026-12-17",
+      "F": "Additional source for this record."
+    },
+    {
+      "A": "Airports &Railway",
+      "B": "Keonjhar",
+      "C": "Odisha Tourism — Kendujhar",
+      "D": "https://odishatourism.gov.in/en/destinations/kendujhar",
+      "E": "2026-12-17",
+      "F": "District-level access and practical gateways, not a claim of the physically closest station for every village. PIN refers to the tourism office/HQ postal locality where sourced."
+    },
+    {
+      "A": "Airports &Railway",
+      "B": "Keonjhar",
+      "C": "Odisha Tourism — How to reach Odisha",
+      "D": "https://odishatourism.gov.in/en/how-to-reach-odisha",
+      "E": "2026-12-17",
+      "F": "Additional source for this record."
+    },
+    {
+      "A": "Airports &Railway",
+      "B": "Keonjhar",
+      "C": "Government of Odisha — Districts",
+      "D": "https://odisha.gov.in/index.php/en/about-us/districts",
+      "E": "2026-12-17",
+      "F": "Additional source for this record."
+    },
+    {
+      "A": "Airports &Railway",
+      "B": "Keonjhar",
+      "C": "Odisha Tourism — Tourist office directory",
+      "D": "https://odishatourism.gov.in/en/tourist-offices",
+      "E": "2026-12-17",
+      "F": "Additional source for this record."
+    },
+    {
+      "A": "Airports &Railway",
+      "B": "Dhenkanal",
+      "C": "Odisha Tourism — Dhenkanal",
+      "D": "https://odishatourism.gov.in/en/destinations/dhenkanal-1",
+      "E": "2026-12-17",
+      "F": "District-level access and practical gateways, not a claim of the physically closest station for every village. PIN refers to the tourism office/HQ postal locality where sourced."
+    },
+    {
+      "A": "Airports &Railway",
+      "B": "Dhenkanal",
+      "C": "Odisha Tourism — How to reach Odisha",
+      "D": "https://odishatourism.gov.in/en/how-to-reach-odisha",
+      "E": "2026-12-17",
+      "F": "Additional source for this record."
+    },
+    {
+      "A": "Airports &Railway",
+      "B": "Dhenkanal",
+      "C": "Government of Odisha — Districts",
+      "D": "https://odisha.gov.in/index.php/en/about-us/districts",
+      "E": "2026-12-17",
+      "F": "Additional source for this record."
+    },
+    {
+      "A": "Airports &Railway",
+      "B": "Dhenkanal",
+      "C": "Odisha Tourism — Tourist office directory",
+      "D": "https://odishatourism.gov.in/en/tourist-offices",
+      "E": "2026-12-17",
+      "F": "Additional source for this record."
+    },
+    {
+      "A": "Airports &Railway",
+      "B": "Angul",
+      "C": "Odisha Tourism — Central Odisha",
+      "D": "https://odishatourism.gov.in/en/center-odisha",
+      "E": "2026-12-17",
+      "F": "District-level access and practical gateways, not a claim of the physically closest station for every village. PIN refers to the tourism office/HQ postal locality where sourced."
+    },
+    {
+      "A": "Airports &Railway",
+      "B": "Angul",
+      "C": "Odisha Tourism — How to reach Odisha",
+      "D": "https://odishatourism.gov.in/en/how-to-reach-odisha",
+      "E": "2026-12-17",
+      "F": "Additional source for this record."
+    },
+    {
+      "A": "Airports &Railway",
+      "B": "Angul",
+      "C": "Government of Odisha — Districts",
+      "D": "https://odisha.gov.in/index.php/en/about-us/districts",
+      "E": "2026-12-17",
+      "F": "Additional source for this record."
+    },
+    {
+      "A": "Airports &Railway",
+      "B": "Angul",
+      "C": "Odisha Tourism — Tourist office directory",
+      "D": "https://odishatourism.gov.in/en/tourist-offices",
+      "E": "2026-12-17",
+      "F": "Additional source for this record."
+    },
+    {
+      "A": "Airports &Railway",
+      "B": "Sambalpur",
+      "C": "Odisha Tourism — Sambalpur",
+      "D": "https://odishatourism.gov.in/en/destinations/sambalpur",
+      "E": "2026-12-17",
+      "F": "District-level access and practical gateways, not a claim of the physically closest station for every village. PIN refers to the tourism office/HQ postal locality where sourced."
+    },
+    {
+      "A": "Airports &Railway",
+      "B": "Sambalpur",
+      "C": "Odisha Tourism — How to reach Odisha",
+      "D": "https://odishatourism.gov.in/en/how-to-reach-odisha",
+      "E": "2026-12-17",
+      "F": "Additional source for this record."
+    },
+    {
+      "A": "Airports &Railway",
+      "B": "Sambalpur",
+      "C": "Government of Odisha — Districts",
+      "D": "https://odisha.gov.in/index.php/en/about-us/districts",
+      "E": "2026-12-17",
+      "F": "Additional source for this record."
+    },
+    {
+      "A": "Airports &Railway",
+      "B": "Sambalpur",
+      "C": "Odisha Tourism — Tourist office directory",
+      "D": "https://odishatourism.gov.in/en/tourist-offices",
+      "E": "2026-12-17",
+      "F": "Additional source for this record."
+    },
+    {
+      "A": "Airports &Railway",
+      "B": "Bargarh",
+      "C": "Odisha Tourism — Western Odisha",
+      "D": "https://odishatourism.gov.in/en/western-odisha",
+      "E": "2026-12-17",
+      "F": "District-level access and practical gateways, not a claim of the physically closest station for every village. PIN refers to the tourism office/HQ postal locality where sourced."
+    },
+    {
+      "A": "Airports &Railway",
+      "B": "Bargarh",
+      "C": "Odisha Tourism — How to reach Odisha",
+      "D": "https://odishatourism.gov.in/en/how-to-reach-odisha",
+      "E": "2026-12-17",
+      "F": "Additional source for this record."
+    },
+    {
+      "A": "Airports &Railway",
+      "B": "Bargarh",
+      "C": "Government of Odisha — Districts",
+      "D": "https://odisha.gov.in/index.php/en/about-us/districts",
+      "E": "2026-12-17",
+      "F": "Additional source for this record."
+    },
+    {
+      "A": "Airports &Railway",
+      "B": "Bargarh",
+      "C": "Odisha Tourism — Tourist office directory",
+      "D": "https://odishatourism.gov.in/en/tourist-offices",
+      "E": "2026-12-17",
+      "F": "Additional source for this record."
+    },
+    {
+      "A": "Airports &Railway",
+      "B": "Sundargarh",
+      "C": "Sundargarh district — How to reach",
+      "D": "https://sundargarh.odisha.gov.in/en/tourism/how-to-reach",
+      "E": "2026-12-17",
+      "F": "District-level access and practical gateways, not a claim of the physically closest station for every village. PIN refers to the tourism office/HQ postal locality where sourced."
+    },
+    {
+      "A": "Airports &Railway",
+      "B": "Sundargarh",
+      "C": "Odisha Tourism — How to reach Odisha",
+      "D": "https://odishatourism.gov.in/en/how-to-reach-odisha",
+      "E": "2026-12-17",
+      "F": "Additional source for this record."
+    },
+    {
+      "A": "Airports &Railway",
+      "B": "Sundargarh",
+      "C": "Government of Odisha — Districts",
+      "D": "https://odisha.gov.in/index.php/en/about-us/districts",
+      "E": "2026-12-17",
+      "F": "Additional source for this record."
+    },
+    {
+      "A": "Zone_Subzone",
+      "B": "Khordha",
+      "C": "Odisha Tourism — East Odisha",
+      "D": "https://odishatourism.gov.in/en/east-odisha",
+      "E": "2026-12-17",
+      "F": "HQ town anchor, distance 0 by definition; no settlement GPS or unconfirmed community classification."
+    },
+    {
+      "A": "Zone_Subzone",
+      "B": "Khordha",
+      "C": "Government of Odisha — Districts",
+      "D": "https://odisha.gov.in/index.php/en/about-us/districts",
+      "E": "2026-12-17",
+      "F": "Additional source for this record."
+    },
+    {
+      "A": "Zone_Subzone",
+      "B": "Puri",
+      "C": "Odisha Tourism — East Odisha",
+      "D": "https://odishatourism.gov.in/en/east-odisha",
+      "E": "2026-12-17",
+      "F": "HQ town anchor, distance 0 by definition; no settlement GPS or unconfirmed community classification."
+    },
+    {
+      "A": "Zone_Subzone",
+      "B": "Puri",
+      "C": "Government of Odisha — Districts",
+      "D": "https://odisha.gov.in/index.php/en/about-us/districts",
+      "E": "2026-12-17",
+      "F": "Additional source for this record."
+    },
+    {
+      "A": "Zone_Subzone",
+      "B": "Cuttack",
+      "C": "Odisha Tourism — East Odisha",
+      "D": "https://odishatourism.gov.in/en/east-odisha",
+      "E": "2026-12-17",
+      "F": "HQ town anchor, distance 0 by definition; no settlement GPS or unconfirmed community classification."
+    },
+    {
+      "A": "Zone_Subzone",
+      "B": "Cuttack",
+      "C": "Government of Odisha — Districts",
+      "D": "https://odisha.gov.in/index.php/en/about-us/districts",
+      "E": "2026-12-17",
+      "F": "Additional source for this record."
+    },
+    {
+      "A": "Zone_Subzone",
+      "B": "Jajpur",
+      "C": "Odisha Tourism — Udayagiri Monastery",
+      "D": "https://odishatourism.gov.in/en/places/udayagiri-monastery",
+      "E": "2026-12-17",
+      "F": "HQ town anchor, distance 0 by definition; no settlement GPS or unconfirmed community classification."
+    },
+    {
+      "A": "Zone_Subzone",
+      "B": "Jajpur",
+      "C": "Government of Odisha — Districts",
+      "D": "https://odisha.gov.in/index.php/en/about-us/districts",
+      "E": "2026-12-17",
+      "F": "Additional source for this record."
+    },
+    {
+      "A": "Zone_Subzone",
+      "B": "Kendrapara",
+      "C": "Kendrapara district — How to reach",
+      "D": "https://kendrapara.odisha.gov.in/en/tourism/how-to-reach",
+      "E": "2026-12-17",
+      "F": "HQ town anchor, distance 0 by definition; no settlement GPS or unconfirmed community classification."
+    },
+    {
+      "A": "Zone_Subzone",
+      "B": "Kendrapara",
+      "C": "Government of Odisha — Districts",
+      "D": "https://odisha.gov.in/index.php/en/about-us/districts",
+      "E": "2026-12-17",
+      "F": "Additional source for this record."
+    },
+    {
+      "A": "Zone_Subzone",
+      "B": "Bhadrak",
+      "C": "Bhadrak district — How to reach",
+      "D": "https://bhadrak.odisha.gov.in/en/tourism/how-to-reach",
+      "E": "2026-12-17",
+      "F": "HQ town anchor, distance 0 by definition; no settlement GPS or unconfirmed community classification."
+    },
+    {
+      "A": "Zone_Subzone",
+      "B": "Bhadrak",
+      "C": "Government of Odisha — Districts",
+      "D": "https://odisha.gov.in/index.php/en/about-us/districts",
+      "E": "2026-12-17",
+      "F": "Additional source for this record."
+    },
+    {
+      "A": "Zone_Subzone",
+      "B": "Chhatrapur",
+      "C": "Odisha Tourism — Southern Odisha",
+      "D": "https://odishatourism.gov.in/en/southern-odisha",
+      "E": "2026-12-17",
+      "F": "HQ town anchor, distance 0 by definition; no settlement GPS or unconfirmed community classification."
+    },
+    {
+      "A": "Zone_Subzone",
+      "B": "Chhatrapur",
+      "C": "Government of Odisha — Districts",
+      "D": "https://odisha.gov.in/index.php/en/about-us/districts",
+      "E": "2026-12-17",
+      "F": "Additional source for this record."
+    },
+    {
+      "A": "Zone_Subzone",
+      "B": "Phulbani",
+      "C": "Odisha Health Department — Kandhamal connectivity",
+      "D": "https://health.odisha.gov.in/sites/default/files/2022-11/Kandhamal.pdf#page=30",
+      "E": "2026-12-17",
+      "F": "HQ town anchor, distance 0 by definition; no settlement GPS or unconfirmed community classification."
+    },
+    {
+      "A": "Zone_Subzone",
+      "B": "Phulbani",
+      "C": "Government of Odisha — Districts",
+      "D": "https://odisha.gov.in/index.php/en/about-us/districts",
+      "E": "2026-12-17",
+      "F": "Additional source for this record."
+    },
+    {
+      "A": "Zone_Subzone",
+      "B": "Koraput",
+      "C": "Odisha Tourism — Koraput",
+      "D": "https://odishatourism.gov.in/en/destinations/koraput",
+      "E": "2026-12-17",
+      "F": "HQ town anchor, distance 0 by definition; no settlement GPS or unconfirmed community classification."
+    },
+    {
+      "A": "Zone_Subzone",
+      "B": "Koraput",
+      "C": "Government of Odisha — Districts",
+      "D": "https://odisha.gov.in/index.php/en/about-us/districts",
+      "E": "2026-12-17",
+      "F": "Additional source for this record."
+    },
+    {
+      "A": "Zone_Subzone",
+      "B": "Baripada",
+      "C": "Odisha Tourism — Baripada",
+      "D": "https://odishatourism.gov.in/en/destinations/baripada",
+      "E": "2026-12-17",
+      "F": "HQ town anchor, distance 0 by definition; no settlement GPS or unconfirmed community classification."
+    },
+    {
+      "A": "Zone_Subzone",
+      "B": "Baripada",
+      "C": "Government of Odisha — Districts",
+      "D": "https://odisha.gov.in/index.php/en/about-us/districts",
+      "E": "2026-12-17",
+      "F": "Additional source for this record."
+    },
+    {
+      "A": "Zone_Subzone",
+      "B": "Balasore",
+      "C": "Odisha Tourism — Balasore",
+      "D": "https://odishatourism.gov.in/en/destinations/baleshwar",
+      "E": "2026-12-17",
+      "F": "HQ town anchor, distance 0 by definition; no settlement GPS or unconfirmed community classification."
+    },
+    {
+      "A": "Zone_Subzone",
+      "B": "Balasore",
+      "C": "Government of Odisha — Districts",
+      "D": "https://odisha.gov.in/index.php/en/about-us/districts",
+      "E": "2026-12-17",
+      "F": "Additional source for this record."
+    },
+    {
+      "A": "Zone_Subzone",
+      "B": "Keonjhar",
+      "C": "Odisha Tourism — Kendujhar",
+      "D": "https://odishatourism.gov.in/en/destinations/kendujhar",
+      "E": "2026-12-17",
+      "F": "HQ town anchor, distance 0 by definition; no settlement GPS or unconfirmed community classification."
+    },
+    {
+      "A": "Zone_Subzone",
+      "B": "Keonjhar",
+      "C": "Government of Odisha — Districts",
+      "D": "https://odisha.gov.in/index.php/en/about-us/districts",
+      "E": "2026-12-17",
+      "F": "Additional source for this record."
+    },
+    {
+      "A": "Zone_Subzone",
+      "B": "Dhenkanal",
+      "C": "Odisha Tourism — Dhenkanal",
+      "D": "https://odishatourism.gov.in/en/destinations/dhenkanal-1",
+      "E": "2026-12-17",
+      "F": "HQ town anchor, distance 0 by definition; no settlement GPS or unconfirmed community classification."
+    },
+    {
+      "A": "Zone_Subzone",
+      "B": "Dhenkanal",
+      "C": "Government of Odisha — Districts",
+      "D": "https://odisha.gov.in/index.php/en/about-us/districts",
+      "E": "2026-12-17",
+      "F": "Additional source for this record."
+    },
+    {
+      "A": "Zone_Subzone",
+      "B": "Angul",
+      "C": "Odisha Tourism — Central Odisha",
+      "D": "https://odishatourism.gov.in/en/center-odisha",
+      "E": "2026-12-17",
+      "F": "HQ town anchor, distance 0 by definition; no settlement GPS or unconfirmed community classification."
+    },
+    {
+      "A": "Zone_Subzone",
+      "B": "Angul",
+      "C": "Government of Odisha — Districts",
+      "D": "https://odisha.gov.in/index.php/en/about-us/districts",
+      "E": "2026-12-17",
+      "F": "Additional source for this record."
+    },
+    {
+      "A": "Zone_Subzone",
+      "B": "Sambalpur",
+      "C": "Odisha Tourism — Sambalpur",
+      "D": "https://odishatourism.gov.in/en/destinations/sambalpur",
+      "E": "2026-12-17",
+      "F": "HQ town anchor, distance 0 by definition; no settlement GPS or unconfirmed community classification."
+    },
+    {
+      "A": "Zone_Subzone",
+      "B": "Sambalpur",
+      "C": "Government of Odisha — Districts",
+      "D": "https://odisha.gov.in/index.php/en/about-us/districts",
+      "E": "2026-12-17",
+      "F": "Additional source for this record."
+    },
+    {
+      "A": "Zone_Subzone",
+      "B": "Bargarh",
+      "C": "Odisha Tourism — Western Odisha",
+      "D": "https://odishatourism.gov.in/en/western-odisha",
+      "E": "2026-12-17",
+      "F": "HQ town anchor, distance 0 by definition; no settlement GPS or unconfirmed community classification."
+    },
+    {
+      "A": "Zone_Subzone",
+      "B": "Bargarh",
+      "C": "Government of Odisha — Districts",
+      "D": "https://odisha.gov.in/index.php/en/about-us/districts",
+      "E": "2026-12-17",
+      "F": "Additional source for this record."
+    },
+    {
+      "A": "Zone_Subzone",
+      "B": "Sundargarh",
+      "C": "Sundargarh district — How to reach",
+      "D": "https://sundargarh.odisha.gov.in/en/tourism/how-to-reach",
+      "E": "2026-12-17",
+      "F": "HQ town anchor, distance 0 by definition; no settlement GPS or unconfirmed community classification."
+    },
+    {
+      "A": "Zone_Subzone",
+      "B": "Sundargarh",
+      "C": "Government of Odisha — Districts",
+      "D": "https://odisha.gov.in/index.php/en/about-us/districts",
+      "E": "2026-12-17",
+      "F": "Additional source for this record."
+    },
+    {
+      "A": "Zone_Subzone",
+      "B": "Raghurajpur",
+      "C": "Odisha Tourism — Raghurajpur",
+      "D": "https://odishatourism.gov.in/en/places/raghurajpur-craft-village",
+      "E": "2026-12-17",
+      "F": "Location and visitor-facing classification; community describes documented livelihood or theme, not ethnicity. Distance and GPS unconfirmed; blank rather than guessed."
+    },
+    {
+      "A": "Zone_Subzone",
+      "B": "Pipili",
+      "C": "Odisha Tourism — Pipili",
+      "D": "https://odishatourism.gov.in/en/places/pipili",
+      "E": "2026-12-17",
+      "F": "Location and visitor-facing classification; community describes documented livelihood or theme, not ethnicity. Distance and GPS unconfirmed; blank rather than guessed."
+    },
+    {
+      "A": "Zone_Subzone",
+      "B": "Satapada",
+      "C": "Odisha Tourism — Satapada",
+      "D": "https://odishatourism.gov.in/en/places/satapada-chilika",
+      "E": "2026-12-17",
+      "F": "Location and visitor-facing classification; community describes documented livelihood or theme, not ethnicity. Distance and GPS unconfirmed; blank rather than guessed."
+    },
+    {
+      "A": "Zone_Subzone",
+      "B": "Satapada",
+      "C": "Ministry of Social Justice and Empowerment — Satapada village/block",
+      "D": "https://socialjustice.gov.in/social-audit/pmajay-mis/6/21/369",
+      "E": "2026-12-17",
+      "F": "Additional source for this record."
+    },
+    {
+      "A": "Zone_Subzone",
+      "B": "Mangalajodi",
+      "C": "Odisha Tourism — Mangalajodi",
+      "D": "https://odishatourism.gov.in/en/places/mangalajodi",
+      "E": "2026-12-17",
+      "F": "Location and visitor-facing classification; community describes documented livelihood or theme, not ethnicity. Distance and GPS unconfirmed; blank rather than guessed."
+    },
+    {
+      "A": "Zone_Subzone",
+      "B": "Mangalajodi",
+      "C": "Khordha district — Mangalajodi in Tangi block",
+      "D": "https://khordha.odisha.gov.in/sites/default/files/2023-06/9_90.pdf#page=68",
+      "E": "2026-12-17",
+      "F": "Additional source for this record."
+    },
+    {
+      "A": "Zone_Subzone",
+      "B": "Maniabandha",
+      "C": "Odisha Tourism — Maniabandha",
+      "D": "https://odishatourism.gov.in/en/places/maniabandha-handloom-village",
+      "E": "2026-12-17",
+      "F": "Location and visitor-facing classification; community describes documented livelihood or theme, not ethnicity. Distance and GPS unconfirmed; blank rather than guessed."
+    },
+    {
+      "A": "Zone_Subzone",
+      "B": "Lalitagiri",
+      "C": "Odisha Tourism — Lalitagiri",
+      "D": "https://odishatourism.gov.in/en/places/lalitagiri-buddhist-complex",
+      "E": "2026-12-17",
+      "F": "Location and visitor-facing classification; community describes documented livelihood or theme, not ethnicity. Distance and GPS unconfirmed; blank rather than guessed."
+    },
+    {
+      "A": "Zone_Subzone",
+      "B": "Sadeibarani",
+      "C": "Odisha Tourism — Sadeibarani",
+      "D": "https://odishatourism.gov.in/en/places/sadeibarani-dhokra-handicraft-village",
+      "E": "2026-12-17",
+      "F": "Location and visitor-facing classification; community describes documented livelihood or theme, not ethnicity. Approximate HQ road distance in km reported by the tourism page."
+    },
+    {
+      "A": "Zone_Subzone",
+      "B": "Kardola",
+      "C": "Odisha Tourism — Kardola",
+      "D": "https://odishatourism.gov.in/en/places/kardola-weavers-village",
+      "E": "2026-12-17",
+      "F": "Location and visitor-facing classification; community describes documented livelihood or theme, not ethnicity. Distance and GPS unconfirmed; blank rather than guessed."
+    },
+    {
+      "A": "Zone_Subzone",
+      "B": "Bhetnoi",
+      "C": "Odisha Tourism — Bhetnoi",
+      "D": "https://odishatourism.gov.in/en/places/bhetnoi-blackbuck-habitat",
+      "E": "2026-12-17",
+      "F": "Location and visitor-facing classification; community describes documented livelihood or theme, not ethnicity. Distance and GPS unconfirmed; blank rather than guessed."
+    },
+    {
+      "A": "Zone_Subzone",
+      "B": "Rambha",
+      "C": "Odisha Tourism — Southern Odisha",
+      "D": "https://odishatourism.gov.in/en/southern-odisha",
+      "E": "2026-12-17",
+      "F": "Location and visitor-facing classification; community describes documented livelihood or theme, not ethnicity. Distance and GPS unconfirmed; blank rather than guessed."
+    },
+    {
+      "A": "Zone_Subzone",
+      "B": "Daringbadi",
+      "C": "Odisha Tourism — Southern Odisha",
+      "D": "https://odishatourism.gov.in/en/southern-odisha",
+      "E": "2026-12-17",
+      "F": "Location and visitor-facing classification; community describes documented livelihood or theme, not ethnicity. Distance and GPS unconfirmed; blank rather than guessed."
+    },
+    {
+      "A": "Zone_Subzone",
+      "B": "Kotpad",
+      "C": "Odisha Tourism — Arts, crafts and handlooms",
+      "D": "https://odishatourism.gov.in/en/arts-crafts-handloom",
+      "E": "2026-12-17",
+      "F": "Location and visitor-facing classification; community describes documented livelihood or theme, not ethnicity. Distance and GPS unconfirmed; blank rather than guessed."
+    },
+    {
+      "A": "Zone_Subzone",
+      "B": "Paikmal",
+      "C": "Odisha Tourism — Nrusinghanath",
+      "D": "https://odishatourism.gov.in/en/places/nrusinghanath-temple",
+      "E": "2026-12-17",
+      "F": "Location and visitor-facing classification; community describes documented livelihood or theme, not ethnicity. Distance and GPS unconfirmed; blank rather than guessed."
+    },
+    {
+      "A": "Tour",
+      "B": "Puri craft and dance heritage",
+      "C": "Odisha Tourism — Raghurajpur",
+      "D": "https://odishatourism.gov.in/en/places/raghurajpur-craft-village",
+      "E": "2026-12-17",
+      "F": "Editorial itinerary assembled from documented attractions; not a confirmed tour package. Multi-stop GPS intentionally blank."
+    },
+    {
+      "A": "Tour",
+      "B": "Puri craft and dance heritage",
+      "C": "Odisha Tourism — Pipili",
+      "D": "https://odishatourism.gov.in/en/places/pipili",
+      "E": "2026-12-17",
+      "F": "Additional source for this record."
+    },
+    {
+      "A": "Tour",
+      "B": "Chilika birdwatching circuit",
+      "C": "Odisha Tourism — Mangalajodi",
+      "D": "https://odishatourism.gov.in/en/places/mangalajodi",
+      "E": "2026-12-17",
+      "F": "Editorial itinerary assembled from documented attractions; not a confirmed tour package. Multi-stop GPS intentionally blank."
+    },
+    {
+      "A": "Tour",
+      "B": "Chilika birdwatching circuit",
+      "C": "Odisha Tourism — National Chilika Bird Festival",
+      "D": "https://odishatourism.gov.in/en/national-chilika-bird-festival",
+      "E": "2026-12-17",
+      "F": "Additional source for this record."
+    },
+    {
+      "A": "Tour",
+      "B": "Satapada lagoon and coastal village route",
+      "C": "Odisha Tourism — Satapada",
+      "D": "https://odishatourism.gov.in/en/places/satapada-chilika",
+      "E": "2026-12-17",
+      "F": "Editorial itinerary assembled from documented attractions; not a confirmed tour package. Multi-stop GPS intentionally blank."
+    },
+    {
+      "A": "Tour",
+      "B": "Satapada lagoon and coastal village route",
+      "C": "Odisha Tourism — East Odisha",
+      "D": "https://odishatourism.gov.in/en/east-odisha",
+      "E": "2026-12-17",
+      "F": "Additional source for this record."
+    },
+    {
+      "A": "Tour",
+      "B": "Buddhist Diamond Triangle",
+      "C": "Odisha Tourism — Udayagiri Monastery",
+      "D": "https://odishatourism.gov.in/en/places/udayagiri-monastery",
+      "E": "2026-12-17",
+      "F": "Editorial itinerary assembled from documented attractions; not a confirmed tour package. Multi-stop GPS intentionally blank."
+    },
+    {
+      "A": "Tour",
+      "B": "Buddhist Diamond Triangle",
+      "C": "Odisha Tourism — Lalitagiri",
+      "D": "https://odishatourism.gov.in/en/places/lalitagiri-buddhist-complex",
+      "E": "2026-12-17",
+      "F": "Additional source for this record."
+    },
+    {
+      "A": "Tour",
+      "B": "Cuttack handloom and river heritage",
+      "C": "Odisha Tourism — Maniabandha",
+      "D": "https://odishatourism.gov.in/en/places/maniabandha-handloom-village",
+      "E": "2026-12-17",
+      "F": "Editorial itinerary assembled from documented attractions; not a confirmed tour package. Multi-stop GPS intentionally blank."
+    },
+    {
+      "A": "Tour",
+      "B": "Cuttack handloom and river heritage",
+      "C": "Odisha Tourism — East Odisha",
+      "D": "https://odishatourism.gov.in/en/east-odisha",
+      "E": "2026-12-17",
+      "F": "Additional source for this record."
+    },
+    {
+      "A": "Tour",
+      "B": "Dhenkanal craft and sacred hills",
+      "C": "Odisha Tourism — Sadeibarani",
+      "D": "https://odishatourism.gov.in/en/places/sadeibarani-dhokra-handicraft-village",
+      "E": "2026-12-17",
+      "F": "Editorial itinerary assembled from documented attractions; not a confirmed tour package. Multi-stop GPS intentionally blank."
+    },
+    {
+      "A": "Tour",
+      "B": "Dhenkanal craft and sacred hills",
+      "C": "Odisha Tourism — Kapilash",
+      "D": "https://odishatourism.gov.in/en/places/kapilash-temple",
+      "E": "2026-12-17",
+      "F": "Additional source for this record."
+    },
+    {
+      "A": "Tour",
+      "B": "Ganjam blackbuck and coastal trail",
+      "C": "Odisha Tourism — Bhetnoi",
+      "D": "https://odishatourism.gov.in/en/places/bhetnoi-blackbuck-habitat",
+      "E": "2026-12-17",
+      "F": "Editorial itinerary assembled from documented attractions; not a confirmed tour package. Multi-stop GPS intentionally blank."
+    },
+    {
+      "A": "Tour",
+      "B": "Ganjam blackbuck and coastal trail",
+      "C": "Odisha Tourism — Southern Odisha",
+      "D": "https://odishatourism.gov.in/en/southern-odisha",
+      "E": "2026-12-17",
+      "F": "Additional source for this record."
+    },
+    {
+      "A": "Tour",
+      "B": "Kandhamal highland circuit",
+      "C": "Odisha Tourism — Central Odisha",
+      "D": "https://odishatourism.gov.in/en/center-odisha",
+      "E": "2026-12-17",
+      "F": "Editorial itinerary assembled from documented attractions; not a confirmed tour package. Multi-stop GPS intentionally blank."
+    },
+    {
+      "A": "Tour",
+      "B": "Kandhamal highland circuit",
+      "C": "Odisha Tourism — Southern Odisha",
+      "D": "https://odishatourism.gov.in/en/southern-odisha",
+      "E": "2026-12-17",
+      "F": "Additional source for this record."
+    },
+    {
+      "A": "Tour",
+      "B": "Koraput highlands and handloom",
+      "C": "Odisha Tourism — Koraput",
+      "D": "https://odishatourism.gov.in/en/destinations/koraput",
+      "E": "2026-12-17",
+      "F": "Editorial itinerary assembled from documented attractions; not a confirmed tour package. Multi-stop GPS intentionally blank."
+    },
+    {
+      "A": "Tour",
+      "B": "Koraput highlands and handloom",
+      "C": "Odisha Tourism — Arts, crafts and handlooms",
+      "D": "https://odishatourism.gov.in/en/arts-crafts-handloom",
+      "E": "2026-12-17",
+      "F": "Additional source for this record."
+    },
+    {
+      "A": "Tour",
+      "B": "Similipal landscape and Mayurbhanj arts",
+      "C": "Odisha Tourism — Similipal",
+      "D": "https://odishatourism.gov.in/en/places/similipal-national-park",
+      "E": "2026-12-17",
+      "F": "Editorial itinerary assembled from documented attractions; not a confirmed tour package. Multi-stop GPS intentionally blank."
+    },
+    {
+      "A": "Tour",
+      "B": "Similipal landscape and Mayurbhanj arts",
+      "C": "Odisha Tourism — Baripada",
+      "D": "https://odishatourism.gov.in/en/destinations/baripada",
+      "E": "2026-12-17",
+      "F": "Additional source for this record."
+    },
+    {
+      "A": "Tour",
+      "B": "Balasore tidal coast and forest",
+      "C": "Odisha Tourism — Balasore",
+      "D": "https://odishatourism.gov.in/en/destinations/baleshwar",
+      "E": "2026-12-17",
+      "F": "Editorial itinerary assembled from documented attractions; not a confirmed tour package. Multi-stop GPS intentionally blank."
+    },
+    {
+      "A": "Tour",
+      "B": "Balasore tidal coast and forest",
+      "C": "Odisha Tourism — Northern Odisha",
+      "D": "https://odishatourism.gov.in/en/northern-odisha",
+      "E": "2026-12-17",
+      "F": "Additional source for this record."
+    },
+    {
+      "A": "Tour",
+      "B": "Western handloom and Hirakud circuit",
+      "C": "Odisha Tourism — Kardola",
+      "D": "https://odishatourism.gov.in/en/places/kardola-weavers-village",
+      "E": "2026-12-17",
+      "F": "Editorial itinerary assembled from documented attractions; not a confirmed tour package. Multi-stop GPS intentionally blank."
+    },
+    {
+      "A": "Tour",
+      "B": "Western handloom and Hirakud circuit",
+      "C": "Odisha Tourism — Debrigarh",
+      "D": "https://odishatourism.gov.in/en/places/debrigarh-wildlife-sanctuary",
+      "E": "2026-12-17",
+      "F": "Additional source for this record."
+    },
+    {
+      "A": "Attractions",
+      "B": "Raghurajpur Craft Village",
+      "C": "Odisha Tourism — Raghurajpur",
+      "D": "https://odishatourism.gov.in/en/places/raghurajpur-craft-village",
+      "E": "2026-12-17",
+      "F": "Documented attraction; opening conditions, access, fees and image rights require confirmation. No image collected."
+    },
+    {
+      "A": "Attractions",
+      "B": "Pipili Applique Craft Centre",
+      "C": "Odisha Tourism — Pipili",
+      "D": "https://odishatourism.gov.in/en/places/pipili",
+      "E": "2026-12-17",
+      "F": "Documented attraction; opening conditions, access, fees and image rights require confirmation. No image collected."
+    },
+    {
+      "A": "Attractions",
+      "B": "Konark Sun Temple",
+      "C": "Odisha Tourism — Konark Festival",
+      "D": "https://odishatourism.gov.in/en/konark-festival",
+      "E": "2026-12-17",
+      "F": "Documented attraction; opening conditions, access, fees and image rights require confirmation. No image collected."
+    },
+    {
+      "A": "Attractions",
+      "B": "Shree Jagannath Temple",
+      "C": "Odisha Tourism — East Odisha",
+      "D": "https://odishatourism.gov.in/en/east-odisha",
+      "E": "2026-12-17",
+      "F": "Documented attraction; opening conditions, access, fees and image rights require confirmation. No image collected."
+    },
+    {
+      "A": "Attractions",
+      "B": "Satapada, Chilika Lake",
+      "C": "Odisha Tourism — Satapada",
+      "D": "https://odishatourism.gov.in/en/places/satapada-chilika",
+      "E": "2026-12-17",
+      "F": "Documented attraction; opening conditions, access, fees and image rights require confirmation. No image collected."
+    },
+    {
+      "A": "Attractions",
+      "B": "Mangalajodi Wetlands",
+      "C": "Odisha Tourism — Mangalajodi",
+      "D": "https://odishatourism.gov.in/en/places/mangalajodi",
+      "E": "2026-12-17",
+      "F": "Documented attraction; opening conditions, access, fees and image rights require confirmation. No image collected."
+    },
+    {
+      "A": "Attractions",
+      "B": "Udayagiri and Khandagiri Caves",
+      "C": "Odisha Tourism — Udayagiri and Khandagiri",
+      "D": "https://odishatourism.gov.in/en/places/udayagiri-khandagiri-caves",
+      "E": "2026-12-17",
+      "F": "Documented attraction; opening conditions, access, fees and image rights require confirmation. No image collected."
+    },
+    {
+      "A": "Attractions",
+      "B": "Dhauli Shanti Stupa",
+      "C": "Odisha Tourism — Destination and cultural calendar",
+      "D": "https://odishatourism.gov.in/en/",
+      "E": "2026-12-17",
+      "F": "Documented attraction; opening conditions, access, fees and image rights require confirmation. No image collected."
+    },
+    {
+      "A": "Attractions",
+      "B": "Maniabandha Handloom Village",
+      "C": "Odisha Tourism — Maniabandha",
+      "D": "https://odishatourism.gov.in/en/places/maniabandha-handloom-village",
+      "E": "2026-12-17",
+      "F": "Documented attraction; opening conditions, access, fees and image rights require confirmation. No image collected."
+    },
+    {
+      "A": "Attractions",
+      "B": "Lalitagiri Buddhist Complex",
+      "C": "Odisha Tourism — Lalitagiri",
+      "D": "https://odishatourism.gov.in/en/places/lalitagiri-buddhist-complex",
+      "E": "2026-12-17",
+      "F": "Documented attraction; opening conditions, access, fees and image rights require confirmation. No image collected."
+    },
+    {
+      "A": "Attractions",
+      "B": "Netaji Birth Place Museum",
+      "C": "Odisha Tourism — Tourist places",
+      "D": "https://odishatourism.gov.in/en/tourist-places",
+      "E": "2026-12-17",
+      "F": "Documented attraction; opening conditions, access, fees and image rights require confirmation. No image collected."
+    },
+    {
+      "A": "Attractions",
+      "B": "Udayagiri Buddhist Monastery",
+      "C": "Odisha Tourism — Udayagiri Monastery",
+      "D": "https://odishatourism.gov.in/en/places/udayagiri-monastery",
+      "E": "2026-12-17",
+      "F": "Documented attraction; opening conditions, access, fees and image rights require confirmation. No image collected."
+    },
+    {
+      "A": "Attractions",
+      "B": "Ratnagiri Buddhist Monastery",
+      "C": "Odisha Tourism — Iconic Odisha",
+      "D": "https://odishatourism.gov.in/en/iconic-odisha",
+      "E": "2026-12-17",
+      "F": "Documented attraction; opening conditions, access, fees and image rights require confirmation. No image collected."
+    },
+    {
+      "A": "Attractions",
+      "B": "Bhitarkanika National Park",
+      "C": "Odisha Tourism — East Odisha",
+      "D": "https://odishatourism.gov.in/en/east-odisha",
+      "E": "2026-12-17",
+      "F": "Documented attraction; opening conditions, access, fees and image rights require confirmation. No image collected."
+    },
+    {
+      "A": "Attractions",
+      "B": "Bhetnoi Blackbuck Habitat",
+      "C": "Odisha Tourism — Bhetnoi",
+      "D": "https://odishatourism.gov.in/en/places/bhetnoi-blackbuck-habitat",
+      "E": "2026-12-17",
+      "F": "Documented attraction; opening conditions, access, fees and image rights require confirmation. No image collected."
+    },
+    {
+      "A": "Attractions",
+      "B": "Tara Tarini Temple",
+      "C": "Odisha Tourism — Southern Odisha",
+      "D": "https://odishatourism.gov.in/en/southern-odisha",
+      "E": "2026-12-17",
+      "F": "Documented attraction; opening conditions, access, fees and image rights require confirmation. No image collected."
+    },
+    {
+      "A": "Attractions",
+      "B": "Gopalpur Sea Beach",
+      "C": "Odisha Tourism — Southern Odisha",
+      "D": "https://odishatourism.gov.in/en/southern-odisha",
+      "E": "2026-12-17",
+      "F": "Documented attraction; opening conditions, access, fees and image rights require confirmation. No image collected."
+    },
+    {
+      "A": "Attractions",
+      "B": "Daringbadi Hill Station",
+      "C": "Odisha Tourism — Southern Odisha",
+      "D": "https://odishatourism.gov.in/en/southern-odisha",
+      "E": "2026-12-17",
+      "F": "Documented attraction; opening conditions, access, fees and image rights require confirmation. No image collected."
+    },
+    {
+      "A": "Attractions",
+      "B": "Deomali Hills",
+      "C": "Odisha Tourism — Koraput",
+      "D": "https://odishatourism.gov.in/en/destinations/koraput",
+      "E": "2026-12-17",
+      "F": "Documented attraction; opening conditions, access, fees and image rights require confirmation. No image collected."
+    },
+    {
+      "A": "Attractions",
+      "B": "Duduma Waterfall",
+      "C": "Odisha Tourism — Koraput",
+      "D": "https://odishatourism.gov.in/en/destinations/koraput",
+      "E": "2026-12-17",
+      "F": "Documented attraction; opening conditions, access, fees and image rights require confirmation. No image collected."
+    },
+    {
+      "A": "Attractions",
+      "B": "Gupteswar Cave Temple",
+      "C": "Odisha Tourism — Koraput",
+      "D": "https://odishatourism.gov.in/en/destinations/koraput",
+      "E": "2026-12-17",
+      "F": "Documented attraction; opening conditions, access, fees and image rights require confirmation. No image collected."
+    },
+    {
+      "A": "Attractions",
+      "B": "Similipal National Park",
+      "C": "Odisha Tourism — Similipal",
+      "D": "https://odishatourism.gov.in/en/places/similipal-national-park",
+      "E": "2026-12-17",
+      "F": "Documented attraction; opening conditions, access, fees and image rights require confirmation. No image collected."
+    },
+    {
+      "A": "Attractions",
+      "B": "Barehipani Waterfall",
+      "C": "Odisha Tourism — Baripada",
+      "D": "https://odishatourism.gov.in/en/destinations/baripada",
+      "E": "2026-12-17",
+      "F": "Documented attraction; opening conditions, access, fees and image rights require confirmation. No image collected."
+    },
+    {
+      "A": "Attractions",
+      "B": "Chandipur Beach",
+      "C": "Odisha Tourism — Balasore",
+      "D": "https://odishatourism.gov.in/en/destinations/baleshwar",
+      "E": "2026-12-17",
+      "F": "Documented attraction; opening conditions, access, fees and image rights require confirmation. No image collected."
+    },
+    {
+      "A": "Attractions",
+      "B": "Kuldiha Wildlife Sanctuary",
+      "C": "Odisha Tourism — Balasore",
+      "D": "https://odishatourism.gov.in/en/destinations/baleshwar",
+      "E": "2026-12-17",
+      "F": "Documented attraction; opening conditions, access, fees and image rights require confirmation. No image collected."
+    },
+    {
+      "A": "Attractions",
+      "B": "Sanaghagara Waterfall",
+      "C": "Odisha Tourism — Kendujhar",
+      "D": "https://odishatourism.gov.in/en/destinations/kendujhar",
+      "E": "2026-12-17",
+      "F": "Documented attraction; opening conditions, access, fees and image rights require confirmation. No image collected."
+    },
+    {
+      "A": "Attractions",
+      "B": "Sitabinji Fresco Painting Site",
+      "C": "Odisha Tourism — Kendujhar",
+      "D": "https://odishatourism.gov.in/en/destinations/kendujhar",
+      "E": "2026-12-17",
+      "F": "Documented attraction; opening conditions, access, fees and image rights require confirmation. No image collected."
+    },
+    {
+      "A": "Attractions",
+      "B": "Sadeibarani Dhokra Craft Village",
+      "C": "Odisha Tourism — Sadeibarani",
+      "D": "https://odishatourism.gov.in/en/places/sadeibarani-dhokra-handicraft-village",
+      "E": "2026-12-17",
+      "F": "Documented attraction; opening conditions, access, fees and image rights require confirmation. No image collected."
+    },
+    {
+      "A": "Attractions",
+      "B": "Kapilash Temple",
+      "C": "Odisha Tourism — Kapilash",
+      "D": "https://odishatourism.gov.in/en/places/kapilash-temple",
+      "E": "2026-12-17",
+      "F": "Documented attraction; opening conditions, access, fees and image rights require confirmation. No image collected."
+    },
+    {
+      "A": "Attractions",
+      "B": "Satkosia Gorge and Tiger Reserve",
+      "C": "Odisha Tourism — Central Odisha",
+      "D": "https://odishatourism.gov.in/en/center-odisha",
+      "E": "2026-12-17",
+      "F": "Documented attraction; opening conditions, access, fees and image rights require confirmation. No image collected."
+    },
+    {
+      "A": "Attractions",
+      "B": "Kardola Weavers Village",
+      "C": "Odisha Tourism — Kardola",
+      "D": "https://odishatourism.gov.in/en/places/kardola-weavers-village",
+      "E": "2026-12-17",
+      "F": "Documented attraction; opening conditions, access, fees and image rights require confirmation. No image collected."
+    },
+    {
+      "A": "Attractions",
+      "B": "Hirakud Dam and Reservoir",
+      "C": "Odisha Tourism — Western Odisha",
+      "D": "https://odishatourism.gov.in/en/western-odisha",
+      "E": "2026-12-17",
+      "F": "Documented attraction; opening conditions, access, fees and image rights require confirmation. No image collected."
+    },
+    {
+      "A": "Attractions",
+      "B": "Debrigarh Wildlife Sanctuary",
+      "C": "Odisha Tourism — Debrigarh",
+      "D": "https://odishatourism.gov.in/en/places/debrigarh-wildlife-sanctuary",
+      "E": "2026-12-17",
+      "F": "Documented attraction; opening conditions, access, fees and image rights require confirmation. No image collected."
+    },
+    {
+      "A": "Attractions",
+      "B": "Nrusinghanath Temple",
+      "C": "Odisha Tourism — Nrusinghanath",
+      "D": "https://odishatourism.gov.in/en/places/nrusinghanath-temple",
+      "E": "2026-12-17",
+      "F": "Documented attraction; opening conditions, access, fees and image rights require confirmation. No image collected."
+    },
+    {
+      "A": "Events",
+      "B": "Ratha Jatra",
+      "C": "Odisha Tourism — Festival celebrations",
+      "D": "https://odishatourism.gov.in/en/festival-celebrations",
+      "E": "2026-12-17",
+      "F": "Recurring or indicative listing. Check the annual programme, organiser contact and venue before publishing; no current event-specific contact inferred."
+    },
+    {
+      "A": "Events",
+      "B": "Konark Festival",
+      "C": "Odisha Tourism — Konark Festival",
+      "D": "https://odishatourism.gov.in/en/konark-festival",
+      "E": "2026-12-17",
+      "F": "Recurring or indicative listing. Check the annual programme, organiser contact and venue before publishing; no current event-specific contact inferred."
+    },
+    {
+      "A": "Events",
+      "B": "International Sand Art Festival",
+      "C": "Odisha Tourism — Sand Art Festival",
+      "D": "https://odishatourism.gov.in/en/international-sand-art-festival",
+      "E": "2026-12-17",
+      "F": "Recurring or indicative listing. Check the annual programme, organiser contact and venue before publishing; no current event-specific contact inferred."
+    },
+    {
+      "A": "Events",
+      "B": "National Chilika Bird Festival",
+      "C": "Odisha Tourism — National Chilika Bird Festival",
+      "D": "https://odishatourism.gov.in/en/national-chilika-bird-festival",
+      "E": "2026-12-17",
+      "F": "Recurring or indicative listing. Check the annual programme, organiser contact and venue before publishing; no current event-specific contact inferred."
+    },
+    {
+      "A": "Events",
+      "B": "Bali Jatra",
+      "C": "Odisha Tourism — Festival celebrations",
+      "D": "https://odishatourism.gov.in/en/festival-celebrations",
+      "E": "2026-12-17",
+      "F": "Recurring or indicative listing. Check the annual programme, organiser contact and venue before publishing; no current event-specific contact inferred."
+    },
+    {
+      "A": "Events",
+      "B": "Durga Puja, Cuttack",
+      "C": "Odisha Tourism — Festival celebrations",
+      "D": "https://odishatourism.gov.in/en/festival-celebrations",
+      "E": "2026-12-17",
+      "F": "Recurring or indicative listing. Check the annual programme, organiser contact and venue before publishing; no current event-specific contact inferred."
+    },
+    {
+      "A": "Events",
+      "B": "Dhanu Jatra",
+      "C": "Odisha Tourism — Festival celebrations",
+      "D": "https://odishatourism.gov.in/en/festival-celebrations",
+      "E": "2026-12-17",
+      "F": "Recurring or indicative listing. Check the annual programme, organiser contact and venue before publishing; no current event-specific contact inferred."
+    },
+    {
+      "A": "Events",
+      "B": "Nuakhai",
+      "C": "Odisha Tourism — Western Odisha",
+      "D": "https://odishatourism.gov.in/en/western-odisha",
+      "E": "2026-12-17",
+      "F": "Recurring or indicative listing. Check the annual programme, organiser contact and venue before publishing; no current event-specific contact inferred."
+    },
+    {
+      "A": "Events",
+      "B": "Sital Sasthi",
+      "C": "Odisha Tourism — Sambalpur",
+      "D": "https://odishatourism.gov.in/en/destinations/sambalpur",
+      "E": "2026-12-17",
+      "F": "Recurring or indicative listing. Check the annual programme, organiser contact and venue before publishing; no current event-specific contact inferred."
+    },
+    {
+      "A": "Events",
+      "B": "Mayurbhanj Chhau Festival",
+      "C": "Odisha Tourism — Northern Odisha",
+      "D": "https://odishatourism.gov.in/en/northern-odisha",
+      "E": "2026-12-17",
+      "F": "Recurring or indicative listing. Check the annual programme, organiser contact and venue before publishing; no current event-specific contact inferred."
+    },
+    {
+      "A": "Events",
+      "B": "Parab Festival",
+      "C": "Odisha Tourism — Destination and cultural calendar",
+      "D": "https://odishatourism.gov.in/en/",
+      "E": "2026-12-17",
+      "F": "Recurring or indicative listing. Check the annual programme, organiser contact and venue before publishing; no current event-specific contact inferred."
+    },
+    {
+      "A": "Events",
+      "B": "Adivasi Mela",
+      "C": "Odisha Tourism — Destination and cultural calendar",
+      "D": "https://odishatourism.gov.in/en/",
+      "E": "2026-12-17",
+      "F": "Recurring or indicative listing. Check the annual programme, organiser contact and venue before publishing; no current event-specific contact inferred."
+    },
+    {
+      "A": "Accomodation",
+      "B": "Panthanivas Bhubaneswar (OTDC)",
+      "C": "OTDC — Accommodation and property contacts",
+      "D": "https://otdc.odisha.gov.in/",
+      "E": "2026-12-17",
+      "F": "Public property listing and published contact. Block where available; current operation, availability, booking terms and any app partnership require verification."
+    },
+    {
+      "A": "Accomodation",
+      "B": "Panthanivas Puri (OTDC)",
+      "C": "OTDC — Accommodation and property contacts",
+      "D": "https://otdc.odisha.gov.in/",
+      "E": "2026-12-17",
+      "F": "Public property listing and published contact. Block where available; current operation, availability, booking terms and any app partnership require verification."
+    },
+    {
+      "A": "Accomodation",
+      "B": "Yatrinivas Konark (OTDC)",
+      "C": "OTDC — Accommodation and property contacts",
+      "D": "https://otdc.odisha.gov.in/",
+      "E": "2026-12-17",
+      "F": "Public property listing and published contact. Block where available; current operation, availability, booking terms and any app partnership require verification."
+    },
+    {
+      "A": "Accomodation",
+      "B": "Panthanivas Barkul (OTDC)",
+      "C": "OTDC — Accommodation and property contacts",
+      "D": "https://otdc.odisha.gov.in/",
+      "E": "2026-12-17",
+      "F": "Public property listing and published contact. Block where available; current operation, availability, booking terms and any app partnership require verification."
+    },
+    {
+      "A": "Accomodation",
+      "B": "Panthanivas Rambha (OTDC)",
+      "C": "OTDC — Accommodation and property contacts",
+      "D": "https://otdc.odisha.gov.in/",
+      "E": "2026-12-17",
+      "F": "Public property listing and published contact. Block where available; current operation, availability, booking terms and any app partnership require verification."
+    },
+    {
+      "A": "Accomodation",
+      "B": "Panthanivas Gopalpur (OTDC)",
+      "C": "OTDC — Accommodation and property contacts",
+      "D": "https://otdc.odisha.gov.in/",
+      "E": "2026-12-17",
+      "F": "Public property listing and published contact. Block where available; current operation, availability, booking terms and any app partnership require verification."
+    },
+    {
+      "A": "Accomodation",
+      "B": "Panthanivas Cuttack (OTDC)",
+      "C": "OTDC — Accommodation and property contacts",
+      "D": "https://otdc.odisha.gov.in/",
+      "E": "2026-12-17",
+      "F": "Public property listing and published contact. Block where available; current operation, availability, booking terms and any app partnership require verification."
+    },
+    {
+      "A": "Accomodation",
+      "B": "Panthanivas Chandipur (OTDC)",
+      "C": "OTDC — Unit contact directory",
+      "D": "https://otdc.odisha.gov.in/en/light/page/contact-us",
+      "E": "2026-12-17",
+      "F": "Public property listing and published contact. Block where available; current operation, availability, booking terms and any app partnership require verification."
+    },
+    {
+      "A": "Accomodation",
+      "B": "Panthasala Chandaneswar, Talsari (OTDC)",
+      "C": "OTDC — Unit contact directory",
+      "D": "https://otdc.odisha.gov.in/en/light/page/contact-us",
+      "E": "2026-12-17",
+      "F": "Public property listing and published contact. Block where available; current operation, availability, booking terms and any app partnership require verification."
+    },
+    {
+      "A": "Accomodation",
+      "B": "Panthanivas Sambalpur (OTDC)",
+      "C": "OTDC — Unit contact directory",
+      "D": "https://otdc.odisha.gov.in/en/light/page/contact-us",
+      "E": "2026-12-17",
+      "F": "Public property listing and published contact. Block where available; current operation, availability, booking terms and any app partnership require verification."
+    },
+    {
+      "A": "Accomodation",
+      "B": "Panthanivas Rourkela (OTDC)",
+      "C": "OTDC — Unit contact directory",
+      "D": "https://otdc.odisha.gov.in/en/light/page/contact-us",
+      "E": "2026-12-17",
+      "F": "Public property listing and published contact. Block where available; current operation, availability, booking terms and any app partnership require verification."
+    },
+    {
+      "A": "Accomodation",
+      "B": "Panthanivas Keonjhar (OTDC)",
+      "C": "OTDC — Unit contact directory",
+      "D": "https://otdc.odisha.gov.in/en/light/page/contact-us",
+      "E": "2026-12-17",
+      "F": "Public property listing and published contact. Block where available; current operation, availability, booking terms and any app partnership require verification."
+    },
+    {
+      "A": "Accomodation",
+      "B": "Aranyanivas Bhitarkanika (OTDC)",
+      "C": "OTDC — Accommodation and property contacts",
+      "D": "https://otdc.odisha.gov.in/",
+      "E": "2026-12-17",
+      "F": "Public property listing and published contact. Block where available; current operation, availability, booking terms and any app partnership require verification."
+    },
+    {
+      "A": "Accomodation",
+      "B": "Aranyanivas Bhitarkanika (OTDC)",
+      "C": "Chief Electoral Officer Odisha — Rajanagar constituency map",
+      "D": "https://ceoodisha.nic.in/acmaps/AC099.pdf#page=1",
+      "E": "2026-12-17",
+      "F": "Additional source for this record."
+    },
+    {
+      "A": "Accomodation",
+      "B": "Aranyanivas Chandbali (OTDC)",
+      "C": "OTDC — Accommodation and property contacts",
+      "D": "https://otdc.odisha.gov.in/",
+      "E": "2026-12-17",
+      "F": "Public property listing and published contact. Block where available; current operation, availability, booking terms and any app partnership require verification."
+    },
+    {
+      "A": "Accomodation",
+      "B": "Dhenkanal Palace",
+      "C": "Odisha Tourism — Heritage properties",
+      "D": "https://odishatourism.gov.in/en/heritage-properties",
+      "E": "2026-12-17",
+      "F": "Public property listing and published contact. Block where available; current operation, availability, booking terms and any app partnership require verification."
+    },
+    {
+      "A": "Accomodation",
+      "B": "Killa Aali Palace",
+      "C": "Odisha Tourism — Heritage properties",
+      "D": "https://odishatourism.gov.in/en/heritage-properties",
+      "E": "2026-12-17",
+      "F": "Public property listing and published contact. Block where available; current operation, availability, booking terms and any app partnership require verification."
+    },
+    {
+      "A": "Accomodation",
+      "B": "The Belgadia Palace",
+      "C": "The Belgadia Palace — Reservations",
+      "D": "https://www.thebelgadiapalace.com/contactus.html",
+      "E": "2026-12-17",
+      "F": "Public property listing and published contact. Block where available; current operation, availability, booking terms and any app partnership require verification."
+    },
+    {
+      "A": "Offerings",
+      "B": "Pattachitra Painting",
+      "C": "Odisha Tourism — Raghurajpur",
+      "D": "https://odishatourism.gov.in/en/places/raghurajpur-craft-village",
+      "E": "2026-12-17",
+      "F": "Documented regional product or cultural tradition, not a confirmed seller, guaranteed workshop, product certification or bookable experience. Verify partner and prices."
+    },
+    {
+      "A": "Offerings",
+      "B": "Palm Leaf Engraving",
+      "C": "Odisha Tourism — Arts, crafts and handlooms",
+      "D": "https://odishatourism.gov.in/en/arts-crafts-handloom",
+      "E": "2026-12-17",
+      "F": "Documented regional product or cultural tradition, not a confirmed seller, guaranteed workshop, product certification or bookable experience. Verify partner and prices."
+    },
+    {
+      "A": "Offerings",
+      "B": "Applique Textile Craft",
+      "C": "Odisha Tourism — Pipili",
+      "D": "https://odishatourism.gov.in/en/places/pipili",
+      "E": "2026-12-17",
+      "F": "Documented regional product or cultural tradition, not a confirmed seller, guaranteed workshop, product certification or bookable experience. Verify partner and prices."
+    },
+    {
+      "A": "Offerings",
+      "B": "Gotipua Dance Introduction",
+      "C": "Odisha Tourism — Raghurajpur",
+      "D": "https://odishatourism.gov.in/en/places/raghurajpur-craft-village",
+      "E": "2026-12-17",
+      "F": "Documented regional product or cultural tradition, not a confirmed seller, guaranteed workshop, product certification or bookable experience. Verify partner and prices."
+    },
+    {
+      "A": "Offerings",
+      "B": "Silver Filigree (Tarakasi)",
+      "C": "Odisha Tourism — Arts, crafts and handlooms",
+      "D": "https://odishatourism.gov.in/en/arts-crafts-handloom",
+      "E": "2026-12-17",
+      "F": "Documented regional product or cultural tradition, not a confirmed seller, guaranteed workshop, product certification or bookable experience. Verify partner and prices."
+    },
+    {
+      "A": "Offerings",
+      "B": "Khandua and Bandha Handloom",
+      "C": "Odisha Tourism — Maniabandha",
+      "D": "https://odishatourism.gov.in/en/places/maniabandha-handloom-village",
+      "E": "2026-12-17",
+      "F": "Documented regional product or cultural tradition, not a confirmed seller, guaranteed workshop, product certification or bookable experience. Verify partner and prices."
+    },
+    {
+      "A": "Offerings",
+      "B": "Dhokra Bell Metal Craft",
+      "C": "Odisha Tourism — Sadeibarani",
+      "D": "https://odishatourism.gov.in/en/places/sadeibarani-dhokra-handicraft-village",
+      "E": "2026-12-17",
+      "F": "Documented regional product or cultural tradition, not a confirmed seller, guaranteed workshop, product certification or bookable experience. Verify partner and prices."
+    },
+    {
+      "A": "Offerings",
+      "B": "Sambalpuri Ikat",
+      "C": "Odisha Tourism — Kardola",
+      "D": "https://odishatourism.gov.in/en/places/kardola-weavers-village",
+      "E": "2026-12-17",
+      "F": "Documented regional product or cultural tradition, not a confirmed seller, guaranteed workshop, product certification or bookable experience. Verify partner and prices."
+    },
+    {
+      "A": "Offerings",
+      "B": "Sambalpuri Cotton and Silk Textiles",
+      "C": "Sambalpuri Bastralaya — Official contact",
+      "D": "https://www.sambalpuribastralaya.com/sambalpuri-bastralaya-contacts",
+      "E": "2026-12-17",
+      "F": "Documented regional product or cultural tradition, not a confirmed seller, guaranteed workshop, product certification or bookable experience. Verify partner and prices."
+    },
+    {
+      "A": "Offerings",
+      "B": "Kotpad Handloom Textiles",
+      "C": "Odisha Tourism — Arts, crafts and handlooms",
+      "D": "https://odishatourism.gov.in/en/arts-crafts-handloom",
+      "E": "2026-12-17",
+      "F": "Documented regional product or cultural tradition, not a confirmed seller, guaranteed workshop, product certification or bookable experience. Verify partner and prices."
+    },
+    {
+      "A": "Offerings",
+      "B": "Brahmapuri Patta Silk Sarees",
+      "C": "Odisha Tourism — Arts, crafts and handlooms",
+      "D": "https://odishatourism.gov.in/en/arts-crafts-handloom",
+      "E": "2026-12-17",
+      "F": "Documented regional product or cultural tradition, not a confirmed seller, guaranteed workshop, product certification or bookable experience. Verify partner and prices."
+    },
+    {
+      "A": "Offerings",
+      "B": "Sabai Grass Craft",
+      "C": "Odisha Tourism — Arts, crafts and handlooms",
+      "D": "https://odishatourism.gov.in/en/arts-crafts-handloom",
+      "E": "2026-12-17",
+      "F": "Documented regional product or cultural tradition, not a confirmed seller, guaranteed workshop, product certification or bookable experience. Verify partner and prices."
+    },
+    {
+      "A": "Offerings",
+      "B": "Mayurbhanj Chhau Experience",
+      "C": "Odisha Tourism — Northern Odisha",
+      "D": "https://odishatourism.gov.in/en/northern-odisha",
+      "E": "2026-12-17",
+      "F": "Documented regional product or cultural tradition, not a confirmed seller, guaranteed workshop, product certification or bookable experience. Verify partner and prices."
+    },
+    {
+      "A": "Offerings",
+      "B": "Kandhamal Turmeric",
+      "C": "Odisha Tourism — Southern Odisha",
+      "D": "https://odishatourism.gov.in/en/southern-odisha",
+      "E": "2026-12-17",
+      "F": "Documented regional product or cultural tradition, not a confirmed seller, guaranteed workshop, product certification or bookable experience. Verify partner and prices."
+    },
+    {
+      "A": "Offerings",
+      "B": "Koraput Coffee",
+      "C": "Odisha Tourism — Koraput",
+      "D": "https://odishatourism.gov.in/en/destinations/koraput",
+      "E": "2026-12-17",
+      "F": "Documented regional product or cultural tradition, not a confirmed seller, guaranteed workshop, product certification or bookable experience. Verify partner and prices."
+    },
+    {
+      "A": "Local Business",
+      "B": "Boyanika — Odisha State Handloom Weavers’ Cooperative Society",
+      "C": "Boyanika — Official contact",
+      "D": "https://boyanika.com/contact/",
+      "E": "2026-12-17",
+      "F": "Public enterprise, cooperative, initiative or support/referral organisation. Current contact role, stock, workshop visits and formal app onboarding remain to be confirmed."
+    },
+    {
+      "A": "Local Business",
+      "B": "Utkalika — Odisha State Cooperative Handicrafts Corporation",
+      "C": "Directorate of Handicrafts — Utkalika contact",
+      "D": "https://crafts.odisha.gov.in/?page_id=226",
+      "E": "2026-12-17",
+      "F": "Public enterprise, cooperative, initiative or support/referral organisation. Current contact role, stock, workshop visits and formal app onboarding remain to be confirmed."
+    },
+    {
+      "A": "Local Business",
+      "B": "Sambalpuri Bastralaya Handloom Cooperative Society",
+      "C": "Sambalpuri Bastralaya — Official contact",
+      "D": "https://www.sambalpuribastralaya.com/sambalpuri-bastralaya-contacts",
+      "E": "2026-12-17",
+      "F": "Public enterprise, cooperative, initiative or support/referral organisation. Current contact role, stock, workshop visits and formal app onboarding remain to be confirmed."
+    },
+    {
+      "A": "Local Business",
+      "B": "ORMAS — Odisha Rural Development and Marketing Society",
+      "C": "ORMAS — Official contact",
+      "D": "https://ormas.odisha.gov.in/en/sun/contact-us",
+      "E": "2026-12-17",
+      "F": "Public enterprise, cooperative, initiative or support/referral organisation. Current contact role, stock, workshop visits and formal app onboarding remain to be confirmed."
+    },
+    {
+      "A": "Local Business",
+      "B": "ORMAS — Odisha Rural Development and Marketing Society",
+      "C": "Mission Shakti — ORMAS rural marketing partnership",
+      "D": "https://missionshakti.odisha.gov.in/en/partnership/ORMAS",
+      "E": "2026-12-17",
+      "F": "Additional source for this record."
+    },
+    {
+      "A": "Local Business",
+      "B": "Mangalajodi community ecotourism initiative",
+      "C": "Odisha Tourism — National Chilika Bird Festival",
+      "D": "https://odishatourism.gov.in/en/national-chilika-bird-festival",
+      "E": "2026-12-17",
+      "F": "Public enterprise, cooperative, initiative or support/referral organisation. Current contact role, stock, workshop visits and formal app onboarding remain to be confirmed."
+    },
+    {
+      "A": "Local Business",
+      "B": "Odisha Directorate of Handicrafts",
+      "C": "Directorate of Handicrafts — Utkalika contact",
+      "D": "https://crafts.odisha.gov.in/?page_id=226",
+      "E": "2026-12-17",
+      "F": "Public enterprise, cooperative, initiative or support/referral organisation. Current contact role, stock, workshop visits and formal app onboarding remain to be confirmed."
+    },
+    {
+      "A": "Guide Tour Agency",
+      "B": "Swosti Travels & Exports Pvt. Ltd.",
+      "C": "Swosti Travels — Official contact",
+      "D": "https://www.swostiindia.com/contact-us.php",
+      "E": "2026-12-17",
+      "F": "Organisation/enquiry office, not a verified individual guide. Published contact; confirm operating status, registration where applicable, local guide availability and partnership."
+    },
+    {
+      "A": "Guide Tour Agency",
+      "B": "Bhubaneswar Travel Mart",
+      "C": "Department of Tourism — Approved tour operators",
+      "D": "https://dot.odisha.gov.in/en/tourism-approved-tour-operators?field_district_target_id=All&page=0",
+      "E": "2026-12-17",
+      "F": "Organisation/enquiry office, not a verified individual guide. Published contact; confirm operating status, registration where applicable, local guide availability and partnership."
+    },
+    {
+      "A": "Guide Tour Agency",
+      "B": "Insight Odisha",
+      "C": "Department of Tourism — Approved tour operators",
+      "D": "https://dot.odisha.gov.in/en/tourism-approved-tour-operators?field_district_target_id=All&page=0",
+      "E": "2026-12-17",
+      "F": "Organisation/enquiry office, not a verified individual guide. Published contact; confirm operating status, registration where applicable, local guide availability and partnership."
+    },
+    {
+      "A": "Guide Tour Agency",
+      "B": "Odisha Tourism — Bhubaneswar Tourist Office",
+      "C": "Odisha Tourism — Tourist office directory",
+      "D": "https://odishatourism.gov.in/en/tourist-offices",
+      "E": "2026-12-17",
+      "F": "Organisation/enquiry office, not a verified individual guide. Published contact; confirm operating status, registration where applicable, local guide availability and partnership."
+    },
+    {
+      "A": "Guide Tour Agency",
+      "B": "Odisha Tourism — Puri Tourist Office",
+      "C": "Odisha Tourism — Tourist office directory",
+      "D": "https://odishatourism.gov.in/en/tourist-offices",
+      "E": "2026-12-17",
+      "F": "Organisation/enquiry office, not a verified individual guide. Published contact; confirm operating status, registration where applicable, local guide availability and partnership."
+    },
+    {
+      "A": "Guide Tour Agency",
+      "B": "Odisha Tourism — Konark Tourist Office",
+      "C": "Odisha Tourism — Tourist office directory",
+      "D": "https://odishatourism.gov.in/en/tourist-offices",
+      "E": "2026-12-17",
+      "F": "Organisation/enquiry office, not a verified individual guide. Published contact; confirm operating status, registration where applicable, local guide availability and partnership."
+    },
+    {
+      "A": "Guide Tour Agency",
+      "B": "Odisha Tourism — Koraput Tourist Office",
+      "C": "Odisha Tourism — Tourist office directory",
+      "D": "https://odishatourism.gov.in/en/tourist-offices",
+      "E": "2026-12-17",
+      "F": "Organisation/enquiry office, not a verified individual guide. Published contact; confirm operating status, registration where applicable, local guide availability and partnership."
+    },
+    {
+      "A": "Guide Tour Agency",
+      "B": "Odisha Tourism — Baripada Tourist Office",
+      "C": "Odisha Tourism — Tourist office directory",
+      "D": "https://odishatourism.gov.in/en/tourist-offices",
+      "E": "2026-12-17",
+      "F": "Organisation/enquiry office, not a verified individual guide. Published contact; confirm operating status, registration where applicable, local guide availability and partnership."
+    }
+  ]
+}

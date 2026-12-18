@@ -49,10 +49,16 @@ class Event extends Model
         if ($this->time_mode === 'months') {
             $months = [1 => 'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 
-            return $months[$this->from_month].($this->from_month === $this->to_month ? '' : ' – '.$months[$this->to_month]);
+            $from = $this->from_month ? $months[$this->from_month] : null;
+            $to = $this->to_month ? $months[$this->to_month] : null;
+
+            return $from && $to && $from !== $to ? $from.' – '.$to : ($from ?? $to ?? 'Not set');
         }
 
-        return $this->from_date->format('d M Y').' – '.$this->to_date->format('d M Y');
+        $from = $this->from_date?->format('d M Y');
+        $to = $this->to_date?->format('d M Y');
+
+        return $from && $to ? $from.' – '.$to : ($from ?? $to ?? 'Not set');
     }
 
     protected function casts(): array

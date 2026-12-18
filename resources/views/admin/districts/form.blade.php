@@ -1,7 +1,7 @@
 @extends('admin.layout')
 @section('title', isset($district) ? 'Edit district' : 'Add district')
 @section('section-key', 'districts')
-@section('section-title', 'District Master')
+@section('section-title', 'District')
 @section('content')
 @php
     $selectedAirports = old('airport_ids', isset($district) ? $district->airports->modelKeys() : []);
@@ -16,12 +16,12 @@
     @csrf
     @if (isset($district)) @method('PUT') @endif
     <div class="admin-form-grid">
-        <div class="admin-form-field"><label for="district-state">State</label><select id="district-state" name="state_id" required aria-invalid="{{ $errors->has('state_id') ? 'true' : 'false' }}"><option value="">Select state</option>@foreach ($states as $state)<option value="{{ $state->id }}" @selected((string) old('state_id', $district->state_id ?? '') === (string) $state->id)>{{ $state->name }}</option>@endforeach</select>@error('state_id')<p role="alert">{{ $message }}</p>@enderror</div>
-        <x-admin.form-field name="name" label="District name" :value="$district->name ?? null" maxlength="150" required />
+        <div class="admin-form-field"><label for="district-state">State *</label><select id="district-state" name="state_id" required aria-invalid="{{ $errors->has('state_id') ? 'true' : 'false' }}"><option value="">Select state</option>@foreach ($states as $state)<option value="{{ $state->id }}" @selected((string) old('state_id', $district->state_id ?? '') === (string) $state->id)>{{ $state->name }}</option>@endforeach</select>@error('state_id')<p role="alert">{{ $message }}</p>@enderror</div>
+        <x-admin.form-field name="name" label="District name *" :value="$district->name ?? null" maxlength="150" required />
         <x-admin.multi-select name="airport_ids" label="By air" :options="$airports" :selected="$selectedAirports" placeholder="Select airports" />
         <x-admin.multi-select name="rail_station_ids" label="By rail" :options="$railStations" :selected="$selectedStations" placeholder="Select rail stations" />
         <div class="admin-form-field"><label for="district-road">By road</label><textarea id="district-road" name="by_road" rows="4" maxlength="5000">{{ old('by_road', $district->by_road ?? '') }}</textarea>@error('by_road')<p role="alert">{{ $message }}</p>@enderror</div>
-        <x-admin.multi-select name="headquarter_ids" label="Nearest HQ" :options="$headquarters" :selected="$selectedHeadquarters" placeholder="Select headquarters" />
+        <x-admin.multi-select name="headquarter_ids" label="Nearest HQ" :options="$headquarters" :selected="$selectedHeadquarters" placeholder="Select headquarters" state-select-id="district-state" />
         <div class="admin-form-field admin-form-full"><label for="district-short-description">Short description</label><textarea id="district-short-description" name="short_description" rows="2" maxlength="500">{{ old('short_description', $district->short_description ?? '') }}</textarea>@error('short_description')<p role="alert">{{ $message }}</p>@enderror</div>
         <div class="admin-form-field admin-form-full"><label for="district-description">Description</label><textarea id="district-description" name="description" rows="4" maxlength="10000">{{ old('description', $district->description ?? '') }}</textarea>@error('description')<p role="alert">{{ $message }}</p>@enderror</div>
         <div class="admin-form-field"><label for="district-pin-input">PIN codes</label><div id="district-pin-tags" class="district-pin-tags">@foreach ($selectedPins as $pin)<span class="district-pin-tag"><span>{{ $pin }}</span><input type="hidden" name="pins[]" value="{{ $pin }}"><button type="button" aria-label="Remove PIN {{ $pin }}">&times;</button></span>@endforeach</div><div class="district-pin-entry"><input id="district-pin-input" type="text" inputmode="numeric" pattern="[1-9][0-9]{5}" maxlength="6" placeholder="Enter 6-digit PIN"><button class="button secondary" id="district-pin-add" type="button">Add PIN</button></div><small>Add each six-digit PIN separately.</small>@error('pins')<p role="alert">{{ $message }}</p>@enderror @error('pins.*')<p role="alert">{{ $message }}</p>@enderror</div>

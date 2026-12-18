@@ -17,11 +17,13 @@ class TalukaController extends Controller
     public function index(Request $request): View
     {
         $search = trim($request->string('search')->toString());
+        $stateId = $request->validate(['state_id' => ['nullable', 'integer', Rule::exists('states', 'id')]])['state_id'] ?? null;
         $talukas = Taluka::query()->with(['state:id,name', 'district:id,name'])
             ->when($search !== '', fn ($query) => $query->where('name', 'like', "%{$search}%"))
+            ->when($stateId, fn ($query) => $query->where('state_id', $stateId))
             ->orderBy('name')->orderBy('id')->paginate(15)->withQueryString();
 
-        return view('admin.talukas.index', ['talukas' => $talukas, 'search' => $search, 'admin' => $request->attributes->get('admin_identity')['user']]);
+        return view('admin.talukas.index', ['talukas' => $talukas, 'search' => $search, 'stateId' => $stateId, 'states' => State::query()->orderBy('name')->get(['id', 'name']), 'admin' => $request->attributes->get('admin_identity')['user']]);
     }
 
     public function create(Request $request): View

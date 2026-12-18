@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Headquarter;
+use App\Models\State;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -15,7 +16,7 @@ class HeadquarterController extends Controller
     public function index(Request $request): View
     {
         $search = trim($request->string('search')->toString());
-        $headquarters = Headquarter::query()
+        $headquarters = Headquarter::query()->with('state:id,name')
             ->when($search !== '', fn ($query) => $query->where('name', 'like', "%{$search}%"))
             ->orderBy('name')->orderBy('id')->paginate(15)->withQueryString();
 
@@ -24,7 +25,7 @@ class HeadquarterController extends Controller
 
     public function create(Request $request): View
     {
-        return view('admin.headquarters.form', ['admin' => $request->attributes->get('admin_identity')['user']]);
+        return view('admin.headquarters.form', ['states' => State::query()->where('status', 'active')->orderBy('name')->get(['id', 'name']), 'admin' => $request->attributes->get('admin_identity')['user']]);
     }
 
     public function store(Request $request): RedirectResponse
@@ -38,7 +39,7 @@ class HeadquarterController extends Controller
     {
         abort_if($headquarter->status !== 'active', 409);
 
-        return view('admin.headquarters.form', ['headquarter' => $headquarter, 'admin' => $request->attributes->get('admin_identity')['user']]);
+        return view('admin.headquarters.form', ['headquarter' => $headquarter, 'states' => State::query()->where('status', 'active')->orderBy('name')->get(['id', 'name']), 'admin' => $request->attributes->get('admin_identity')['user']]);
     }
 
     public function update(Request $request, Headquarter $headquarter): RedirectResponse
@@ -82,11 +83,14 @@ class HeadquarterController extends Controller
         return redirect()->route('admin.headquarters.index')->with('status', 'HQ enabled.');
     }
 
-    /** @return array{name: string} */
+    /** @return array{name: string, state_id: int} */
     private function validatedHeadquarter(Request $request, ?Headquarter $headquarter = null): array
     {
-        abort_if(array_diff(array_keys($request->except(['_token', '_method'])), ['name']) !== [], 422);
+        abort_if(array_diff(array_keys($request->except(['_token', '_method'])), ['name', 'state_id']) !== [], 422);
 
-        return $request->validate(['name' => ['required', 'string', 'min:2', 'max:150', 'not_regex:/[<>\pC]/u', Rule::unique('headquarters')->ignore($headquarter?->id)]]);
+        return $request->validate([
+            'state_id' => ['required', 'integer', Rule::exists('states', 'id')->where('status', 'active')],
+            'name' => ['required', 'string', 'min:2', 'max:150', 'not_regex:/[<>\pC]/u', Rule::unique('headquarters')->where('state_id', $request->input('state_id'))->ignore($headquarter?->id)],
+        ]);
     }
 }

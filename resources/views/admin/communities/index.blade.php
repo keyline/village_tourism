@@ -1,10 +1,10 @@
 @extends('admin.layout')
-@section('title', 'Community Master')
+@section('title', 'Community')
 @section('section-key', 'communities')
-@section('section-title', 'Community Master')
+@section('section-title', 'Community')
 @section('content')
 <x-admin.page-heading>
-    <h1>Community Master</h1><p class="muted">Manage individual community names.</p>
+    <h1>Community</h1><p class="muted">Manage individual community names.</p>
     <x-slot:actions><a class="button" href="{{ route('admin.communities.create') }}">Add community</a></x-slot:actions>
 </x-admin.page-heading>
 <div class="admin-card admin-card--list">

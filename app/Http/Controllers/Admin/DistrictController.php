@@ -20,11 +20,13 @@ class DistrictController extends Controller
     public function index(Request $request): View
     {
         $search = trim($request->string('search')->toString());
+        $stateId = $request->validate(['state_id' => ['nullable', 'integer', Rule::exists('states', 'id')]])['state_id'] ?? null;
         $districts = District::query()->with(['state:id,name', 'airports:id,name', 'railStations:id,name'])
             ->when($search !== '', fn ($query) => $query->where('name', 'like', "%{$search}%"))
+            ->when($stateId, fn ($query) => $query->where('state_id', $stateId))
             ->orderBy('name')->orderBy('id')->paginate(15)->withQueryString();
 
-        return view('admin.districts.index', ['districts' => $districts, 'search' => $search, 'admin' => $request->attributes->get('admin_identity')['user']]);
+        return view('admin.districts.index', ['districts' => $districts, 'search' => $search, 'stateId' => $stateId, 'states' => State::query()->orderBy('name')->get(['id', 'name']), 'admin' => $request->attributes->get('admin_identity')['user']]);
     }
 
     public function create(Request $request): View
@@ -112,13 +114,13 @@ class DistrictController extends Controller
             'by_road' => ['nullable', 'string', 'max:5000', 'not_regex:/[<>\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/'],
             'short_description' => ['nullable', 'string', 'max:500', 'not_regex:/[<>\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/'],
             'description' => ['nullable', 'string', 'max:10000', 'not_regex:/[<>\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/'],
-            'airport_ids' => ['required', 'array', 'min:1'],
+            'airport_ids' => ['sometimes', 'array', 'list'],
             'airport_ids.*' => ['required', 'integer', 'distinct', Rule::exists('airports', 'id')->where('status', 'active')],
-            'rail_station_ids' => ['required', 'array', 'min:1'],
+            'rail_station_ids' => ['sometimes', 'array', 'list'],
             'rail_station_ids.*' => ['required', 'integer', 'distinct', Rule::exists('rail_stations', 'id')->where('status', 'active')],
-            'headquarter_ids' => ['required', 'array', 'min:1'],
-            'headquarter_ids.*' => ['required', 'integer', 'distinct', Rule::exists('headquarters', 'id')->where('status', 'active')],
-            'pins' => ['required', 'array', 'min:1'],
+            'headquarter_ids' => ['sometimes', 'array', 'list'],
+            'headquarter_ids.*' => ['required', 'integer', 'distinct', Rule::exists('headquarters', 'id')->where('state_id', $request->input('state_id'))->where('status', 'active')],
+            'pins' => ['sometimes', 'array', 'list'],
             'pins.*' => ['required', 'regex:/^[1-9][0-9]{5}$/', 'distinct'],
         ]);
     }
@@ -126,10 +128,10 @@ class DistrictController extends Controller
     /** @param array<string, mixed> $data */
     private function syncSelections(District $district, array $data): void
     {
-        $district->airports()->sync($data['airport_ids']);
-        $district->railStations()->sync($data['rail_station_ids']);
-        $district->headquarters()->sync($data['headquarter_ids']);
+        $district->airports()->sync($data['airport_ids'] ?? []);
+        $district->railStations()->sync($data['rail_station_ids'] ?? []);
+        $district->headquarters()->sync($data['headquarter_ids'] ?? []);
         $district->pins()->delete();
-        $district->pins()->createMany(array_map(fn (string $pin): array => ['pin' => $pin], $data['pins']));
+        $district->pins()->createMany(array_map(fn (string $pin): array => ['pin' => $pin], $data['pins'] ?? []));
     }
 }

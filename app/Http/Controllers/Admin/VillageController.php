@@ -24,6 +24,7 @@ class VillageController extends Controller
     public function index(Request $request): View
     {
         $search = trim($request->string('search')->toString());
+        $stateId = $request->validate(['state_id' => ['nullable', 'integer', Rule::exists('states', 'id')]])['state_id'] ?? null;
         $villages = Village::query()->with('taluka')
             ->when($search !== '', function ($query) use ($search): void {
                 $query->where(function ($query) use ($search): void {
@@ -32,9 +33,10 @@ class VillageController extends Controller
                         ->orWhere('state', 'like', "%{$search}%");
                 });
             })
+            ->when($stateId, fn ($query) => $query->where('state_id', $stateId))
             ->orderBy('name')->orderBy('id')->paginate(15)->withQueryString();
 
-        return view('admin.villages.index', ['villages' => $villages, 'search' => $search, 'admin' => $request->attributes->get('admin_identity')['user']]);
+        return view('admin.villages.index', ['villages' => $villages, 'search' => $search, 'stateId' => $stateId, 'states' => State::query()->orderBy('name')->get(['id', 'name']), 'admin' => $request->attributes->get('admin_identity')['user']]);
     }
 
     public function create(Request $request): View
@@ -123,16 +125,16 @@ class VillageController extends Controller
             'name' => ['required', 'string', 'max:255', 'not_regex:/[<>\pC]/u'],
             'state_id' => ['required', 'integer', Rule::exists('states', 'id')->where('status', 'active')],
             'district_id' => ['required', 'integer', Rule::exists('districts', 'id')->where('state_id', $request->input('state_id'))->where('status', 'active')],
-            'taluka_id' => ['required', 'integer', Rule::exists('talukas', 'id')->where('district_id', $request->input('district_id'))->where('state_id', $request->input('state_id'))->where('status', 'active')],
+            'taluka_id' => ['nullable', 'integer', Rule::exists('talukas', 'id')->where('district_id', $request->input('district_id'))->where('state_id', $request->input('state_id'))->where('status', 'active')],
             'location_type' => ['required', Rule::in(['Town', 'Village'])],
             'airport_ids' => ['sometimes', 'array', 'list'],
             'airport_ids.*' => ['integer', 'distinct', Rule::exists('airports', 'id')->where('status', 'active')],
             'rail_station_ids' => ['sometimes', 'array', 'list'],
             'rail_station_ids.*' => ['integer', 'distinct', Rule::exists('rail_stations', 'id')->where('status', 'active')],
-            'headquarter_id' => ['nullable', 'integer', Rule::exists('headquarters', 'id')->where('status', 'active')],
+            'headquarter_id' => ['nullable', 'integer', Rule::exists('headquarters', 'id')->where('state_id', $request->input('state_id'))->where('status', 'active')],
             'hq_distance_km' => ['nullable', 'numeric', 'between:0,999999.99'],
-            'latitude' => ['nullable', 'required_with:longitude', 'numeric', 'between:-90,90'],
-            'longitude' => ['nullable', 'required_with:latitude', 'numeric', 'between:-180,180'],
+            'latitude' => ['nullable', 'numeric', 'between:-90,90'],
+            'longitude' => ['nullable', 'numeric', 'between:-180,180'],
             'community_id' => ['nullable', 'integer', Rule::exists('communities', 'id')->where('status', 'active')],
             'short_description' => ['nullable', 'string', 'max:500', 'not_regex:/[<>\pC]/u'],
             'description' => ['nullable', 'string', 'max:10000', 'not_regex:/[<>\pC]/u'],
