@@ -41,6 +41,12 @@
         .login .admin-form-field input::placeholder{color:#9da89f}
         .login .admin-form-field input[aria-invalid=true]{border-color:#a9463b}
         .login .admin-form-field p{font-size:12px}
+        .password-control{position:relative}
+        .login .password-control input{padding-right:48px}
+        .password-toggle{position:absolute;top:0;right:2px;bottom:0;display:grid;place-items:center;width:42px;padding:0;border:0;border-radius:5px;background:transparent;color:#497359;cursor:pointer}
+        .password-toggle:hover{color:#143c29}
+        .password-toggle:focus-visible{outline:2px solid #497359;outline-offset:-3px}
+        .password-toggle[hidden],.password-toggle [hidden]{display:none}
         .login form>button{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:44px;margin-top:6px;padding:0 18px;border:1px solid #204a36;border-radius:6px;background:#204a36;color:#fff;font-size:12px;font-weight:600;letter-spacing:0;cursor:pointer;transition:background .2s,transform .2s}
         .login form>button:hover{background:#143c29;transform:translateY(-1px)}
         .login form>button:focus-visible{outline:3px solid #b4935e;outline-offset:3px}
@@ -89,7 +95,20 @@
                 <form method="post" action="{{ route('admin.login.store') }}">
                     @csrf
                     <x-admin.form-field name="email" label="Email address" type="email" id="email" autocomplete="username" placeholder="you@organization.com" required />
-                    <x-admin.form-field name="password" label="Password" type="password" id="password" autocomplete="current-password" placeholder="Enter your password" required />
+                    <div class="admin-form-field">
+                        <label for="password">Password</label>
+                        <div class="password-control">
+                            <input id="password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required aria-invalid="{{ $errors->has('password') ? 'true' : 'false' }}" @if ($errors->has('password')) aria-describedby="password-error" @endif>
+                            <button class="password-toggle" id="password-toggle" type="button" aria-label="Show password" aria-controls="password" aria-pressed="false" title="Show password" hidden>
+                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                                    <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z" />
+                                    <circle cx="12" cy="12" r="3" />
+                                    <path id="password-eye-slash" d="m3 3 18 18" hidden />
+                                </svg>
+                            </button>
+                        </div>
+                        @error('password')<p id="password-error" role="alert">{{ $message }}</p>@enderror
+                    </div>
                     <button type="submit"><span>Continue to dashboard</span><span class="arrow" aria-hidden="true">↗</span></button>
                 </form>
                 <p class="after"><svg width="17" height="19" viewBox="0 0 17 19" fill="none" aria-hidden="true"><path d="M8.5 1.5 15 4v4.7c0 4.1-2.5 6.7-6.5 8.8C4.5 15.4 2 12.8 2 8.7V4l6.5-2.5Z" stroke="currentColor" stroke-width="1.5"/><path d="m5.8 9.1 1.8 1.8 3.6-4" stroke="currentColor" stroke-width="1.5"/></svg><span>Authorized access only. A verification code follows password confirmation.</span></p>
@@ -97,5 +116,20 @@
             <div class="workspace-foot"><span>© {{ date('Y') }} {{ config('app.name') }}</span><span>{{ config('app.tagline') }}</span></div>
         </section>
     </main>
+    <script>
+        const passwordInput = document.getElementById('password');
+        const passwordToggle = document.getElementById('password-toggle');
+        const passwordEyeSlash = document.getElementById('password-eye-slash');
+        passwordToggle.hidden = false;
+        passwordToggle.addEventListener('click', () => {
+            const isVisible = passwordInput.type === 'password';
+            passwordInput.type = isVisible ? 'text' : 'password';
+            const label = isVisible ? 'Hide password' : 'Show password';
+            passwordToggle.setAttribute('aria-label', label);
+            passwordToggle.setAttribute('aria-pressed', String(isVisible));
+            passwordToggle.title = label;
+            passwordEyeSlash.toggleAttribute('hidden', !isVisible);
+        });
+    </script>
 </body>
 </html>

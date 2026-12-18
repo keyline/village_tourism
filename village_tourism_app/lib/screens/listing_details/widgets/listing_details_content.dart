@@ -48,6 +48,7 @@ class ListingDetailsContent extends StatelessWidget {
               else if (listing.photos.isNotEmpty) ...[
                 ListingPhotoGallery(
                   key: ValueKey(listing.key),
+                  module: listing.module,
                   photos: listing.photos.map((photo) => photo.url).toList(),
                 ),
                 if (listing.photos.any((photo) => photo.description.isNotEmpty))

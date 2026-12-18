@@ -76,7 +76,10 @@ class TouristListingPreviewSheet extends StatelessWidget {
                   if (listing.photos.isNotEmpty)
                     AspectRatio(
                       aspectRatio: 1.7,
-                      child: AppImage(asset: listing.photos.first.thumbnailUrl),
+                      child: AppImage(
+                        asset: listing.photos.first.thumbnailUrl,
+                        fallback: ListingPhotoFallback(module: listing.module),
+                      ),
                     )
                   else
                     SizedBox(

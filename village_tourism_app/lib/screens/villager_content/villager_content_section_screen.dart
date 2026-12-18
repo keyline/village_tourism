@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../../widgets/artwork_image.dart';
+
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
@@ -102,8 +105,7 @@ class _VillagerContentSectionScreenState
       plural: true,
     ).toLowerCase();
     final text = Theme.of(context).textTheme;
-    final isJharkhand =
-        HeritageIdentity.of(context) == HeritageRegion.jharkhand;
+    final isJharkhand = HeritageIdentity.of(context).usesXdDesign;
     final primary = Theme.of(context).colorScheme.primary;
     return WorkspacePage(
       title: label,
@@ -209,8 +211,8 @@ class _VillagerContentSectionScreenState
                       child: Column(
                         children: [
                           if (isJharkhand)
-                            Image.asset(
-                              'assets/images/xd-jharkhand-${widget.module}.png',
+                            ArtworkImage(
+                              'assets/images/xd-jharkhand-${widget.module}.svg',
                               width: 58,
                               height: 58,
                               fit: BoxFit.contain,

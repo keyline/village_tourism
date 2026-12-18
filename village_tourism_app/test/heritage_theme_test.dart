@@ -1,8 +1,15 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import 'package:setu/widgets/artwork_image.dart';
+
+import 'helpers/artwork_helpers.dart';
+
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:setu/app.dart';
+import 'package:setu/models/tourist_listing.dart';
 import 'package:setu/providers/tourist_catalog_provider.dart';
 import 'package:setu/providers/app_preferences_provider.dart';
 import 'package:setu/providers/tourist_session_provider.dart';
@@ -27,76 +34,152 @@ import 'helpers/fake_tourist_repository.dart';
 import 'helpers/fake_villager_content_repository.dart';
 
 void main() {
+  testWidgets(
+    'regional brand artwork fits beside text and follows XD baseline',
+    (tester) async {
+      await tester.runAsync(() async {
+        await (FontLoader(AppTheme.jharkhandFontFamily)
+              ..addFont(
+                rootBundle.load('assets/fonts/IBMPlexSerif-Regular.ttf'),
+              )
+              ..addFont(
+                rootBundle.load('assets/fonts/IBMPlexSerif-Medium.ttf'),
+              ))
+            .load();
+      });
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.resetPhysicalSize);
+      addTearDown(tester.view.resetDevicePixelRatio);
+      for (final region in [HeritageRegion.odisha, HeritageRegion.jharkhand]) {
+        for (final width in [320.0, 390.0, 430.0]) {
+          tester.view.physicalSize = Size(width, 844);
+          for (final textScale in [1.0, 1.6]) {
+            await tester.pumpWidget(
+              MaterialApp(
+                theme: AppTheme.lightFor(region.primaryColor),
+                builder: (context, child) => MediaQuery(
+                  data: MediaQuery.of(context)
+                      .copyWith(textScaler: TextScaler.linear(textScale)),
+                  child: child!,
+                ),
+                home: HeritageIdentity(
+                  region: region,
+                  child: const Scaffold(
+                    body: Column(children: [FixedBrandHeader()]),
+                  ),
+                ),
+              ),
+            );
+            await tester.pumpAndSettle();
+            final artwork = tester.getRect(find.byType(HeritageHeaderArtwork));
+            final border = tester.getRect(find.byType(HeritageHeaderBorder));
+            if (region == HeritageRegion.odisha) {
+              expect(artwork.bottom, closeTo(border.top, .01));
+              if (artwork.width > 0) {
+                expect(artwork.width / artwork.height, closeTo(112 / 74, .01));
+                final tagline = tester.getRect(
+                  find.byWidgetPredicate(
+                    (widget) =>
+                        widget is RichText &&
+                        widget.text.toPlainText() ==
+                            'Discover local experiences',
+                  ),
+                );
+                expect(
+                  tagline.right + 8,
+                  lessThanOrEqualTo(artwork.left + .01),
+                );
+              }
+              if (width >= 390 && textScale == 1) {
+                expect(artwork.size, const Size(112, 74));
+              }
+            } else {
+              expect(artwork.size, const Size(82, 68));
+              expect(
+                artwork.top -
+                    tester.getTopLeft(find.byType(FixedBrandHeader)).dy,
+                closeTo(6, .01),
+              );
+            }
+            expect(tester.takeException(), isNull);
+          }
+        }
+      }
+    },
+  );
+
   testWidgets('long header titles stay clear of artwork and action buttons', (
     tester,
   ) async {
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.resetPhysicalSize);
     addTearDown(tester.view.resetDevicePixelRatio);
-    for (final width in [320.0, 390.0, 640.0]) {
-      tester.view.physicalSize = Size(width, 844);
-      for (final textScale in [1.0, 2.0]) {
-        for (final hasAction in [false, true]) {
-          var wentBack = false;
-          var finished = false;
-          await tester.pumpWidget(
-            MaterialApp(
-              theme: AppTheme.lightFor(JharkhandColors.primary),
-              builder: (context, child) => MediaQuery(
-                data: MediaQuery.of(context).copyWith(
-                  padding: const EdgeInsets.only(top: 24),
-                  textScaler: TextScaler.linear(textScale),
+    for (final region in [HeritageRegion.odisha, HeritageRegion.jharkhand]) {
+      for (final width in [320.0, 390.0, 640.0]) {
+        tester.view.physicalSize = Size(width, 844);
+        for (final textScale in [1.0, 2.0]) {
+          for (final hasAction in [false, true]) {
+            var wentBack = false;
+            var finished = false;
+            await tester.pumpWidget(
+              MaterialApp(
+                theme: AppTheme.lightFor(JharkhandColors.primary),
+                builder: (context, child) => MediaQuery(
+                  data: MediaQuery.of(context).copyWith(
+                    padding: const EdgeInsets.only(top: 24),
+                    textScaler: TextScaler.linear(textScale),
+                  ),
+                  child: child!,
                 ),
-                child: child!,
-              ),
-              home: HeritageIdentity(
-                region: HeritageRegion.jharkhand,
-                child: Builder(
-                  builder: (context) => Scaffold(
-                    appBar: AppBar(
-                      flexibleSpace: const HeritageAppBarBackground(),
-                      leading: BackButton(onPressed: () => wentBack = true),
-                      title: const Text(
-                        'Dhuska and Jharkhand Flavours',
-                        key: Key('long-header-title'),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      actions: heritageAppBarActions(
-                        context,
-                        actions: [
-                          if (hasAction)
-                            TextButton(
-                              onPressed: () => finished = true,
-                              child: const Text('Done'),
-                            ),
-                        ],
+                home: HeritageIdentity(
+                  region: region,
+                  child: Builder(
+                    builder: (context) => Scaffold(
+                      appBar: AppBar(
+                        flexibleSpace: const HeritageAppBarBackground(),
+                        leading: BackButton(onPressed: () => wentBack = true),
+                        title: const Text(
+                          'Dhuska and Jharkhand Flavours',
+                          key: Key('long-header-title'),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        actions: heritageAppBarActions(
+                          context,
+                          actions: [
+                            if (hasAction)
+                              TextButton(
+                                onPressed: () => finished = true,
+                                child: const Text('Done'),
+                              ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
                 ),
               ),
-            ),
-          );
-          await tester.pumpAndSettle();
-          final title = tester.getRect(
-            find.byKey(const Key('long-header-title')),
-          );
-          final artwork = tester.getRect(find.byType(HeritageHeaderArtwork));
-          expect(title.right, lessThanOrEqualTo(artwork.left - 8));
-          expect(artwork.top, greaterThanOrEqualTo(24));
-          if (hasAction) {
-            final done = find.widgetWithText(TextButton, 'Done');
-            expect(
-              tester.getRect(done).left,
-              greaterThanOrEqualTo(artwork.right),
             );
-            await tester.tap(done);
-            expect(finished, isTrue);
+            await tester.pumpAndSettle();
+            final title = tester.getRect(
+              find.byKey(const Key('long-header-title')),
+            );
+            final artwork = tester.getRect(find.byType(HeritageHeaderArtwork));
+            expect(title.right, lessThanOrEqualTo(artwork.left - 8));
+            expect(artwork.top, greaterThanOrEqualTo(24));
+            if (hasAction) {
+              final done = find.widgetWithText(TextButton, 'Done');
+              expect(
+                tester.getRect(done).left,
+                greaterThanOrEqualTo(artwork.right),
+              );
+              await tester.tap(done);
+              expect(finished, isTrue);
+            }
+            await tester.tap(find.byType(BackButton));
+            expect(wentBack, isTrue);
+            expect(tester.takeException(), isNull);
           }
-          await tester.tap(find.byType(BackButton));
-          expect(wentBack, isTrue);
-          expect(tester.takeException(), isNull);
         }
       }
     }
@@ -197,8 +280,8 @@ void main() {
         expect(
           find.descendant(
             of: button,
-            matching: find.image(
-              const AssetImage('assets/images/xd-jharkhand-view-all-arrow.png'),
+            matching: artworkAsset(
+              'assets/images/xd-jharkhand-view-all-arrow.svg',
             ),
           ),
           findsOneWidget,
@@ -291,6 +374,95 @@ void main() {
     }
   });
 
+  for (final textScale in [1.0, 2.0]) {
+    testWidgets(
+      'featured titles allow two lines while other details stay on one at $textScale',
+      (tester) async {
+        tester.view.physicalSize = const Size(430, 1800);
+        tester.view.devicePixelRatio = 1;
+        tester.platformDispatcher.textScaleFactorTestValue = textScale;
+        addTearDown(tester.view.reset);
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        const listings = [
+          TouristListing(
+            id: 1,
+            module: 'attractions',
+            name: 'Art',
+            district: 'Ranchi',
+            state: 'Jharkhand',
+            types: ['Heritage'],
+          ),
+          TouristListing(
+            id: 2,
+            module: 'offerings',
+            name: 'Paitkar Narrative Painting',
+            district: 'Amadubi, East Singhbhum',
+            state: 'Jharkhand',
+            types: ['Art / Narrative Painting'],
+          ),
+        ];
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: AppTheme.lightFor(JharkhandColors.primary),
+            home: HeritageIdentity(
+              region: HeritageRegion.jharkhand,
+              child: Scaffold(
+                body: SingleChildScrollView(
+                  child: Column(
+                    children: [
+                      for (final listing in listings)
+                        SizedBox(
+                          width: 240,
+                          child: TouristListingCard(
+                            key: ValueKey(listing.key),
+                            listing: listing,
+                            featured: true,
+                            onTap: () {},
+                          ),
+                        ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ),
+        );
+
+        expect(
+          tester.getSize(find.byKey(const ValueKey('attractions:1'))).height,
+          lessThan(
+            tester.getSize(find.byKey(const ValueKey('offerings:2'))).height,
+          ),
+        );
+        for (var index = 0; index < listings.length; index++) {
+          final title = tester.renderObject<RenderParagraph>(
+            find.text(listings[index].name),
+          );
+          final lines = title.getBoxesForSelection(
+            TextSelection(
+              baseOffset: 0,
+              extentOffset: listings[index].name.length,
+            ),
+          );
+          expect(lines.map((box) => box.top).toSet(), hasLength(index + 1));
+        }
+        for (final detail in [
+          'Amadubi, East Singhbhum, Jharkhand',
+          'Art / Narrative Painting',
+        ]) {
+          final paragraph = tester.renderObject<RenderParagraph>(
+            find.text(detail),
+          );
+          final lines = paragraph.getBoxesForSelection(
+            TextSelection(baseOffset: 0, extentOffset: detail.length),
+          );
+          expect(lines.map((box) => box.top).toSet(), hasLength(1));
+        }
+        expect(tester.takeException(), isNull);
+      },
+    );
+  }
+
   testWidgets('nearby attraction and offering panels use their XD colors', (
     tester,
   ) async {
@@ -327,9 +499,7 @@ void main() {
         );
         expect(
           surface.color,
-          region == HeritageRegion.odisha
-              ? AppColors.forest
-              : module == 'attractions'
+          module == 'attractions'
               ? JharkhandColors.primary
               : JharkhandColors.olive,
         );
@@ -385,7 +555,7 @@ void main() {
                   .descendant(of: button, matching: find.byType(Material))
                   .first,
             );
-            if (region == HeritageRegion.jharkhand) {
+            if (region.usesXdDesign) {
               if (enabled) {
                 expect(material.color, JharkhandColors.primary);
                 final label = tester.widget<RichText>(
@@ -512,7 +682,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     for (final (state, color) in [
-      ('odisha', const Color(0xFFF6E2B6)),
+      ('odisha', JharkhandColors.highlight),
       ('jharkhand', JharkhandColors.highlight),
     ]) {
       tester
@@ -534,7 +704,7 @@ void main() {
                 widget is Container &&
                 widget.decoration is BoxDecoration &&
                 (widget.decoration as BoxDecoration).color ==
-                    (state == 'jharkhand' ? JharkhandColors.background : color),
+                    JharkhandColors.background,
           ),
         ),
         findsOneWidget,
@@ -550,7 +720,7 @@ void main() {
         expect(
           (tester
                       .widget<Container>(
-                        state == 'jharkhand'
+                        HeritageRegion.fromState(state).usesXdDesign
                             ? find
                                   .descendant(
                                     of: panel,
@@ -562,19 +732,21 @@ void main() {
                       .decoration
                   as BoxDecoration)
               .color,
-          state == 'jharkhand' ? Colors.white : color,
+          HeritageRegion.fromState(state).usesXdDesign ? Colors.white : color,
         );
         expect(
           find.descendant(
             of: panel,
-            matching: find.image(
-              AssetImage('assets/images/xd-jharkhand-empty-$module.png'),
+            matching: artworkAsset(
+              'assets/images/xd-jharkhand-empty-$module.svg',
             ),
           ),
-          state == 'jharkhand' ? findsOneWidget : findsNothing,
+          HeritageRegion.fromState(state).usesXdDesign
+              ? findsOneWidget
+              : findsNothing,
         );
       }
-      if (state == 'jharkhand') {
+      if (HeritageRegion.fromState(state).usesXdDesign) {
         final nearbyHeading = tester.widget<Text>(
           find.text('Nearby attractions'),
         );
@@ -603,8 +775,8 @@ void main() {
           expect(
             find.descendant(
               of: card,
-              matching: find.image(
-                AssetImage('assets/images/xd-jharkhand-empty-$asset.png'),
+              matching: artworkAsset(
+                'assets/images/xd-jharkhand-empty-$asset.svg',
               ),
             ),
             findsOneWidget,
@@ -612,9 +784,7 @@ void main() {
           expect(
             find.descendant(
               of: card,
-              matching: find.image(
-                AssetImage('assets/images/xd-jharkhand-$asset.png'),
-              ),
+              matching: artworkAsset('assets/images/xd-jharkhand-$asset.svg'),
             ),
             findsNothing,
           );
@@ -711,8 +881,8 @@ void main() {
         );
         await tester.pumpAndSettle();
         final pages = find.byKey(const Key('explore-banners'));
-        final artwork = find.image(
-          const AssetImage('assets/images/xd-jharkhand-elephant.webp'),
+        final artwork = artworkAsset(
+          'assets/images/xd-jharkhand-elephant.webp',
         );
         expect(artwork, findsOneWidget);
         expect(find.descendant(of: pages, matching: artwork), findsNothing);
@@ -789,16 +959,16 @@ void main() {
     for (final state in ['odisha', 'jharkhand', 'odisha', 'jharkhand']) {
       await chooseCatalogLocation(tester, 'state', state);
       expect(region(), HeritageRegion.fromState(state));
-      final primary = state == 'jharkhand'
+      final primary = HeritageRegion.fromState(state).usesXdDesign
           ? JharkhandColors.primary
           : AppColors.forest;
       final headerContext = tester.element(find.byType(ExploreBrandHeader));
       expect(Theme.of(headerContext).colorScheme.primary, primary);
       final background = state == 'odisha'
-          ? const Color(0xFFF8FFF7)
+          ? const Color(0xFFF0EFE4)
           : JharkhandColors.background;
       final theme = Theme.of(headerContext);
-      if (state == 'jharkhand') {
+      if (HeritageRegion.fromState(state).usesXdDesign) {
         expect(theme.cardTheme.color, Colors.white);
         expect(
           AppColors.forTheme(headerContext, AppColors.panel),
@@ -812,7 +982,12 @@ void main() {
             (widget.decoration as BoxDecoration).image?.repeat ==
                 ImageRepeat.repeat,
       );
-      expect(watermark, state == 'jharkhand' ? findsWidgets : findsNothing);
+      expect(
+        watermark,
+        HeritageRegion.fromState(state).usesXdDesign
+            ? findsWidgets
+            : findsNothing,
+      );
       final search = tester.widget<TextField>(
         find.descendant(
           of: find.byType(ExperienceSearchField),
@@ -824,17 +999,16 @@ void main() {
       expect(search.decoration!.fillColor, searchFill);
       expect(search.decoration!.enabledBorder!.borderSide.color, searchBorder);
       final searchBand = find.byKey(const Key('catalog-search-band'));
-      if (state == 'jharkhand') {
+      if (HeritageRegion.fromState(state).usesXdDesign) {
         for (final edge in ['top', 'bottom']) {
           expect(
             find.descendant(
               of: edge == 'top' ? find.byType(FixedBrandHeader) : searchBand,
               matching: find.byWidgetPredicate(
                 (widget) =>
-                    widget is Image &&
-                    widget.image is AssetImage &&
-                    (widget.image as AssetImage).assetName ==
-                        'assets/images/xd-jharkhand-search-$edge.png',
+                    widget is ArtworkImage &&
+                    widget.asset ==
+                        'assets/images/xd-jharkhand-search-$edge.svg',
               ),
             ),
             findsOneWidget,
@@ -870,11 +1044,13 @@ void main() {
       expect(theme.colorScheme.surface, background);
       expect(
         theme.appBarTheme.backgroundColor,
-        state == 'jharkhand' ? Colors.white : background,
+        HeritageRegion.fromState(state).usesXdDesign
+            ? Colors.white
+            : background,
       );
       expect(
         theme.textTheme.bodyMedium!.fontFamily,
-        state == 'jharkhand'
+        HeritageRegion.fromState(state).usesXdDesign
             ? AppTheme.jharkhandFontFamily
             : AppTheme.fontFamily,
       );
@@ -882,7 +1058,7 @@ void main() {
       expect(theme.bottomSheetTheme.backgroundColor, background);
       expect(theme.dialogTheme.backgroundColor, background);
       final statusBar = find.byKey(const Key('heritage-status-bar'));
-      if (state == 'jharkhand') {
+      if (HeritageRegion.fromState(state).usesXdDesign) {
         expect(tester.widget<ColoredBox>(statusBar).color, Colors.white);
         expect(tester.getSize(statusBar).height, 24);
       } else {
@@ -906,7 +1082,9 @@ void main() {
         tester
             .widget<ChoiceChip>(find.widgetWithText(ChoiceChip, 'All'))
             .selectedColor,
-        state == 'jharkhand' ? Colors.transparent : primary,
+        HeritageRegion.fromState(state).usesXdDesign
+            ? Colors.transparent
+            : primary,
       );
       final logo = find
           .ancestor(
@@ -924,7 +1102,7 @@ void main() {
       expect(catalog.directory.state?.id, state);
       expect(catalog.module, isNull);
       expect(catalog.query, isEmpty);
-      if (state == 'jharkhand') {
+      if (HeritageRegion.fromState(state).usesXdDesign) {
         final all = find.widgetWithText(ChoiceChip, 'All');
         final allIcon = find.descendant(of: all, matching: find.byType(Image));
         expect(
@@ -952,7 +1130,7 @@ void main() {
           Colors.transparent,
         );
         expect(
-          find.descendant(of: tours, matching: find.byType(Image)),
+          find.descendant(of: tours, matching: find.byType(ArtworkImage)),
           findsOneWidget,
         );
         await tester.ensureVisible(tours);
@@ -977,7 +1155,7 @@ void main() {
         expect(allDot, findsOneWidget);
         expect(toursDot, findsNothing);
       }
-      final navigation = state == 'jharkhand'
+      final navigation = HeritageRegion.fromState(state).usesXdDesign
           ? find.byType(JharkhandBottomNavigation)
           : find.byType(NavigationBar);
       expect(navigation, findsOneWidget);
@@ -988,25 +1166,21 @@ void main() {
         );
       }
       expect(
-        find.byWidgetPredicate(
-          (widget) =>
-              widget is Ink &&
-              widget.decoration is BoxDecoration &&
-              (widget.decoration as BoxDecoration).image?.image ==
-                  const AssetImage(
-                    'assets/images/xd-jharkhand-bottom-navigation.png',
-                  ),
+        artworkAsset(
+          state == 'odisha'
+              ? 'assets/images/xd-odisha-bottom-navigation.svg'
+              : 'assets/images/xd-jharkhand-bottom-navigation.svg',
         ),
-        state == 'jharkhand' ? findsOneWidget : findsNothing,
+        HeritageRegion.fromState(state).usesXdDesign
+            ? findsOneWidget
+            : findsNothing,
       );
       for (final name in ['bell']) {
         expect(
           find.byWidgetPredicate(
             (widget) =>
-                widget is Image &&
-                widget.image is AssetImage &&
-                (widget.image as AssetImage).assetName ==
-                    'assets/images/xd-jharkhand-$name.png',
+                widget is ArtworkImage &&
+                widget.asset == 'assets/images/xd-jharkhand-$name.svg',
           ),
           findsNothing,
         );
@@ -1015,11 +1189,11 @@ void main() {
       expect(
         find.byWidgetPredicate(
           (widget) =>
-              widget is Image &&
-              widget.image is AssetImage &&
-              (widget.image as AssetImage).assetName == region().borderAsset,
+              widget is ArtworkImage && widget.asset == region().borderAsset,
         ),
-        state == 'jharkhand' ? findsNothing : findsWidgets,
+        HeritageRegion.fromState(state).usesXdDesign
+            ? findsNothing
+            : findsWidgets,
       );
       expect(tester.takeException(), isNull);
       final router = GoRouter.of(
@@ -1039,7 +1213,7 @@ void main() {
         await tester.pumpAndSettle();
         final appBar = find.byType(AppBar);
         expect(appBar, findsOneWidget);
-        if (state == 'jharkhand') {
+        if (HeritageRegion.fromState(state).usesXdDesign) {
           expect(
             tester.getSize(appBar).height,
             closeTo(24 + brandHeaderHeight, .01),
@@ -1071,9 +1245,16 @@ void main() {
             of: appBar,
             matching: find.byType(HeritageHeaderBorder),
           ),
-          state == 'jharkhand' ? findsOneWidget : findsNothing,
+          HeritageRegion.fromState(state).usesXdDesign
+              ? findsOneWidget
+              : findsNothing,
         );
-        expect(watermark, state == 'jharkhand' ? findsWidgets : findsNothing);
+        expect(
+          watermark,
+          HeritageRegion.fromState(state).usesXdDesign
+              ? findsWidgets
+              : findsNothing,
+        );
         expect(Theme.of(tester.element(appBar)).colorScheme.primary, primary);
         expect(
           Theme.of(tester.element(appBar)).scaffoldBackgroundColor,
@@ -1084,10 +1265,8 @@ void main() {
             of: appBar,
             matching: find.byWidgetPredicate(
               (widget) =>
-                  widget is Image &&
-                  widget.image is AssetImage &&
-                  (widget.image as AssetImage).assetName ==
-                      HeritageRegion.fromState(state).headerAsset,
+                  widget is ArtworkImage &&
+                  widget.asset == HeritageRegion.fromState(state).headerAsset,
             ),
           ),
           findsOneWidget,

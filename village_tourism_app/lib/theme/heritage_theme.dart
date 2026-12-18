@@ -5,12 +5,15 @@ import '../providers/app_session_provider.dart';
 import '../providers/tourist_catalog_provider.dart';
 import '../providers/villager_onboarding_provider.dart';
 import '../widgets/notifications_button.dart';
+import '../widgets/artwork_image.dart';
 import 'app_theme.dart';
 
 enum HeritageRegion {
   neutral,
   odisha,
   jharkhand;
+
+  bool get usesXdDesign => this != neutral;
 
   static HeritageRegion fromState(String? state) =>
       switch (state?.trim().toLowerCase()) {
@@ -26,17 +29,17 @@ enum HeritageRegion {
   };
 
   Color get highlightColor => switch (this) {
-    neutral || odisha => AppColors.lotus,
-    jharkhand => JharkhandColors.highlight,
+    neutral => AppColors.lotus,
+    odisha || jharkhand => JharkhandColors.highlight,
   };
 
   Color get primaryColor => switch (this) {
-    neutral || odisha => AppColors.forest,
-    jharkhand => JharkhandColors.primary,
+    neutral => AppColors.forest,
+    odisha || jharkhand => JharkhandColors.primary,
   };
 
   Color get backgroundColor => switch (this) {
-    odisha => const Color(0xFFF8FFF7),
+    odisha => const Color(0xFFF0EFE4),
     neutral => AppColors.background,
     jharkhand => JharkhandColors.background,
   };
@@ -53,9 +56,17 @@ enum HeritageRegion {
 
   String? get headerAsset => switch (this) {
     neutral => null,
-    odisha => 'assets/images/header-odisha.png',
+    odisha => 'assets/images/xd-odisha-header.svg',
     jharkhand => 'assets/images/xd-jharkhand-header.webp',
   };
+
+  String get navigationOrnamentLeft => this == odisha
+      ? 'assets/images/xd-odisha-nav-ornament-left.svg'
+      : 'assets/images/xd-jharkhand-nav-birds-left.svg';
+
+  String get navigationOrnamentRight => this == odisha
+      ? 'assets/images/xd-odisha-nav-ornament-right.svg'
+      : 'assets/images/xd-jharkhand-nav-birds-right.svg';
 }
 
 /// Visual identity follows the existing location; it never changes a filter.
@@ -118,12 +129,12 @@ class HeritagePaper extends StatelessWidget {
     color: backgroundColor ?? Theme.of(context).scaffoldBackgroundColor,
     child: Ink(
       decoration: BoxDecoration(
-        image:
-            showPattern &&
-                HeritageIdentity.of(context) == HeritageRegion.jharkhand
-            ? const DecorationImage(
+        image: showPattern && HeritageIdentity.of(context).usesXdDesign
+            ? DecorationImage(
                 image: ExactAssetImage(
-                  'assets/images/xd-jharkhand-watermark.png',
+                  HeritageIdentity.of(context) == HeritageRegion.odisha
+                      ? 'assets/images/xd-odisha-watermark.png'
+                      : 'assets/images/xd-jharkhand-watermark.png',
                   scale: 3,
                 ),
                 repeat: ImageRepeat.repeat,
@@ -157,8 +168,7 @@ class HeritageScaffold extends StatelessWidget {
             fit: StackFit.expand,
             children: [
               HeritagePaper(child: body!),
-              if (appBar == null &&
-                  HeritageIdentity.of(context) == HeritageRegion.jharkhand)
+              if (appBar == null && HeritageIdentity.of(context).usesXdDesign)
                 Positioned(
                   top: 0,
                   left: 0,
@@ -184,12 +194,7 @@ class HeritageHeaderArtwork extends StatelessWidget {
     final asset = region.headerAsset;
     if (asset == null) return const SizedBox.shrink();
     return ExcludeSemantics(
-      child: IgnorePointer(
-        child: Opacity(
-          opacity: region == HeritageRegion.odisha ? .22 : 1,
-          child: Image.asset(asset, fit: BoxFit.contain),
-        ),
-      ),
+      child: IgnorePointer(child: ArtworkImage(asset, fit: BoxFit.contain)),
     );
   }
 }
@@ -198,8 +203,8 @@ class HeritageHeaderBorder extends StatelessWidget {
   const HeritageHeaderBorder({super.key});
 
   @override
-  Widget build(BuildContext context) => Image.asset(
-    'assets/images/xd-jharkhand-search-top.png',
+  Widget build(BuildContext context) => ArtworkImage(
+    'assets/images/xd-jharkhand-search-top.svg',
     width: double.infinity,
     height: AppTheme.headerBorderHeight,
     fit: BoxFit.fill,
@@ -214,19 +219,11 @@ class HeritageAppBarBackground extends StatelessWidget {
   Widget build(BuildContext context) {
     final region = HeritageIdentity.of(context);
     return HeritagePaper(
-      backgroundColor: region == HeritageRegion.jharkhand ? Colors.white : null,
-      showPattern: region != HeritageRegion.jharkhand,
+      backgroundColor: region.usesXdDesign ? Colors.white : null,
+      showPattern: !region.usesXdDesign,
       child: Stack(
         children: [
-          if (region == HeritageRegion.odisha)
-            Positioned(
-              right: 58,
-              bottom: 4,
-              width: 112,
-              height: 112,
-              child: const HeritageHeaderArtwork(),
-            ),
-          if (region == HeritageRegion.jharkhand)
+          if (region.usesXdDesign)
             const Positioned(
               left: 0,
               right: 0,
@@ -244,23 +241,35 @@ List<Widget>? heritageAppBarActions(
   List<Widget>? actions,
   bool showNotifications = true,
 }) {
-  if (HeritageIdentity.of(context) != HeritageRegion.jharkhand) {
+  final region = HeritageIdentity.of(context);
+  if (!region.usesXdDesign) {
     return [...?actions, if (showNotifications) const NotificationsButton()];
   }
+  final artworkWidth = region == HeritageRegion.odisha
+      ? (AppTheme.odishaHeaderArtworkWidth /
+                MediaQuery.textScalerOf(context).scale(1))
+            .clamp(0.0, AppTheme.odishaHeaderArtworkWidth)
+      : 82.0;
   return [
-    const SizedBox(
-      width: 82,
+    SizedBox(
+      width: artworkWidth,
       child: Align(
         alignment: Alignment.bottomCenter,
         child: Padding(
           padding: EdgeInsets.only(
             bottom:
                 AppTheme.headerBorderHeight +
-                AppTheme.jharkhandHeaderArtworkGap,
+                (region == HeritageRegion.odisha
+                    ? 0
+                    : AppTheme.jharkhandHeaderArtworkGap),
           ),
           child: SizedBox(
-            height: AppTheme.jharkhandHeaderArtworkHeight,
-            child: HeritageHeaderArtwork(),
+            height: region == HeritageRegion.odisha
+                ? artworkWidth *
+                      AppTheme.odishaHeaderArtworkHeight /
+                      AppTheme.odishaHeaderArtworkWidth
+                : AppTheme.jharkhandHeaderArtworkHeight,
+            child: const HeritageHeaderArtwork(),
           ),
         ),
       ),
@@ -321,7 +330,7 @@ class HeritageNavigation extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => HeritagePaper(
-    showPattern: HeritageIdentity.of(context) != HeritageRegion.jharkhand,
+    showPattern: !HeritageIdentity.of(context).usesXdDesign,
     child: SafeArea(
       top: false,
       child: Column(
@@ -335,7 +344,7 @@ class HeritageNavigation extends StatelessWidget {
                     .copyWith(backgroundColor: Colors.transparent),
                 child: child,
               ),
-              if (HeritageIdentity.of(context) == HeritageRegion.jharkhand &&
+              if (HeritageIdentity.of(context).usesXdDesign &&
                   child is NavigationBar)
                 Positioned.fill(
                   child: IgnorePointer(
@@ -360,10 +369,12 @@ class HeritageNavigation extends StatelessWidget {
                                 top: 8,
                                 width: 38,
                                 height: 34,
-                                child: Image.asset(
+                                child: ArtworkImage(
                                   index.isOdd
-                                      ? 'assets/images/xd-jharkhand-nav-birds-left.png'
-                                      : 'assets/images/xd-jharkhand-nav-birds-right.png',
+                                      ? HeritageIdentity.of(context)
+                                            .navigationOrnamentLeft
+                                      : HeritageIdentity.of(context)
+                                            .navigationOrnamentRight,
                                 ),
                               ),
                           ],
@@ -374,8 +385,6 @@ class HeritageNavigation extends StatelessWidget {
                 ),
             ],
           ),
-          if (HeritageIdentity.of(context) == HeritageRegion.odisha)
-            const HeritageBorder(),
         ],
       ),
     ),

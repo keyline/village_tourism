@@ -70,8 +70,8 @@ void main() {
       await tester.tap(find.text('Clear search'));
       await tester.pumpAndSettle();
       expect(find.text('2 villages in Koraput'), findsOneWidget);
-      await chooseCatalogLocation(tester, 'state', '');
-      expect(find.text('Choose a state to browse villages.'), findsOneWidget);
+      await chooseCatalogLocation(tester, 'state', 'jharkhand');
+      expect(find.text('Amadubi'), findsOneWidget);
     },
   );
 

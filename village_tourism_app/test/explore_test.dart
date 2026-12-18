@@ -86,7 +86,13 @@ void main() {
       tester.getBottomLeft(find.byType(TextField)).dy,
       lessThan(tester.getTopLeft(find.widgetWithText(ChoiceChip, 'Tours')).dy),
     );
-    expect(find.text('Experiences (3)'), findsOneWidget);
+    await revealCatalogTabs(tester);
+    expect(catalogTabLabel('Experiences'), findsOneWidget);
+    tester
+        .state<ScrollableState>(find.byType(Scrollable).first)
+        .position
+        .jumpTo(0);
+    await tester.pumpAndSettle();
     expect(find.text('Nearby Attraction'), findsNothing);
   });
 
@@ -172,14 +178,26 @@ void main() {
       await chooseCatalogLocation(tester, 'state', 'odisha');
       await chooseCatalogLocation(tester, 'district', '42');
       await chooseCatalogLocation(tester, 'village', '41');
-      expect(find.text('Experiences (2)'), findsOneWidget);
-      await chooseCatalogLocation(tester, 'state', '');
+      await revealCatalogTabs(tester);
+      expect(catalogTabLabel('Experiences'), findsOneWidget);
+      tester
+          .state<ScrollableState>(find.byType(Scrollable).first)
+          .position
+          .jumpTo(0);
+      await tester.pumpAndSettle();
+      await chooseCatalogLocation(tester, 'state', 'jharkhand');
       final catalog = tester
           .element(find.byType(Scaffold).first)
           .read<TouristCatalogProvider>();
       expect(catalog.directory.district, isNull);
       expect(catalog.directory.village, isNull);
-      expect(find.text('Experiences (3)'), findsOneWidget);
+      await revealCatalogTabs(tester);
+      expect(catalogTabLabel('Experiences'), findsOneWidget);
+      tester
+          .state<ScrollableState>(find.byType(Scrollable).first)
+          .position
+          .jumpTo(0);
+      await tester.pumpAndSettle();
     },
   );
 
@@ -189,9 +207,19 @@ void main() {
     await pumpCatalog(tester, FakeTouristCatalogRepository());
     await searchCatalog(tester, 'missing village');
     expect(find.text('No listings found'), findsOneWidget);
-    await tester.tap(find.byTooltip('Clear filters'));
+    await tester.tap(find.byTooltip('Filters'));
     await tester.pumpAndSettle();
-    expect(find.text('Experiences (3)'), findsOneWidget);
+    await tester.tap(find.text('Clear all'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('catalog-show-listings')));
+    await tester.pumpAndSettle();
+    await revealCatalogTabs(tester);
+    expect(catalogTabLabel('Experiences'), findsOneWidget);
+    tester
+        .state<ScrollableState>(find.byType(Scrollable).first)
+        .position
+        .jumpTo(0);
+    await tester.pumpAndSettle();
     expect(
       tester.widget<TextField>(find.byType(TextField)).controller!.text,
       isEmpty,
@@ -258,7 +286,7 @@ void main() {
       final catalog = tester
           .element(find.byType(Scaffold).first)
           .read<TouristCatalogProvider>();
-      expect(catalog.items.first.name, 'Handloom workshop');
+      expect(catalog.items.first.name, 'Kotpad Craft Trail');
       expect(find.textContaining('km away'), findsNothing);
     },
   );

@@ -2,6 +2,37 @@ import 'package:flutter/material.dart';
 
 import '../theme/app_theme.dart';
 import '../theme/listing_icons.dart';
+import '../models/tourist_listing.dart';
+import 'artwork_image.dart';
+
+class ListingPhotoFallback extends StatelessWidget {
+  const ListingPhotoFallback({
+    required this.module,
+    this.iconSize = 58,
+    super.key,
+  });
+
+  final String module;
+  final double iconSize;
+
+  @override
+  Widget build(BuildContext context) => ColoredBox(
+    color: Theme.of(context).colorScheme.primaryContainer,
+    child: Center(
+      child: touristListingModules.containsKey(module)
+          ? ArtworkImage(
+              'assets/images/xd-jharkhand-$module.svg',
+              width: iconSize,
+              height: iconSize,
+            )
+          : Icon(
+              listingModuleIcon(module),
+              size: iconSize,
+              color: Theme.of(context).colorScheme.primary,
+            ),
+    ),
+  );
+}
 
 class ListingPhotoPlaceholder extends StatelessWidget {
   const ListingPhotoPlaceholder({required this.module, super.key});
@@ -22,20 +53,10 @@ class ListingPhotoPlaceholder extends StatelessWidget {
         mainAxisSize: MainAxisSize.min,
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          DecoratedBox(
-            decoration: BoxDecoration(
-              color: Colors.white,
-              shape: BoxShape.circle,
-              border: Border.all(color: Theme.of(context).colorScheme.primary),
-            ),
-            child: Padding(
-              padding: const EdgeInsets.all(14),
-              child: Icon(
-                listingModuleIcon(module),
-                size: 28,
-                color: Theme.of(context).colorScheme.primary,
-              ),
-            ),
+          SizedBox(
+            width: 58,
+            height: 58,
+            child: ListingPhotoFallback(module: module),
           ),
           const SizedBox(height: 10),
           Text(

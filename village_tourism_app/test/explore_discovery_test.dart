@@ -126,8 +126,14 @@ void main() {
     await tester.tap(find.byKey(const Key('catalog-show-listings')));
     await tester.pumpAndSettle();
     expect(attractionText('In Koraput'), findsOneWidget);
-    expect(find.text('Experiences (3)'), findsOneWidget);
+    await revealCatalogTabs(tester);
+    expect(catalogTabLabel('Experiences'), findsOneWidget);
     expect(find.byKey(const ValueKey('attractions:1')), findsNothing);
+    tester
+        .state<ScrollableState>(find.byType(Scrollable).first)
+        .position
+        .jumpTo(0);
+    await tester.pumpAndSettle();
     final attraction = find.byKey(const ValueKey('nearby-attractions:1'));
     await showSection(tester, attraction);
     await tester.tap(attraction);
@@ -139,8 +145,8 @@ void main() {
     expect(find.text('A village heritage landscape.'), findsOneWidget);
     await tester.tap(find.byTooltip('Back'));
     await tester.pumpAndSettle();
-    await showSection(tester, attractionText('View all'));
-    await tester.tap(attractionText('View all'));
+    await showSection(tester, attractionText('View All'));
+    await tester.tap(attractionText('View All'));
     await tester.pumpAndSettle();
     expect(find.byType(SearchScreen), findsOneWidget);
     expect(find.text('1 listing'), findsOneWidget);
@@ -163,29 +169,37 @@ void main() {
         find.text('No attractions listed in Jeypore yet.'),
         findsOneWidget,
       );
-      expect(find.text('Experiences (1)'), findsOneWidget);
+      await revealCatalogTabs(tester);
+      expect(catalogTabLabel('Experiences'), findsOneWidget);
       repository.loader = (filters, _) async {
         if (filters['module'] == 'attractions') throw Exception('Offline');
         return (
           items: catalogFixtures
               .where(
-                (item) => [
-                  'tours',
-                  'offerings',
-                  'local-businesses',
-                ].contains(item.module),
+                (item) => ['tours', 'local-businesses'].contains(item.module),
               )
               .toList(),
           page: 1,
           lastPage: 1,
-          total: 3,
+          total: 2,
         );
       };
       await chooseCatalogLocation(tester, 'village', '');
+      tester
+          .state<ScrollableState>(find.byType(Scrollable).first)
+          .position
+          .jumpTo(0);
+      await tester.pumpAndSettle();
       await showSection(tester, find.text('Retry attractions'));
       expect(find.text('Retry attractions'), findsOneWidget);
-      expect(find.text('Experiences (3)'), findsOneWidget);
+      await revealCatalogTabs(tester);
+      expect(catalogTabLabel('Experiences'), findsOneWidget);
       repository.loader = null;
+      tester
+          .state<ScrollableState>(find.byType(Scrollable).first)
+          .position
+          .jumpTo(0);
+      await tester.pumpAndSettle();
       await showSection(tester, find.text('Retry attractions'));
       await tester.tap(find.text('Retry attractions'));
       await tester.pumpAndSettle();

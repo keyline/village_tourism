@@ -16,8 +16,7 @@ class CatalogFiltersSheet extends StatelessWidget {
     final catalog = context.watch<TouristCatalogProvider>();
     final directory = catalog.directory;
     final text = Theme.of(context).textTheme;
-    final isJharkhand =
-        HeritageIdentity.of(context) == HeritageRegion.jharkhand;
+    final isJharkhand = HeritageIdentity.of(context).usesXdDesign;
     return ConstrainedBox(
       constraints: BoxConstraints(
         maxHeight: MediaQuery.sizeOf(context).height * .85,

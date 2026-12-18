@@ -124,7 +124,13 @@ void main() {
     'six modules use real data without invented prices, distances or hosts',
     (tester) async {
       await pumpCatalog(tester, FakeTouristCatalogRepository());
-      expect(find.text('Experiences (3)'), findsOneWidget);
+      await helpers.revealCatalogTabs(tester);
+      expect(helpers.catalogTabLabel('Experiences'), findsOneWidget);
+      tester
+          .state<ScrollableState>(find.byType(Scrollable).first)
+          .position
+          .jumpTo(0);
+      await tester.pumpAndSettle();
       for (final label in touristListingModules.values) {
         expect(find.widgetWithText(ChoiceChip, label), findsOneWidget);
       }
@@ -155,6 +161,11 @@ void main() {
       await chooseLocation(tester, 'village', '41');
       await helpers.chooseCatalogModule(tester, 'Tours');
       await tester.pumpAndSettle();
+      tester
+          .state<ScrollableState>(find.byType(Scrollable).first)
+          .position
+          .jumpTo(0);
+      await tester.pumpAndSettle();
       final before = repository.calls.length;
       await tester.enterText(find.byType(TextField), 'craft');
       await tester.pump(const Duration(milliseconds: 200));
@@ -164,9 +175,19 @@ void main() {
       expect(find.text('1 listing'), findsOneWidget);
       expect(repository.calls.last['village_id'], '41');
       expect(repository.calls.last['q'], 'craft');
-      await tester.tap(find.byTooltip('Clear filters'));
+      await tester.tap(find.byTooltip('Filters'));
       await tester.pumpAndSettle();
-      expect(find.text('Experiences (3)'), findsOneWidget);
+      await tester.tap(find.text('Clear all'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('catalog-show-listings')));
+      await tester.pumpAndSettle();
+      await helpers.revealCatalogTabs(tester);
+      expect(helpers.catalogTabLabel('Experiences'), findsOneWidget);
+      tester
+          .state<ScrollableState>(find.byType(Scrollable).first)
+          .position
+          .jumpTo(0);
+      await tester.pumpAndSettle();
       expect(
         tester.widget<TextField>(find.byType(TextField)).controller!.text,
         isEmpty,
@@ -224,7 +245,7 @@ void main() {
   testWidgets(
     'load more preserves records and refresh removes withdrawn listings',
     (tester) async {
-      final repository = FakeTouristCatalogRepository()..pageSize = 2;
+      final repository = FakeTouristCatalogRepository()..pageSize = 1;
       await pumpCatalog(tester, repository);
       await tester.scrollUntilVisible(
         find.byKey(const ValueKey('tours:1')),
@@ -232,7 +253,7 @@ void main() {
         scrollable: find.byType(Scrollable).first,
       );
       await tester.pumpAndSettle();
-      expect(find.byType(TouristListingCard), findsNWidgets(2));
+      expect(find.byType(TouristListingCard), findsOneWidget);
       await tester.scrollUntilVisible(
         find.text('Load more'),
         160,
@@ -244,7 +265,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(repository.calls.last['page'], 2);
       final context = tester.element(find.byType(Scaffold).first);
-      expect(context.read<TouristCatalogProvider>().items, hasLength(3));
+      expect(context.read<TouristCatalogProvider>().items, hasLength(2));
       repository.listings = [];
       await context.read<TouristCatalogProvider>().refresh();
       await tester.pumpAndSettle();
@@ -351,19 +372,19 @@ void main() {
     expect(find.byType(TouristListingCard), findsNothing);
     pending.complete((
       items: catalogFixtures
-          .where(
-            (item) => [
-              'tours',
-              'offerings',
-              'local-businesses',
-            ].contains(item.module),
-          )
+          .where((item) => ['tours', 'local-businesses'].contains(item.module))
           .toList(),
       page: 1,
       lastPage: 1,
-      total: 3,
+      total: 2,
     ));
     await tester.pumpAndSettle();
-    expect(find.text('Experiences (3)'), findsOneWidget);
+    await helpers.revealCatalogTabs(tester);
+    expect(helpers.catalogTabLabel('Experiences'), findsOneWidget);
+    tester
+        .state<ScrollableState>(find.byType(Scrollable).first)
+        .position
+        .jumpTo(0);
+    await tester.pumpAndSettle();
   });
 }

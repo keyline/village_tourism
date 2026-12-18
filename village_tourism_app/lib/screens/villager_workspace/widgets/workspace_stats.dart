@@ -21,7 +21,7 @@ class WorkspaceStats extends StatelessWidget {
           SizedBox(
             width: (constraints.maxWidth - 10) / 2,
             child: Material(
-              color: HeritageIdentity.of(context) == HeritageRegion.jharkhand
+              color: HeritageIdentity.of(context).usesXdDesign
                   ? Colors.white
                   : HeritageIdentity.of(context).highlightColor,
               borderRadius: BorderRadius.circular(12),

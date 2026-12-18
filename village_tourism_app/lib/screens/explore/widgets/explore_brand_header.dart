@@ -11,7 +11,7 @@ class FixedBrandHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
     padding: EdgeInsets.only(
-      bottom: HeritageIdentity.of(context) == HeritageRegion.jharkhand ? 0 : 6,
+      bottom: HeritageIdentity.of(context).usesXdDesign ? 0 : 6,
     ),
     child: Material(
       color: Theme.of(context).scaffoldBackgroundColor,
@@ -22,11 +22,10 @@ class FixedBrandHeader extends StatelessWidget {
         AppColors.brown,
       ).withValues(alpha: .25),
       child: HeritagePaper(
-        backgroundColor:
-            HeritageIdentity.of(context) == HeritageRegion.jharkhand
+        backgroundColor: HeritageIdentity.of(context).usesXdDesign
             ? Colors.white
             : null,
-        showPattern: HeritageIdentity.of(context) != HeritageRegion.jharkhand,
+        showPattern: !HeritageIdentity.of(context).usesXdDesign,
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
@@ -40,7 +39,7 @@ class FixedBrandHeader extends StatelessWidget {
                 ),
               ),
             ),
-            if (HeritageIdentity.of(context) == HeritageRegion.jharkhand)
+            if (HeritageIdentity.of(context).usesXdDesign)
               const HeritageHeaderBorder(),
           ],
         ),
@@ -56,96 +55,116 @@ class ExploreBrandHeader extends StatelessWidget {
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
     final region = HeritageIdentity.of(context);
-    return Stack(
-      clipBehavior: Clip.none,
-      children: [
-        if (region != HeritageRegion.neutral)
-          Positioned(
-            right: 42,
-            top: region == HeritageRegion.odisha ? null : -6,
-            bottom: region == HeritageRegion.odisha ? 0 : null,
-            width: region == HeritageRegion.odisha ? 112 : 82,
-            height: region == HeritageRegion.odisha
-                ? 112
-                : AppTheme.jharkhandHeaderArtworkHeight,
-            child: const HeritageHeaderArtwork(),
-          ),
-        ConstrainedBox(
-          constraints: BoxConstraints(
-            minHeight: region == HeritageRegion.jharkhand
-                ? AppTheme.jharkhandHeaderHeight - 14
-                : 0,
-          ),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.center,
-            children: [
-              Container(
-                height: 46,
-                width: 46,
-                decoration: BoxDecoration(
-                  color: Theme.of(context).colorScheme.primary,
-                  borderRadius: BorderRadius.circular(13),
-                ),
-                child: const Icon(
-                  Icons.spa_outlined,
-                  color: Colors.white,
-                  size: 23,
-                ),
+    final isOdisha = region == HeritageRegion.odisha;
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        double artworkWidth = 82;
+        if (isOdisha) {
+          final brandText = TextPainter(
+            text: TextSpan(
+              text: 'Discover local experiences',
+              style: text.bodySmall?.copyWith(fontSize: 10),
+            ),
+            textDirection: Directionality.of(context),
+            textScaler: MediaQuery.textScalerOf(context),
+          )..layout();
+          // Keep the XD artwork beside the brand, even on compact screens.
+          artworkWidth = (constraints.maxWidth - 56 - brandText.width - 8 - 42)
+              .clamp(0.0, AppTheme.odishaHeaderArtworkWidth);
+          brandText.dispose();
+        }
+        return Stack(
+          clipBehavior: Clip.none,
+          children: [
+            if (region != HeritageRegion.neutral)
+              Positioned(
+                right: 42,
+                top: isOdisha ? null : -6,
+                bottom: isOdisha ? -2 : null,
+                width: artworkWidth,
+                height: isOdisha
+                    ? artworkWidth *
+                          AppTheme.odishaHeaderArtworkHeight /
+                          AppTheme.odishaHeaderArtworkWidth
+                    : AppTheme.jharkhandHeaderArtworkHeight,
+                child: const HeritageHeaderArtwork(),
               ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
+            ConstrainedBox(
+              constraints: BoxConstraints(
+                minHeight: region.usesXdDesign
+                    ? AppTheme.jharkhandHeaderHeight - 14
+                    : 0,
+              ),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.center,
+                children: [
+                  Container(
+                    height: 46,
+                    width: 46,
+                    decoration: BoxDecoration(
+                      color: Theme.of(context).colorScheme.primary,
+                      borderRadius: BorderRadius.circular(13),
+                    ),
+                    child: const Icon(
+                      Icons.spa_outlined,
+                      color: Colors.white,
+                      size: 23,
+                    ),
+                  ),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          AppBranding.name,
-                          style: text.titleLarge?.copyWith(
-                            fontSize: 25,
-                            letterSpacing: 1,
-                            color: region == HeritageRegion.jharkhand
-                                ? region.primaryColor
-                                : null,
-                          ),
-                        ),
-                        if (region.label case final String label) ...[
-                          const SizedBox(width: 9),
-                          Flexible(
-                            child: Text(
-                              label,
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                              style: text.labelMedium?.copyWith(
-                                color: AppColors.forTheme(
-                                  context,
-                                  AppColors.terracotta,
-                                ),
+                        Row(
+                          children: [
+                            Text(
+                              AppBranding.name,
+                              style: text.titleLarge?.copyWith(
+                                fontSize: 25,
+                                letterSpacing: 1,
+                                color: region.usesXdDesign
+                                    ? region.primaryColor
+                                    : null,
                               ),
                             ),
+                            if (region.label case final String label) ...[
+                              const SizedBox(width: 9),
+                              Flexible(
+                                child: Text(
+                                  label,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: text.labelMedium?.copyWith(
+                                    color: AppColors.forTheme(
+                                      context,
+                                      AppColors.terracotta,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ],
+                        ),
+                        const SizedBox(height: 3),
+                        Text(
+                          'Discover local experiences',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: text.bodySmall?.copyWith(
+                            fontSize: region.usesXdDesign ? 10 : null,
                           ),
-                        ],
+                        ),
                       ],
                     ),
-                    const SizedBox(height: 3),
-                    Text(
-                      'Discover local experiences',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: text.bodySmall?.copyWith(
-                        fontSize: region == HeritageRegion.jharkhand
-                            ? 10
-                            : null,
-                      ),
-                    ),
-                  ],
-                ),
+                  ),
+                  const NotificationsButton(),
+                ],
               ),
-              const NotificationsButton(),
-            ],
-          ),
-        ),
-      ],
+            ),
+          ],
+        );
+      },
     );
   }
 }

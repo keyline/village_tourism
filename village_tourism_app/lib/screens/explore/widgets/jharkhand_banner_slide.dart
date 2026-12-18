@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../widgets/artwork_image.dart';
+
 import '../../../models/app_banner.dart';
 import '../../../theme/app_theme.dart';
 import '../../../widgets/app_image.dart';
@@ -117,8 +119,8 @@ class JharkhandBannerSlide extends StatelessWidget {
               left: 0,
               right: 0,
               height: 5.1 * scale,
-              child: Image.asset(
-                'assets/images/xd-jharkhand-banner-bottom.png',
+              child: ArtworkImage(
+                'assets/images/xd-jharkhand-banner-bottom.svg',
                 fit: BoxFit.fill,
                 excludeFromSemantics: true,
               ),

@@ -129,7 +129,7 @@ class JharkhandExploreResults extends StatelessWidget {
     };
     return JharkhandEmptyCard(
       key: const Key('explore-empty-card'),
-      imageAsset: 'assets/images/xd-jharkhand-empty-$asset.png',
+      imageAsset: 'assets/images/xd-jharkhand-empty-$asset.svg',
       message: message,
     );
   }

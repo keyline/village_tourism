@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import '../../../widgets/artwork_image.dart';
+
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
@@ -33,8 +36,7 @@ class NearbyListingsSection extends StatelessWidget {
         directory.districtRecord?.name ??
         directory.state?.label;
     final text = Theme.of(context).textTheme;
-    final isJharkhand =
-        HeritageIdentity.of(context) == HeritageRegion.jharkhand;
+    final isJharkhand = HeritageIdentity.of(context).usesXdDesign;
     final scale = (MediaQuery.sizeOf(context).width / 430).clamp(.65, 1.2);
     final heading = Text(
       title,
@@ -96,7 +98,7 @@ class NearbyListingsSection extends StatelessWidget {
                     AppColors.terracotta,
                   ),
                   backgroundColor: isJharkhand
-                      ? JharkhandColors.background
+                      ? HeritageIdentity.of(context).backgroundColor
                       : null,
                   side: isJharkhand
                       ? BorderSide(color: JharkhandColors.gold, width: scale)
@@ -132,8 +134,8 @@ class NearbyListingsSection extends StatelessWidget {
                         children: [
                           const Text('View All'),
                           SizedBox(width: 4 * scale),
-                          Image.asset(
-                            'assets/images/xd-jharkhand-view-all-arrow.png',
+                          ArtworkImage(
+                            'assets/images/xd-jharkhand-view-all-arrow.svg',
                             width: 11.885 * scale,
                             height: 6.394 * scale,
                             excludeFromSemantics: true,
@@ -149,10 +151,10 @@ class NearbyListingsSection extends StatelessWidget {
         if (area == null ||
             section.error != null ||
             (!section.isLoading && section.items.isEmpty))
-          if (HeritageIdentity.of(context) == HeritageRegion.jharkhand)
+          if (HeritageIdentity.of(context).usesXdDesign)
             JharkhandEmptyCard(
               key: Key('nearby-$module-message'),
-              imageAsset: 'assets/images/xd-jharkhand-empty-$module.png',
+              imageAsset: 'assets/images/xd-jharkhand-empty-$module.svg',
               message: message,
               description: area == null
                   ? 'Choose a state, district or village to get started.'

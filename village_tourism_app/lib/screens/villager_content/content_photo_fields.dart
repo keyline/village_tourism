@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../../providers/villager_content_provider.dart';
+import '../../widgets/listing_photo_placeholder.dart';
 import '../villager_listing_editor/widgets/listing_photo_picker.dart';
 import 'content_editor_values.dart';
 
@@ -133,8 +134,15 @@ class _ContentPhotoPreviewState extends State<ContentPhotoPreview> {
               snapshot.data!,
               cacheWidth: widget.thumbnail ? null : 1080,
               fit: BoxFit.cover,
-              errorBuilder: (_, _, _) =>
-                  const Icon(Icons.image_not_supported_outlined),
+              errorBuilder: (_, _, _) => ListingPhotoFallback(
+                module: widget.module,
+                iconSize: widget.thumbnail ? 28 : 58,
+              ),
+            )
+          : snapshot.hasError
+          ? ListingPhotoFallback(
+              module: widget.module,
+              iconSize: widget.thumbnail ? 28 : 58,
             )
           : const Center(child: Icon(Icons.photo_outlined)),
     ),

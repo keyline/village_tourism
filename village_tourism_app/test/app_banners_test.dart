@@ -345,7 +345,13 @@ void main() {
       repository.bannerLoader = () async => throw Exception('Offline');
       await pumpCatalog(tester, repository);
       expect(find.text('Retry banners'), findsOneWidget);
-      expect(find.text('Experiences (3)'), findsOneWidget);
+      await revealCatalogTabs(tester);
+      expect(catalogTabLabel('Experiences'), findsOneWidget);
+      tester
+          .state<ScrollableState>(find.byType(Scrollable).first)
+          .position
+          .jumpTo(0);
+      await tester.pumpAndSettle();
       repository.bannerLoader = null;
       await tester.tap(find.text('Retry banners'));
       await tester.pumpAndSettle();

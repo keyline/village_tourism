@@ -5,10 +5,16 @@ import 'package:flutter/material.dart';
 import '../models/listing_photo.dart';
 
 class AppImage extends StatefulWidget {
-  const AppImage({required this.asset, this.fit = BoxFit.cover, super.key});
+  const AppImage({
+    required this.asset,
+    this.fit = BoxFit.cover,
+    this.fallback,
+    super.key,
+  });
 
   final String asset;
   final BoxFit fit;
+  final Widget? fallback;
 
   @override
   State<AppImage> createState() => _AppImageState();
@@ -35,16 +41,18 @@ class _AppImageState extends State<AppImage> {
           : AssetImage(widget.asset) as ImageProvider,
       fit: widget.fit,
       excludeFromSemantics: true,
-      errorBuilder: (context, error, stackTrace) => ColoredBox(
-        color: Theme.of(context).colorScheme.primaryContainer,
-        child: Center(
-          child: Icon(
-            Icons.landscape_outlined,
-            color: Theme.of(context).colorScheme.primary,
-            size: 32,
+      errorBuilder: (context, error, stackTrace) =>
+          widget.fallback ??
+          ColoredBox(
+            color: Theme.of(context).colorScheme.primaryContainer,
+            child: Center(
+              child: Icon(
+                Icons.landscape_outlined,
+                color: Theme.of(context).colorScheme.primary,
+                size: 32,
+              ),
+            ),
           ),
-        ),
-      ),
     );
   }
 }

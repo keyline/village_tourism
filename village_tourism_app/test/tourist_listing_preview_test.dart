@@ -3,14 +3,98 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:setu/models/tourist_listing.dart';
 import 'package:setu/screens/listing_details/tourist_listing_details_screen.dart';
 import 'package:setu/theme/app_theme.dart';
+import 'package:setu/theme/heritage_theme.dart';
+import 'package:setu/screens/listing_details/widgets/listing_details_content.dart';
 import 'package:setu/widgets/app_image.dart';
 import 'package:setu/widgets/tourist_listing_card.dart';
 import 'package:setu/widgets/tourist_listing_preview_sheet.dart';
 
 import 'helpers/catalog_test_helpers.dart';
 import 'helpers/fake_tourist_catalog_repository.dart';
+import 'helpers/artwork_helpers.dart';
 
 void main() {
+  for (final region in [HeritageRegion.odisha, HeritageRegion.jharkhand]) {
+    testWidgets(
+      '$region previews and galleries use the listing category for missing photos',
+      (tester) async {
+        for (final module in touristListingModules.keys) {
+          for (final brokenPhotos in [false, true]) {
+            final listing = TouristListing(
+              id: 1,
+              module: module,
+              name: 'Village event',
+              photos: brokenPhotos
+                  ? const [
+                      TouristListingPhoto(
+                        url: 'assets/images/missing-one.png',
+                        thumbnailUrl: 'assets/images/missing-one.png',
+                      ),
+                      TouristListingPhoto(
+                        url: 'assets/images/missing-two.png',
+                        thumbnailUrl: 'assets/images/missing-two.png',
+                      ),
+                    ]
+                  : const [],
+            );
+            Future<void> show(Widget child) async {
+              await tester.pumpWidget(
+                MaterialApp(
+                  theme: AppTheme.lightFor(region.primaryColor),
+                  home: HeritageIdentity(
+                    region: region,
+                    child: Scaffold(body: child),
+                  ),
+                ),
+              );
+              if (brokenPhotos) {
+                await tester.runAsync(() async {
+                  for (final photo in listing.photos) {
+                    await precacheImage(
+                      AssetImage(photo.url),
+                      tester.element(find.byType(Scaffold)),
+                      onError: (_, _) {},
+                    );
+                  }
+                });
+              }
+              await tester.pumpAndSettle();
+            }
+
+            final icon = artworkAsset('assets/images/xd-jharkhand-$module.svg');
+            await show(
+              TouristListingPreviewSheet(
+                listing: listing,
+                onViewDetails: () {},
+              ),
+            );
+            expect(icon, findsOneWidget);
+            expect(find.byIcon(Icons.landscape_outlined), findsNothing);
+            await show(
+              ListingDetailsContent(
+                listing: listing,
+                onRefresh: () async {},
+                ownerStatus: const SizedBox.shrink(),
+              ),
+            );
+            expect(icon, brokenPhotos ? findsNWidgets(3) : findsOneWidget);
+            if (brokenPhotos) {
+              expect(find.text('1 / 2'), findsOneWidget);
+              await tester.tap(find.byTooltip('Show photo 2'));
+              await tester.pumpAndSettle();
+              expect(find.text('2 / 2'), findsOneWidget);
+              expect(icon, findsNWidgets(3));
+            } else {
+              expect(find.text('No photos available'), findsOneWidget);
+            }
+            expect(find.byIcon(Icons.landscape_outlined), findsNothing);
+            expect(tester.takeException(), isNull);
+          }
+        }
+      },
+    );
+  }
+
   for (final listing in catalogFixtures) {
     testWidgets(
       '${listing.module} opens Quick View, closes without navigation, then fetches full details',

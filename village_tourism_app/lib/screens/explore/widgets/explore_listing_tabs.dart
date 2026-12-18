@@ -18,8 +18,7 @@ class ExploreListingTabs extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final isJharkhand =
-        HeritageIdentity.of(context) == HeritageRegion.jharkhand;
+    final isJharkhand = HeritageIdentity.of(context).usesXdDesign;
     final duration = MediaQuery.disableAnimationsOf(context)
         ? Duration.zero
         : const Duration(milliseconds: 300);
@@ -34,18 +33,31 @@ class ExploreListingTabs extends StatelessWidget {
                 fontWeight: FontWeight.w500,
               )
             : labelStyle;
-        final horizontalPadding = isJharkhand ? 10 * scale : 10.0;
-        final widths = [
+        const horizontalPadding = 6.0;
+        final naturalWidths = [
           for (final tab in ExploreTab.values)
             _labelWidth(context, _label(tab, isJharkhand), style) +
                 2 * horizontalPadding,
         ];
-        final extraWidth =
-            ((constraints.maxWidth -
-                        widths.reduce((total, width) => total + width)) /
-                    widths.length)
-                .clamp(0.0, double.infinity);
+        final naturalWidth = naturalWidths.reduce((sum, width) => sum + width);
+        final widths = [
+          for (final width in naturalWidths)
+            naturalWidth > constraints.maxWidth
+                ? constraints.maxWidth * width / naturalWidth
+                : width +
+                      (constraints.maxWidth - naturalWidth) /
+                          naturalWidths.length,
+        ];
+        final labelWidths = [
+          for (final tab in ExploreTab.values)
+            _labelWidth(
+              context,
+              _label(tab, isJharkhand),
+              style,
+            ).clamp(0.0, widths[tab.index] - 2 * horizontalPadding),
+        ];
         return DecoratedBox(
+          key: const Key('explore-tabs'),
           decoration: BoxDecoration(
             border: isJharkhand
                 ? null
@@ -55,16 +67,15 @@ class ExploreListingTabs extends StatelessWidget {
                     ),
                   ),
           ),
-          child: SingleChildScrollView(
-            key: const Key('explore-tabs'),
-            scrollDirection: Axis.horizontal,
-            child: Stack(
-              children: [
-                Row(
+          child: Stack(
+            children: [
+              IntrinsicHeight(
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     for (final tab in ExploreTab.values)
                       SizedBox(
-                        width: widths[tab.index] + extraWidth,
+                        width: widths[tab.index],
                         child: Semantics(
                           button: true,
                           selected: selected == tab,
@@ -115,7 +126,6 @@ class ExploreListingTabs extends StatelessWidget {
                                                   tab,
                                                 ),
                                                 textAlign: TextAlign.center,
-                                                maxLines: 1,
                                                 style: style.copyWith(
                                                   color: JharkhandColors.primary
                                                       .withValues(
@@ -129,7 +139,6 @@ class ExploreListingTabs extends StatelessWidget {
                                         _label(tab, isJharkhand),
                                         semanticsLabel: _semanticsLabel(tab),
                                         textAlign: TextAlign.center,
-                                        maxLines: 1,
                                         style: labelStyle.copyWith(
                                           color: _color(context, tab),
                                           fontWeight: selected == tab
@@ -144,28 +153,26 @@ class ExploreListingTabs extends StatelessWidget {
                       ),
                   ],
                 ),
-                if (isJharkhand)
-                  AnimatedPositioned(
-                    key: const Key('explore-tab-indicator'),
-                    duration: duration,
-                    curve: Curves.easeOut,
-                    left:
-                        widths
-                            .take(selected.index)
-                            .fold<double>(
-                              0,
-                              (sum, width) => sum + width + extraWidth,
-                            ) +
-                        (2 * horizontalPadding + extraWidth) / 2,
-                    bottom: 0,
-                    width: widths[selected.index] - 2 * horizontalPadding,
-                    height: 6 * scale,
-                    child: IgnorePointer(
-                      child: CustomPaint(painter: _TabIndicatorPainter(scale)),
-                    ),
+              ),
+              if (isJharkhand)
+                AnimatedPositioned(
+                  key: const Key('explore-tab-indicator'),
+                  duration: duration,
+                  curve: Curves.easeOut,
+                  left:
+                      widths
+                          .take(selected.index)
+                          .fold<double>(0, (sum, width) => sum + width) +
+                      (widths[selected.index] - labelWidths[selected.index]) /
+                          2,
+                  bottom: 0,
+                  width: labelWidths[selected.index],
+                  height: 6 * scale,
+                  child: IgnorePointer(
+                    child: CustomPaint(painter: _TabIndicatorPainter(scale)),
                   ),
-              ],
-            ),
+                ),
+            ],
           ),
         );
       },
@@ -184,13 +191,12 @@ class ExploreListingTabs extends StatelessWidget {
   }
 
   String _label(ExploreTab tab, bool isJharkhand) {
-    final label = switch (tab) {
+    return switch (tab) {
       ExploreTab.experience => 'Experiences',
       ExploreTab.accommodation =>
         isJharkhand ? 'Accommodations' : 'Accommodation',
       ExploreTab.events => 'Events',
     };
-    return totals[tab] != null ? '$label (${totals[tab]})' : label;
   }
 
   String _semanticsLabel(ExploreTab tab) => totals[tab] != null

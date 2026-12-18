@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import '../../../widgets/artwork_image.dart';
+
 import '../../../theme/app_theme.dart';
 
 class JharkhandEmptyCard extends StatelessWidget {
@@ -43,7 +45,7 @@ class JharkhandEmptyCard extends StatelessWidget {
                 color: const Color(0xFFEBDEC7),
                 borderRadius: BorderRadius.circular(8 * scale),
               ),
-              child: Image.asset(
+              child: ArtworkImage(
                 imageAsset,
                 width: 42 * scale,
                 height: 44 * scale,

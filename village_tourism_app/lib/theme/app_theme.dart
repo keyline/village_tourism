@@ -15,6 +15,8 @@ abstract final class AppColors {
   static const gold = Color(0xFFC79643);
   static const lotus = Color(0xFFF6E2B6);
   static const ochre = Color(0xFF906619);
+  static const imageTagBackground = Color.fromRGBO(0, 0, 0, .56756);
+  static const imageTagText = Color(0xFFEBDEC7);
 
   static Color forTheme(BuildContext context, Color color) {
     if (Theme.of(context).colorScheme.primary != JharkhandColors.primary) {
@@ -46,6 +48,8 @@ abstract final class AppTheme {
   static const jharkhandHeaderHeight = 80.0;
   static const jharkhandHeaderArtworkHeight = 68.0;
   static const jharkhandHeaderArtworkGap = 6.0;
+  static const odishaHeaderArtworkWidth = 112.0;
+  static const odishaHeaderArtworkHeight = 74.0;
   static const headerBorderHeight = 5.1;
   static const fontFamily = 'Manrope';
   static const headingFontFamily = 'Lora';

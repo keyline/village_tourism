@@ -1,6 +1,8 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+import 'package:setu/widgets/artwork_image.dart';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
@@ -69,7 +71,7 @@ void main() {
         expect(theme.scaffoldBackgroundColor, region.backgroundColor);
         expect(
           theme.textTheme.bodyMedium!.fontFamily,
-          region == HeritageRegion.jharkhand
+          region.usesXdDesign
               ? AppTheme.jharkhandFontFamily
               : AppTheme.fontFamily,
         );
@@ -184,7 +186,7 @@ void main() {
           final theme = Theme.of(context);
           expect(HeritageIdentity.of(context), region);
           expect(theme.colorScheme.primary, region.primaryColor);
-          if (region == HeritageRegion.jharkhand) {
+          if (region.usesXdDesign) {
             expect(
               theme.colorScheme.primaryContainer,
               JharkhandColors.highlight,
@@ -213,7 +215,7 @@ void main() {
             }
           }
           expect(theme.scaffoldBackgroundColor, region.backgroundColor);
-          final panel = region == HeritageRegion.jharkhand
+          final panel = region.usesXdDesign
               ? Colors.white
               : Color.alphaBlend(
                   region.primaryColor.withValues(alpha: .025),
@@ -222,7 +224,7 @@ void main() {
           expect(theme.cardTheme.color, panel);
           expect(
             theme.textTheme.titleMedium!.fontFamily,
-            region == HeritageRegion.jharkhand
+            region.usesXdDesign
                 ? AppTheme.jharkhandFontFamily
                 : AppTheme.headingFontFamily,
           );
@@ -234,9 +236,7 @@ void main() {
           expect(
             find.byWidgetPredicate(
               (widget) =>
-                  widget is Image &&
-                  widget.image is AssetImage &&
-                  (widget.image as AssetImage).assetName == region.headerAsset,
+                  widget is ArtworkImage && widget.asset == region.headerAsset,
             ),
             findsWidgets,
           );
@@ -247,10 +247,7 @@ void main() {
                 (widget.decoration as BoxDecoration).image?.repeat ==
                     ImageRepeat.repeat,
           );
-          expect(
-            watermark,
-            region == HeritageRegion.jharkhand ? findsWidgets : findsNothing,
-          );
+          expect(watermark, region.usesXdDesign ? findsWidgets : findsNothing);
           if (route == AppRoutes.villagerListings) {
             final icons = tester
                 .widgetList<Icon>(

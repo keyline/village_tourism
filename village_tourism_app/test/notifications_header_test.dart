@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:setu/widgets/artwork_image.dart';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
@@ -127,15 +129,14 @@ void main() {
         await tester.pumpAndSettle();
         expect(bell, findsOneWidget, reason: 'Tourist on $path');
         expect(find.byTooltip('Notifications, 1 unread'), findsOneWidget);
-        if (region == HeritageRegion.jharkhand) {
+        if (region.usesXdDesign) {
           expect(
             find.descendant(
               of: bell,
               matching: find.byWidgetPredicate(
                 (widget) =>
-                    widget is Image &&
-                    widget.image ==
-                        const AssetImage('assets/images/xd-jharkhand-bell.png'),
+                    widget is ArtworkImage &&
+                    widget.asset == 'assets/images/xd-jharkhand-bell.svg',
               ),
             ),
             findsOneWidget,

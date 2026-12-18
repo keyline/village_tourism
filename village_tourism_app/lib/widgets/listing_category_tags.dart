@@ -37,7 +37,7 @@ class ListingCategoryTags extends StatelessWidget {
         .toSet();
     if (categories.isEmpty) return const SizedBox.shrink();
     final text = Theme.of(context).textTheme;
-    final border = HeritageIdentity.of(context) == HeritageRegion.jharkhand
+    final border = HeritageIdentity.of(context).usesXdDesign
         ? const BorderSide(
             color: JharkhandColors.olive,
             // style: BorderStyle.solid,

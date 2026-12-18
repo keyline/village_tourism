@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\DB;
 class TouristCatalog
 {
     public const EXPLORE_MODULES = [
-        'experience' => ['tours', 'offerings', 'local-businesses'],
+        'experience' => ['tours', 'local-businesses'],
         'accommodation' => ['accommodations'],
         'events' => ['events'],
     ];
@@ -134,11 +134,11 @@ class TouristCatalog
             $union = $union === null ? $part : $union->unionAll($part);
         }
         if ($union === null) {
-            return (new LengthAwarePaginator([], 0, 20, options: ['path' => LengthAwarePaginator::resolveCurrentPath()]))->withQueryString();
+            return (new LengthAwarePaginator([], 0, 10, options: ['path' => LengthAwarePaginator::resolveCurrentPath()]))->withQueryString();
         }
         $rows = DB::query()->fromSub($union, 'catalog')
             ->when(($filters['sort'] ?? 'newest') === 'name', fn ($query) => $query->orderBy('name'), fn ($query) => $query->orderByDesc('updated_at'))
-            ->orderBy('module')->orderBy('id')->paginate(20)->withQueryString();
+            ->orderBy('module')->orderBy('id')->paginate(10)->withQueryString();
         $records = [];
         foreach ($rows->getCollection()->groupBy('module') as $module => $group) {
             foreach ($this->query($module, $filters)->whereKey($group->pluck('id'))->with($this->relations($module))->get() as $record) {

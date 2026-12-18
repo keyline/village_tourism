@@ -128,7 +128,7 @@ class FakeTouristCatalogRepository extends TouristCatalogRepository {
     final query = (filters['q'] as String? ?? '').trim().toLowerCase();
     final matches = listings.where((listing) {
       const tabModules = {
-        'experience': ['tours', 'offerings', 'local-businesses'],
+        'experience': ['tours', 'local-businesses'],
         'accommodation': ['accommodations'],
         'events': ['events'],
       };

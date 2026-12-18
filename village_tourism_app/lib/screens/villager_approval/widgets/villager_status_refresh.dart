@@ -55,7 +55,7 @@ class _VillagerStatusRefreshState extends State<VillagerStatusRefresh>
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         OutlinedButton.icon(
-          style: HeritageIdentity.of(context) == HeritageRegion.jharkhand
+          style: HeritageIdentity.of(context).usesXdDesign
               ? Theme.of(context).filledButtonTheme.style
               : null,
           onPressed: provider.isBusy ? null : () => provider.refreshStatus(),
