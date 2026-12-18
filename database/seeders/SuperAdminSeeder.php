@@ -22,12 +22,6 @@ class SuperAdminSeeder extends Seeder
 
         DB::transaction(function () use ($password): void {
             $email = config('admin.initial_email');
-            $otherAdmin = User::query()->where('role', 'super_admin')->where('email', '!=', $email)->exists();
-
-            if ($otherAdmin) {
-                throw new RuntimeException('A different Super Admin account already exists.');
-            }
-
             $admin = User::query()->firstOrNew(['email' => $email]);
             $admin->name = 'Alolika';
             $admin->role = 'super_admin';
