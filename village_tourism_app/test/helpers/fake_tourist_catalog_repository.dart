@@ -108,11 +108,13 @@ class FakeTouristCatalogRepository extends TouristCatalogRepository {
   Future<TouristListing> Function(String, int)? detailLoader;
   List<AppBanner> banners = bannerFixtures;
   int bannerCalls = 0;
+  final bannerStateIds = <int?>[];
   Future<List<AppBanner>> Function()? bannerLoader;
 
   @override
-  Future<List<AppBanner>> fetchBanners() async {
+  Future<List<AppBanner>> fetchBanners({int? stateId}) async {
     bannerCalls++;
+    bannerStateIds.add(stateId);
     return bannerLoader != null ? await bannerLoader!() : banners;
   }
 
@@ -128,7 +130,7 @@ class FakeTouristCatalogRepository extends TouristCatalogRepository {
     final query = (filters['q'] as String? ?? '').trim().toLowerCase();
     final matches = listings.where((listing) {
       const tabModules = {
-        'experience': ['tours', 'offerings', 'local-businesses'],
+        'experience': ['tours', 'local-businesses'],
         'accommodation': ['accommodations'],
         'events': ['events'],
       };

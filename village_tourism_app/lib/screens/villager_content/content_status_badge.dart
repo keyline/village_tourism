@@ -12,7 +12,7 @@ class ContentStatusBadge extends StatelessWidget {
     padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
     decoration: BoxDecoration(
       color: switch (status) {
-        ContentStatus.approved => AppColors.sage,
+        ContentStatus.approved => JharkhandColors.highlight,
         ContentStatus.pending => const Color(0xFFFFF1CF),
         ContentStatus.deapproved => const Color(0xFFFBE5DE),
         ContentStatus.deactivated => const Color(0xFFEEEEEB),

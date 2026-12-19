@@ -36,7 +36,7 @@ class ActivityEmptyState extends StatelessWidget {
             child: Icon(
               Icons.mail_outline_rounded,
               size: 30,
-              color: AppColors.forTheme(context, AppColors.forest),
+              color: AppColors.forTheme(context, JharkhandColors.primary),
             ),
           ),
         ),

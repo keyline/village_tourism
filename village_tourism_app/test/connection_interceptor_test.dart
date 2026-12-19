@@ -50,6 +50,36 @@ void main() {
     client.close(force: true);
   });
 
+  testWidgets(
+    'automatic recovery releases reads without replaying a submission',
+    (tester) async {
+      final submission = expectLater(
+        client.post('tourist/enquiries', data: {'message': 'Unsent enquiry'}),
+        throwsA(isA<DioException>()),
+      );
+      await tester.pump(Duration.zero);
+      await submission;
+      expect(connection.isBlocked, isTrue);
+      expect(requests, 1);
+      final read = client.get(
+        'tourist/listings',
+        queryParameters: {'q': 'craft'},
+      );
+      await tester.pump(Duration.zero);
+      expect(requests, 1);
+
+      reachable = true;
+      await tester.pump(const Duration(seconds: 5));
+      await tester.pump(Duration.zero);
+      final result = await read;
+      expect(result.requestOptions.queryParameters, {'q': 'craft'});
+      expect(requests, 2);
+      expect(connection.isBlocked, isFalse);
+      await tester.pump(const Duration(seconds: 20));
+      expect(requests, 2);
+    },
+  );
+
   test('failed reads wait for verified recovery and retry once with the same query', () async {
     final response = client.get(
       'tourist/listings',

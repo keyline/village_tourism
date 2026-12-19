@@ -1,6 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+
+import 'helpers/artwork_helpers.dart';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:setu/data/tourist_catalog_repository.dart';
@@ -25,6 +28,18 @@ TouristCatalogProvider catalogFor(FakeTouristCatalogRepository repository) =>
     );
 
 Future<void> selectTab(WidgetTester tester, ExploreTab tab) async {
+  final verticalScroll = find.byWidgetPredicate(
+    (widget) =>
+        widget is Scrollable &&
+        axisDirectionToAxis(widget.axisDirection) == Axis.vertical,
+  );
+  if (verticalScroll.evaluate().isNotEmpty) {
+    await tester.scrollUntilVisible(
+      find.byType(ExploreListingTabs),
+      200,
+      scrollable: verticalScroll.first,
+    );
+  }
   final target = find.byKey(Key('explore-tab-${tab.name}'));
   await tester.ensureVisible(target);
   await tester.pumpAndSettle();
@@ -33,6 +48,97 @@ Future<void> selectTab(WidgetTester tester, ExploreTab tab) async {
 }
 
 void main() {
+  for (final state in ['odisha', 'jharkhand']) {
+    for (final textScale in [1.0, 2.0]) {
+      testWidgets(
+        '$state Explore tabs are transparent inline and stay readable when pinned at text scale $textScale',
+        (tester) async {
+          tester.view.physicalSize = const Size(390, 844);
+          tester.view.devicePixelRatio = 1;
+          tester.platformDispatcher.textScaleFactorTestValue = textScale;
+          addTearDown(tester.view.reset);
+          addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+          final fixtures = FakeTouristCatalogRepository(
+            listings: [
+              for (final module in ['tours', 'events'])
+                for (var index = 1; index <= 24; index++)
+                  TouristListing(
+                    id: index,
+                    module: module,
+                    name: '$module $index',
+                    state: state == 'odisha' ? 'Odisha' : 'Jharkhand',
+                    district: 'Koraput',
+                  ),
+            ],
+          );
+          final repository = FakeTouristCatalogRepository()
+            ..loader = (filters, page) => fixtures.fetchListings(
+              filters: {...filters, 'state_id': '21'},
+              page: page,
+            );
+          await pumpCatalog(tester, repository);
+          await chooseCatalogLocation(tester, 'state', state);
+          final background = find.byKey(const Key('explore-tabs-background'));
+          final tabs = find.byType(ExploreListingTabs);
+          final scrollable = find.byType(Scrollable).first;
+          final position = tester.state<ScrollableState>(scrollable).position;
+          for (
+            var attempt = 0;
+            background.evaluate().isEmpty && attempt < 20;
+            attempt++
+          ) {
+            await tester.drag(scrollable, const Offset(0, -150));
+            await tester.pumpAndSettle();
+          }
+          final inlineOffset = position.pixels;
+          expect(
+            tester.widget<HeritagePaper>(background).backgroundColor,
+            Colors.transparent,
+          );
+          expect(tester.widget<HeritagePaper>(background).showPattern, isFalse);
+          await tester.scrollUntilVisible(tabs, 200, scrollable: scrollable);
+          position.jumpTo(position.pixels + 300);
+          await tester.pumpAndSettle();
+          final viewport = find
+              .ancestor(of: tabs, matching: find.byType(Viewport))
+              .first;
+          final pinnedTop = tester.getTopLeft(viewport).dy;
+          expect(tester.getTopLeft(tabs).dy, closeTo(pinnedTop, .01));
+          expect(tester.widget<HeritagePaper>(background).showPattern, isTrue);
+          expect(
+            tester
+                .widget<Material>(
+                  find
+                      .descendant(
+                        of: background,
+                        matching: find.byType(Material),
+                      )
+                      .first,
+                )
+                .color,
+            HeritageIdentity.of(tester.element(tabs)).backgroundColor,
+          );
+          position.jumpTo(position.pixels + 200);
+          await tester.pumpAndSettle();
+          expect(tester.getTopLeft(tabs).dy, closeTo(pinnedTop, .01));
+          await selectTab(tester, ExploreTab.events);
+          expect(tester.getTopLeft(tabs).dy, closeTo(pinnedTop, .01));
+          expect(
+            tester.element(tabs).read<TouristCatalogProvider>().exploreTab,
+            ExploreTab.events,
+          );
+          position.jumpTo(inlineOffset);
+          await tester.pumpAndSettle();
+          expect(
+            tester.widget<HeritagePaper>(background).backgroundColor,
+            Colors.transparent,
+          );
+          expect(tester.takeException(), isNull);
+        },
+      );
+    }
+  }
+
   for (final reducedMotion in [false, true]) {
     testWidgets(
       'Jharkhand tabs follow XD timing and reduced motion $reducedMotion',
@@ -56,7 +162,7 @@ void main() {
                   alignment: Alignment.topLeft,
                   child: SizedBox(
                     width: 391,
-                    height: 48,
+                    height: 96,
                     child: StatefulBuilder(
                       builder: (context, setState) => ExploreListingTabs(
                         selected: selected,
@@ -74,7 +180,7 @@ void main() {
         await tester.pumpAndSettle();
         final indicator = find.byKey(const Key('explore-tab-indicator'));
         final start = tester.getTopLeft(indicator).dx;
-        final label = find.text('Events (0)');
+        final label = catalogTabLabel('Events');
         final initialLabelY = tester.getTopLeft(label).dy;
         await tester.tap(find.byKey(const Key('explore-tab-events')));
         await tester.pump();
@@ -189,9 +295,7 @@ void main() {
         expect(message, findsOneWidget);
         expect(find.byType(TouristListingCard), findsNothing);
         expect(
-          find.image(
-            const AssetImage('assets/images/xd-jharkhand-empty-events.png'),
-          ),
+          artworkAsset('assets/images/xd-jharkhand-empty-events.svg'),
           findsOneWidget,
         );
         final card = find.byKey(const Key('explore-empty-card'));
@@ -241,7 +345,6 @@ void main() {
       await catalog.start();
       expect(catalog.items.map((item) => item.module).toSet(), {
         'tours',
-        'offerings',
         'local-businesses',
       });
       await catalog.selectState('odisha');
@@ -278,7 +381,18 @@ void main() {
   );
 
   test('tab switching reuses prefetched pages and keeps pagination', () async {
-    final repository = FakeTouristCatalogRepository()..pageSize = 1;
+    final repository = FakeTouristCatalogRepository(
+      listings: [
+        ...catalogFixtures,
+        const TouristListing(
+          id: 2,
+          module: 'tours',
+          name: 'Second tour',
+          state: 'Odisha',
+          district: 'Koraput',
+        ),
+      ],
+    )..pageSize = 1;
     final catalog = catalogFor(repository);
     addTearDown(catalog.dispose);
     await catalog.start();
@@ -345,7 +459,7 @@ void main() {
     final events = catalog.selectExploreTab(ExploreTab.events);
     await catalog.selectExploreTab(ExploreTab.experience);
     expect(catalog.isLoading, isFalse);
-    expect(catalog.items, hasLength(3));
+    expect(catalog.items, hasLength(2));
     expect(repository.calls, hasLength(3));
     for (final tab in pending.keys) {
       pending[tab]!.complete(
@@ -354,7 +468,7 @@ void main() {
     }
     await Future.wait([accommodation, events]);
     expect(catalog.exploreTab, ExploreTab.experience);
-    expect(catalog.items, hasLength(3));
+    expect(catalog.items, hasLength(2));
     expect(catalog.exploreTotals, hasLength(3));
     expect(catalog.error, isNull);
     expect(repository.calls, hasLength(3));
@@ -379,7 +493,7 @@ void main() {
     expect(catalog.exploreTotals, isEmpty);
     await catalog.selectVillage('42');
     expect(catalog.exploreTotals, {
-      ExploreTab.experience: 1,
+      ExploreTab.experience: 0,
       ExploreTab.accommodation: 0,
       ExploreTab.events: 1,
     });
@@ -392,7 +506,7 @@ void main() {
       ));
     }
     await older;
-    expect(catalog.items.single.module, 'offerings');
+    expect(catalog.items, isEmpty);
     expect(catalog.exploreTotals[ExploreTab.accommodation], 0);
     expect(catalog.exploreTotals.values, isNot(contains(999)));
     final requests = repository.calls.length;
@@ -452,9 +566,9 @@ void main() {
       lastPage: 1,
     ));
     await older;
-    expect(catalog.total, 3);
+    expect(catalog.total, 2);
     expect(catalog.exploreTotals, {
-      ExploreTab.experience: 3,
+      ExploreTab.experience: 2,
       ExploreTab.accommodation: 1,
       ExploreTab.events: 1,
     });
@@ -466,13 +580,14 @@ void main() {
     'Home tabs switch results and keep nearby sections and details navigation',
     (tester) async {
       await pumpCatalog(tester, FakeTouristCatalogRepository());
+      await selectTab(tester, ExploreTab.experience);
       final catalog = tester
           .element(find.byType(Scaffold).first)
           .read<TouristCatalogProvider>();
-      expect(catalog.total, 3);
-      expect(find.text('Experiences (3)'), findsOneWidget);
-      expect(find.text('Accommodation (1)'), findsOneWidget);
-      expect(find.text('Events (1)'), findsOneWidget);
+      expect(catalog.total, 2);
+      expect(catalogTabLabel('Experiences'), findsOneWidget);
+      expect(catalogTabLabel('Accommodation'), findsOneWidget);
+      expect(catalogTabLabel('Events'), findsOneWidget);
       expect(find.byTooltip('Browse villages'), findsNothing);
       expect(find.byTooltip('Sort listings'), findsNothing);
       expect(find.byTooltip('Clear filters'), findsNothing);
@@ -496,7 +611,7 @@ void main() {
       expect(catalog.exploreTab, ExploreTab.accommodation);
       await selectTab(tester, ExploreTab.events);
       expect(catalog.items.single.module, 'events');
-      expect(find.text('Events (1)'), findsOneWidget);
+      expect(catalogTabLabel('Events'), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
   );
@@ -516,13 +631,13 @@ void main() {
         : fallback.fetchListings(filters: filters, page: page);
     await pumpCatalog(tester, repository);
     await selectTab(tester, ExploreTab.accommodation);
-    expect(find.text('Accommodation (0)'), findsOneWidget);
+    expect(catalogTabLabel('Accommodation'), findsOneWidget);
     repository.loader = (_, _) async => throw Exception('Offline');
     await selectTab(tester, ExploreTab.events);
     expect(find.byKey(const Key('explore-tabs')), findsOneWidget);
     repository.loader = null;
     await selectTab(tester, ExploreTab.experience);
-    expect(find.text('Experiences (3)'), findsOneWidget);
+    expect(catalogTabLabel('Experiences'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -557,8 +672,21 @@ void main() {
           ),
         ),
       );
+      expect(
+        find.descendant(
+          of: find.byType(ExploreListingTabs),
+          matching: find.byType(Scrollable),
+        ),
+        findsNothing,
+      );
       final colors = <Color>{};
       for (final tab in ExploreTab.values) {
+        final bounds = tester.getRect(
+          find.byKey(Key('explore-tab-${tab.name}')),
+        );
+        expect(bounds.left, greaterThanOrEqualTo(14));
+        expect(bounds.right, lessThanOrEqualTo(size.width - 14));
+        expect(bounds.width, greaterThanOrEqualTo(48));
         await selectTab(tester, tab);
         expect(selected, tab);
         final material = tester.widget<Material>(
@@ -572,8 +700,9 @@ void main() {
           ),
         );
         colors.add(label.style!.color!);
-        expect(label.data, contains('(125)'));
-        expect(label.maxLines, 1);
+        expect(label.data, isNot(contains('(')));
+        expect(label.semanticsLabel, contains('125 listings'));
+        expect(label.maxLines, isNull);
         expect(label.style!.fontWeight, FontWeight.w700);
       }
       expect(colors, hasLength(3));

@@ -7,8 +7,9 @@
     <title>{{ $title }} | {{ config('app.name') }}</title>
     <x-brand-head />
     <link rel="stylesheet" href="{{ asset('auth.css') }}">
+<x-admin.theme-head />
 </head>
-<body class="auth-page">
+<body class="auth-page admin-ui">
     <main class="auth-card">
         <x-brand />
         <div class="auth-content">{{ $slot }}</div>

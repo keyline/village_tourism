@@ -111,7 +111,9 @@ class VillagerContentRepository {
     for (var index = 0; index < photos.length; index++) {
       final bytes = ListingPhoto.bytes(photos[index]);
       if (bytes == null) {
-        throw const FormatException('Select a JPG, PNG or WebP photo.');
+        throw const FormatException(
+          'A photo is invalid or exceeds 200 KB. Select it again before uploading.',
+        );
       }
       final mime = ListingPhoto.mimeType(bytes)!;
       final extension = mime == 'image/jpeg' ? 'jpg' : mime.split('/').last;

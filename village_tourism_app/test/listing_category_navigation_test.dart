@@ -79,7 +79,12 @@ void main() {
           listings: fixtures(module, category),
         );
         await pumpCatalog(tester, repository);
-        if (['attractions', 'events', 'accommodations'].contains(module)) {
+        if ([
+          'attractions',
+          'events',
+          'accommodations',
+          'offerings',
+        ].contains(module)) {
           await chooseCatalogModule(tester, touristListingModules[module]!);
         }
         final router = GoRouter.of(tester.element(find.byType(Scaffold).first));
@@ -113,7 +118,12 @@ void main() {
           listings: fixtures(module, category),
         );
         await pumpCatalog(tester, repository);
-        if (['attractions', 'events', 'accommodations'].contains(module)) {
+        if ([
+          'attractions',
+          'events',
+          'accommodations',
+          'offerings',
+        ].contains(module)) {
           await chooseCatalogModule(tester, touristListingModules[module]!);
         }
         final categoryText = find.text('$category \u00b7 Second category');
@@ -140,7 +150,12 @@ void main() {
           listings: fixtures(module, category),
         );
         await pumpCatalog(tester, repository);
-        if (['attractions', 'events', 'accommodations'].contains(module)) {
+        if ([
+          'attractions',
+          'events',
+          'accommodations',
+          'offerings',
+        ].contains(module)) {
           await chooseCatalogModule(tester, touristListingModules[module]!);
         }
         await reveal(tester, find.text('Chosen listing'));

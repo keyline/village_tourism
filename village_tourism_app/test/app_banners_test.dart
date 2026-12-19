@@ -5,11 +5,15 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:provider/provider.dart';
 import 'package:setu/data/tourist_catalog_repository.dart';
+import 'package:setu/models/tourism_state.dart';
 import 'package:setu/models/app_banner.dart';
 import 'package:setu/providers/tourist_catalog_provider.dart';
 import 'package:setu/widgets/app_image.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 import 'helpers/catalog_test_helpers.dart';
+import 'helpers/content_test_helpers.dart' show contentState, contentVillages;
+import 'helpers/fake_location_repository.dart';
 import 'helpers/fake_tourist_catalog_repository.dart';
 import 'tourist_catalog_provider_test.dart' show catalogProvider;
 
@@ -23,6 +27,22 @@ Map<String, dynamic> publishedBanner() => {
   'destination': 'events',
   'image_url': '/village_tourism/api/v1/app-settings/banners/7/image?v=3',
 };
+
+const bannerJharkhand = TourismState(
+  id: 'jharkhand',
+  label: 'Jharkhand',
+  databaseId: 20,
+  image: '',
+);
+
+const jharkhandBanner = AppBanner(
+  id: 30,
+  version: 1,
+  title: 'Jharkhand village trails',
+  buttonText: 'Discover tours',
+  destination: 'tours',
+  imageUrl: 'assets/images/village.jpg',
+);
 
 void main() {
   testWidgets(
@@ -237,28 +257,187 @@ void main() {
     }
   });
 
-  test(
-    'banners load once and manual refresh replaces changed or hidden content',
-    () async {
+  test('banner requests include the selected database state and keep server ordering', () async {
+    final client = Dio(BaseOptions(baseUrl: 'https://example.test/api/v1/'));
+    final repository = TouristCatalogRepository(client: client);
+    addTearDown(repository.close);
+    client.interceptors.add(
+      InterceptorsWrapper(
+        onRequest: (request, handler) {
+          expect(request.queryParameters, {'state_id': 21});
+          handler.resolve(
+            Response(
+              requestOptions: request,
+              statusCode: 200,
+              data: {
+                'data': [
+                  publishedBanner(),
+                  {...publishedBanner(), 'id': 2},
+                ],
+              },
+            ),
+          );
+        },
+      ),
+    );
+    expect(
+      (await repository.fetchBanners(stateId: 21)).map((banner) => banner.id),
+      [7, 2],
+    );
+  });
+
+  for (final failOldRequest in [false, true]) {
+    test(
+      'switching state ignores an older banner ${failOldRequest ? 'failure' : 'response'}',
+      () async {
+        final repository = FakeTouristCatalogRepository();
+        final provider = TouristCatalogProvider(
+          repository,
+          FakeLocationRepository(
+            states: [contentState, bannerJharkhand],
+            villages: [],
+          ),
+        );
+        addTearDown(provider.dispose);
+        await provider.start();
+        await provider.loadBanners();
+        final old = Completer<List<AppBanner>>();
+        final current = Completer<List<AppBanner>>();
+        repository.bannerLoader = () =>
+            repository.bannerStateIds.last == 21 ? old.future : current.future;
+        final odisha = provider.selectState('odisha');
+        expect(provider.banners, isEmpty);
+        final jharkhand = provider.selectState('jharkhand');
+        expect(repository.bannerStateIds, [null, 21, 20]);
+        if (failOldRequest) {
+          old.completeError(Exception('Old request failed'));
+        } else {
+          old.complete(bannerFixtures);
+        }
+        await odisha;
+        expect(provider.banners, isEmpty);
+        expect(provider.bannersError, isNull);
+        expect(provider.isLoadingBanners, isTrue);
+        current.complete([jharkhandBanner]);
+        await jharkhand;
+        expect(provider.banners.single.id, 30);
+        expect(provider.isLoadingBanners, isFalse);
+      },
+    );
+  }
+
+  test('restored location scopes the first banner request', () async {
+    SharedPreferences.setMockInitialValues({
+      TouristCatalogProvider.locationPreferenceKey: '{"state":"jharkhand"}',
+    });
+    final preferences = await SharedPreferences.getInstance();
+    final repository = FakeTouristCatalogRepository();
+    final locations = FakeLocationRepository(
+      states: [contentState, bannerJharkhand],
+      villages: [],
+    );
+    final states = Completer<List<TourismState>>();
+    locations.statesLoader = () => states.future;
+    final provider = TouristCatalogProvider(
+      repository,
+      locations,
+      preferences: preferences,
+    );
+    addTearDown(provider.dispose);
+    final starting = provider.start();
+    await provider.loadBanners();
+    expect(repository.bannerCalls, 0);
+    states.complete([contentState, bannerJharkhand]);
+    await starting;
+    expect(repository.bannerStateIds, [20]);
+  });
+
+  test('a failed state switch clears old banners and can be retried for the new state', () async {
+    final repository = FakeTouristCatalogRepository();
+    final provider = TouristCatalogProvider(
+      repository,
+      FakeLocationRepository(
+        states: [contentState, bannerJharkhand],
+        villages: [],
+      ),
+    );
+    addTearDown(provider.dispose);
+    await provider.start();
+    await provider.selectState('odisha');
+    await provider.loadBanners();
+    expect(provider.banners, hasLength(2));
+    repository.bannerLoader = () async => throw Exception('Offline');
+    await provider.selectState('jharkhand');
+    expect(provider.banners, isEmpty);
+    expect(provider.bannersError, isNotNull);
+    repository.bannerLoader = null;
+    repository.banners = [jharkhandBanner];
+    await provider.loadBanners(force: true);
+    expect(provider.banners.single.id, 30);
+    expect(repository.bannerStateIds, [21, 20, 20]);
+    repository.banners = [bannerFixtures.first];
+    await provider.selectState('');
+    expect(repository.bannerStateIds.last, isNull);
+    expect(provider.banners.single.id, 1);
+  });
+
+  testWidgets(
+    'state switching resets the rotating carousel and keeps banner actions in the selected state',
+    (tester) async {
       final repository = FakeTouristCatalogRepository();
-      final provider = catalogProvider(repository);
-      addTearDown(provider.dispose);
-      await provider.start();
-      await provider.loadBanners();
-      await provider.loadBanners();
-      await provider.setQuery('craft');
-      await provider.setModule('tours');
+      repository.bannerLoader = () async => repository.bannerStateIds.last == 20
+          ? [jharkhandBanner]
+          : bannerFixtures;
+      await pumpCatalog(
+        tester,
+        repository,
+        locationRepository: FakeLocationRepository(
+          states: [contentState, bannerJharkhand],
+          villages: contentVillages,
+        ),
+      );
+      final provider = tester
+          .element(find.byKey(const Key('explore-banners')))
+          .read<TouristCatalogProvider>();
       await provider.selectState('odisha');
-      expect(repository.bannerCalls, 1);
-      repository.banners = [bannerFixtures.last];
-      await provider.refreshDiscovery();
-      expect(provider.banners.single.id, 2);
-      repository.banners = [];
-      await provider.refreshDiscovery();
-      expect(provider.banners, isEmpty);
-      expect(repository.bannerCalls, 3);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byTooltip('Next banner'));
+      await tester.pumpAndSettle();
+      expect(find.bySemanticsLabel('Banner 2 of 2'), findsOneWidget);
+      await provider.selectState('jharkhand');
+      await tester.pumpAndSettle();
+      expect(find.text('Jharkhand village trails'), findsOneWidget);
+      expect(find.bySemanticsLabel('Banner 1 of 1'), findsOneWidget);
+      expect(find.byTooltip('Next banner'), findsNothing);
+      await tester.pump(const Duration(seconds: 10));
+      expect(find.bySemanticsLabel('Banner 1 of 1'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('explore-banner-0')));
+      await tester.pumpAndSettle();
+      expect(provider.module, 'tours');
+      expect(provider.filters['state_id'], 20);
+      expect(tester.takeException(), isNull);
     },
   );
+
+  test('banners load once per state and manual refresh replaces changed or hidden content', () async {
+    final repository = FakeTouristCatalogRepository();
+    final provider = catalogProvider(repository);
+    addTearDown(provider.dispose);
+    await provider.start();
+    await provider.loadBanners();
+    await provider.loadBanners();
+    await provider.setQuery('craft');
+    await provider.setModule('tours');
+    await provider.selectState('odisha');
+    expect(repository.bannerCalls, 2);
+    repository.banners = [bannerFixtures.last];
+    await provider.refreshDiscovery();
+    expect(provider.banners.single.id, 2);
+    repository.banners = [];
+    await provider.refreshDiscovery();
+    expect(provider.banners, isEmpty);
+    expect(repository.bannerCalls, 4);
+  });
 
   test('concurrent banner requests are coalesced and completion after disposal is safe', () async {
     final repository = FakeTouristCatalogRepository();
@@ -345,7 +524,13 @@ void main() {
       repository.bannerLoader = () async => throw Exception('Offline');
       await pumpCatalog(tester, repository);
       expect(find.text('Retry banners'), findsOneWidget);
-      expect(find.text('Experiences (3)'), findsOneWidget);
+      await revealCatalogTabs(tester);
+      expect(catalogTabLabel('Experiences'), findsOneWidget);
+      tester
+          .state<ScrollableState>(find.byType(Scrollable).first)
+          .position
+          .jumpTo(0);
+      await tester.pumpAndSettle();
       repository.bannerLoader = null;
       await tester.tap(find.text('Retry banners'));
       await tester.pumpAndSettle();

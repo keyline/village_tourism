@@ -75,16 +75,20 @@ void main() {
       await chooseCatalogLocation(tester, 'district', '42');
       await chooseCatalogLocation(tester, 'village', '41');
       await tester.scrollUntilVisible(
-        find.text('Experiences (2)'),
+        find.byKey(const Key('explore-tabs')),
         160,
         scrollable: find.byType(Scrollable).first,
       );
-      expect(find.text('Experiences (2)'), findsOneWidget);
+      expect(find.byKey(const Key('explore-tabs')), findsOneWidget);
       await tester.pumpWidget(const SizedBox.shrink());
       await tester.pumpAndSettle();
       final repository = FakeTouristCatalogRepository();
       await pumpCatalog(tester, repository, preferences: preferences);
-      expect(find.text('Dasmantpur, Koraput, Odisha'), findsWidgets);
+      await tester.tap(find.byTooltip('Filters'));
+      await tester.pumpAndSettle();
+      expect(find.widgetWithText(ListTile, 'Dasmantpur'), findsOneWidget);
+      await tester.tap(find.byKey(const Key('catalog-show-listings')));
+      await tester.pumpAndSettle();
       expect(
         repository.calls
             .where((call) => call['explore_tab'] == 'experience')
@@ -92,11 +96,11 @@ void main() {
         '41',
       );
       await tester.scrollUntilVisible(
-        find.text('Experiences (2)'),
+        find.byKey(const Key('explore-tabs')),
         160,
         scrollable: find.byType(Scrollable).first,
       );
-      expect(find.text('Experiences (2)'), findsOneWidget);
+      expect(find.byKey(const Key('explore-tabs')), findsOneWidget);
     },
   );
 
@@ -119,7 +123,8 @@ void main() {
         );
         expect(find.text('All states'), findsNothing);
         expect(find.byTooltip('Filters'), findsOneWidget);
-        expect(find.text('Experiences (3)'), findsOneWidget);
+        await revealCatalogTabs(tester);
+        expect(catalogTabLabel('Experiences'), findsOneWidget);
         expect(tester.takeException(), isNull);
       }
     },

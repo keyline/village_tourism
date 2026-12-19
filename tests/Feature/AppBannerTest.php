@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Http\Resources\AppBannerResource;
 use App\Models\AppBanner;
+use App\Models\State;
 use App\Models\User;
 use App\Services\AdminToken;
 use Database\Seeders\AppBannerSeeder;
@@ -157,5 +158,90 @@ class AppBannerTest extends TestCase
         $this->assertDatabaseCount('app_banners', 2);
         $this->assertSame('Admin edited title', $banner->fresh()->title);
         $this->getJson(route('api.v1.app-banners.index'))->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.destination', 'offerings');
+    }
+
+    public function test_state_filtering_and_duplicate_display_orders_are_deterministic(): void
+    {
+        $this->freezeTime();
+        $odisha = State::query()->where('name', 'Odisha')->firstOrFail();
+        $jharkhand = State::query()->where('name', 'Jharkhand')->firstOrFail();
+        $shared = AppBanner::factory()->create(['sort_order' => 0, 'created_at' => now()->subDays(3)]);
+        $sharedTie = AppBanner::factory()->create(['sort_order' => 0, 'created_at' => $shared->created_at]);
+        $newer = AppBanner::factory()->create(['state_id' => $odisha->id, 'sort_order' => 0]);
+        $earlier = AppBanner::factory()->create(['state_id' => $odisha->id, 'sort_order' => 0, 'created_at' => now()->subDay()]);
+        $otherState = AppBanner::factory()->create(['state_id' => $jharkhand->id, 'sort_order' => 0]);
+        $laterOrder = AppBanner::factory()->create(['state_id' => $odisha->id, 'sort_order' => 1, 'created_at' => now()->subDays(5)]);
+        AppBanner::factory()->create(['state_id' => $odisha->id, 'sort_order' => 0, 'status' => 'inactive']);
+
+        $odishaIds = $this->getJson(route('api.v1.app-banners.index', ['state_id' => $odisha->id]))->assertOk()->json('data.*.id');
+        $this->assertSame([$earlier->id, $newer->id, $shared->id, $sharedTie->id, $laterOrder->id], $odishaIds);
+        $jharkhandIds = $this->getJson(route('api.v1.app-banners.index', ['state_id' => $jharkhand->id]))->assertOk()->json('data.*.id');
+        $this->assertSame([$otherState->id, $shared->id, $sharedTie->id], $jharkhandIds);
+        $this->assertSame([$shared->id, $sharedTie->id], $this->getJson(route('api.v1.app-banners.index'))->assertOk()->json('data.*.id'));
+    }
+
+    public function test_admin_assigns_changes_and_clears_a_banner_state_and_preview_follows_it(): void
+    {
+        Storage::fake('local');
+        $this->signIn();
+        $odisha = State::query()->where('name', 'Odisha')->firstOrFail();
+        $jharkhand = State::query()->where('name', 'Jharkhand')->firstOrFail();
+        $this->post(route('admin.app-banners.store'), [...$this->details(), 'state_id' => $odisha->id, 'image' => UploadedFile::fake()->image('odisha.jpg')])
+            ->assertRedirect()->assertSessionHasNoErrors();
+        $banner = AppBanner::query()->firstOrFail();
+        $this->assertSame($odisha->id, $banner->state_id);
+        $this->get(route('admin.app-banners.edit', $banner))->assertOk()->assertSee('name="state_id"', false)->assertSee('data-region="odisha"', false)->assertSee('earlier-created banners first');
+        $this->put(route('admin.app-banners.update', $banner), [...$this->details(), 'state_id' => $jharkhand->id, 'version' => 1])->assertRedirect()->assertSessionHasNoErrors();
+        $this->assertSame($jharkhand->id, $banner->fresh()->state_id);
+        $this->assertSame(2, $banner->fresh()->version);
+        $this->getJson(route('api.v1.app-banners.index', ['state_id' => $odisha->id]))->assertOk()->assertJsonCount(0, 'data');
+        $this->getJson(route('api.v1.app-banners.index', ['state_id' => $jharkhand->id]))->assertJsonPath('data.0.id', $banner->id);
+        $this->put(route('admin.app-banners.update', $banner), [...$this->details(), 'state_id' => '', 'version' => 2])->assertRedirect()->assertSessionHasNoErrors();
+        $this->assertNull($banner->fresh()->state_id);
+        $this->getJson(route('api.v1.app-banners.index'))->assertJsonPath('data.0.id', $banner->id);
+        $this->put(route('admin.app-banners.update', $banner), [...$this->details(), 'state_id' => $odisha->id, 'version' => 1])->assertConflict();
+        $this->assertNull($banner->fresh()->state_id);
+    }
+
+    public function test_admin_list_filters_include_shared_banners_and_preserve_filter_in_pagination(): void
+    {
+        $this->signIn();
+        $odisha = State::query()->where('name', 'Odisha')->firstOrFail();
+        $jharkhand = State::query()->where('name', 'Jharkhand')->firstOrFail();
+        $shared = AppBanner::factory()->create();
+        $regional = AppBanner::factory()->count(16)->create(['state_id' => $odisha->id]);
+        $other = AppBanner::factory()->create(['state_id' => $jharkhand->id]);
+        $response = $this->get(route('admin.app-banners.index', ['state' => $odisha->id]))->assertOk()->assertSee('Show banners for');
+        $banners = $response->viewData('banners');
+        $this->assertSame(17, $banners->total());
+        $this->assertSame($regional->take(15)->modelKeys(), $banners->getCollection()->modelKeys());
+        $this->assertStringContainsString('state='.$odisha->id, $banners->nextPageUrl());
+        $pageTwo = $this->get(route('admin.app-banners.index', ['state' => $odisha->id, 'page' => 2]))->assertOk()->viewData('banners');
+        $this->assertSame([$regional->last()->id, $shared->id], $pageTwo->getCollection()->modelKeys());
+        $both = $this->get(route('admin.app-banners.index', ['state' => 'both']))->assertOk()->viewData('banners');
+        $this->assertSame([$shared->id], $both->getCollection()->modelKeys());
+        $all = $this->get(route('admin.app-banners.index'))->assertOk()->viewData('banners');
+        $this->assertSame(18, $all->total());
+    }
+
+    public function test_invalid_or_disabled_state_targets_are_rejected_and_existing_disabled_targets_are_preserved(): void
+    {
+        Storage::fake('local');
+        $this->signIn();
+        $odisha = State::query()->where('name', 'Odisha')->firstOrFail();
+        $banner = AppBanner::factory()->create(['state_id' => $odisha->id]);
+        State::query()->whereKey($odisha->id)->update(['status' => 'inactive']);
+        foreach ([-1, 0, 999999, 'odisha', [$odisha->id], $odisha->id] as $invalid) {
+            $this->post(route('admin.app-banners.store'), [...$this->details(), 'state_id' => $invalid, 'image' => UploadedFile::fake()->image('banner.jpg')])->assertSessionHasErrors('state_id');
+            $this->getJson(route('api.v1.app-banners.index', ['state_id' => $invalid]))->assertUnprocessable()->assertJsonValidationErrors('state_id');
+        }
+        $this->get(route('admin.app-banners.index', ['state' => 'bad']))->assertSessionHasErrors('state');
+        $this->assertDatabaseCount('app_banners', 1);
+        $this->assertSame([], Storage::disk('local')->allFiles('app-banners'));
+        $this->get(route('admin.app-banners.edit', $banner))->assertOk()->assertSee('Odisha (inactive)')->assertSee('data-region="odisha"', false);
+        $this->put(route('admin.app-banners.update', $banner), [...$this->details(), 'state_id' => $odisha->id, 'status' => 'inactive', 'version' => 1])->assertRedirect()->assertSessionHasNoErrors();
+        $this->assertSame($odisha->id, $banner->fresh()->state_id);
+        $this->assertSame('inactive', $banner->fresh()->status);
+        $this->getJson(route('api.v1.app-banners.index'))->assertOk()->assertJsonCount(0, 'data');
     }
 }

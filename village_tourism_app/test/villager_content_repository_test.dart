@@ -6,6 +6,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:setu/data/villager_content_repository.dart';
 import 'package:setu/service/api_client.dart';
 import 'package:setu/service/app_constants.dart';
+import 'package:setu/models/listing_photo.dart';
 
 import 'helpers/fake_image_picker.dart';
 
@@ -241,8 +242,70 @@ void main() {
       ),
       throwsFormatException,
     );
+    final oversized = Uint8List(ListingPhoto.maximumBytes + 1)
+      ..setRange(0, png.length, png);
+    await expectLater(
+      repository.save(
+        'test-token',
+        'tours',
+        {'name': 'Craft walk'},
+        photos: [
+          Uri.dataFromBytes(oversized, mimeType: 'image/png').toString(),
+        ],
+      ),
+      throwsFormatException,
+    );
     expect(requests, 2);
   });
+
+  test(
+    'all six listing modules send the prepared photo and its description',
+    () async {
+      final image = await FakeImagePicker.image().readAsBytes();
+      final photo = Uri.dataFromBytes(image, mimeType: 'image/png').toString();
+      final modules = <String>[];
+      client.httpClientAdapter = CaptureContentAdapter((request, body) async {
+        modules.add(request.uri.pathSegments.last);
+        final form = request.data as FormData;
+        expect(
+          form.files.single.value.length,
+          lessThanOrEqualTo(ListingPhoto.maximumBytes),
+        );
+        expect(form.files.single.value.length, image.length);
+        expect(
+          form.fields
+              .singleWhere((field) => field.key == 'photos[0][description]')
+              .value,
+          'Village photo',
+        );
+        return jsonResponse({'data': contentJson()});
+      });
+      for (final module in [
+        'tours',
+        'attractions',
+        'events',
+        'accommodations',
+        'offerings',
+        'local-businesses',
+      ]) {
+        await repository.save(
+          'test-token',
+          module,
+          {'name': 'Village listing'},
+          photos: [photo],
+          photoDescriptions: ['Village photo'],
+        );
+      }
+      expect(modules, [
+        'tours',
+        'attractions',
+        'events',
+        'accommodations',
+        'offerings',
+        'local-businesses',
+      ]);
+    },
+  );
 }
 
 class CaptureContentAdapter implements HttpClientAdapter {

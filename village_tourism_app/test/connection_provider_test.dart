@@ -29,6 +29,112 @@ void main() {
     await changes.close();
   });
 
+  testWidgets('failed probes repeat and recover without a network event', (
+    tester,
+  ) async {
+    probe = () async => throw StateError('Unavailable server');
+    connection.reportFailure();
+    final waiting = connection.whenConnected;
+    await tester.pump(const Duration(seconds: 5));
+    expect(probes, 1);
+    expect(connection.issue, ConnectionIssue.unreachable);
+    expect(connection.retryFailed, isTrue);
+
+    probe = () async {};
+    await tester.pump(const Duration(seconds: 5));
+    expect(await waiting, isTrue);
+    expect(probes, 2);
+    expect(connection.isBlocked, isFalse);
+    expect(connection.retryFailed, isFalse);
+
+    await tester.pump(const Duration(seconds: 20));
+    expect(probes, 2);
+  });
+
+  testWidgets('manual retry replaces the scheduled check without overlap', (
+    tester,
+  ) async {
+    connection.reportFailure();
+    await tester.pump(const Duration(seconds: 4));
+    final response = Completer<void>();
+    probe = () => response.future;
+    final manualRetry = connection.retry();
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 20));
+    expect(probes, 1);
+    expect(connection.isChecking, isTrue);
+    expect(connection.retry(), same(manualRetry));
+
+    response.completeError(StateError('Unavailable server'));
+    await tester.pump();
+    await manualRetry;
+    expect(connection.isBlocked, isTrue);
+    probe = () async {};
+    await tester.pump(const Duration(seconds: 4));
+    expect(probes, 1);
+    await tester.pump(const Duration(seconds: 1));
+    expect(probes, 2);
+    expect(connection.isBlocked, isFalse);
+  });
+
+  testWidgets(
+    'offline recovery polls the network without probing while offline',
+    (tester) async {
+      available = false;
+      await connection.check();
+      await tester.pump(const Duration(seconds: 5));
+      expect(probes, 0);
+      expect(connection.issue, ConnectionIssue.offline);
+
+      available = true;
+      await tester.pump(const Duration(seconds: 5));
+      expect(probes, 1);
+      expect(connection.isBlocked, isFalse);
+    },
+  );
+
+  testWidgets('backgrounding and disposal cancel scheduled recovery', (
+    tester,
+  ) async {
+    connection.start();
+    await tester.pump();
+    connection.reportFailure();
+    connection.setAppActive(false);
+    changes.add(true);
+    await tester.pump(const Duration(seconds: 20));
+    expect(probes, 0);
+    connection.setAppActive(true);
+    await tester.pump(const Duration(seconds: 5));
+    expect(probes, 1);
+    expect(connection.isBlocked, isFalse);
+
+    connection.reportFailure();
+    connection.dispose();
+    connection = ConnectionProvider(
+      checkNetwork: () async => true,
+      networkChanges: const Stream.empty(),
+      probe: () async {},
+    );
+    await tester.pump(const Duration(seconds: 20));
+    expect(probes, 1);
+  });
+
+  testWidgets('a stale failed probe cannot hide a successful API recovery', (
+    tester,
+  ) async {
+    final response = Completer<void>();
+    probe = () => response.future;
+    connection.reportFailure();
+    await tester.pump(const Duration(seconds: 5));
+    expect(probes, 1);
+    connection.reportReachable();
+    response.completeError(StateError('Late failed probe'));
+    await tester.pump();
+    expect(connection.isBlocked, isFalse);
+    await tester.pump(const Duration(seconds: 20));
+    expect(probes, 1);
+  });
+
   test('switching from Wi-Fi to mobile retries a blocked connection without an offline event', () async {
     connection.start();
     await Future<void>.delayed(Duration.zero);

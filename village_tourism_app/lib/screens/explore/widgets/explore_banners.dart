@@ -2,6 +2,8 @@ import 'dart:async';
 
 import 'package:flutter/material.dart';
 
+import '../../../widgets/artwork_image.dart';
+
 import '../../../theme/app_theme.dart';
 import '../../../theme/heritage_theme.dart';
 
@@ -131,8 +133,7 @@ class _ExploreBannersState extends State<_BannerCarousel>
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    final isJharkhand =
-        HeritageIdentity.of(context) == HeritageRegion.jharkhand;
+    final isJharkhand = HeritageIdentity.of(context).usesXdDesign;
     return Listener(
       onPointerDown: (event) {
         _touches.add(event.pointer);
@@ -178,7 +179,7 @@ class _ExploreBannersState extends State<_BannerCarousel>
                       child: Material(
                         clipBehavior: Clip.antiAlias,
                         borderRadius: BorderRadius.circular(6),
-                        color: const Color(0xFF183B2B),
+                        color: JharkhandColors.primary,
                         child: InkWell(
                           key: ValueKey('explore-banner-$index'),
                           onTap: () => banner.destination == 'villages'
@@ -200,8 +201,8 @@ class _ExploreBannersState extends State<_BannerCarousel>
                                     begin: Alignment.centerLeft,
                                     end: Alignment.centerRight,
                                     colors: const [
-                                      Color(0xF0152E23),
-                                      Color(0x66152E23),
+                                      Color(0xF0492713),
+                                      Color(0x66492713),
                                     ],
                                   ),
                                 ),
@@ -310,8 +311,10 @@ class _ExploreBannersState extends State<_BannerCarousel>
                     width: 139 * scale,
                     height: 124 * scale,
                     child: IgnorePointer(
-                      child: Image.asset(
-                        'assets/images/xd-jharkhand-elephant.webp',
+                      child: ArtworkImage(
+                        HeritageIdentity.of(context) == HeritageRegion.odisha
+                            ? 'assets/images/xd-odisha-wheel.svg'
+                            : 'assets/images/xd-jharkhand-elephant.webp',
                         fit: BoxFit.contain,
                         excludeFromSemantics: true,
                       ),

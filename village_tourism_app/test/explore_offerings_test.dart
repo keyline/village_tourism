@@ -49,7 +49,7 @@ void main() {
       );
       expect(
         tester.getTopLeft(find.text('Local offerings')).dy,
-        lessThan(tester.getTopLeft(find.byKey(const Key('explore-tabs'))).dy),
+        lessThan(tester.getTopLeft(find.text('Explore')).dy),
       );
       await reveal(tester, offeringText('Choose area'));
       await tester.tap(offeringText('Choose area'));
@@ -70,8 +70,8 @@ void main() {
       expect(find.text('Handloom workshop'), findsWidgets);
       await tester.tap(find.byTooltip('Back'));
       await tester.pumpAndSettle();
-      await reveal(tester, offeringText('View all'));
-      await tester.tap(offeringText('View all'));
+      await reveal(tester, offeringText('View All'));
+      await tester.tap(offeringText('View All'));
       await tester.pumpAndSettle();
       expect(find.byType(SearchScreen), findsOneWidget);
       final catalog = tester

@@ -11,7 +11,7 @@ class ListingApprovalBadge extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
     decoration: BoxDecoration(
-      color: AppColors.sage,
+      color: JharkhandColors.highlight,
       borderRadius: BorderRadius.circular(6),
     ),
     child: Text(
@@ -19,7 +19,7 @@ class ListingApprovalBadge extends StatelessWidget {
       style: Theme.of(context).textTheme.labelSmall?.copyWith(
         color: status == ListingApprovalStatus.rejected
             ? AppColors.terracotta
-            : AppColors.forest,
+            : JharkhandColors.primary,
       ),
     ),
   );

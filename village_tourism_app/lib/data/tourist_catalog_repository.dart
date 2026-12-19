@@ -19,9 +19,10 @@ class TouristCatalogRepository {
   Dio? _client;
   Dio get _dio => _client ??= createApiClient(connection: _connection);
 
-  Future<List<AppBanner>> fetchBanners() async {
+  Future<List<AppBanner>> fetchBanners({int? stateId}) async {
     final response = await _dio.get<Map<String, dynamic>>(
       'app-settings/banners',
+      queryParameters: {'state_id': ?stateId},
     );
     if (response.data case {'data': final List rows}) {
       return List.unmodifiable(

@@ -2,15 +2,18 @@ import 'package:flutter/material.dart';
 
 import '../../../theme/app_theme.dart';
 import '../../../widgets/app_image.dart';
+import '../../../widgets/listing_photo_placeholder.dart';
 
 class ListingPhotoGallery extends StatefulWidget {
   const ListingPhotoGallery({
     required this.photos,
+    this.module,
     this.photoBuilder,
     super.key,
   });
 
   final List<String> photos;
+  final String? module;
   final Widget Function(int index, bool thumbnail)? photoBuilder;
 
   @override
@@ -20,6 +23,18 @@ class ListingPhotoGallery extends StatefulWidget {
 class _ListingPhotoGalleryState extends State<ListingPhotoGallery> {
   final _controller = PageController();
   int _currentPhoto = 0;
+
+  Widget _photo(int index, bool thumbnail) =>
+      widget.photoBuilder?.call(index, thumbnail) ??
+      AppImage(
+        asset: widget.photos[index],
+        fallback: widget.module == null
+            ? null
+            : ListingPhotoFallback(
+                module: widget.module!,
+                iconSize: thumbnail ? 28 : 58,
+              ),
+      );
 
   @override
   void dispose() {
@@ -46,9 +61,7 @@ class _ListingPhotoGalleryState extends State<ListingPhotoGallery> {
                   itemBuilder: (context, index) => Semantics(
                     image: true,
                     label: 'Listing photo ${index + 1}',
-                    child:
-                        widget.photoBuilder?.call(index, false) ??
-                        AppImage(asset: widget.photos[index]),
+                    child: _photo(index, false),
                   ),
                 ),
                 if (widget.photos.length > 1)
@@ -115,9 +128,7 @@ class _ListingPhotoGalleryState extends State<ListingPhotoGallery> {
                             child: SizedBox(
                               width: 52,
                               height: 48,
-                              child:
-                                  widget.photoBuilder?.call(index, true) ??
-                                  AppImage(asset: widget.photos[index]),
+                              child: _photo(index, true),
                             ),
                           ),
                         ),

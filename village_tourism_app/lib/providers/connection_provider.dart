@@ -15,10 +15,12 @@ class ConnectionProvider extends ChangeNotifier {
   final Stream<bool> _networkChanges;
   final Future<void> Function() _probe;
   StreamSubscription<bool>? _subscription;
+  Timer? _recoveryTimer;
   Completer<bool>? _connected;
   Future<void>? _retry;
   bool? _hasNetwork;
   bool _disposed = false;
+  bool _appActive = true;
   int _revision = 0;
   ConnectionIssue? _issue;
   bool _checking = false;
@@ -52,12 +54,24 @@ class ConnectionProvider extends ChangeNotifier {
     }
     if (!available) {
       _setIssue(ConnectionIssue.offline);
-    } else if (isBlocked) {
+    } else if (isBlocked && _appActive) {
       if (_checking) {
         _retryRequested = true;
       } else {
         unawaited(retry());
       }
+    }
+  }
+
+  void setAppActive(bool active) {
+    if (_disposed) return;
+    _appActive = active;
+    if (active) {
+      _scheduleRecovery();
+    } else {
+      _recoveryTimer?.cancel();
+      _recoveryTimer = null;
+      _retryRequested = false;
     }
   }
 
@@ -67,7 +81,7 @@ class ConnectionProvider extends ChangeNotifier {
       final available = await _checkNetwork();
       if (_disposed || revision != _revision) return;
       _networkChanged(available);
-      if (available && isBlocked) await retry();
+      if (available && isBlocked && _appActive) await retry();
     } catch (_) {
       // API failures still detect unreachable connections if platform checks fail.
     }
@@ -85,6 +99,9 @@ class ConnectionProvider extends ChangeNotifier {
   void reportReachable() {
     if (_disposed || _hasNetwork == false) return;
     if (!isBlocked) return;
+    _recoveryTimer?.cancel();
+    _recoveryTimer = null;
+    _revision++;
     _issue = null;
     _retryFailed = false;
     _connected?.complete(true);
@@ -96,18 +113,37 @@ class ConnectionProvider extends ChangeNotifier {
     if (_issue == value) return;
     _issue = value;
     _retryFailed = false;
+    _scheduleRecovery();
     notifyListeners();
   }
 
-  Future<void> retry() => _disposed
-      ? Future.value()
-      : _retry ??= _verifyConnection().whenComplete(() {
-          _retry = null;
-          if (_retryRequested && !_disposed) {
-            _retryRequested = false;
-            if (isBlocked) unawaited(retry());
-          }
-        });
+  void _scheduleRecovery() {
+    if (_disposed ||
+        !_appActive ||
+        !isBlocked ||
+        _retry != null ||
+        _recoveryTimer != null) {
+      return;
+    }
+    _recoveryTimer = Timer(const Duration(seconds: 5), () {
+      _recoveryTimer = null;
+      unawaited(retry());
+    });
+  }
+
+  Future<void> retry() {
+    if (_disposed) return Future.value();
+    _recoveryTimer?.cancel();
+    _recoveryTimer = null;
+    return _retry ??= _verifyConnection().whenComplete(() {
+      _retry = null;
+      if (_retryRequested && !_disposed && _appActive) {
+        _retryRequested = false;
+        if (isBlocked) unawaited(retry());
+      }
+      _scheduleRecovery();
+    });
+  }
 
   Future<void> _verifyConnection() async {
     _checking = true;
@@ -142,6 +178,7 @@ class ConnectionProvider extends ChangeNotifier {
   @override
   void dispose() {
     _disposed = true;
+    _recoveryTimer?.cancel();
     _subscription?.cancel();
     _connected?.complete(false);
     _connected = null;

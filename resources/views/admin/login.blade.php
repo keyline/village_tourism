@@ -35,8 +35,9 @@
         .note { margin-top: 25px; color: #76877e; font-size: 11px; line-height: 1.5; text-align: center; }
         @media (max-width: 800px) { .page { grid-template-columns: 1fr; } .intro { min-height: 240px; padding: 28px; } .intro-content h1 { font-size: 26px; } .intro-content p:last-child, .intro-footer { display: none; } .form-side { padding: 46px 24px 60px; } }
     </style>
+<x-admin.theme-head />
 </head>
-<body>
+<body class="admin-ui admin-login">
     <main class="page">
         <section class="intro" aria-label="{{ config('app.name') }} introduction">
             <x-brand />

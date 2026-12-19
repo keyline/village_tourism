@@ -76,7 +76,7 @@ void main() {
         expect(find.byType(page), findsOneWidget);
         expect(
           Theme.of(tester.element(find.byType(page))).colorScheme.primary,
-          phone == '9000000002' ? JharkhandColors.primary : AppColors.forest,
+          JharkhandColors.primary,
         );
         expectNoTouristControls();
         for (final path in [

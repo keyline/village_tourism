@@ -13,7 +13,7 @@ class ActivityStatusBadge extends StatelessWidget {
     decoration: BoxDecoration(
       color: status == ActivityStatus.pending
           ? const Color(0xFFF5E9D8)
-          : AppColors.sage,
+          : JharkhandColors.highlight,
       borderRadius: BorderRadius.circular(6),
     ),
     child: Text(
@@ -21,7 +21,7 @@ class ActivityStatusBadge extends StatelessWidget {
       style: Theme.of(context).textTheme.labelSmall?.copyWith(
         color: status == ActivityStatus.pending
             ? AppColors.terracotta
-            : AppColors.forest,
+            : JharkhandColors.primary,
       ),
     ),
   );

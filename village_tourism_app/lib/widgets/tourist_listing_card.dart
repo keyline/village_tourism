@@ -3,8 +3,8 @@ import 'package:flutter/material.dart';
 import '../models/tourist_listing.dart';
 import '../theme/app_theme.dart';
 import '../theme/heritage_theme.dart';
-import '../theme/listing_icons.dart';
 import 'app_image.dart';
+import 'listing_photo_placeholder.dart';
 
 class TouristListingCard extends StatelessWidget {
   const TouristListingCard({
@@ -20,8 +20,7 @@ class TouristListingCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    final isJharkhand =
-        HeritageIdentity.of(context) == HeritageRegion.jharkhand;
+    final isJharkhand = HeritageIdentity.of(context).usesXdDesign;
     final isJharkhandGrid = isJharkhand && !featured;
     final isJharkhandFeatured = isJharkhand && featured;
     final scale = (MediaQuery.sizeOf(context).width / 430).clamp(.65, 1.2);
@@ -35,6 +34,10 @@ class TouristListingCard extends StatelessWidget {
       listing.district,
       listing.state,
     ].where((value) => value.isNotEmpty).toSet().join(', ');
+    final photoPlaceholder = ListingPhotoFallback(
+      module: listing.module,
+      iconSize: 58 * scale,
+    );
     final thumbnail = ClipRRect(
       borderRadius: isJharkhandGrid
           ? BorderRadius.circular(radius)
@@ -49,15 +52,12 @@ class TouristListingCard extends StatelessWidget {
           fit: StackFit.expand,
           children: [
             if (listing.photos.isEmpty)
-              ColoredBox(
-                color: AppColors.forTheme(context, AppColors.sage),
-                child: Icon(
-                  listingModuleIcon(listing.module),
-                  color: AppColors.forTheme(context, AppColors.forest),
-                ),
-              )
+              photoPlaceholder
             else
-              AppImage(asset: listing.photos.first.thumbnailUrl),
+              AppImage(
+                asset: listing.photos.first.thumbnailUrl,
+                fallback: photoPlaceholder,
+              ),
             Positioned(
               top: 8,
               left: 8,
@@ -70,21 +70,15 @@ class TouristListingCard extends StatelessWidget {
                     vertical: 3,
                   ),
                   decoration: BoxDecoration(
-                    color: isJharkhandGrid
-                        ? Colors.black.withValues(alpha: .57)
-                        : isJharkhand
-                        ? JharkhandColors.olive.withValues(alpha: .9)
-                        : Colors.white.withValues(alpha: .96),
-                    borderRadius: BorderRadius.circular(5),
+                    color: AppColors.imageTagBackground,
+                    borderRadius: BorderRadius.circular(15),
                   ),
                   child: Text(
                     listing.moduleLabel,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: text.labelSmall?.copyWith(
-                      color: isJharkhand
-                          ? JharkhandColors.highlight
-                          : AppColors.forest,
+                      color: AppColors.imageTagText,
                       letterSpacing: 0,
                       height: 1.2,
                     ),
@@ -193,7 +187,7 @@ class TouristListingCard extends StatelessWidget {
                         : const Color(0xFFE3E4CE)
                   : AppColors.forTheme(context, AppColors.muted),
             ),
-            maxLines: 2,
+            maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
         ],
@@ -234,7 +228,7 @@ class TouristListingCard extends StatelessWidget {
                 ? listing.module == 'attractions'
                       ? JharkhandColors.primary
                       : JharkhandColors.olive
-                : AppColors.forest
+                : JharkhandColors.primary
           : AppColors.forTheme(context, AppColors.panel),
       clipBehavior: isJharkhandGrid ? Clip.none : Clip.antiAlias,
       shape: RoundedRectangleBorder(

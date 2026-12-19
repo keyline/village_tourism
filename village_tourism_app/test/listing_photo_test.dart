@@ -7,6 +7,7 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:flutter_image_compress/flutter_image_compress.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 import 'package:setu/data/demo_villager_accounts.dart';
@@ -21,14 +22,20 @@ import 'package:setu/theme/app_theme.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'helpers/fake_image_picker.dart';
+import 'helpers/fake_image_compressor.dart';
 
 void main() async {
   TestWidgetsFlutterBinding.ensureInitialized();
   late FakeImagePicker picker;
   late VillagerOnboardingProvider session;
   late ListingPhotoProvider photos;
+  late FlutterImageCompressPlatform originalCompressor;
+  late FakeImageCompressor compressor;
 
   setUp(() async {
+    originalCompressor = FlutterImageCompressPlatform.instance;
+    compressor = FakeImageCompressor();
+    FlutterImageCompressPlatform.instance = compressor;
     picker = FakeImagePicker();
     session = testVillagerProvider(
       initialApplications: demoVillagerApplications,
@@ -38,6 +45,7 @@ void main() async {
     photos = ListingPhotoProvider(session, picker: picker);
   });
   tearDown(() async {
+    FlutterImageCompressPlatform.instance = originalCompressor;
     photos.dispose();
     session.dispose();
   });
@@ -48,8 +56,17 @@ void main() async {
     expect(selected, hasLength(1));
     expect(ListingPhoto.isValid(selected.single), isTrue);
     expect(picker.requestedLimit, 2);
-    expect(picker.requestedWidth, 1600);
-    expect(picker.requestedQuality, 80);
+    expect(picker.requestedWidth, isNull);
+    expect(picker.requestedQuality, isNull);
+    expect(
+      ListingPhoto.bytes(selected.single)!.length,
+      lessThanOrEqualTo(200 * 1024),
+    );
+    expect(
+      ListingPhoto.mimeType(ListingPhoto.bytes(selected.single)!),
+      'image/jpeg',
+    );
+    expect(compressor.calls, hasLength(2));
     picker.files = [];
     expect(await photos.pick(ImageSource.gallery, 1), isEmpty);
     picker.files = [FakeImagePicker.image()];
@@ -65,14 +82,16 @@ void main() async {
       photos.pick(ImageSource.gallery, 4),
       throwsA(isA<PhotoSelectionException>()),
     );
-    picker.files = [XFile.fromData(Uint8List(ListingPhoto.maximumBytes + 1))];
+    picker.files = [
+      XFile.fromData(Uint8List(ListingPhoto.maximumInputBytes + 1)),
+    ];
     await expectLater(
       photos.pick(ImageSource.gallery, 4),
       throwsA(
         isA<PhotoSelectionException>().having(
           (e) => e.message,
           'message',
-          contains('5 MB'),
+          contains('40 MB'),
         ),
       ),
     );
@@ -117,12 +136,20 @@ void main() async {
       picker.files = [FakeImagePicker.image()];
       await recovered.recover();
       expect(recovered.hasRecovered, isTrue);
+      expect(compressor.calls, hasLength(1));
       session.signOut();
       expect(recovered.hasRecovered, isFalse);
       expect(recovered.takeRecovered(), isEmpty);
       await session.requestCode('9000000003');
       await session.verifyCode('123456');
-      expect(recovered.takeRecovered(), hasLength(1));
+      final restored = recovered.takeRecovered();
+      expect(restored, hasLength(1));
+      final restoredBytes = ListingPhoto.bytes(restored.single)!;
+      expect(
+        restoredBytes.length,
+        lessThanOrEqualTo(ListingPhoto.maximumBytes),
+      );
+      expect(ListingPhoto.mimeType(restoredBytes), 'image/jpeg');
       expect(recovered.hasRecovered, isFalse);
       recovered.dispose();
     },

@@ -68,6 +68,7 @@ class VillagerWorkspaceLayout extends StatelessWidget {
       bottomNavigationBar: HeritageNavigation(
         child: NavigationBar(
           selectedIndex: index < 0 ? 0 : index,
+          indicatorShape: const CircleBorder(),
           onDestinationSelected: (value) => context.go(_paths[value]),
           destinations: [
             for (var i = 0; i < _paths.length; i++)

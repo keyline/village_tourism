@@ -68,16 +68,16 @@ void main() {
     expect(provider.directory.canSelectVillage, isFalse);
   });
 
-  test('discovery pagination excludes attractions while search and module browsing retain them', () async {
+  test('discovery excludes attractions and offerings while search and module browsing retain them', () async {
     final repository = FakeTouristCatalogRepository()..pageSize = 2;
     final provider = catalogProvider(repository);
     addTearDown(provider.dispose);
     await provider.start();
-    expect(provider.total, 3);
+    expect(provider.total, 2);
     while (provider.hasMore) {
       await provider.loadMore();
     }
-    expect(provider.items, hasLength(3));
+    expect(provider.items, hasLength(2));
     expect(provider.items.any((item) => item.module == 'attractions'), isFalse);
     expect(
       repository.calls.every(
@@ -92,7 +92,7 @@ void main() {
     await provider.leaveSearch();
     expect(provider.total, 6);
     await provider.leaveSearch();
-    expect(provider.total, 3);
+    expect(provider.total, 2);
     expect(provider.filters['explore_tab'], 'experience');
     await provider.setModule('attractions');
     expect(provider.items.single.module, 'attractions');
@@ -193,7 +193,7 @@ void main() {
     repository.loader = (_, _) async => throw Exception('Offline');
     await provider.loadAttractions();
     expect(provider.attractionsError, isNotNull);
-    expect(provider.items, hasLength(3));
+    expect(provider.items, hasLength(2));
     repository.loader = null;
     await provider.loadAttractions(force: true);
     expect(provider.attractionsError, isNull);
@@ -219,7 +219,7 @@ void main() {
       final provider = catalogProvider(repository);
       addTearDown(provider.dispose);
       await provider.start();
-      expect(provider.items, hasLength(3));
+      expect(provider.items, hasLength(2));
       await provider.selectState(contentState.id);
       await provider.selectDistrict('42');
       await provider.selectVillage('41');
@@ -239,7 +239,7 @@ void main() {
       expect(provider.filters.keys, isNot(contains('district_id')));
       expect(provider.filters.keys, isNot(contains('village_id')));
       await provider.reset();
-      expect(provider.items, hasLength(3));
+      expect(provider.items, hasLength(2));
       expect(provider.filters, {'explore_tab': 'experience', 'sort': 'newest'});
     },
   );
@@ -247,21 +247,21 @@ void main() {
   test(
     'pagination keeps module identities separate and retries a failed page',
     () async {
-      final repository = FakeTouristCatalogRepository()..pageSize = 2;
+      final repository = FakeTouristCatalogRepository()..pageSize = 1;
       final provider = catalogProvider(repository);
       addTearDown(provider.dispose);
       await provider.start();
-      expect(provider.items, hasLength(2));
+      expect(provider.items, hasLength(1));
       repository.loader = (_, _) async => throw Exception('Offline');
       await provider.loadMore();
-      expect(provider.items, hasLength(2));
+      expect(provider.items, hasLength(1));
       expect(provider.error, isNotNull);
       repository.loader = null;
       await provider.loadMore();
       await provider.loadMore();
       expect(
         provider.items.map((listing) => listing.key).toSet(),
-        hasLength(3),
+        hasLength(2),
       );
       expect(provider.hasMore, isFalse);
       repository.listings = [];

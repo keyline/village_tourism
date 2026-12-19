@@ -5,6 +5,7 @@ import '../providers/app_session_provider.dart';
 import '../providers/tourist_catalog_provider.dart';
 import '../models/tourism_state.dart';
 import '../theme/heritage_theme.dart';
+import 'artwork_image.dart';
 
 class InitialStateSelectionGuard extends StatefulWidget {
   const InitialStateSelectionGuard({required this.child, super.key});
@@ -205,7 +206,7 @@ class _StateSelectionCard extends StatelessWidget {
                                 size: 56,
                                 color: region.primaryColor,
                               )
-                            : Image.asset(artwork, fit: BoxFit.contain),
+                            : ArtworkImage(artwork, fit: BoxFit.contain),
                       ),
                     ),
                   ),

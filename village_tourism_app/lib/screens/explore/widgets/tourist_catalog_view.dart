@@ -1,6 +1,9 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+
+import '../../../widgets/artwork_image.dart';
+
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
@@ -174,8 +177,9 @@ class _TouristCatalogViewState extends State<TouristCatalogView> {
     final catalog = context.watch<TouristCatalogProvider>();
     final directory = catalog.directory;
     final text = Theme.of(context).textTheme;
-    final isJharkhand =
-        HeritageIdentity.of(context) == HeritageRegion.jharkhand;
+    final isJharkhand = HeritageIdentity.of(context).usesXdDesign;
+    const categoryArtworkSize = 58.0;
+    const categoryArtworkScale = categoryArtworkSize / 76;
     final filterCount = [
       directory.state != null,
       directory.district != null,
@@ -190,8 +194,6 @@ class _TouristCatalogViewState extends State<TouristCatalogView> {
         catalog.module == null &&
         catalog.category == null &&
         catalog.community == null;
-    final hasFilters =
-        filterCount > 0 || catalog.module != null || catalog.query.isNotEmpty;
     final searchRow = Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -259,8 +261,8 @@ class _TouristCatalogViewState extends State<TouristCatalogView> {
                             ),
                             child: searchRow,
                           ),
-                          Image.asset(
-                            'assets/images/xd-jharkhand-search-bottom.png',
+                          ArtworkImage(
+                            'assets/images/xd-jharkhand-search-bottom.svg',
                             width: double.infinity,
                             height: 2.46,
                             fit: BoxFit.fill,
@@ -365,21 +367,31 @@ class _TouristCatalogViewState extends State<TouristCatalogView> {
                                               clipBehavior: Clip.none,
                                               alignment: Alignment.bottomCenter,
                                               children: [
-                                                Image.asset(
-                                                  'assets/images/xd-jharkhand-${entry.key.isEmpty ? 'all' : entry.key.replaceAll('_', '-')}.png',
-                                                  height: 58,
-                                                  width: 58,
+                                                ArtworkImage(
+                                                  entry.key.isEmpty
+                                                      ? 'assets/images/xd-jharkhand-all.png'
+                                                      : 'assets/images/xd-jharkhand-${entry.key.replaceAll('_', '-')}.svg',
+                                                  height: categoryArtworkSize,
+                                                  width: categoryArtworkSize,
                                                 ),
                                                 if ((catalog.module ?? '') ==
                                                     entry.key)
                                                   Positioned(
-                                                    bottom: -1.5,
+                                                    bottom:
+                                                        -3 *
+                                                        categoryArtworkScale,
                                                     child: Container(
                                                       key: Key(
                                                         'catalog-active-module-${entry.key.isEmpty ? 'all' : entry.key}',
                                                       ),
-                                                      width: 10,
-                                                      height: 10,
+                                                      width:
+                                                          13 *
+                                                          categoryArtworkScale,
+                                                      height:
+                                                          13 *
+                                                          categoryArtworkScale,
+                                                      alignment:
+                                                          Alignment.center,
                                                       decoration:
                                                           const BoxDecoration(
                                                             color:
@@ -388,6 +400,22 @@ class _TouristCatalogViewState extends State<TouristCatalogView> {
                                                             shape:
                                                                 BoxShape.circle,
                                                           ),
+                                                      child: Container(
+                                                        width:
+                                                            5 *
+                                                            categoryArtworkScale,
+                                                        height:
+                                                            5 *
+                                                            categoryArtworkScale,
+                                                        decoration:
+                                                            const BoxDecoration(
+                                                              color:
+                                                                  JharkhandColors
+                                                                      .background,
+                                                              shape: BoxShape
+                                                                  .circle,
+                                                            ),
+                                                      ),
                                                     ),
                                                   ),
                                               ],
@@ -507,85 +535,39 @@ class _TouristCatalogViewState extends State<TouristCatalogView> {
                           ),
                         ),
                         const SizedBox(height: 4),
-                        ExploreListingTabs(
-                          selected: catalog.exploreTab,
-                          totals: catalog.exploreTotals,
-                          onSelected: catalog.selectExploreTab,
-                        ),
-                        const SizedBox(height: 10),
                       ] else
                         const SizedBox(height: 8),
-                      if (!showDiscovery)
-                        Wrap(
-                          alignment: WrapAlignment.spaceBetween,
-                          crossAxisAlignment: WrapCrossAlignment.center,
-                          spacing: 8,
-                          children: [
-                            Text(
-                              '${catalog.total} ${catalog.total == 1 ? 'listing' : 'listings'}',
-                              style: text.titleSmall,
-                            ),
-                            Tooltip(
-                              message: 'Browse villages',
-                              child: TextButton.icon(
-                                onPressed: () =>
-                                    context.pushNamed(AppRoutes.villages),
-                                icon: const Icon(
-                                  Icons.cottage_outlined,
-                                  size: 16,
-                                ),
-                                label: const Text('Villages'),
-                              ),
-                            ),
-                            PopupMenuButton<String>(
-                              tooltip: 'Sort listings',
-                              initialValue: catalog.sort,
-                              onSelected: catalog.setSort,
-                              itemBuilder: (_) => const [
-                                PopupMenuItem(
-                                  value: 'newest',
-                                  child: Text('Recently updated'),
-                                ),
-                                PopupMenuItem(
-                                  value: 'name',
-                                  child: Text('Name (A-Z)'),
-                                ),
-                              ],
-                              child: Padding(
-                                padding: const EdgeInsets.symmetric(
-                                  horizontal: 8,
-                                  vertical: 14,
-                                ),
-                                child: Row(
-                                  mainAxisSize: MainAxisSize.min,
-                                  children: [
-                                    Text(
-                                      catalog.sort == 'name' ? 'A-Z' : 'Latest',
-                                      style: text.labelMedium,
-                                    ),
-                                    const Icon(
-                                      Icons.keyboard_arrow_down,
-                                      size: 16,
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                            if (hasFilters)
-                              IconButton(
-                                tooltip: 'Clear filters',
-                                onPressed: _reset,
-                                icon: const Icon(
-                                  Icons.filter_alt_off_outlined,
-                                  size: 20,
-                                ),
-                              ),
-                          ],
+                      if (!showDiscovery) ...[
+                        Text(
+                          '${catalog.total} ${catalog.total == 1 ? 'listing' : 'listings'}',
+                          style: text.titleSmall,
                         ),
+                        const SizedBox(height: 12),
+                      ],
                     ],
                   ),
                 ),
               ),
+              if (showDiscovery)
+                SliverLayoutBuilder(
+                  builder: (context, constraints) => PinnedHeaderSliver(
+                    child: HeritagePaper(
+                      key: const Key('explore-tabs-background'),
+                      backgroundColor: constraints.scrollOffset > 0
+                          ? null
+                          : Colors.transparent,
+                      showPattern: constraints.scrollOffset > 0,
+                      child: Padding(
+                        padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+                        child: ExploreListingTabs(
+                          selected: catalog.exploreTab,
+                          totals: catalog.exploreTotals,
+                          onSelected: catalog.selectExploreTab,
+                        ),
+                      ),
+                    ),
+                  ),
+                ),
               if (isJharkhand && showDiscovery)
                 const JharkhandExploreResults()
               else if (catalog.isLoading)

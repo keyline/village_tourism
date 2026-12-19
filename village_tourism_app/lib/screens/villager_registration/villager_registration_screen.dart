@@ -18,7 +18,7 @@ class VillagerRegistrationScreen extends StatelessWidget {
     final region = HeritageRegion.fromState(state);
     return Theme(
       data: AppTheme.lightFor(
-        region.primaryColor,
+        JharkhandColors.primary,
         background: region.backgroundColor,
       ),
       child: HeritageIdentity(

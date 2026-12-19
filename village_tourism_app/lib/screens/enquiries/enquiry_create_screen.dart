@@ -168,7 +168,7 @@ class _EnquiryCreateScreenState extends State<EnquiryCreateScreen> {
               Container(
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  color: AppColors.forTheme(context, AppColors.sage),
+                  color: AppColors.forTheme(context, JharkhandColors.highlight),
                   borderRadius: BorderRadius.circular(12),
                 ),
                 child: Column(

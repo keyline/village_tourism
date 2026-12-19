@@ -81,7 +81,7 @@ class ActivityCard extends StatelessWidget {
               Text(
                 'View enquiry →',
                 style: text.labelMedium?.copyWith(
-                  color: AppColors.forTheme(context, AppColors.forest),
+                  color: AppColors.forTheme(context, JharkhandColors.primary),
                 ),
               ),
             ],

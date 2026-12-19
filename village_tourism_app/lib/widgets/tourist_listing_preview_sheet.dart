@@ -76,7 +76,10 @@ class TouristListingPreviewSheet extends StatelessWidget {
                   if (listing.photos.isNotEmpty)
                     AspectRatio(
                       aspectRatio: 1.7,
-                      child: AppImage(asset: listing.photos.first.thumbnailUrl),
+                      child: AppImage(
+                        asset: listing.photos.first.thumbnailUrl,
+                        fallback: ListingPhotoFallback(module: listing.module),
+                      ),
                     )
                   else
                     SizedBox(
@@ -111,7 +114,7 @@ class TouristListingPreviewSheet extends StatelessWidget {
             Text(
               listing.moduleLabel,
               style: text.labelMedium?.copyWith(
-                color: AppColors.forTheme(context, AppColors.forest),
+                color: AppColors.forTheme(context, JharkhandColors.primary),
               ),
             ),
             const SizedBox(height: 2),
@@ -134,7 +137,7 @@ class TouristListingPreviewSheet extends StatelessWidget {
                   Icon(
                     Icons.calendar_today_outlined,
                     size: 16,
-                    color: AppColors.forTheme(context, AppColors.forest),
+                    color: AppColors.forTheme(context, JharkhandColors.primary),
                   ),
                   const SizedBox(width: 8),
                   Expanded(child: Text(schedule, style: text.bodyMedium)),

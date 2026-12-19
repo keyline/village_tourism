@@ -92,9 +92,17 @@ void main() {
       await pumpCatalog(tester, FakeTouristCatalogRepository());
       await chooseCatalogModule(tester, 'Tours');
       await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('Sort listings'));
+      expect(find.byTooltip('Browse villages'), findsNothing);
+      expect(find.byTooltip('Sort listings'), findsNothing);
+      expect(find.byTooltip('Clear filters'), findsNothing);
+      await tester.tap(find.byTooltip('Filters'));
       await tester.pumpAndSettle();
-      await tester.tap(find.text('Name (A-Z)'));
+      await tester.ensureVisible(find.byType(DropdownButtonFormField<String>));
+      await tester.tap(find.byType(DropdownButtonFormField<String>));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Name (A-Z)').last);
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(const Key('catalog-show-listings')));
       await tester.pumpAndSettle();
       await tester.showKeyboard(find.byType(TextField));
       await tester.testTextInput.receiveAction(TextInputAction.search);
@@ -130,7 +138,7 @@ void main() {
       await chooseCatalogLocation(tester, 'district', '42');
       await chooseCatalogLocation(tester, 'village', '41');
       await searchCatalog(tester, 'craft');
-      await chooseCatalogLocation(tester, 'state', '');
+      await chooseCatalogLocation(tester, 'state', 'jharkhand');
       await tester.tap(find.byTooltip('Filters'));
       await tester.pumpAndSettle();
       expect(find.widgetWithText(ListTile, 'All districts'), findsOneWidget);
@@ -150,9 +158,14 @@ void main() {
     await pumpCatalog(tester, FakeTouristCatalogRepository());
     await searchCatalog(tester, 'missing');
     expect(find.text('No listings found'), findsOneWidget);
-    await tester.tap(find.byTooltip('Clear filters'));
+    await tester.tap(find.byTooltip('Filters'));
     await tester.pumpAndSettle();
-    expect(find.text('Experiences (3)'), findsOneWidget);
+    await tester.tap(find.text('Clear all'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.byKey(const Key('catalog-show-listings')));
+    await tester.pumpAndSettle();
+    await revealCatalogTabs(tester);
+    expect(catalogTabLabel('Experiences'), findsOneWidget);
   });
 
   for (final path in [
@@ -174,7 +187,8 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.byType(SearchScreen), findsNothing);
       if (path.contains('unknown')) {
-        expect(find.text('Experiences (3)'), findsOneWidget);
+        await revealCatalogTabs(tester);
+        expect(catalogTabLabel('Experiences'), findsOneWidget);
         expect(find.byKey(const ValueKey('attractions:1')), findsNothing);
       }
     });

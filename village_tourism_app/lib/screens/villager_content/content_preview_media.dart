@@ -85,8 +85,9 @@ class ContentPreviewVideos extends StatelessWidget {
         Image.network(
           YouTubeVideo.thumbnail(id),
           fit: BoxFit.cover,
-          errorBuilder: (_, _, _) =>
-              ColoredBox(color: AppColors.forTheme(context, AppColors.sage)),
+          errorBuilder: (_, _, _) => ColoredBox(
+            color: AppColors.forTheme(context, JharkhandColors.highlight),
+          ),
         ),
         Center(
           child: Container(

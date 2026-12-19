@@ -44,8 +44,8 @@ class ListingCard extends StatelessWidget {
                         alignment: Alignment.topLeft,
                         child: DecoratedBox(
                           decoration: BoxDecoration(
-                            color: Colors.white,
-                            borderRadius: BorderRadius.circular(5),
+                            color: AppColors.imageTagBackground,
+                            borderRadius: BorderRadius.circular(15),
                           ),
                           child: Padding(
                             padding: const EdgeInsets.symmetric(
@@ -57,7 +57,7 @@ class ListingCard extends StatelessWidget {
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: text.labelSmall?.copyWith(
-                                color: Theme.of(context).colorScheme.primary,
+                                color: AppColors.imageTagText,
                                 fontSize: 9,
                                 letterSpacing: 0,
                               ),

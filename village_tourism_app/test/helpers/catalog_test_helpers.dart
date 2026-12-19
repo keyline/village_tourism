@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:setu/app.dart';
+import 'package:setu/data/demo_locations.dart';
+import 'package:setu/data/location_repository.dart';
 import 'package:setu/providers/tourist_catalog_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -10,10 +12,31 @@ import 'fake_tourist_catalog_repository.dart';
 import 'fake_tourist_repository.dart';
 import 'fake_villager_content_repository.dart';
 
+Finder catalogTabLabel(String label) => find.descendant(
+  of: find.byKey(const Key('explore-tabs')),
+  matching: find.text(label),
+);
+
+Future<void> revealCatalogTabs(WidgetTester tester) async {
+  await tester.scrollUntilVisible(
+    find.byKey(const Key('explore-tabs')),
+    200,
+    scrollable: find
+        .byWidgetPredicate(
+          (widget) =>
+              widget is Scrollable &&
+              axisDirectionToAxis(widget.axisDirection) == Axis.vertical,
+        )
+        .first,
+  );
+  await tester.pumpAndSettle();
+}
+
 Future<void> pumpCatalog(
   WidgetTester tester,
   FakeTouristCatalogRepository repository, {
   SharedPreferences? preferences,
+  LocationRepository? locationRepository,
 }) async {
   await preferences?.setBool(
     TouristCatalogProvider.initialStateSelectionKey,
@@ -22,10 +45,20 @@ Future<void> pumpCatalog(
   await tester.pumpWidget(
     TourismApp(
       catalogRepository: repository,
-      locationRepository: FakeLocationRepository(
-        states: [contentState],
-        villages: contentVillages,
-      ),
+      locationRepository:
+          locationRepository ??
+          FakeLocationRepository(
+            states: [
+              contentState,
+              tourismStates.singleWhere((state) => state.id == 'jharkhand'),
+            ],
+            villages: [
+              ...contentVillages,
+              ...tourismVillages.where(
+                (village) => village.state.id == 'jharkhand',
+              ),
+            ],
+          ),
       touristRepository: FakeTouristRepository(),
       contentRepository: FakeVillagerContentRepository(),
       preferences: preferences,

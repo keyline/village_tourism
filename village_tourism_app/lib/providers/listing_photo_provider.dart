@@ -1,11 +1,10 @@
-import 'dart:ui' as ui;
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../models/listing_photo.dart';
+import '../service/listing_photo_processor.dart';
 import 'villager_onboarding_provider.dart';
 
 class ListingPhotoProvider extends ChangeNotifier {
@@ -60,18 +59,12 @@ class ListingPhotoProvider extends ChangeNotifier {
       await preferences?.setString(_ownerKey, owner!);
       final files = source == ImageSource.gallery
           ? await _picker.pickMultiImage(
-              maxWidth: 1600,
-              maxHeight: 1600,
-              imageQuality: 80,
               requestFullMetadata: false,
               limit: remaining,
             )
           : [
               ?await _picker.pickImage(
                 source: source,
-                maxWidth: 1600,
-                maxHeight: 1600,
-                imageQuality: 80,
                 requestFullMetadata: false,
               ),
             ];
@@ -87,9 +80,11 @@ class ListingPhotoProvider extends ChangeNotifier {
       );
     } on PhotoSelectionException {
       rethrow;
+    } on FormatException catch (error) {
+      throw PhotoSelectionException(error.message);
     } catch (_) {
       throw const PhotoSelectionException(
-        'Could not read the photos. Please try another image.',
+        'Could not prepare the photos. Please try another image.',
       );
     } finally {
       _picking = false;
@@ -100,37 +95,15 @@ class ListingPhotoProvider extends ChangeNotifier {
   Future<List<String>> _read(Iterable<XFile> files) async {
     final photos = <String>[];
     for (final file in files.take(10)) {
-      if (await file.length() > ListingPhoto.maximumBytes) {
+      if (await file.length() > ListingPhoto.maximumInputBytes) {
         throw const PhotoSelectionException(
-          'Each photo must be 5 MB or smaller. Choose a smaller image.',
+          'Each photo must be 40 MB or smaller.',
         );
       }
-      final bytes = await file.readAsBytes();
-      if (bytes.length > ListingPhoto.maximumBytes) {
-        throw const PhotoSelectionException(
-          'Each photo must be 5 MB or smaller.',
-        );
-      }
-      final mime = ListingPhoto.mimeType(bytes);
-      if (mime == null) {
-        throw const PhotoSelectionException('Choose a JPG, PNG or WebP photo.');
-      }
-      final buffer = await ui.ImmutableBuffer.fromUint8List(bytes);
-      try {
-        final descriptor = await ui.ImageDescriptor.encoded(buffer);
-        try {
-          if (descriptor.width * descriptor.height > 20000000) {
-            throw const PhotoSelectionException(
-              'This photo is too large. Choose an image under 20 megapixels.',
-            );
-          }
-        } finally {
-          descriptor.dispose();
-        }
-      } finally {
-        buffer.dispose();
-      }
-      photos.add(Uri.dataFromBytes(bytes, mimeType: mime).toString());
+      final bytes = await ListingPhotoProcessor.prepare(
+        await file.readAsBytes(),
+      );
+      photos.add(Uri.dataFromBytes(bytes, mimeType: 'image/jpeg').toString());
     }
     return photos.toSet().toList();
   }

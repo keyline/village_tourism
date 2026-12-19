@@ -156,9 +156,10 @@ class TouristCatalogTest extends TestCase
         for ($index = 0; $index < 17; $index++) {
             $this->listing('tours', $village, name: 'Trail '.str_pad((string) $index, 2, '0', STR_PAD_LEFT));
         }
-        $first = $this->getJson('/api/v1/tourist/listings?sort=name')->assertOk()->assertJsonCount(20, 'data')->assertJsonPath('meta.total', 23);
-        $second = $this->getJson('/api/v1/tourist/listings?sort=name&page=2')->assertOk()->assertJsonCount(3, 'data');
-        $keys = array_map(fn ($row) => $row['module'].':'.$row['id'], [...$first->json('data'), ...$second->json('data')]);
+        $first = $this->getJson('/api/v1/tourist/listings?sort=name')->assertOk()->assertJsonCount(10, 'data')->assertJsonPath('meta.total', 23)->assertJsonPath('meta.last_page', 3);
+        $second = $this->getJson('/api/v1/tourist/listings?sort=name&page=2')->assertOk()->assertJsonCount(10, 'data');
+        $third = $this->getJson('/api/v1/tourist/listings?sort=name&page=3')->assertOk()->assertJsonCount(3, 'data');
+        $keys = array_map(fn ($row) => $row['module'].':'.$row['id'], [...$first->json('data'), ...$second->json('data'), ...$third->json('data')]);
         $this->assertCount(23, array_unique($keys));
     }
 
@@ -385,10 +386,11 @@ class TouristCatalogTest extends TestCase
             $this->listing('attractions', $village);
         }
         $path = '/api/v1/tourist/listings?exclude_module=attractions&village_id='.$village->id;
-        $first = $this->getJson($path)->assertOk()->assertJsonCount(20, 'data')
-            ->assertJsonPath('meta.total', 22)->assertJsonPath('meta.last_page', 2);
-        $second = $this->getJson($path.'&page=2')->assertOk()->assertJsonCount(2, 'data')->assertJsonPath('meta.total', 22);
-        $this->assertSame(['tours'], collect([...$first->json('data'), ...$second->json('data')])->pluck('module')->unique()->values()->all());
+        $first = $this->getJson($path)->assertOk()->assertJsonCount(10, 'data')
+            ->assertJsonPath('meta.total', 22)->assertJsonPath('meta.last_page', 3);
+        $second = $this->getJson($path.'&page=2')->assertOk()->assertJsonCount(10, 'data')->assertJsonPath('meta.total', 22);
+        $third = $this->getJson($path.'&page=3')->assertOk()->assertJsonCount(2, 'data')->assertJsonPath('meta.total', 22);
+        $this->assertSame(['tours'], collect([...$first->json('data'), ...$second->json('data'), ...$third->json('data')])->pluck('module')->unique()->values()->all());
         $this->getJson('/api/v1/tourist/listings')->assertOk()->assertJsonPath('meta.total', 25);
         $this->getJson('/api/v1/tourist/listings?module=attractions&exclude_module=attractions')
             ->assertOk()->assertJsonCount(3, 'data')->assertJsonPath('meta.total', 3);
@@ -398,7 +400,7 @@ class TouristCatalogTest extends TestCase
     /** @return array<string, array{string, list<string>}> */
     public static function exploreTabs(): array
     {
-        return ['experience' => ['experience', ['tours', 'offerings', 'local-businesses']],
+        return ['experience' => ['experience', ['tours', 'local-businesses']],
             'accommodation' => ['accommodation', ['accommodations']], 'events' => ['events', ['events']]];
     }
 
@@ -416,15 +418,19 @@ class TouristCatalogTest extends TestCase
         $this->listing($expectedModules[0], $this->village('Other village'), name: 'Chosen listing');
         $path = '/api/v1/tourist/listings?village_id='.$village->id.'&q=Chosen&sort=name';
         $total = 21 + count($expectedModules);
-        $first = $this->getJson($path.'&explore_tab='.$tab)->assertOk()->assertJsonCount(20, 'data')
-            ->assertJsonPath('meta.total', $total)->assertJsonPath('meta.last_page', 2);
+        $first = $this->getJson($path.'&explore_tab='.$tab)->assertOk()->assertJsonCount(10, 'data')
+            ->assertJsonPath('meta.total', $total)->assertJsonPath('meta.last_page', 3);
         $second = $this->getJson($path.'&explore_tab='.$tab.'&page=2')->assertOk()
+            ->assertJsonCount(10, 'data')->assertJsonPath('meta.total', $total);
+        $third = $this->getJson($path.'&explore_tab='.$tab.'&page=3')->assertOk()
             ->assertJsonCount($total - 20, 'data')->assertJsonPath('meta.total', $total);
-        $actual = collect([...$first->json('data'), ...$second->json('data')])->pluck('module')->unique()->sort()->values()->all();
+        $actual = collect([...$first->json('data'), ...$second->json('data'), ...$third->json('data')])->pluck('module')->unique()->sort()->values()->all();
         sort($expectedModules);
         $this->assertSame($expectedModules, $actual);
         $this->getJson($path)->assertOk()->assertJsonPath('meta.total', 27);
         $this->getJson($path.'&explore_tab='.$tab.'&module=attractions')->assertOk()->assertJsonCount(1, 'data');
+        $this->getJson($path.'&explore_tab='.$tab.'&module=offerings')->assertOk()
+            ->assertJsonCount(1, 'data')->assertJsonPath('data.0.module', 'offerings');
     }
 
     public function test_excluding_the_only_tab_module_returns_an_empty_page(): void

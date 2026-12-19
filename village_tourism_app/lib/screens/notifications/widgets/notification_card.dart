@@ -41,7 +41,7 @@ class NotificationCard extends StatelessWidget {
                       ? Icons.notifications_none_rounded
                       : Icons.notifications_active_outlined,
                   size: 18,
-                  color: AppColors.forTheme(context, AppColors.forest),
+                  color: AppColors.forTheme(context, JharkhandColors.primary),
                 ),
               ),
               const SizedBox(width: 10),

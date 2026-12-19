@@ -29,7 +29,7 @@ class DiscoveryEmptyState extends StatelessWidget {
             child: Icon(
               Icons.travel_explore,
               size: 38,
-              color: AppColors.forTheme(context, AppColors.forest),
+              color: AppColors.forTheme(context, JharkhandColors.primary),
             ),
           ),
           const SizedBox(height: 16),

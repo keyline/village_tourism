@@ -52,7 +52,7 @@ class NoInternetScreen extends StatelessWidget {
                               size: 48,
                               color: AppColors.forTheme(
                                 context,
-                                AppColors.forest,
+                                JharkhandColors.primary,
                               ),
                             ),
                           ),

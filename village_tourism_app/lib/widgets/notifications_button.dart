@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+
+import 'artwork_image.dart';
+
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 
@@ -26,9 +29,9 @@ class NotificationsButton extends StatelessWidget {
       icon: Badge(
         isLabelVisible: unread > 0,
         label: Text('$unread'),
-        child: HeritageIdentity.of(context) == HeritageRegion.jharkhand
-            ? Image.asset(
-                'assets/images/xd-jharkhand-bell.png',
+        child: HeritageIdentity.of(context).usesXdDesign
+            ? ArtworkImage(
+                'assets/images/xd-jharkhand-bell.svg',
                 width: 22,
                 height: 22,
                 excludeFromSemantics: true,

@@ -14,7 +14,7 @@ class ExploreFooter extends StatelessWidget {
         Container(
           padding: const EdgeInsets.all(18),
           decoration: BoxDecoration(
-            color: AppColors.forTheme(context, AppColors.sage),
+            color: AppColors.forTheme(context, JharkhandColors.highlight),
             borderRadius: BorderRadius.circular(16),
           ),
           child: Row(
@@ -23,7 +23,7 @@ class ExploreFooter extends StatelessWidget {
               Icon(
                 Icons.handshake_outlined,
                 size: 26,
-                color: AppColors.forTheme(context, AppColors.forest),
+                color: AppColors.forTheme(context, JharkhandColors.primary),
               ),
               const SizedBox(width: 14),
               Expanded(

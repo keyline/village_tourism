@@ -90,7 +90,11 @@ class _ListingPhotoPickerState extends State<ListingPhotoPicker> {
           ),
           const SizedBox(height: 3),
           Text(
-            widget.samplesOnly ? 'First photo is the cover.' : 'First photo is the cover. JPG, PNG or WebP, up to 5 MB each.',
+            widget.samplesOnly
+                ? 'First photo is the cover.'
+                : 'First photo is the cover. JPG, PNG or WebP, up to 40 MB and '
+                      '40 megapixels each. Photos are reduced to 200 KB or less '
+                      'before upload.',
             style: text.bodySmall,
           ),
           if (widget.photos.isNotEmpty) ...[
