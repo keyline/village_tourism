@@ -8,8 +8,6 @@ use Illuminate\Contracts\Validation\ValidationRule;
 
 class MaxWords implements ValidationRule
 {
-    public const SHORT_DESCRIPTION = 50;
-
     public const DESCRIPTION = 500;
 
     public function __construct(public int $limit, public bool $html = false) {}

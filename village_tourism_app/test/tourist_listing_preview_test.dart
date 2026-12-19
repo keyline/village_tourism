@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:setu/models/tourist_listing.dart';
 import 'package:setu/screens/listing_details/tourist_listing_details_screen.dart';
@@ -167,17 +168,23 @@ void main() {
     );
   }
 
-  for (final size in [const Size(320, 568), const Size(640, 360)]) {
+  for (final scenario in [
+    (region: HeritageRegion.odisha, size: const Size(320, 568)),
+    (region: HeritageRegion.jharkhand, size: const Size(320, 568)),
+    (region: HeritageRegion.odisha, size: const Size(640, 360)),
+    (region: HeritageRegion.jharkhand, size: const Size(640, 360)),
+  ]) {
     testWidgets(
-      'photo preview scrolls on $size with large text and its details action remains reachable',
+      '${scenario.region} shows the full legacy summary on ${scenario.size} with large text',
       (tester) async {
-        tester.view.physicalSize = size;
+        tester.view.physicalSize = scenario.size;
         tester.view.devicePixelRatio = 1;
         tester.platformDispatcher.textScaleFactorTestValue = 2;
         addTearDown(tester.view.resetPhysicalSize);
         addTearDown(tester.view.resetDevicePixelRatio);
         addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-        const listing = TouristListing(
+        final summary = List.filled(30, 'heritage').join(' ');
+        final listing = TouristListing(
           id: 9,
           module: 'tours',
           name: 'Community heritage and craft trail',
@@ -186,7 +193,8 @@ void main() {
           villages: ['Dasmantpur'],
           types: ['Cultural heritage', 'Village craft'],
           description: 'Explore weaving traditions and meet local makers.',
-          photos: [
+          shortDescription: summary,
+          photos: const [
             TouristListingPhoto(
               url: 'assets/images/village.jpg',
               thumbnailUrl: 'assets/images/village.jpg',
@@ -195,12 +203,16 @@ void main() {
         );
         await tester.pumpWidget(
           MaterialApp(
-            theme: AppTheme.light,
-            home: Scaffold(
-              body: Builder(
-                builder: (context) => TextButton(
-                  onPressed: () => showTouristListingPreview(context, listing),
-                  child: const Text('Open preview'),
+            theme: AppTheme.lightFor(scenario.region.primaryColor),
+            home: HeritageIdentity(
+              region: scenario.region,
+              child: Scaffold(
+                body: Builder(
+                  builder: (context) => TextButton(
+                    onPressed: () =>
+                        showTouristListingPreview(context, listing),
+                    child: const Text('Open preview'),
+                  ),
                 ),
               ),
             ),
@@ -210,6 +222,10 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.byType(AppImage), findsOneWidget);
         expect(find.text('No photos available'), findsNothing);
+        final paragraph = tester.renderObject<RenderParagraph>(
+          find.text(summary),
+        );
+        expect(paragraph.didExceedMaxLines, isFalse);
         final action = find.text('View full details');
         await tester.scrollUntilVisible(
           action,

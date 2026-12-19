@@ -37,7 +37,7 @@ class ContentFormField extends StatelessWidget {
     if (field.maxWords != null && _wordCount(text) > field.maxWords!) {
       return 'Use at most ${field.maxWords} words.';
     }
-    if (field.maxLength != null && text.length > field.maxLength!) {
+    if (field.maxLength != null && text.runes.length > field.maxLength!) {
       return 'Use at most ${field.maxLength} characters.';
     }
     if (field.kind == 'phone') return PhoneNumber.validate(text);
@@ -139,11 +139,16 @@ class ContentFormField extends StatelessWidget {
       );
     }
     final multiline = ['textarea', 'contacts'].contains(field.kind);
+    final characterLimit = field.name == 'short_description'
+        ? field.maxLength
+        : null;
     return TextFormField(
       controller: controller,
       validator: _validate,
       autovalidateMode:
-          field.maxWords != null || ['phone', 'contacts'].contains(field.kind)
+          field.maxWords != null ||
+              characterLimit != null ||
+              ['phone', 'contacts'].contains(field.kind)
           ? AutovalidateMode.onUserInteraction
           : AutovalidateMode.disabled,
       minLines: multiline ? 3 : 1,
@@ -176,16 +181,20 @@ class ContentFormField extends StatelessWidget {
       ].contains(field.kind),
       decoration: InputDecoration(
         labelText: field.required ? field.label : '${field.label} (optional)',
-        counter: field.maxWords == null
+        counter: field.maxWords == null && characterLimit == null
             ? null
             : ValueListenableBuilder<TextEditingValue>(
                 valueListenable: controller,
                 builder: (context, value, child) {
-                  final count = _wordCount(value.text);
+                  final words = field.maxWords;
+                  final count = words != null
+                      ? _wordCount(value.text)
+                      : value.text.trim().runes.length;
+                  final limit = words ?? characterLimit!;
                   return Text(
-                    '$count / ${field.maxWords} words',
+                    '$count / $limit ${words != null ? 'words' : 'characters'}',
                     style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                      color: count > field.maxWords!
+                      color: count > limit
                           ? Theme.of(context).colorScheme.error
                           : null,
                     ),
@@ -194,6 +203,8 @@ class ContentFormField extends StatelessWidget {
               ),
         helperText: field.maxWords != null && field.maxLength != null
             ? 'Maximum ${field.maxLength} characters.'
+            : characterLimit != null
+            ? 'Including spaces. Use the long description for more detail.'
             : field.kind == 'contacts'
             ? 'One number per line, up to 10 numbers. Country codes are allowed.'
             : field.kind == 'phone'

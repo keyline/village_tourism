@@ -97,8 +97,12 @@ class VillagerContentApiTest extends TestCase
     public static function descriptionFields(): array
     {
         return [
-            'tour short' => ['tours', 'short_description', 50],
-            'attraction short' => ['attractions', 'short_description', 50],
+            'tours short' => ['tours', 'short_description', 180],
+            'attractions short' => ['attractions', 'short_description', 180],
+            'events short' => ['events', 'short_description', 180],
+            'accommodations short' => ['accommodations', 'short_description', 180],
+            'offerings short' => ['offerings', 'short_description', 180],
+            'local-businesses short' => ['local-businesses', 'short_description', 180],
             'tour long' => ['tours', 'description', 500],
             'attraction long' => ['attractions', 'description', 500],
             'event long' => ['events', 'description', 500],
@@ -112,9 +116,10 @@ class VillagerContentApiTest extends TestCase
     {
         [, $token, $data] = $this->submission($module);
         $path = '/api/v1/villager/content/'.$module;
-        $boundary = implode(' ', array_fill(0, $limit, 'word'));
-        $overflow = $boundary.' extra';
-        $message = 'The '.str_replace('_', ' ', $field)." must not exceed {$limit} words.";
+        $short = $field === 'short_description';
+        $boundary = $short ? str_repeat("\u{1F33E}", $limit) : implode(' ', array_fill(0, $limit, 'word'));
+        $overflow = $boundary.($short ? 'x' : ' extra');
+        $message = $short ? "The short description field must not be greater than {$limit} characters." : 'The '.str_replace('_', ' ', $field)." must not exceed {$limit} words.";
         $table = (new (ContentModules::MODELS[$module]))->getTable();
         $this->withToken($token)->postJson($path, [...$data, $field => $overflow])
             ->assertUnprocessable()->assertJsonValidationErrors([$field => $message]);
@@ -122,14 +127,15 @@ class VillagerContentApiTest extends TestCase
         $created = $this->withToken($token)->postJson($path, [...$data, $field => $boundary])->assertCreated();
         $id = $created->json('data.id');
         $record = ContentModules::MODELS[$module]::findOrFail($id);
-        $this->assertSame($module === 'local-businesses' ? '<p>'.$boundary.'</p>' : $boundary, $record->getAttribute($field));
+        $this->assertSame($module === 'local-businesses' && $field === 'description' ? '<p>'.$boundary.'</p>' : $boundary, $record->getAttribute($field));
         $original = $record->getAttributes();
         $this->withToken($token)->putJson($path.'/'.$id, [...$data, $field => $overflow, 'version' => 1])
             ->assertUnprocessable()->assertJsonValidationErrors([$field => $message]);
         $this->assertSame($original, $record->fresh()->getAttributes());
         $options = $this->withToken($token)->getJson($path.'/options')->assertOk()->json('data.fields');
         $definition = collect($options)->firstWhere('name', $field);
-        $this->assertSame($limit, $definition['max_words']);
+        $this->assertSame($short ? null : $limit, $definition['max_words']);
+        $this->assertSame($short ? $limit : 10000, $definition['max_length']);
     }
 
     #[DataProvider('descriptionFields')]
@@ -137,11 +143,14 @@ class VillagerContentApiTest extends TestCase
     {
         [, , $data] = $this->submission($module);
         $this->admin();
-        $boundary = implode(' ', array_fill(0, $limit, 'word'));
-        $overflow = $boundary.' extra';
-        $message = 'The '.str_replace('_', ' ', $field)." must not exceed {$limit} words.";
+        $short = $field === 'short_description';
+        $boundary = $short ? str_repeat("\u{1F33E}", $limit) : implode(' ', array_fill(0, $limit, 'word'));
+        $overflow = $boundary.($short ? 'x' : ' extra');
+        $message = $short ? "The short description field must not be greater than {$limit} characters." : 'The '.str_replace('_', ' ', $field)." must not exceed {$limit} words.";
         $table = (new (ContentModules::MODELS[$module]))->getTable();
-        $this->get(route('admin.'.$module.'.create'))->assertOk()->assertSee('data-max-words="'.$limit.'"', false)->assertSee('0 / '.$limit.' words');
+        $this->get(route('admin.'.$module.'.create'))->assertOk()
+            ->assertSee(($short ? 'data-max-characters' : 'data-max-words').'="'.$limit.'"', false)
+            ->assertSee('0 / '.$limit.($short ? ' characters' : ' words'));
         $this->post(route('admin.'.$module.'.store'), [...$data, $field => ['invalid text']])->assertSessionHasErrors($field);
         $this->get(route('admin.'.$module.'.create'))->assertOk();
         $this->post(route('admin.'.$module.'.store'), [...$data, $field => $overflow])
@@ -149,11 +158,35 @@ class VillagerContentApiTest extends TestCase
         $this->assertDatabaseCount($table, 0);
         $this->post(route('admin.'.$module.'.store'), [...$data, $field => $boundary])->assertSessionHasNoErrors()->assertRedirect();
         $record = ContentModules::MODELS[$module]::firstOrFail();
-        $this->assertSame($module === 'local-businesses' ? '<p>'.$boundary.'</p>' : $boundary, $record->getAttribute($field));
+        $this->assertSame($module === 'local-businesses' && $field === 'description' ? '<p>'.$boundary.'</p>' : $boundary, $record->getAttribute($field));
         $original = $record->getAttributes();
         $this->put(route('admin.'.$module.'.update', $record), [...$data, $field => $overflow, 'version' => 1])
             ->assertSessionHasErrors([$field => $message]);
         $this->assertSame($original, $record->fresh()->getAttributes());
+    }
+
+    #[DataProvider('modules')]
+    public function test_existing_long_short_descriptions_remain_readable_until_explicitly_shortened(string $module): void
+    {
+        [, $token, $data] = $this->submission($module);
+        $path = '/api/v1/villager/content/'.$module;
+        $id = $this->withToken($token)->postJson($path, $data)->assertCreated()->json('data.id');
+        $record = ContentModules::MODELS[$module]::findOrFail($id);
+        $legacy = implode(' ', array_fill(0, 45, 'legacy'));
+        $record->update(['short_description' => $legacy]);
+        $original = $record->fresh()->getAttributes();
+
+        $this->withToken($token)->getJson($path.'/'.$id)->assertOk()->assertJsonPath('data.values.short_description', $legacy);
+        $this->admin();
+        $this->get(route('admin.'.$module.'.edit', $record))->assertOk()->assertSee($legacy)->assertSee('314 / 180 characters');
+        $this->put(route('admin.'.$module.'.update', $record), [...$data, 'short_description' => $legacy, 'version' => 1])
+            ->assertSessionHasErrors('short_description');
+        $this->assertSame($original, $record->fresh()->getAttributes());
+        $this->withToken($token)->putJson($path.'/'.$id, [...$data, 'short_description' => $legacy, 'version' => 1])
+            ->assertUnprocessable()->assertJsonValidationErrors('short_description');
+        $this->assertSame($original, $record->fresh()->getAttributes());
+        $this->withToken($token)->putJson($path.'/'.$id, [...$data, 'short_description' => 'Meet our village community.', 'version' => 1])
+            ->assertOk()->assertJsonPath('data.values.short_description', 'Meet our village community.');
     }
 
     #[DataProvider('modules')]
@@ -171,7 +204,8 @@ class VillagerContentApiTest extends TestCase
         $this->assertStringContainsString('<strong>local makers</strong>', $record->description);
         $this->assertSame($record->description, $created->json('data.description_html'));
         $options = collect($this->withToken($token)->getJson($path.'/options')->assertOk()->json('data.fields'));
-        $this->assertSame(50, $options->firstWhere('name', 'short_description')['max_words']);
+        $this->assertNull($options->firstWhere('name', 'short_description')['max_words']);
+        $this->assertSame(180, $options->firstWhere('name', 'short_description')['max_length']);
         $this->assertSame('textarea', $options->firstWhere('name', 'description')['kind']);
         $this->assertTrue($options->firstWhere('name', 'description')['rich_text']);
         $this->assertSame(500, $options->firstWhere('name', 'description')['max_words']);

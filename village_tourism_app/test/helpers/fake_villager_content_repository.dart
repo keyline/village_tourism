@@ -161,14 +161,13 @@ ContentFormDefinition contentDefinition(String module) {
       required: true,
       maxLength: 150,
     ),
-    if (['tours', 'attractions'].contains(module))
-      const ContentField(
-        name: 'short_description',
-        label: 'Short description',
-        kind: 'textarea',
-        required: true,
-        maxLength: 500,
-      ),
+    ContentField(
+      name: 'short_description',
+      label: 'Short description',
+      kind: 'textarea',
+      required: ['tours', 'attractions'].contains(module),
+      maxLength: 180,
+    ),
     if (module != 'accommodations')
       const ContentField(
         name: 'description',

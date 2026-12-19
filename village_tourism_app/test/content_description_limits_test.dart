@@ -6,19 +6,19 @@ import 'package:setu/screens/villager_content/content_form_field.dart';
 import 'package:setu/theme/app_theme.dart';
 
 void main() {
-  test('description fields read optional word limits from API metadata', () {
+  test('description fields read character and optional word limits from API metadata', () {
     final field = ContentField.fromJson({
       'name': 'short_description',
       'label': 'Short description',
       'kind': 'textarea',
       'required': true,
-      'max_length': 500,
-      'max_words': 50,
+      'max_length': 180,
+      'max_words': null,
       'options': [],
       'when': {},
     });
-    expect(field.maxWords, 50);
-    expect(field.maxLength, 500);
+    expect(field.maxWords, isNull);
+    expect(field.maxLength, 180);
     final olderField = ContentField.fromJson({
       'name': 'name',
       'label': 'Name',
@@ -31,13 +31,74 @@ void main() {
     expect(olderField.maxWords, isNull);
   });
 
+  testWidgets(
+    'short descriptions count characters without trimming saved text',
+    (tester) async {
+      final legacy = List.filled(45, 'legacy').join(' ');
+      final controller = TextEditingController(text: legacy);
+      addTearDown(controller.dispose);
+      final form = GlobalKey<FormState>();
+      await tester.pumpWidget(
+        MaterialApp(
+          theme: AppTheme.light,
+          home: Scaffold(
+            body: Form(
+              key: form,
+              child: ContentFormField(
+                field: const ContentField(
+                  name: 'short_description',
+                  label: 'Short description',
+                  kind: 'textarea',
+                  required: true,
+                  maxLength: 180,
+                ),
+                controller: controller,
+                value: legacy,
+                onChanged: (_) {},
+              ),
+            ),
+          ),
+        ),
+      );
+      expect(controller.text, legacy);
+      expect(find.text('314 / 180 characters'), findsOneWidget);
+      expect(form.currentState!.validate(), isFalse);
+      await tester.pump();
+      expect(find.text('Use at most 180 characters.'), findsOneWidget);
+
+      final boundary = '${List.filled(36, 'word').join(' ')}.';
+      await tester.enterText(find.byType(TextFormField), boundary);
+      await tester.pump();
+      expect(find.text('180 / 180 characters'), findsOneWidget);
+      expect(form.currentState!.validate(), isTrue);
+      final unicodeBoundary = String.fromCharCodes(List.filled(180, 0x1F33E));
+      await tester.enterText(find.byType(TextFormField), unicodeBoundary);
+      await tester.pump();
+      expect(find.text('180 / 180 characters'), findsOneWidget);
+      expect(form.currentState!.validate(), isTrue);
+
+      final overflow = '${unicodeBoundary}x';
+      await tester.enterText(find.byType(TextFormField), overflow);
+      await tester.pump();
+      expect(controller.text, overflow);
+      expect(find.text('181 / 180 characters'), findsOneWidget);
+      expect(find.text('Use at most 180 characters.'), findsOneWidget);
+      expect(form.currentState!.validate(), isFalse);
+      await tester.enterText(
+        find.byType(TextFormField),
+        List.filled(51, 'a').join(' '),
+      );
+      await tester.pump();
+      expect(find.text('101 / 180 characters'), findsOneWidget);
+      expect(form.currentState!.validate(), isTrue);
+      await tester.enterText(find.byType(TextFormField), '');
+      await tester.pump();
+      expect(form.currentState!.validate(), isFalse);
+      expect(find.text('Enter short description.'), findsOneWidget);
+    },
+  );
+
   for (final scenario in [
-    (
-      name: 'short_description',
-      label: 'Short description',
-      limit: 50,
-      chars: 500,
-    ),
     (name: 'description', label: 'Description', limit: 500, chars: 10000),
   ]) {
     testWidgets(
@@ -154,12 +215,14 @@ void main() {
     },
   );
 
-  testWidgets('word counts fit narrow screens with large text', (tester) async {
+  testWidgets('character counts fit narrow screens with large text', (
+    tester,
+  ) async {
     tester.view.physicalSize = const Size(320, 568);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     final controller = TextEditingController(
-      text: List.filled(51, 'word').join(' '),
+      text: List.filled(40, 'word').join(' '),
     );
     addTearDown(controller.dispose);
     await tester.pumpWidget(
@@ -179,8 +242,7 @@ void main() {
                   name: 'short_description',
                   label: 'Short description',
                   kind: 'textarea',
-                  maxWords: 50,
-                  maxLength: 500,
+                  maxLength: 180,
                 ),
                 controller: controller,
                 value: controller.text,
@@ -191,7 +253,7 @@ void main() {
         ),
       ),
     );
-    expect(find.text('51 / 50 words'), findsOneWidget);
+    expect(find.text('199 / 180 characters'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

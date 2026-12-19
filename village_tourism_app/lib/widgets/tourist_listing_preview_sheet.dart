@@ -57,8 +57,9 @@ class TouristListingPreviewSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    final description = listing.shortDescription.trim().isNotEmpty
-        ? listing.shortDescription.trim()
+    final shortDescription = listing.shortDescription.trim();
+    final description = shortDescription.isNotEmpty
+        ? shortDescription
         : listing.description.trim();
     final schedule = listing.details['When'];
     return SafeArea(
@@ -127,7 +128,13 @@ class TouristListingPreviewSheet extends StatelessWidget {
               ),
             if (description.isNotEmpty) ...[
               const SizedBox(height: 4),
-              Text(description, maxLines: 4, overflow: TextOverflow.ellipsis),
+              Text(
+                description,
+                maxLines: shortDescription.isEmpty ? 4 : null,
+                overflow: shortDescription.isEmpty
+                    ? TextOverflow.ellipsis
+                    : null,
+              ),
             ],
             if (schedule != null && schedule.isNotEmpty) ...[
               const SizedBox(height: 12),

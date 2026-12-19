@@ -8,6 +8,8 @@ use DOMText;
 
 class ListingDescription
 {
+    public const SHORT_MAX_LENGTH = 180;
+
     private const ALLOWED_TAGS = ['p', 'br', 'strong', 'b', 'em', 'i', 'h2', 'h3', 'ul', 'ol', 'li', 'blockquote', 'a'];
 
     private const BLOCKED_TAGS = ['script', 'style', 'iframe', 'object', 'embed', 'svg', 'math', 'form', 'template'];

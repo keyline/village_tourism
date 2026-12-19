@@ -78,7 +78,7 @@ class ContentModules
     {
         $this->model($module);
         $fields = [$this->field('name', 'Name', 'text', true, 150)];
-        $fields[] = $this->field('short_description', 'Short description', 'textarea', in_array($module, ['tours', 'attractions'], true), 500, maxWords: MaxWords::SHORT_DESCRIPTION);
+        $fields[] = $this->field('short_description', 'Short description', 'textarea', in_array($module, ['tours', 'attractions'], true), ListingDescription::SHORT_MAX_LENGTH);
         $fields[] = $this->field('description', 'Long description', 'textarea', $module !== 'accommodations', 10000, maxWords: MaxWords::DESCRIPTION, richText: true);
         if ($module === 'tours') {
             $fields[] = $this->field('community_ids', 'Communities', 'multi', options: $this->choices(Community::query()->where('status', 'active')->orderBy('name')->get()));

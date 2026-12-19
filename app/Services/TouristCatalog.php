@@ -136,9 +136,18 @@ class TouristCatalog
         if ($union === null) {
             return (new LengthAwarePaginator([], 0, 10, options: ['path' => LengthAwarePaginator::resolveCurrentPath()]))->withQueryString();
         }
-        $rows = DB::query()->fromSub($union, 'catalog')
-            ->when(($filters['sort'] ?? 'newest') === 'name', fn ($query) => $query->orderBy('name'), fn ($query) => $query->orderByDesc('updated_at'))
-            ->orderBy('module')->orderBy('id')->paginate(10)->withQueryString();
+        $catalog = DB::query()->fromSub($union, 'catalog');
+        if (($filters['explore_tab'] ?? null) === 'experience' && empty($filters['module'])) {
+            $moduleOrder = ($filters['sort'] ?? 'newest') === 'name' ? 'name ASC, id ASC' : 'updated_at DESC, id ASC';
+            $ranked = $catalog->select('catalog.*')
+                ->selectRaw('ROW_NUMBER() OVER (PARTITION BY module ORDER BY '.$moduleOrder.') AS module_position');
+            $catalog = DB::query()->fromSub($ranked, 'ranked_catalog')
+                ->orderBy('module_position')->orderByRaw('CASE WHEN module = ? THEN 0 ELSE 1 END', ['tours']);
+        } else {
+            $catalog->when(($filters['sort'] ?? 'newest') === 'name', fn ($query) => $query->orderBy('name'), fn ($query) => $query->orderByDesc('updated_at'))
+                ->orderBy('module')->orderBy('id');
+        }
+        $rows = $catalog->paginate(10)->withQueryString();
         $records = [];
         foreach ($rows->getCollection()->groupBy('module') as $module => $group) {
             foreach ($this->query($module, $filters)->whereKey($group->pluck('id'))->with($this->relations($module))->get() as $record) {

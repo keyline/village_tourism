@@ -11,18 +11,23 @@
         return (value.match(/[^\s\u0085]+/gu) || []).length;
     };
 
-    document.querySelectorAll('textarea[data-max-words]').forEach((field) => {
-        const limit = Number(field.dataset.maxWords);
+    document.querySelectorAll('textarea[data-max-words], textarea[data-max-characters]').forEach((field) => {
+        const limit = field.hasAttribute('data-max-words') ? Number(field.dataset.maxWords) : null;
+        const characterLimit = Number(field.dataset.maxCharacters ?? field.maxLength);
         const richText = field.dataset.richText === 'true';
         const counter = document.getElementById(`${field.id}-count`);
         const update = () => {
-            const count = countWords(field.value, richText);
-            const message = count > limit
+            const count = limit === null ? 0 : countWords(field.value, richText);
+            const characters = Array.from(richText ? field.value : field.value.trim()).length;
+            const message = limit !== null && count > limit
                 ? `${field.dataset.wordLabel} must not exceed ${limit} words.`
-                : field.value.length > field.maxLength
-                ? `${field.dataset.wordLabel} must not exceed ${field.maxLength.toLocaleString('en-US')} characters, including formatting.`
+                : characters > characterLimit
+                ? `${field.dataset.wordLabel} must not exceed ${characterLimit.toLocaleString('en-US')} characters${richText ? ', including formatting' : ', including spaces'}.`
                 : '';
-            counter.textContent = `${count} / ${limit} words (maximum ${Number(field.maxLength).toLocaleString('en-US')} characters).${message ? ` ${message}` : ''}`;
+            const summary = limit === null
+                ? `${characters} / ${characterLimit} characters (including spaces).`
+                : `${count} / ${limit} words (maximum ${characterLimit.toLocaleString('en-US')} characters).`;
+            counter.textContent = summary + (message ? ` ${message}` : '');
             field.setAttribute('aria-invalid', String(Boolean(message)));
             if (!richText) field.setCustomValidity(message);
             return !message;

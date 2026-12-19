@@ -433,6 +433,95 @@ class TouristCatalogTest extends TestCase
             ->assertJsonCount(1, 'data')->assertJsonPath('data.0.module', 'offerings');
     }
 
+    /** @return array<string, array{string, string}> */
+    public static function experienceStateAndSort(): array
+    {
+        return [
+            'Odisha newest' => ['Odisha', 'newest'],
+            'Jharkhand newest' => ['Jharkhand', 'newest'],
+            'Odisha name' => ['Odisha', 'name'],
+            'Jharkhand name' => ['Jharkhand', 'name'],
+        ];
+    }
+
+    #[DataProvider('experienceStateAndSort')]
+    public function test_experiences_alternate_modules_across_pages_in_each_state(string $stateName, string $sort): void
+    {
+        $this->freezeTime();
+        $state = State::query()->where('name', $stateName)->firstOrFail();
+        $district = District::query()->firstOrCreate(['state_id' => $state->id, 'name' => 'Chosen district']);
+        $village = Village::factory()->create(['state_id' => $state->id, 'district_id' => $district->id, 'state' => $state->name, 'district' => $district->name]);
+        $expected = [];
+        for ($index = 1; $index <= 12; $index++) {
+            $suffix = str_pad((string) $index, 2, '0', STR_PAD_LEFT);
+            $tour = $this->listing('tours', $village, name: 'Z Tour '.$suffix);
+            $tour->forceFill(['updated_at' => now()->subMinutes($index)])->save();
+            $business = $this->listing('local-businesses', $village, name: 'A Business '.$suffix);
+            $business->forceFill(['updated_at' => now()->subDay()->subMinutes($index)])->save();
+            $expected[] = ['module' => 'tours', 'id' => $tour->id];
+            $expected[] = ['module' => 'local-businesses', 'id' => $business->id];
+        }
+        $otherState = State::query()->where('name', '!=', $stateName)->firstOrFail();
+        $otherDistrict = District::query()->firstOrCreate(['state_id' => $otherState->id, 'name' => 'Other district']);
+        $otherVillage = Village::factory()->create(['state_id' => $otherState->id, 'district_id' => $otherDistrict->id, 'state' => $otherState->name, 'district' => $otherDistrict->name]);
+        $this->listing('tours', $otherVillage, name: 'A hidden state tour');
+        $this->listing('local-businesses', $village, 'pending', 'A hidden pending business');
+        $this->listing('offerings', $village, name: 'A separate offering');
+
+        $path = '/api/v1/tourist/listings?explore_tab=experience&state_id='.$state->id.'&sort='.$sort;
+        $actual = [];
+        foreach ([10, 10, 4] as $page => $count) {
+            $response = $this->getJson($path)->assertOk()->assertJsonCount($count, 'data')
+                ->assertJsonPath('meta.total', 24)->assertJsonPath('meta.per_page', 10)
+                ->assertJsonPath('meta.current_page', $page + 1)->assertJsonPath('meta.last_page', 3);
+            $items = collect($response->json('data'))->map(fn (array $row): array => ['module' => $row['module'], 'id' => $row['id']])->all();
+            $this->assertSame(array_slice($expected, $page * 10, 10), $items);
+            $actual = [...$actual, ...$items];
+            $path = $response->json('links.next');
+        }
+        $this->assertSame($expected, $actual);
+        $this->assertNull($path);
+    }
+
+    /** @return array<string, array{int, int, list<string>}> */
+    public static function unevenExperiences(): array
+    {
+        return [
+            'businesses fill after tours run out' => [2, 14, ['tours', 'local-businesses', 'tours', 'local-businesses', ...array_fill(0, 12, 'local-businesses')]],
+            'tours fill after businesses run out' => [14, 2, ['tours', 'local-businesses', 'tours', 'local-businesses', ...array_fill(0, 12, 'tours')]],
+            'only tours' => [12, 0, array_fill(0, 12, 'tours')],
+            'only businesses' => [0, 12, array_fill(0, 12, 'local-businesses')],
+            'empty' => [0, 0, []],
+        ];
+    }
+
+    /** @param list<string> $expectedModules */
+    #[DataProvider('unevenExperiences')]
+    public function test_experiences_fill_pages_when_either_module_runs_out(int $tourCount, int $businessCount, array $expectedModules): void
+    {
+        $this->freezeTime();
+        $village = $this->village();
+        $expectedIds = ['tours' => [], 'local-businesses' => []];
+        foreach (['tours' => $tourCount, 'local-businesses' => $businessCount] as $module => $count) {
+            for ($index = 0; $index < $count; $index++) {
+                $expectedIds[$module][] = $this->listing($module, $village)->id;
+            }
+        }
+        $total = $tourCount + $businessCount;
+        $actual = [];
+        for ($page = 1; $page <= max(1, (int) ceil($total / 10)); $page++) {
+            $response = $this->getJson('/api/v1/tourist/listings?explore_tab=experience&page='.$page)
+                ->assertOk()->assertJsonPath('meta.total', $total)->assertJsonCount(min(10, max(0, $total - ($page - 1) * 10)), 'data');
+            $actual = [...$actual, ...$response->json('data')];
+        }
+        $this->assertSame($expectedModules, array_column($actual, 'module'));
+        foreach ($expectedIds as $module => $ids) {
+            $this->assertSame($ids, collect($actual)->where('module', $module)->pluck('id')->values()->all());
+        }
+        $this->getJson('/api/v1/tourist/listings?explore_tab=experience&page=3')
+            ->assertOk()->assertJsonCount(0, 'data')->assertJsonPath('meta.total', $total);
+    }
+
     public function test_excluding_the_only_tab_module_returns_an_empty_page(): void
     {
         $this->listing('events', $this->village());

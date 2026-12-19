@@ -175,6 +175,7 @@
 .badge.deapproved { background: #fbe8e3; color: #963d34; }
 @media (max-width: 480px) { .admin-card--listing .registration-details > div { grid-template-columns: 1fr; gap: 3px; } }
 .content-timestamps { display: grid; gap: 4px; margin: 0; font-size: 11px; line-height: 1.45; }
+.admin-table .content-timestamps { min-width: max-content; }
 .content-timestamps > div { display: flex; align-items: baseline; gap: 6px; }
 .content-timestamps dt { flex: none; color: #657168; font-weight: 600; }
 .content-timestamps dt::after { content: ':'; }
