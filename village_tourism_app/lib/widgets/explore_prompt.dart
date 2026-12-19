@@ -56,7 +56,10 @@ class ExplorePrompt extends StatelessWidget {
                       ),
                       child: Icon(
                         icon,
-                        color: AppColors.forTheme(context, AppColors.forest),
+                        color: AppColors.forTheme(
+                          context,
+                          JharkhandColors.primary,
+                        ),
                         size: 34,
                       ),
                     ),

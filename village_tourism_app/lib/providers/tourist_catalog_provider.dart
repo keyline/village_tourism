@@ -19,7 +19,7 @@ class TouristCatalogProvider extends ChangeNotifier {
   }) : directory = VillageDirectoryProvider(locations, requireDistrict: false) {
     _initialStateSelectionCompleted =
         _preferences?.getBool(initialStateSelectionKey) ?? false;
-    directory.addListener(_notify);
+    directory.addListener(_directoryChanged);
   }
   final TouristCatalogRepository _repository;
   final SharedPreferences? _preferences;
@@ -89,6 +89,9 @@ class TouristCatalogProvider extends ChangeNotifier {
   bool isLoadingBanners = false;
   String? bannersError;
   bool _bannersLoaded = false;
+  bool _bannersEnabled = false;
+  int? _bannersStateId;
+  int _bannersRevision = 0;
   Future<void>? _bannersRequest;
 
   Map<String, dynamic> get filters => {
@@ -131,7 +134,9 @@ class TouristCatalogProvider extends ChangeNotifier {
     if (directory.state != null) _initialStateSelectionCompleted = true;
     isRestoringLocation = false;
     _notify();
-    if (!_disposed) await refresh();
+    if (!_disposed) {
+      await Future.wait([refresh(), if (_bannersEnabled) loadBanners()]);
+    }
   }
 
   Future<void> completeInitialStateSelection(String id) async {
@@ -232,7 +237,11 @@ class TouristCatalogProvider extends ChangeNotifier {
 
   Future<void> selectState(String id) async {
     final locations = directory.selectState(id);
-    await Future.wait([locations, refresh()]);
+    await Future.wait([
+      locations,
+      refresh(),
+      if (_bannersEnabled) loadBanners(),
+    ]);
     _saveLocation();
     await Future.wait([
       for (final entry in _nearbySections.entries)
@@ -374,28 +383,51 @@ class TouristCatalogProvider extends ChangeNotifier {
 
   Future<void> loadBanners({bool force = false}) {
     if (_disposed) return Future.value();
+    _bannersEnabled = true;
+    if (_started && isRestoringLocation) return Future.value();
+    final stateId = directory.state?.databaseId;
+    if (_bannersStateId != stateId) {
+      _bannersStateId = stateId;
+      _bannersRevision++;
+      _bannersLoaded = false;
+      _bannersRequest = null;
+      isLoadingBanners = false;
+      banners = const [];
+      bannersError = null;
+    }
     if (isLoadingBanners) return _bannersRequest ?? Future.value();
     if (_bannersLoaded && !force) return Future.value();
-    return _bannersRequest = _fetchBanners();
+    return _bannersRequest = _fetchBanners(stateId, ++_bannersRevision);
   }
 
-  Future<void> _fetchBanners() async {
+  Future<void> _fetchBanners(int? stateId, int revision) async {
     isLoadingBanners = true;
     bannersError = null;
     _notify();
     try {
-      final result = await _repository.fetchBanners();
-      if (_disposed) return;
+      final result = await _repository.fetchBanners(stateId: stateId);
+      if (_disposed || revision != _bannersRevision) return;
       banners = List.unmodifiable(result);
       _bannersLoaded = true;
     } catch (_) {
-      if (!_disposed) bannersError = 'Could not load banners.';
+      if (!_disposed && revision == _bannersRevision) {
+        bannersError = 'Could not load banners.';
+      }
     } finally {
-      if (!_disposed) {
+      if (!_disposed && revision == _bannersRevision) {
         isLoadingBanners = false;
         _notify();
       }
     }
+  }
+
+  void _directoryChanged() {
+    if (_bannersEnabled &&
+        !isRestoringLocation &&
+        _bannersStateId != directory.state?.databaseId) {
+      unawaited(loadBanners());
+    }
+    _notify();
   }
 
   Future<void> loadAttractions({bool force = false}) =>
@@ -531,7 +563,7 @@ class TouristCatalogProvider extends ChangeNotifier {
     for (final section in _nearbySections.values) {
       section._revision++;
     }
-    directory.removeListener(_notify);
+    directory.removeListener(_directoryChanged);
     directory.dispose();
     super.dispose();
   }

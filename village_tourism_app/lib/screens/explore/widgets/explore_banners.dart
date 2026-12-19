@@ -179,7 +179,7 @@ class _ExploreBannersState extends State<_BannerCarousel>
                       child: Material(
                         clipBehavior: Clip.antiAlias,
                         borderRadius: BorderRadius.circular(6),
-                        color: const Color(0xFF183B2B),
+                        color: JharkhandColors.primary,
                         child: InkWell(
                           key: ValueKey('explore-banner-$index'),
                           onTap: () => banner.destination == 'villages'
@@ -201,8 +201,8 @@ class _ExploreBannersState extends State<_BannerCarousel>
                                     begin: Alignment.centerLeft,
                                     end: Alignment.centerRight,
                                     colors: const [
-                                      Color(0xF0152E23),
-                                      Color(0x66152E23),
+                                      Color(0xF0492713),
+                                      Color(0x66492713),
                                     ],
                                   ),
                                 ),

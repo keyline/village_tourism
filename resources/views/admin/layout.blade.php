@@ -7,7 +7,8 @@
 @endif
 @include('admin.partials.styles')
 <link rel="stylesheet" href="{{ asset('admin-pages.css') }}?v={{ filemtime(public_path('admin-pages.css')) }}">
-</head><body>
+<x-admin.theme-head />
+</head><body class="admin-ui">
 @include('admin.partials.icons')
 <div class="shell">
 <x-admin.sidebar :admin="$admin" :active="trim($__env->yieldContent('section-key'))" />
@@ -26,5 +27,5 @@
                 </div>
                 </div>
             </header>
-<main class="content"><x-admin.flash />@yield('content')</main></div></div><script src="{{ asset('admin-pending-reviews.js') }}?v={{ filemtime(public_path('admin-pending-reviews.js')) }}" defer></script></body></html>
+<main class="content"><x-admin.flash />@yield('content')</main></div></div><script src="{{ asset('admin-pending-reviews.js') }}?v={{ filemtime(public_path('admin-pending-reviews.js')) }}" defer></script><script src="{{ asset('admin-app-preview.js') }}?v={{ filemtime(public_path('admin-app-preview.js')) }}" defer></script></body></html>
 

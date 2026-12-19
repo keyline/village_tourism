@@ -228,7 +228,7 @@ class TouristListingCard extends StatelessWidget {
                 ? listing.module == 'attractions'
                       ? JharkhandColors.primary
                       : JharkhandColors.olive
-                : AppColors.forest
+                : JharkhandColors.primary
           : AppColors.forTheme(context, AppColors.panel),
       clipBehavior: isJharkhandGrid ? Clip.none : Clip.antiAlias,
       shape: RoundedRectangleBorder(

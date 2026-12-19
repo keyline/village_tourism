@@ -114,7 +114,7 @@ class TouristListingPreviewSheet extends StatelessWidget {
             Text(
               listing.moduleLabel,
               style: text.labelMedium?.copyWith(
-                color: AppColors.forTheme(context, AppColors.forest),
+                color: AppColors.forTheme(context, JharkhandColors.primary),
               ),
             ),
             const SizedBox(height: 2),
@@ -137,7 +137,7 @@ class TouristListingPreviewSheet extends StatelessWidget {
                   Icon(
                     Icons.calendar_today_outlined,
                     size: 16,
-                    color: AppColors.forTheme(context, AppColors.forest),
+                    color: AppColors.forTheme(context, JharkhandColors.primary),
                   ),
                   const SizedBox(width: 8),
                   Expanded(child: Text(schedule, style: text.bodyMedium)),

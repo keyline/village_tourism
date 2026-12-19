@@ -43,7 +43,10 @@ class SignedInProfile extends StatelessWidget {
                     ),
                     child: Icon(
                       Icons.person_outline_rounded,
-                      color: AppColors.forTheme(context, AppColors.forest),
+                      color: AppColors.forTheme(
+                        context,
+                        JharkhandColors.primary,
+                      ),
                     ),
                   ),
                   const SizedBox(width: 12),

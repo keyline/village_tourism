@@ -111,7 +111,7 @@ class ListingPreviewSheet extends StatelessWidget {
             Text(
               '${listingPrice(listing)}${listing.priceUnit.isEmpty ? '' : ' / ${listing.priceUnit}'}',
               style: text.titleMedium?.copyWith(
-                color: AppColors.forTheme(context, AppColors.forest),
+                color: AppColors.forTheme(context, JharkhandColors.primary),
               ),
             ),
             const SizedBox(height: 16),

@@ -5,12 +5,10 @@ import 'accessible_page_transitions.dart';
 abstract final class AppColors {
   static const background = Color(0xFFFEF3E4);
   static const panel = Color(0xFFFFF9EF);
-  static const forest = Color(0xFF163115);
   static const brown = Color(0xFF623411);
-  static const ink = Color(0xFF243A2B);
+  static const ink = Colors.black;
   static const muted = Color(0xFF726E5B);
   static const line = Color(0xFFE0CFAD);
-  static const sage = Color(0xFFE8EACF);
   static const terracotta = Color(0xFF952B0D);
   static const gold = Color(0xFFC79643);
   static const lotus = Color(0xFFF6E2B6);
@@ -23,10 +21,10 @@ abstract final class AppColors {
       return color;
     }
     return switch (color) {
-      forest || brown || terracotta => JharkhandColors.primary,
+      brown || terracotta => JharkhandColors.primary,
       ink => Colors.black,
       muted => JharkhandColors.muted,
-      sage || lotus => JharkhandColors.highlight,
+      lotus => JharkhandColors.highlight,
       panel => Colors.white,
       line => JharkhandColors.primary.withValues(alpha: .35),
       gold || ochre => JharkhandColors.gold,
@@ -55,7 +53,7 @@ abstract final class AppTheme {
   static const headingFontFamily = 'Lora';
   static const jharkhandFontFamily = 'IBM Plex Serif';
 
-  static ThemeData get light => lightFor(AppColors.forest);
+  static ThemeData get light => lightFor(JharkhandColors.primary);
 
   static ThemeData lightFor(
     Color primary, {

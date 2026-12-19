@@ -28,7 +28,7 @@ class GuestProfile extends StatelessWidget {
             child: Icon(
               Icons.person_outline_rounded,
               size: 28,
-              color: AppColors.forTheme(context, AppColors.forest),
+              color: AppColors.forTheme(context, JharkhandColors.primary),
             ),
           ),
         ),

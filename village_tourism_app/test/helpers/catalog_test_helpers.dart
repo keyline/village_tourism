@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:setu/app.dart';
 import 'package:setu/data/demo_locations.dart';
+import 'package:setu/data/location_repository.dart';
 import 'package:setu/providers/tourist_catalog_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -35,6 +36,7 @@ Future<void> pumpCatalog(
   WidgetTester tester,
   FakeTouristCatalogRepository repository, {
   SharedPreferences? preferences,
+  LocationRepository? locationRepository,
 }) async {
   await preferences?.setBool(
     TouristCatalogProvider.initialStateSelectionKey,
@@ -43,18 +45,20 @@ Future<void> pumpCatalog(
   await tester.pumpWidget(
     TourismApp(
       catalogRepository: repository,
-      locationRepository: FakeLocationRepository(
-        states: [
-          contentState,
-          tourismStates.singleWhere((state) => state.id == 'jharkhand'),
-        ],
-        villages: [
-          ...contentVillages,
-          ...tourismVillages.where(
-            (village) => village.state.id == 'jharkhand',
+      locationRepository:
+          locationRepository ??
+          FakeLocationRepository(
+            states: [
+              contentState,
+              tourismStates.singleWhere((state) => state.id == 'jharkhand'),
+            ],
+            villages: [
+              ...contentVillages,
+              ...tourismVillages.where(
+                (village) => village.state.id == 'jharkhand',
+              ),
+            ],
           ),
-        ],
-      ),
       touristRepository: FakeTouristRepository(),
       contentRepository: FakeVillagerContentRepository(),
       preferences: preferences,

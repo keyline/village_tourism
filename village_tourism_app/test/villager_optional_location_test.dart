@@ -7,6 +7,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:setu/app.dart';
+import 'package:setu/theme/app_theme.dart';
 import 'package:setu/navigator/app_routes.dart';
 import 'package:setu/models/villager_application.dart';
 import 'package:setu/models/villager_registration.dart';
@@ -50,6 +51,11 @@ void main() {
       await signInVillager(tester);
       final context = tester.element(find.byType(VillagerDashboardScreen));
       expect(context.read<VillagerWorkspaceProvider>().canManage, isTrue);
+      expect(Theme.of(context).colorScheme.primary, JharkhandColors.primary);
+      expect(
+        Theme.of(context).filledButtonTheme.style!.backgroundColor!.resolve({}),
+        JharkhandColors.primary,
+      );
       expect(
         context.read<VillagerWorkspaceProvider>().canCreateListings,
         isFalse,

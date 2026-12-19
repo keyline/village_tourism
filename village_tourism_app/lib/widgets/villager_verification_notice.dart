@@ -14,7 +14,7 @@ class VillagerVerificationNotice extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(10),
       decoration: BoxDecoration(
-        color: AppColors.forTheme(context, AppColors.sage),
+        color: AppColors.forTheme(context, JharkhandColors.highlight),
         borderRadius: BorderRadius.circular(10),
       ),
       child: Text(

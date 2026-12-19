@@ -23,12 +23,18 @@ class _ConnectionGuardState extends State<ConnectionGuard>
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    final state = WidgetsBinding.instance.lifecycleState;
+    context.read<ConnectionProvider>().setAppActive(
+      state == null || state == AppLifecycleState.resumed,
+    );
   }
 
   @override
   void didChangeAppLifecycleState(AppLifecycleState state) {
+    final connection = context.read<ConnectionProvider>();
+    connection.setAppActive(state == AppLifecycleState.resumed);
     if (state == AppLifecycleState.resumed) {
-      context.read<ConnectionProvider>().check();
+      connection.check();
     }
   }
 

@@ -4,6 +4,10 @@
     @forelse ($record->photos as $photo)
         <figure><a href="{{ route($photoRoute, [$record, $photo, 'original']) }}" target="_blank" rel="noopener noreferrer" aria-label="Open full resolution photo in a new tab"><img src="{{ route($photoRoute, [$record, $photo, 'thumbnail']) }}" alt="{{ $photo->description ?: 'Photo of '.$record->name }}" loading="lazy" width="180" height="135"></a><figcaption>{{ $photo->description ?: 'No description' }}</figcaption></figure>
     @empty
-        <p>No photos yet.</p>
+        <div class="admin-photo-empty">
+                @php($photoModule = array_search($record::class, \App\Services\ContentModules::MODELS, true))
+                @if ($photoModule)<img src="{{ asset('images/admin/xd-jharkhand-'.$photoModule.'.svg') }}" width="48" height="48" alt="{{ \App\Services\ContentModules::LABELS[$photoModule] }} category artwork">@endif
+                <p>No photos yet.</p>
+            </div>
     @endforelse
 </dialog>

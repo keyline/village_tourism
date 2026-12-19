@@ -27,6 +27,13 @@ void main() async {
       loader.addFont(rootBundle.load('assets/fonts/Manrope-$weight.ttf'));
     }
     await loader.load();
+    final regionalLoader = FontLoader(AppTheme.jharkhandFontFamily);
+    for (final weight in ['Regular', 'Medium', 'SemiBold', 'Bold']) {
+      regionalLoader.addFont(
+        rootBundle.load('assets/fonts/IBMPlexSerif-$weight.ttf'),
+      );
+    }
+    await regionalLoader.load();
     await (FontLoader(
       AppTheme.headingFontFamily,
     )..addFont(rootBundle.load('assets/fonts/Lora.ttf'))).load();
@@ -66,13 +73,25 @@ void main() async {
       expect(media.disableAnimations, isTrue);
       expect(
         Theme.of(context).textTheme.bodyMedium!.fontFamily,
-        AppTheme.fontFamily,
+        AppTheme.jharkhandFontFamily,
       );
       expect(
         Theme.of(context).textTheme.titleMedium!.fontFamily,
-        AppTheme.headingFontFamily,
+        AppTheme.jharkhandFontFamily,
       );
       expect(Theme.of(context).textTheme.bodyMedium!.fontSize, 12);
+      expect(Theme.of(context).colorScheme.primary, const Color(0xFF92411A));
+      expect(
+        (Theme.of(context).inputDecorationTheme.enabledBorder!
+                as OutlineInputBorder)
+            .borderSide
+            .color,
+        const Color(0xFF92411A),
+      );
+      expect(
+        Theme.of(context).filledButtonTheme.style!.backgroundColor!.resolve({}),
+        const Color(0xFF92411A),
+      );
       final preferences = context.read<AppPreferencesProvider>();
       preferences.setLargerText(true);
       await tester.pumpAndSettle();
@@ -127,7 +146,7 @@ void main() async {
   );
 
   testWidgets(
-    'bundled Manrope fits main tourist and villager screens at compact width',
+    'bundled app fonts fit main tourist and villager screens at compact width',
     (tester) async {
       tester.view.physicalSize = const Size(320, 700);
       tester.view.devicePixelRatio = 1;

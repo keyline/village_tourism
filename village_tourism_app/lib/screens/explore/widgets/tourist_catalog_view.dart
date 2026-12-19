@@ -178,6 +178,8 @@ class _TouristCatalogViewState extends State<TouristCatalogView> {
     final directory = catalog.directory;
     final text = Theme.of(context).textTheme;
     final isJharkhand = HeritageIdentity.of(context).usesXdDesign;
+    const categoryArtworkSize = 58.0;
+    const categoryArtworkScale = categoryArtworkSize / 76;
     final filterCount = [
       directory.state != null,
       directory.district != null,
@@ -369,19 +371,27 @@ class _TouristCatalogViewState extends State<TouristCatalogView> {
                                                   entry.key.isEmpty
                                                       ? 'assets/images/xd-jharkhand-all.png'
                                                       : 'assets/images/xd-jharkhand-${entry.key.replaceAll('_', '-')}.svg',
-                                                  height: 58,
-                                                  width: 58,
+                                                  height: categoryArtworkSize,
+                                                  width: categoryArtworkSize,
                                                 ),
                                                 if ((catalog.module ?? '') ==
                                                     entry.key)
                                                   Positioned(
-                                                    bottom: -1.5,
+                                                    bottom:
+                                                        -3 *
+                                                        categoryArtworkScale,
                                                     child: Container(
                                                       key: Key(
                                                         'catalog-active-module-${entry.key.isEmpty ? 'all' : entry.key}',
                                                       ),
-                                                      width: 10,
-                                                      height: 10,
+                                                      width:
+                                                          13 *
+                                                          categoryArtworkScale,
+                                                      height:
+                                                          13 *
+                                                          categoryArtworkScale,
+                                                      alignment:
+                                                          Alignment.center,
                                                       decoration:
                                                           const BoxDecoration(
                                                             color:
@@ -390,6 +400,22 @@ class _TouristCatalogViewState extends State<TouristCatalogView> {
                                                             shape:
                                                                 BoxShape.circle,
                                                           ),
+                                                      child: Container(
+                                                        width:
+                                                            5 *
+                                                            categoryArtworkScale,
+                                                        height:
+                                                            5 *
+                                                            categoryArtworkScale,
+                                                        decoration:
+                                                            const BoxDecoration(
+                                                              color:
+                                                                  JharkhandColors
+                                                                      .background,
+                                                              shape: BoxShape
+                                                                  .circle,
+                                                            ),
+                                                      ),
                                                     ),
                                                   ),
                                               ],

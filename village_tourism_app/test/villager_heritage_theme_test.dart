@@ -67,19 +67,30 @@ void main() {
         final headerContext = tester.element(find.byType(AppBar));
         final theme = Theme.of(headerContext);
         expect(HeritageIdentity.of(headerContext), region);
-        expect(theme.colorScheme.primary, region.primaryColor);
+        expect(theme.colorScheme.primary, JharkhandColors.primary);
         expect(theme.scaffoldBackgroundColor, region.backgroundColor);
         expect(
           theme.textTheme.bodyMedium!.fontFamily,
-          region.usesXdDesign
-              ? AppTheme.jharkhandFontFamily
-              : AppTheme.fontFamily,
+          AppTheme.jharkhandFontFamily,
         );
         final submit = find.byKey(const Key('villager-continue'));
         expect(
           Theme.of(tester.element(submit)).colorScheme.primary,
-          region.primaryColor,
+          JharkhandColors.primary,
         );
+        final button = tester.widget<FilledButton>(submit);
+        final buttonContext = tester.element(submit);
+        expect(
+          (button.style ?? const ButtonStyle())
+              .merge(Theme.of(buttonContext).filledButtonTheme.style)
+              .backgroundColor
+              ?.resolve({}),
+          JharkhandColors.primary,
+        );
+        final border =
+            theme.inputDecorationTheme.enabledBorder! as OutlineInputBorder;
+        expect(border.borderSide.color, JharkhandColors.primary);
+        expect(theme.appBarTheme.foregroundColor, JharkhandColors.primary);
         expect(
           find.descendant(
             of: find.byKey(const Key('villager-first-name')),

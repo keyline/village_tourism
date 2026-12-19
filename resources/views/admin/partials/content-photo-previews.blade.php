@@ -9,7 +9,11 @@
                 @if ($photo->description)<figcaption>{{ $photo->description }}</figcaption>@endif
             </figure>
         @empty
-            <p class="muted">No photos added.</p>
+            <div class="admin-photo-empty">
+                @php($photoModule = array_search($record::class, \App\Services\ContentModules::MODELS, true))
+                @if ($photoModule)<img src="{{ asset('images/admin/xd-jharkhand-'.$photoModule.'.svg') }}" width="48" height="48" alt="{{ \App\Services\ContentModules::LABELS[$photoModule] }} category artwork">@endif
+                <p class="muted">No photos added.</p>
+            </div>
         @endforelse
     </div>
 </section>

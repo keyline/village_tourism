@@ -59,8 +59,9 @@
         @media(max-width:550px){.story{min-height:220px;padding:24px}.story-copy{padding:28px 0 12px}.story h1{font-size:28px;max-width:330px}.story-copy p{display:none}.eyebrow{margin-bottom:15px}.art{width:67%;height:160px;bottom:0;opacity:.47}.workspace{min-height:calc(100vh - 220px);padding:24px}.topline{font-size:9px}.login{margin:36px auto}.login h2{font-size:26px}.login-intro{margin-bottom:22px}.workspace-foot{flex-wrap:wrap}}
         @media(prefers-reduced-motion:reduce){.login form>button{transition:none}}
     </style>
+<x-admin.theme-head />
 </head>
-<body>
+<body class="admin-ui admin-login">
     <main class="shell">
         <section class="story" aria-label="SETU introduction">
             <x-brand />

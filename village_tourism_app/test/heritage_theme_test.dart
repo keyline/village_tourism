@@ -959,9 +959,7 @@ void main() {
     for (final state in ['odisha', 'jharkhand', 'odisha', 'jharkhand']) {
       await chooseCatalogLocation(tester, 'state', state);
       expect(region(), HeritageRegion.fromState(state));
-      final primary = HeritageRegion.fromState(state).usesXdDesign
-          ? JharkhandColors.primary
-          : AppColors.forest;
+      final primary = JharkhandColors.primary;
       final headerContext = tester.element(find.byType(ExploreBrandHeader));
       expect(Theme.of(headerContext).colorScheme.primary, primary);
       final background = state == 'odisha'
@@ -1042,17 +1040,10 @@ void main() {
       expect(filters.style!.side!.resolve({})!.color, searchBorder);
       expect(theme.scaffoldBackgroundColor, background);
       expect(theme.colorScheme.surface, background);
-      expect(
-        theme.appBarTheme.backgroundColor,
-        HeritageRegion.fromState(state).usesXdDesign
-            ? Colors.white
-            : background,
-      );
+      expect(theme.appBarTheme.backgroundColor, Colors.white);
       expect(
         theme.textTheme.bodyMedium!.fontFamily,
-        HeritageRegion.fromState(state).usesXdDesign
-            ? AppTheme.jharkhandFontFamily
-            : AppTheme.fontFamily,
+        AppTheme.jharkhandFontFamily,
       );
       expect(theme.navigationBarTheme.backgroundColor, background);
       expect(theme.bottomSheetTheme.backgroundColor, background);
@@ -1122,6 +1113,26 @@ void main() {
         expect(
           (tester.widget<Container>(allDot).decoration as BoxDecoration).color,
           JharkhandColors.gold,
+        );
+        final marker = tester.getRect(allDot);
+        final icon = tester.getRect(allIcon);
+        final markerCenter = find.descendant(
+          of: allDot,
+          matching: find.byType(Container),
+        );
+        expect(marker.width / icon.width, closeTo(13 / 76, .001));
+        expect(marker.height, closeTo(marker.width, .001));
+        expect(marker.center.dx, closeTo(icon.center.dx, .001));
+        expect(marker.bottom - icon.bottom, closeTo(3 * 58 / 76, .001));
+        expect(
+          tester.getSize(markerCenter).width / marker.width,
+          closeTo(5 / 13, .001),
+        );
+        expect(tester.getCenter(markerCenter), marker.center);
+        expect(
+          (tester.widget<Container>(markerCenter).decoration as BoxDecoration)
+              .color,
+          JharkhandColors.background,
         );
         final tours = find.widgetWithText(ChoiceChip, 'Tours');
         expect(Theme.of(tester.element(tours)).canvasColor, Colors.transparent);

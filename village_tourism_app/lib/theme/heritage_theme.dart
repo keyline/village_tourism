@@ -33,10 +33,7 @@ enum HeritageRegion {
     odisha || jharkhand => JharkhandColors.highlight,
   };
 
-  Color get primaryColor => switch (this) {
-    neutral => AppColors.forest,
-    odisha || jharkhand => JharkhandColors.primary,
-  };
+  Color get primaryColor => JharkhandColors.primary;
 
   Color get backgroundColor => switch (this) {
     odisha => const Color(0xFFF0EFE4),

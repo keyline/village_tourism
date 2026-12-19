@@ -1,0 +1,156 @@
+@font-face { font-family: 'IBM Plex Serif'; src: url('./fonts/ibm-plex-serif/IBMPlexSerif-Regular.ttf') format('truetype'); font-weight: 400; font-style: normal; font-display: swap; }
+@font-face { font-family: 'IBM Plex Serif'; src: url('./fonts/ibm-plex-serif/IBMPlexSerif-Medium.ttf') format('truetype'); font-weight: 500; font-style: normal; font-display: swap; }
+@font-face { font-family: 'IBM Plex Serif'; src: url('./fonts/ibm-plex-serif/IBMPlexSerif-SemiBold.ttf') format('truetype'); font-weight: 600; font-style: normal; font-display: swap; }
+:root {
+    --admin-primary: #92411a;
+    --admin-primary-hover: #773314;
+    --admin-olive: #544b0f;
+    --admin-paper: #fcf4e7;
+    --admin-border: #e2c9b8;
+    --admin-text: #332b25;
+    --admin-muted: #71675e;
+    --admin-serif: 'IBM Plex Serif', Georgia, serif;
+}
+.admin-ui { background: var(--admin-paper); color: var(--admin-text); accent-color: var(--admin-primary); }
+.admin-ui :is(h1,h2,h3,h4,h5,h6,.setu-brand__name) { font-family: var(--admin-serif); font-weight: 500; letter-spacing: normal; }
+.admin-ui :is(h1,h2,h3,h4,h5,h6) { color: var(--admin-text); }
+.admin-ui .setu-brand { color: var(--admin-primary); }
+.admin-ui .setu-brand__name { font-size: 22px; letter-spacing: 1px; }
+.admin-ui .sidebar { background: #482719; color: #fff5e8; }
+.admin-ui .sidebar .setu-brand { color: #fff5e8; }
+.admin-ui .sidebar :is(.setu-brand__subtitle,.setu-brand__tagline,.admin-chip small,.nav-label) { color: #e4c8b6; }
+.admin-ui .nav-item { color: #f6e5d8; }
+.admin-ui .nav-item:not(.active) { opacity: 1; }
+.admin-ui .nav-item.active { background: var(--admin-primary); color: #fff; }
+.admin-ui .nav-item:hover { background: #ffffff14; }
+.admin-ui .nav-item.active:hover { background: var(--admin-primary-hover); }
+.admin-ui .nav-item .tag { color: #e4c8b6; }
+.admin-ui .nav-category-icon { width: 28px; height: 28px; flex: none; object-fit: contain; padding: 2px; border-radius: 50%; background: #fff; }
+.admin-ui .avatar { background: #fff; border: 1px solid var(--admin-primary); color: var(--admin-primary); }
+.admin-ui .topbar { border-color: var(--admin-border); }
+.admin-ui :is(.breadcrumb strong,.eyebrow,.metric-value,.metric-label,.village-section-heading h2,.village-map-picker p,.admin-multi-select-label,.admin-form-field label,.admin-search label,.row-action,.content-photo-show) { color: var(--admin-primary); }
+.admin-ui :is(.muted,.breadcrumb,.section-title p,.page-heading p:last-child,.panel-header p,.empty-state p,.metric-note,.module p,.footer,.admin-pagination,.admin-table-empty,.admin-table-hint,.admin-form-field small,.registration-details dt,.content-photo-previews figcaption,.enquiry-meta) { color: var(--admin-muted); }
+.admin-ui :is(.admin-card,.panel,.metric,.module,.admin-table-wrap,.date-chip,.logout,.pending-reviews-panel,.pending-reviews>summary,.content-photo-dialog,.auth-card,.content-photo-previews img,.content-videos,.content-video-row) { border-color: var(--admin-border); }
+.admin-ui :is(.admin-card,.panel,.metric,.auth-card) { box-shadow: 0 4px 18px #48271908; }
+.admin-ui :is(.metric-icon,.module-icon,.empty-state-icon,.village-section-heading>span) { border: 1px solid var(--admin-primary); background: #fff; color: var(--admin-primary); }
+.admin-ui :is(.button:not(.secondary):not(.danger),.admin-search button,.admin-confirm-submit,.auth-button:not(.secondary):not(:disabled)) { background: var(--admin-primary); border-color: var(--admin-primary); color: #fff; }
+.admin-ui :is(.button:not(.secondary):not(.danger),.admin-search button,.admin-confirm-submit,.auth-button:not(.secondary)):hover:not(:disabled) { background: var(--admin-primary-hover); }
+.admin-ui :is(.button.secondary,.admin-search a,.auth-button.secondary,.logout,.admin-confirm-actions button:not(.admin-confirm-submit)) { background: #fff; border: 1px solid var(--admin-border); color: var(--admin-primary); }
+.admin-ui :is(.button.secondary,.admin-search a,.logout,.auth-button.secondary,.row-action:not(.row-action--remove):not(.row-action--enable):not(.row-action--disable)):hover { background: var(--admin-paper); border-color: var(--admin-primary); }
+.admin-ui :is(.button,.admin-search button,.admin-search a,.auth-button) { border-radius: 10px; }
+.admin-ui .hero { background: linear-gradient(105deg,#773314,#92411a); box-shadow: 0 12px 30px #92411a12; }
+.admin-ui .hero h2 { color: #fff; }
+.admin-ui :is(.hero-kicker,.hero p) { color: #f8e8d7; }
+.admin-ui .hero-link { background: #fff0cc; color: var(--admin-primary); border-radius: 24px; }
+.admin-ui .hero-link:hover { background: #fff; }
+.admin-ui :is(.admin-form-field input,.admin-form-field select,.admin-form-field textarea,.admin-search input,.admin-search select,.admin-multi-select summary,.admin-multi-select-panel,.reject-form textarea,.village-map-controls button,.village-map-image-wrap) { border-color: var(--admin-border); color: var(--admin-text); }
+.admin-ui .admin-form-field [aria-invalid=true],.admin-ui .reject-form textarea[aria-invalid=true] { border-color: #a53d35; }
+.admin-ui :is(input,textarea,select):focus { outline: 2px solid var(--admin-primary); outline-offset: 2px; border-color: var(--admin-primary); }
+.admin-ui :focus-visible { outline-color: var(--admin-primary); }
+.admin-ui .sidebar :focus-visible { outline-color: #ffe0a8; }
+.admin-ui input[type=checkbox] { accent-color: var(--admin-primary); }
+.admin-ui :is(.admin-table th,.district-linked-values>span:not(.muted),.panel-badge,.admin-multi-select-tag,.admin-multi-select-add,.district-pin-tag,.village-map-controls button) { background: var(--admin-paper); color: var(--admin-olive); border-color: var(--admin-border); }
+.admin-ui :is(.admin-table td,.admin-table th,.admin-form-actions,.admin-card--details>.actions,.admin-card--details>.villager-actions,.village-form-section,.review-actions,.enquiry-block,.dashboard-attention-row+.dashboard-attention-row,.dashboard-review-queues a,.content-photo-section) { border-color: #eddfd4; }
+.admin-ui :is(.admin-multi-select-option:has(input:checked),.admin-multi-select-option:hover,.admin-multi-select-option:focus-within,.pending-reviews-panel a:hover,.pending-reviews-panel a:focus-visible,.dashboard-overview .module:hover) { background: var(--admin-paper); }
+.admin-ui .admin-multi-select[open] summary,.admin-ui .admin-multi-select-panel { border-color: var(--admin-primary); }
+.admin-ui .admin-pagination a { color: var(--admin-primary); border-color: var(--admin-border); }
+.admin-ui .enquiry-response { background: #fff; border-color: var(--admin-border); }
+.admin-ui .auth-card { border-color: var(--admin-border); }
+.admin-ui.admin-login .shell { background: var(--admin-paper); }
+.admin-ui.admin-login .story { background: #63321e; }
+.admin-ui.admin-login .story h1 { color: #fff0cc; }
+.admin-ui.admin-login .story :is(p,.story-foot,.setu-brand__subtitle,.setu-brand__tagline) { color: #f4dfcd; }
+.admin-ui.admin-login .story .setu-brand { color: #fff0cc; }
+.admin-ui.admin-login .login h2 { color: var(--admin-primary); }
+.admin-ui.admin-login .login form>button { background: var(--admin-primary); border-color: var(--admin-primary); border-radius: 10px; }
+.admin-ui.admin-login .login form>button:hover { background: var(--admin-primary-hover); }
+.admin-ui.admin-login .login .admin-form-field :is(label,input),.admin-ui.admin-login .password-toggle { color: var(--admin-primary); }
+.admin-ui.admin-login .login .admin-form-field input { border-color: var(--admin-border); border-radius: 10px; }
+.admin-ui.admin-login .login .admin-form-field input:focus { outline-color: var(--admin-primary); }
+.admin-ui.admin-login .login .admin-form-field input[aria-invalid=true] { border-color: #a9463b; }
+.admin-ui.admin-login :is(.login-intro,.after,.workspace-foot,.topline) { color: var(--admin-muted); }
+.admin-ui.admin-login .after { border-color: var(--admin-border); }
+@media(max-width:950px) {
+    .admin-ui .mobile-menu .nav-item { color: var(--admin-primary); }
+    .admin-ui .mobile-menu .nav-item.active { color: #fff; }
+    .admin-ui .mobile-nav[open] .mobile-menu { border-color: var(--admin-border); }
+}
+/* App previews use the same regional artwork and typography as the mobile app. */
+.app-state-preview { --preview-paper: #fcf4e7; --preview-pattern: url('./images/admin/xd-jharkhand-watermark.png'); background: var(--preview-paper); font-family: var(--admin-serif); font-weight: 400; color: #221e19; min-width: 0; }
+.app-state-preview[data-region=odisha] { --preview-paper: #f0efe4; --preview-pattern: url('./images/admin/xd-odisha-watermark.png'); }
+.app-preview-paper { background-color: var(--preview-paper); background-image: var(--preview-pattern); background-size: 430px auto; }
+.app-preview-header { height: 80px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 12px; background: #fff; border-bottom: 2px solid var(--admin-primary); }
+.app-preview-brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.app-preview-brand>img { flex: none; width: 38px; height: 38px; }
+.app-preview-brand strong { color: var(--admin-primary); font-size: 23px; font-weight: 500; letter-spacing: 1px; }
+.app-preview-brand small { font-size: 10px; color: var(--admin-primary); }
+.app-preview-brand p { margin: 0; font-size: 9px; color: #71675e; }
+.app-preview-state-art { width: 94px; height: 64px; object-fit: contain; flex: none; }
+.app-preview-state-art--odisha { display: none; }
+[data-region=odisha] .app-preview-state-art--odisha { display: block; }
+[data-region=odisha] .app-preview-state-art--jharkhand { display: none; }
+.app-preview-frame { max-width: 360px; width: 100%; overflow: hidden; border: 1px solid var(--admin-border); border-radius: 12px; }
+.app-preview-columns { display: grid; grid-template-columns: minmax(0,240px) minmax(0,360px); gap: 24px; align-items: start; }
+.app-preview-columns>div { min-width: 0; }
+.app-preview-columns h3 { margin: 0 0 10px; font: 600 12px var(--setu-font); color: var(--admin-muted); }
+.app-listing-preview { margin-top: 20px; }
+.app-listing-preview>summary { padding: 12px 16px; border: 1px solid var(--admin-border); border-radius: 10px; background: #fff; color: var(--admin-primary); cursor: pointer; font-weight: 600; }
+.app-listing-preview[open]>summary { margin-bottom: 16px; }
+.app-listing-preview>.admin-card>p { margin: 0 0 18px; }
+.app-card-preview { width: 220px; max-width: 100%; overflow: hidden; border-radius: 6px; }
+.app-preview-photo { position: relative; display: grid; place-items: center; background: #fff0cc; overflow: hidden; aspect-ratio: 1.45; }
+.app-preview-photo>img:not(.app-preview-category) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.app-preview-photo>.app-preview-category { width: 58px; height: 58px; object-fit: contain; }
+.app-image-tag { position: absolute; top: 8px; left: 8px; max-width: calc(100% - 16px); border-radius: 15px; background: rgb(0 0 0 / 56.756%); color: #ebdec7; font-size: 10px; line-height: 1.2; padding: 3px 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.app-card-copy { background: var(--admin-primary); color: #fff0cc; padding: 10px 12px; }
+.app-card-preview--offerings .app-card-copy { background: var(--admin-olive); }
+.app-card-title { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; font-size: 16px; font-weight: 500; line-height: 1.25; }
+.app-card-address { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 12px; margin-top: 3px; }
+.app-card-types { display: block; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; font-size: 9px; margin-top: 5px; }
+.app-detail-preview { padding: 12px; }
+.app-detail-preview>.app-preview-photo { border-radius: 10px; }
+.app-detail-preview h4 { font-size: 21px; margin: 8px 0 3px; }
+.app-detail-preview>small { display: block; margin-top: 8px; color: var(--admin-primary); font-size: 10px; }
+.app-detail-preview .app-card-address { color: var(--admin-olive); }
+.app-preview-types { display: flex; flex-wrap: wrap; gap: 5px; margin: 12px 0; }
+.app-preview-types span { padding: 4px 12px; border: 1px solid var(--admin-olive); border-radius: 24px; font-size: 10px; }
+.app-detail-preview .local-business-description { font-size: 12px; line-height: 1.55; overflow-wrap: anywhere; }
+.app-detail-preview .local-business-description :is(h1,h2,h3) { font-size: 16px; }
+.app-banner-preview-panel .app-state-preview { max-width: 430px; margin: 14px auto 0; border: 1px solid var(--admin-border); border-radius: 12px; overflow: hidden; }
+.app-banner-preview-panel .app-banner-preview { border-radius: 0; background: var(--admin-olive); }
+.app-banner-preview-panel .app-banner-preview:before { background: linear-gradient(90deg,#0005,#0001); }
+.app-banner-preview-panel .app-banner-preview-content { padding: 24px 18px 30px; min-height: 240px; position: relative; z-index: 1; }
+.app-banner-preview-panel .app-banner-preview-content strong { font-size: 25px; line-height: 1.05; font-weight: 500; }
+.app-banner-preview-panel .app-banner-preview-content span { border-radius: 24px; padding: 10px 16px; background: #fff0cc; color: var(--admin-primary); font-size: 12px; font-weight: 500; max-width: 100%; }
+.app-banner-art { display: block; height: 45px; position: relative; border-bottom: 2px solid var(--admin-primary); }
+.app-banner-art img { position: absolute; width: 120px; height: 105px; object-fit: contain; right: 6px; bottom: -14px; }
+.app-banner-art .app-banner-art--odisha { display: none; }
+[data-region=odisha] .app-banner-art .app-banner-art--odisha { display: block; }
+[data-region=odisha] .app-banner-art .app-banner-art--jharkhand { display: none; }
+.app-preview-caption { padding: 18px 12px; font-size: 18px; margin: 0; }
+@media(max-width:650px) { .app-preview-columns { grid-template-columns: minmax(0,1fr); } }
+
+.app-state-preview[data-region=neutral] .app-preview-state-art { display: none; }
+.app-preview-photo>img[hidden] { display: none; }
+.app-preview-caption small { font-size: 11px; color: var(--admin-primary); }
+
+.admin-photo-empty { display: grid; justify-items: center; gap: 8px; padding: 16px; border: 1px solid var(--admin-border); border-radius: 10px; background: #fff; color: var(--admin-muted); }
+.admin-photo-empty>img { width: 48px; height: 48px; object-fit: contain; border: 0; border-radius: 0; }
+.admin-photo-empty p { margin: 0; }
+.admin-ui.admin-login .intro { background: linear-gradient(135deg,#63321e,#92411a); }
+.admin-ui.admin-login .intro .setu-brand,.admin-ui.admin-login .intro h1 { color: #fff0cc; }
+
+.admin-ui .metric:nth-child(n) .metric-icon { background: #fff; color: var(--admin-primary); }
+.app-preview-detail-title { display: flex; align-items: center; min-width: 0; gap: 16px; color: var(--admin-primary); font-size: 14px; }
+.app-preview-detail-title>span:last-child { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.app-preview-detail-title>span:first-child { font-size: 22px; }
+.app-banner-preview-panel .app-banner-preview { aspect-ratio: 430 / 243; min-height: 0; container-type: inline-size; }
+.app-banner-preview-panel .app-banner-preview-content { min-height: 0; position: absolute; inset: 0; padding: 0; display: block; }
+.app-banner-preview-panel [data-banner-preview=eyebrow] { position: absolute; top: 9.3cqw; left: 7.44cqw; right: 14.88cqw; font: 700 3.02cqw var(--setu-font); color: #bf760c; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.app-banner-preview-panel .app-banner-preview-content strong { position: absolute; top: 13.95cqw; left: 7.44cqw; right: 7.44cqw; font-size: 6.51cqw; line-height: 1.0357; }
+.app-banner-preview-panel [data-banner-preview=tagline] { display: none; }
+.app-banner-preview-panel .app-banner-preview-content span { position: absolute; top: 32.79cqw; left: 7.44cqw; margin: 0; padding: 2.32cqw 3.49cqw; width: 44.88cqw; border: 1px solid #bf760c; font-size: 2.79cqw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.app-banner-preview-panel .app-banner-preview:before { background: #00000059; }
+.app-state-preview[data-region=jharkhand] { --preview-pattern-width: 433.667px; }
+.app-state-preview[data-region=odisha] { --preview-pattern-width: 213.333px; }
+.app-preview-paper { background-size: var(--preview-pattern-width, 430px) auto; }

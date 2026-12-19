@@ -4,7 +4,9 @@ import 'dart:typed_data';
 import '../data/listing_editor_options.dart';
 
 abstract final class ListingPhoto {
-  static const maximumBytes = 5 * 1024 * 1024;
+  static const maximumInputBytes = 40 * 1024 * 1024;
+  static const maximumPixels = 40000000;
+  static const maximumBytes = 200 * 1024;
 
   static String? mimeType(Uint8List bytes) {
     if (bytes.length < 12) return null;
@@ -22,7 +24,10 @@ abstract final class ListingPhoto {
   }
 
   static Uint8List? bytes(String value) {
-    if (!value.startsWith('data:image/') || value.length > 7000000) return null;
+    if (!value.startsWith('data:image/') ||
+        value.length > ((maximumBytes + 2) ~/ 3) * 4 + 64) {
+      return null;
+    }
     try {
       final data = UriData.parse(value);
       final decoded = data.contentAsBytes();

@@ -86,13 +86,19 @@ class AttractionDetailsScreen extends StatelessWidget {
                       vertical: 4,
                     ),
                     decoration: BoxDecoration(
-                      color: AppColors.forTheme(context, AppColors.sage),
+                      color: AppColors.forTheme(
+                        context,
+                        JharkhandColors.highlight,
+                      ),
                       borderRadius: BorderRadius.circular(6),
                     ),
                     child: Text(
                       attraction.category,
                       style: text.labelSmall?.copyWith(
-                        color: AppColors.forTheme(context, AppColors.forest),
+                        color: AppColors.forTheme(
+                          context,
+                          JharkhandColors.primary,
+                        ),
                       ),
                     ),
                   ),
@@ -107,7 +113,10 @@ class AttractionDetailsScreen extends StatelessWidget {
                         child: Icon(
                           Icons.place_outlined,
                           size: 15,
-                          color: AppColors.forTheme(context, AppColors.forest),
+                          color: AppColors.forTheme(
+                            context,
+                            JharkhandColors.primary,
+                          ),
                         ),
                       ),
                       const SizedBox(width: 5),
@@ -138,7 +147,7 @@ class AttractionDetailsScreen extends StatelessWidget {
                               Icons.check_circle_outline_rounded,
                               color: AppColors.forTheme(
                                 context,
-                                AppColors.forest,
+                                JharkhandColors.primary,
                               ),
                               size: 15,
                             ),
@@ -169,7 +178,7 @@ class AttractionDetailsScreen extends StatelessWidget {
                             size: 16,
                             color: AppColors.forTheme(
                               context,
-                              AppColors.forest,
+                              JharkhandColors.primary,
                             ),
                           ),
                           label: Text(village.name),
@@ -251,7 +260,7 @@ class _ExperienceTile extends StatelessWidget {
               Text(
                 '${listingPrice(listing)}${listing.priceUnit.isEmpty ? '' : ' / ${listing.priceUnit}'}',
                 style: text.labelLarge?.copyWith(
-                  color: AppColors.forTheme(context, AppColors.forest),
+                  color: AppColors.forTheme(context, JharkhandColors.primary),
                 ),
               ),
             ],

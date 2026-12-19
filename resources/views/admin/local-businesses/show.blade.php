@@ -47,6 +47,7 @@
 <div class="admin-card admin-card--details"><h2>Review history</h2><dl class="registration-details">@foreach ($reviews as $review)<div><dt>Version {{ $review->version }}</dt><dd>{{ ucfirst($review->decision) }} · {{ \Illuminate\Support\Carbon::parse($review->created_at)->timezone('Asia/Kolkata')->format('d M Y, h:i A T') }}</dd></div>@endforeach</dl></div>
 @endif
 <style>.local-business-description{overflow-wrap:anywhere}.local-business-description> :first-child{margin-top:0}.local-business-description> :last-child{margin-bottom:0}</style>
+<x-admin.listing-app-preview :record="$localBusiness" module="local-businesses" />
 @endsection
 
 

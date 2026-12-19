@@ -15,9 +15,7 @@ class VillageHero extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final isJharkhand =
         Theme.of(context).colorScheme.primary == JharkhandColors.primary;
-    final overlay = isJharkhand
-        ? const Color(0xFF492713)
-        : const Color(0xFF152E23);
+    const overlay = Color(0xFF492713);
     return ClipRRect(
       borderRadius: BorderRadius.circular(isJharkhand ? 6 : 20),
       child: Stack(
@@ -69,7 +67,9 @@ class VillageHero extends StatelessWidget {
                     backgroundColor: isJharkhand
                         ? null
                         : const Color(0xFFF7F4E8),
-                    foregroundColor: isJharkhand ? null : AppColors.forest,
+                    foregroundColor: isJharkhand
+                        ? null
+                        : JharkhandColors.primary,
                     minimumSize: const Size(48, 44),
                     padding: const EdgeInsets.symmetric(horizontal: 14),
                   ),

@@ -17,6 +17,87 @@ import 'helpers/fake_tourist_repository.dart';
 import 'helpers/fake_villager_content_repository.dart';
 
 void main() {
+  testWidgets('server recovery restores typed input without pressing Retry', (
+    tester,
+  ) async {
+    var reachable = false;
+    final connection = ConnectionProvider(
+      checkNetwork: () async => true,
+      networkChanges: const Stream.empty(),
+      probe: () async {
+        if (!reachable) throw StateError('Unavailable server');
+      },
+    );
+    final controller = TextEditingController();
+    addTearDown(connection.dispose);
+    addTearDown(controller.dispose);
+    await tester.pumpWidget(
+      ChangeNotifierProvider.value(
+        value: connection,
+        child: MaterialApp(
+          theme: AppTheme.light,
+          builder: (context, child) => ConnectionGuard(child: child!),
+          home: Scaffold(body: TextField(controller: controller)),
+        ),
+      ),
+    );
+    await tester.enterText(find.byType(TextField), 'Unsent enquiry');
+    connection.reportFailure();
+    await tester.pumpAndSettle();
+    expect(find.text('Unable to connect'), findsOneWidget);
+
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+    expect(find.byType(NoInternetScreen), findsOneWidget);
+    reachable = true;
+    await tester.pump(const Duration(seconds: 5));
+    await tester.pumpAndSettle();
+    expect(find.byType(NoInternetScreen), findsNothing);
+    expect(find.text('Unsent enquiry'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets(
+    'automatic recovery pauses in the background and resumes on return',
+    (tester) async {
+      var reachable = false;
+      var probes = 0;
+      final connection = ConnectionProvider(
+        checkNetwork: () async => true,
+        networkChanges: const Stream.empty(),
+        probe: () async {
+          probes++;
+          if (!reachable) throw StateError('Unavailable server');
+        },
+      );
+      addTearDown(connection.dispose);
+      await tester.pumpWidget(
+        ChangeNotifierProvider.value(
+          value: connection,
+          child: MaterialApp(
+            theme: AppTheme.light,
+            builder: (context, child) => ConnectionGuard(child: child!),
+            home: const Scaffold(body: Text('Original page')),
+          ),
+        ),
+      );
+      connection.reportFailure();
+      await tester.pumpAndSettle();
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+      await tester.pump(const Duration(seconds: 20));
+      expect(probes, 0);
+
+      reachable = true;
+      tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+      await tester.pumpAndSettle();
+      expect(probes, 1);
+      expect(find.byType(NoInternetScreen), findsNothing);
+      expect(find.text('Original page'), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
   testWidgets(
     'app-wide recovery keeps the login route and typed email after system back',
     (tester) async {
