@@ -25,7 +25,7 @@
         @foreach ($banners as $banner)
             <tr>
                 <td>{{ $banner->sort_order }}</td>
-                <td><div class="app-banner-summary"><img src="{{ route('admin.app-banners.image', ['appBanner' => $banner, 'v' => $banner->version]) }}" alt="" width="112" height="68"><div><strong class="app-banner-summary-title">{{ $banner->title }}</strong>@if ($banner->tagline)<p class="muted">{{ $banner->tagline }}</p>@endif</div></div></td>
+                <td><div class="app-banner-summary"><img src="{{ route('admin.app-banners.image', ['appBanner' => $banner, 'v' => $banner->version]) }}" alt="" width="112" height="68"><div>@if (filled($banner->eyebrow))<div class="eyebrow">{{ $banner->eyebrow }}</div>@endif<strong class="app-banner-summary-title">{{ $banner->title }}</strong></div></div></td>
                 <td>{{ $banner->state_id === null ? 'Both' : $banner->stateRecord?->name }}</td>
                 <td>{{ \App\Models\AppBanner::DESTINATIONS[$banner->destination] }}</td>
                 <td><span class="badge record-status {{ $banner->status === 'active' ? '' : 'inactive' }}">{{ ucfirst($banner->status) }}</span></td>

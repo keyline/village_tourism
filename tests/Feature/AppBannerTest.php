@@ -35,7 +35,7 @@ class AppBannerTest extends TestCase
     /** @return array<string, mixed> */
     private function details(): array
     {
-        return ['eyebrow' => 'VILLAGE STORIES', 'title' => "Small villages.\nBig discoveries.", 'tagline' => 'Meet the people behind the traditions.', 'button_text' => 'Discover villages', 'destination' => 'villages', 'sort_order' => 2, 'status' => 'active'];
+        return ['eyebrow' => 'VILLAGE STORIES', 'title' => "Small villages.\nBig discoveries.", 'button_text' => 'Discover villages', 'destination' => 'villages', 'sort_order' => 2, 'status' => 'active'];
     }
 
     public function test_admin_routes_require_an_active_super_admin(): void
@@ -58,7 +58,7 @@ class AppBannerTest extends TestCase
     {
         Storage::fake('local');
         $admin = $this->signIn();
-        $this->get(route('admin.app-banners.create'))->assertOk()->assertSee('App Settings')->assertSee('App preview')->assertSee('Tagline (optional)');
+        $this->get(route('admin.app-banners.create'))->assertOk()->assertSee('App Settings')->assertSee('App preview')->assertDontSee('name="tagline"', false);
         $this->post(route('admin.app-banners.store'), [...$this->details(), 'image' => UploadedFile::fake()->image('village.png', 1200, 675)])
             ->assertRedirect(route('admin.app-banners.index'))->assertSessionHasNoErrors();
         $banner = AppBanner::query()->firstOrFail();

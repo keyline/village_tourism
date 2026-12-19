@@ -149,7 +149,6 @@
 .app-banner-preview-panel .app-banner-preview-content { min-height: 0; position: absolute; inset: 0; padding: 0; display: block; }
 .app-banner-preview-panel [data-banner-preview=eyebrow] { position: absolute; top: 9.3cqw; left: 7.44cqw; right: 14.88cqw; font: 700 3.02cqw var(--setu-font); color: #bf760c; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .app-banner-preview-panel .app-banner-preview-content strong { position: absolute; top: 13.95cqw; left: 7.44cqw; right: 7.44cqw; font-size: 6.51cqw; line-height: 1.0357; }
-.app-banner-preview-panel [data-banner-preview=tagline] { display: none; }
 .app-banner-preview-panel .app-banner-preview-content span { position: absolute; top: 32.79cqw; left: 7.44cqw; margin: 0; padding: 2.32cqw 3.49cqw; width: 44.88cqw; border: 1px solid #bf760c; font-size: 2.79cqw; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .app-banner-preview-panel .app-banner-preview:before { background: #00000059; }
 .app-state-preview[data-region=jharkhand] { --preview-pattern-width: 433.667px; }

@@ -34,7 +34,6 @@
             </div>
             <x-admin.form-field name="eyebrow" label="Small heading (optional)" :value="$banner->eyebrow ?? null" maxlength="40" placeholder="e.g. CLOSER TO THE ROOTS" data-banner-field="eyebrow" />
             <div class="admin-form-field"><label for="banner-title">Headline</label><textarea id="banner-title" name="title" rows="2" maxlength="80" required data-banner-field="title">{{ old('title', $banner->title ?? '') }}</textarea><small class="muted">Keep it short. The app shows up to two lines.</small></div>
-            <x-admin.form-field name="tagline" label="Tagline (optional)" :value="$banner->tagline ?? null" maxlength="140" data-banner-field="tagline" /><small class="muted">Used as the banner accessibility description in the regional app design.</small>
             <x-admin.form-field name="button_text" label="Button text" :value="$banner->button_text ?? null" maxlength="40" required data-banner-field="button" />
             <div class="admin-form-field"><label for="banner-destination">Button opens</label><select id="banner-destination" name="destination" required>@foreach ($destinations as $value => $label)<option value="{{ $value }}" @selected(old('destination', $banner->destination ?? 'villages') === $value)>{{ $label }}</option>@endforeach</select></div>
             <div class="form-grid two">
@@ -52,7 +51,7 @@
         <x-admin.app-preview-header :state="$previewState" />
         <div class="app-banner-preview">
             <img data-banner-preview-image @if (isset($banner)) src="{{ route('admin.app-banners.image', ['appBanner' => $banner, 'v' => $banner->version]) }}" @else hidden @endif alt="">
-            <div class="app-banner-preview-content"><small data-banner-preview="eyebrow">{{ old('eyebrow', $banner->eyebrow ?? '') }}</small><strong data-banner-preview="title">{{ old('title', $banner->title ?? 'Your banner headline') }}</strong><p data-banner-preview="tagline">{{ old('tagline', $banner->tagline ?? '') }}</p><span data-banner-preview="button">{{ old('button_text', $banner->button_text ?? 'Discover villages') }}</span></div>
+            <div class="app-banner-preview-content"><small data-banner-preview="eyebrow">{{ old('eyebrow', $banner->eyebrow ?? '') }}</small><strong data-banner-preview="title">{{ old('title', $banner->title ?? 'Your banner headline') }}</strong><span data-banner-preview="button">{{ old('button_text', $banner->button_text ?? 'Discover villages') }}</span></div>
         </div>
         <div class="app-preview-paper app-banner-art"><img class="app-banner-art--jharkhand" src="{{ asset('images/admin/xd-jharkhand-elephant.webp') }}" width="120" height="105" alt=""><img class="app-banner-art--odisha" src="{{ asset('images/admin/xd-odisha-wheel.svg') }}" width="120" height="105" alt=""></div>
         <p class="app-preview-paper app-preview-caption">Nearby attractions<br><small>In <span data-banner-state-caption>{{ $previewState }}</span></small></p>
