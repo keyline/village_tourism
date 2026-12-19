@@ -38,6 +38,7 @@ class TouristListingActionBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final callColor = AppColors.forTheme(context, JharkhandColors.olive);
     final numbers = listing.contactNumbers
         .map((number) => number.trim())
         .where((number) => number.isNotEmpty)
@@ -76,9 +77,9 @@ class TouristListingActionBar extends StatelessWidget {
                       label: const Text('Enquire'),
                       style: FilledButton.styleFrom(
                         padding: const EdgeInsets.symmetric(horizontal: 10),
-                         shape: RoundedRectangleBorder(
-                            borderRadius: BorderRadius.circular(10),
-                          ),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(10),
+                        ),
                       ),
                     ),
                   ),
@@ -96,12 +97,12 @@ class TouristListingActionBar extends StatelessWidget {
                         icon: const Icon(Icons.phone_outlined, size: 18),
                         label: const Text('Call'),
                         style: OutlinedButton.styleFrom(
-                          backgroundColor: AppColors.forTheme(context, JharkhandColors.olive),
+                          backgroundColor: callColor,
+                          side: BorderSide(color: callColor),
                           minimumSize: const Size(48, 48),
                           padding: const EdgeInsets.symmetric(horizontal: 10),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(10),
-                           side: BorderSide(color: AppColors.forTheme(context, JharkhandColors.olive)),
                           ),
                         ),
                       ),

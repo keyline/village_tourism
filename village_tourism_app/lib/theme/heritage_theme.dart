@@ -144,7 +144,7 @@ class HeritagePaper extends StatelessWidget {
   );
 }
 
-class HeritageScaffold extends StatelessWidget {
+class HeritageScaffold extends StatefulWidget {
   const HeritageScaffold({
     this.appBar,
     this.body,
@@ -157,29 +157,72 @@ class HeritageScaffold extends StatelessWidget {
   final Widget? bottomNavigationBar;
 
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: appBar,
-    body: body == null
-        ? null
-        : Stack(
-            fit: StackFit.expand,
-            children: [
-              HeritagePaper(child: body!),
-              if (appBar == null && HeritageIdentity.of(context).usesXdDesign)
-                Positioned(
-                  top: 0,
-                  left: 0,
-                  right: 0,
-                  height: MediaQuery.paddingOf(context).top,
-                  child: const ColoredBox(
-                    key: Key('heritage-status-bar'),
-                    color: Colors.white,
-                  ),
-                ),
-            ],
-          ),
-    bottomNavigationBar: bottomNavigationBar,
-  );
+  State<HeritageScaffold> createState() => _HeritageScaffoldState();
+}
+
+class _HeritageScaffoldState extends State<HeritageScaffold> {
+  double? _paperHeight;
+  Size? _viewSize;
+
+  @override
+  Widget build(BuildContext context) {
+    final keyboardHeight = MediaQuery.viewInsetsOf(context).bottom;
+    final viewSize = MediaQuery.sizeOf(context);
+    return Scaffold(
+      appBar: widget.appBar,
+      body: widget.body == null
+          ? null
+          : LayoutBuilder(
+              builder: (context, constraints) {
+                if (keyboardHeight == 0) {
+                  _paperHeight = constraints.maxHeight;
+                } else if (_paperHeight == null) {
+                  _paperHeight = constraints.maxHeight + keyboardHeight;
+                } else if (_viewSize != null && _viewSize != viewSize) {
+                  _paperHeight =
+                      (_paperHeight! + viewSize.height - _viewSize!.height)
+                          .clamp(0.0, viewSize.height);
+                }
+                _viewSize = viewSize;
+                return Stack(
+                  fit: StackFit.expand,
+                  children: [
+                    // Resize the form viewport without recentering the paper behind it.
+                    ClipRect(
+                      child: OverflowBox(
+                        alignment: Alignment.topCenter,
+                        minHeight: _paperHeight,
+                        maxHeight: _paperHeight,
+                        child: HeritagePaper(
+                          child: Align(
+                            alignment: Alignment.topCenter,
+                            child: SizedBox(
+                              height: constraints.maxHeight,
+                              child: widget.body,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
+                    if (widget.appBar == null &&
+                        HeritageIdentity.of(context).usesXdDesign)
+                      Positioned(
+                        top: 0,
+                        left: 0,
+                        right: 0,
+                        height: MediaQuery.paddingOf(context).top,
+                        child: const ColoredBox(
+                          key: Key('heritage-status-bar'),
+                          color: Colors.white,
+                        ),
+                      ),
+                  ],
+                );
+              },
+            ),
+      bottomNavigationBar: widget.bottomNavigationBar,
+    );
+  }
 }
 
 class HeritageHeaderArtwork extends StatelessWidget {

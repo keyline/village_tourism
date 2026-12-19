@@ -179,7 +179,7 @@ class _StateSelectionCard extends StatelessWidget {
     return Semantics(
       selected: selected,
       child: Material(
-        color: region.backgroundColor,
+        color: Colors.white,
         clipBehavior: Clip.antiAlias,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(6),
@@ -219,11 +219,6 @@ class _StateSelectionCard extends StatelessWidget {
                           ?.copyWith(color: region.primaryColor),
                     ),
                   ),
-                  if (region != HeritageRegion.neutral)
-                    HeritageIdentity(
-                      region: region,
-                      child: const HeritageBorder(),
-                    ),
                 ],
               ),
               Positioned(
