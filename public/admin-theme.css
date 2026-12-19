@@ -55,6 +55,7 @@
 .admin-ui .admin-multi-select[open] summary,.admin-ui .admin-multi-select-panel { border-color: var(--admin-primary); }
 .admin-ui .admin-pagination a { color: var(--admin-primary); border-color: var(--admin-border); }
 .admin-ui .enquiry-response { background: #fff; border-color: var(--admin-border); }
+.admin-ui .admin-notice-success { background: var(--admin-paper); border-color: var(--admin-border); color: var(--admin-primary); }
 .admin-ui .auth-card { border-color: var(--admin-border); }
 .admin-ui.admin-login .shell { background: var(--admin-paper); }
 .admin-ui.admin-login .story { background: #63321e; }
