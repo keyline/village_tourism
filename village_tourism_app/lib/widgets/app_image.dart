@@ -1,5 +1,5 @@
-import 'dart:typed_data';
-
+import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 
 import '../models/listing_photo.dart';
@@ -37,7 +37,9 @@ class _AppImageState extends State<AppImage> {
       image: _bytes != null
           ? MemoryImage(_bytes!)
           : ['http', 'https'].contains(Uri.tryParse(widget.asset)?.scheme)
-          ? NetworkImage(widget.asset)
+          ? kIsWeb
+                ? NetworkImage(widget.asset)
+                : CachedNetworkImageProvider(widget.asset)
           : AssetImage(widget.asset) as ImageProvider,
       fit: widget.fit,
       excludeFromSemantics: true,
