@@ -30,3 +30,6 @@ Thumbs.db
 *.md
 
 /village_tourism.sql
+
+# Confidential VAPT reports and assessment evidence
+SETU_VAPT_*
