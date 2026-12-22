@@ -44,12 +44,12 @@ class TouristAuthenticationTest extends TestCase
         $this->assertDatabaseHas('tourist_sessions', ['token_hash' => hash('sha256', $token), 'user_id' => $user->id]);
         $this->assertDatabaseMissing('tourist_sessions', ['token_hash' => $token]);
         $this->withToken($token)->getJson('/api/v1/tourist/me')->assertOk()->assertJsonPath('data.email', 'traveller@example.test')->assertJsonPath('data.phone', '');
-        $this->putJson('/api/v1/tourist/me', ['name' => 'Mira', 'phone' => '+91 98765 43210', 'address' => 'Kolkata', 'version' => 1])->assertOk()->assertJsonPath('data.version', 2);
+        $this->putJson('/api/v1/tourist/me', ['name' => 'Mira', 'phone' => '9876543210', 'address' => 'Kolkata', 'version' => 1])->assertOk()->assertJsonPath('data.version', 2);
         $this->deleteJson('/api/v1/tourist/session')->assertOk();
         $this->getJson('/api/v1/tourist/me')->assertUnauthorized();
         $this->travel(61)->seconds();
         $token = $this->signIn();
-        $this->withToken($token)->getJson('/api/v1/tourist/me')->assertOk()->assertJsonPath('data.name', 'Mira')->assertJsonPath('data.phone', '+91 98765 43210')->assertJsonPath('data.address', 'Kolkata');
+        $this->withToken($token)->getJson('/api/v1/tourist/me')->assertOk()->assertJsonPath('data.name', 'Mira')->assertJsonPath('data.phone', '9876543210')->assertJsonPath('data.address', 'Kolkata');
         $this->assertDatabaseCount('tourist_profiles', 1);
         $this->assertDatabaseCount('users', 1);
         $this->assertDatabaseCount('tourist_reviews', 0);

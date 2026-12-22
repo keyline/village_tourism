@@ -23,11 +23,12 @@ class AdminDirectoryPagesTest extends TestCase
     {
         $this->signIn();
 
-        $this->get(route('admin.categories.index'))->assertOk()
+        $this->get(route('admin.talukas.index'))->assertOk()
             ->assertSee('class="master-menu"', false)
             ->assertSee('master-menu-trigger active', false)
             ->assertSee('Master</span>', false)
-            ->assertSee('Listing Category')
+            ->assertDontSee('Listing Category')
+            ->assertDontSee('/admin/categories', false)
             ->assertSee('aria-current="page"', false);
 
         $this->get(route('admin.villagers.index'))->assertOk()
@@ -35,8 +36,8 @@ class AdminDirectoryPagesTest extends TestCase
             ->assertDontSee('master-menu-trigger active', false)
             ->assertSee('Villagers')
             ->assertSee('<span>Listing</span>', false)
-            ->assertSee('Announcements')
-            ->assertSee('Reports');
+            ->assertDontSee('Announcements')
+            ->assertDontSee('Reports');
     }
 
     public function test_directory_and_tours_require_super_admin(): void

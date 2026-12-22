@@ -109,7 +109,7 @@ class AdminOfferingTest extends TestCase
         $this->assertSame([$villager->id], $offering->villagers()->pluck('villager_profiles.id')->all());
         $this->get(route('admin.offerings.edit', $offering))->assertOk()->assertSee('value="'.$villager->id.'" checked', false);
         $this->get(route('admin.offerings.index'))->assertOk()->assertSee('Kotpad / Girla');
-        $this->get(route('admin.offerings.show', $offering))->assertOk()->assertSee('https://example.org/handloom');
+        $this->get(route('admin.offerings.show', $offering))->assertOk()->assertSee('https://example.org/handloom')->assertSee('Disapprove')->assertDontSee('Deapprove')->assertDontSee('>Delete</button>', false);
 
         $this->post(route('admin.offerings.approve', $offering), ['version' => 2])->assertConflict();
         $this->assertSame('approved', $offering->fresh()->status);

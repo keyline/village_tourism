@@ -28,7 +28,7 @@ class AdminTouristTest extends TestCase
     /** @return array<string, string> */
     private function details(): array
     {
-        return ['name' => 'Ananya Sen', 'email' => 'ananya@example.test', 'phone' => '+91 9876543210', 'address' => 'Main Street, Koraput, Odisha'];
+        return ['name' => 'Ananya Sen', 'email' => 'ananya@example.test', 'phone' => '9876543210', 'address' => 'Main Street, Koraput, Odisha'];
     }
 
     public function test_tourist_account_can_be_added_edited_and_deactivated_without_review(): void
@@ -47,7 +47,7 @@ class AdminTouristTest extends TestCase
         $this->get(route('admin.tourists.show', $tourist))->assertOk()->assertSee($data['address']);
         $this->assertFalse(Route::has('admin.tourists.approve'));
         $this->assertFalse(Route::has('admin.tourists.deapprove'));
-        $this->get(route('admin.tourists.show', $tourist))->assertDontSee('Approve tourist')->assertDontSee('Deapprove tourist');
+        $this->get(route('admin.tourists.show', $tourist))->assertDontSee('Approve tourist')->assertDontSee('Disapprove tourist');
         $this->put(route('admin.tourists.update', $tourist), [...$data, 'name' => 'Ananya Das', 'version' => 1])->assertRedirect()->assertSessionHasNoErrors();
         $this->assertSame('active', $tourist->fresh()->status);
         $this->assertSame('Ananya Das', $tourist->user->fresh()->name);

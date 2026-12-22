@@ -13,15 +13,14 @@
         @endif
         <a class="button secondary" href="{{ route('admin.events.edit', $event) }}">Edit</a>
         @if (in_array($event->status, ['pending', 'deapproved'], true))
-            <x-admin.confirm-dialog :action="route('admin.events.approve', $event)" title="Approve event?" :message="'Approve '.$event->name.'? It can be deapproved later.'" confirm-label="Approve"><input type="hidden" name="version" value="{{ $event->version }}"><x-slot:trigger><button class="button" type="button">Approve</button></x-slot:trigger></x-admin.confirm-dialog>
+            <x-admin.confirm-dialog :action="route('admin.events.approve', $event)" title="Approve event?" :message="'Approve '.$event->name.'? It can be disapproved later.'" confirm-label="Approve"><input type="hidden" name="version" value="{{ $event->version }}"><x-slot:trigger><button class="button" type="button">Approve</button></x-slot:trigger></x-admin.confirm-dialog>
         @endif
         @if ($event->status === 'approved')
-            <x-admin.confirm-dialog :action="route('admin.events.deapprove', $event)" title="Deapprove event?" :message="'Deapprove '.$event->name.'? It will leave the approved state.'" confirm-label="Deapprove"><input type="hidden" name="version" value="{{ $event->version }}"><x-slot:trigger><button class="button secondary" type="button">Deapprove</button></x-slot:trigger></x-admin.confirm-dialog>
+            <x-admin.confirm-dialog :action="route('admin.events.deapprove', $event)" title="Disapprove event?" :message="'Disapprove '.$event->name.'? It will leave the approved state.'" confirm-label="Disapprove"><input type="hidden" name="version" value="{{ $event->version }}"><x-slot:trigger><button class="button secondary" type="button">Disapprove</button></x-slot:trigger></x-admin.confirm-dialog>
         @endif
         @if ($event->status !== 'deactivated')
             <x-admin.confirm-dialog :action="route('admin.events.deactivate', $event)" title="Deactivate event?" :message="'Deactivate '.$event->name.'? It will be hidden. You can reactivate it later.'" confirm-label="Deactivate"><input type="hidden" name="version" value="{{ $event->version }}"><x-slot:trigger><button class="button danger" type="button">Deactivate</button></x-slot:trigger></x-admin.confirm-dialog>
         @endif
-        <x-admin.delete-listing module="events" :record="$event" />
     </div>
     <dl class="registration-details">
         <div class="registration-details-full"><dt>Short description</dt><dd>{{ $event->short_description ?: '?' }}</dd></div>
@@ -35,7 +34,7 @@
         <div><dt>Contact number</dt><dd>{{ $event->contact_number ?: '—' }}</dd></div>
         <div><dt>Email ID</dt><dd>{{ $event->email ?: '—' }}</dd></div>
         <div><dt>Website</dt><dd>@if ($event->website)<a href="{{ $event->website }}" target="_blank" rel="noopener noreferrer">{{ $event->website }}</a>@else — @endif</dd></div>
-        <div><dt>Status</dt><dd><span class="badge {{ $event->status === 'deactivated' ? 'retired' : $event->status }}">{{ ucfirst($event->status) }}</span></dd></div>
+        <div><dt>Status</dt><dd><span class="badge {{ $event->status === 'deactivated' ? 'retired' : $event->status }}">{{ $event->status === 'deapproved' ? 'Disapproved' : ucfirst($event->status) }}</span></dd></div>
         @include('admin.partials.content-videos-gallery', ['record' => $event])
         <div><dt>Version</dt><dd>{{ $event->version }}</dd></div>
         @if ($event->reviewed_at)<div><dt>Last reviewed</dt><dd>{{ $event->reviewed_at->copy()->timezone('Asia/Kolkata')->format('d M Y, h:i A T') }} by {{ $event->reviewer?->name ?? 'Former admin' }}</dd></div>@endif

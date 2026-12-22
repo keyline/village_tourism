@@ -44,7 +44,7 @@ class VillagerManagementController extends Controller
         $data = $request->validate([
             'name' => ['required', 'string', 'max:80'],
             'email' => ['nullable', 'email', 'max:255', Rule::unique('users', 'email')->ignore($villagerProfile->user_id)],
-            'phone' => ['sometimes', 'required', 'string', 'regex:/^[6-9][0-9]{9}$/', Rule::unique('villager_profiles', 'phone')->ignore($villagerProfile->id)],
+            'phone' => ['sometimes', 'required', 'string', 'regex:/\\A[6-9][0-9]{9}\\z/', Rule::unique('villager_profiles', 'phone')->ignore($villagerProfile->id)],
             'address' => ['nullable', 'string', 'min:10', 'max:300'],
             'state_id' => ['nullable', 'integer', Rule::exists('states', 'id')->where(fn ($query) => $query->where('status', 'active')->orWhere('id', $villagerProfile->state_id))],
             'district_id' => ['nullable', 'integer', $districtRule],

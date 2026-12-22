@@ -165,7 +165,7 @@ class OfferingController extends Controller
         $request->validate(['version' => ['required', 'integer', 'min:1']]);
         $this->changeStatus($request->attributes->get('admin_identity')['user'], $offering, $from, $to, $request->integer('version'));
 
-        return redirect()->route('admin.offerings.show', $offering)->with('status', 'Offering '.($to === 'deapproved' ? 'deapproved' : $to).'.');
+        return redirect()->route('admin.offerings.show', $offering)->with('status', 'Offering '.($to === 'deapproved' ? 'disapproved' : $to).'.');
     }
 
     /** @param list<string> $from */

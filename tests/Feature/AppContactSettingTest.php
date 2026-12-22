@@ -23,7 +23,7 @@ class AppContactSettingTest extends TestCase
     {
         $path = route('admin.app-contact-settings.edit');
         $save = route('admin.app-contact-settings.update');
-        $data = ['name' => 'SETU help', 'email' => 'help@example.test', 'phone' => '+91 9876543210'];
+        $data = ['name' => 'SETU help', 'email' => 'help@example.test', 'phone' => '9876543210'];
         $this->get($path)->assertRedirect(route('admin.login'));
         $this->put($save, $data)->assertRedirect(route('admin.login'));
         foreach (['tourist', 'villager'] as $role) {
@@ -50,7 +50,7 @@ class AppContactSettingTest extends TestCase
         $admin = User::factory()->create(['role' => 'super_admin']);
         $this->withCookie('admin_token', app(AdminToken::class)->issue($admin));
         $path = route('admin.app-contact-settings.update');
-        foreach (['123', '9876543210, 9876543211', '9876543210/9876543211', 'abc9876543210'] as $phone) {
+        foreach (['123', '+919876543210', '98765 43210', '98765-43210', ' 9876543210', '9876543210 ', '9876543210/9876543211', 'abc9876543210'] as $phone) {
             $this->put($path, ['name' => 'SETU', 'phone' => $phone])->assertSessionHasErrors('phone');
         }
         $this->put($path, ['name' => '', 'email' => 'invalid'])->assertSessionHasErrors(['name', 'email']);

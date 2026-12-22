@@ -39,7 +39,7 @@ class DistrictController extends Controller
         $data = $this->validatedDistrict($request);
 
         DB::transaction(function () use ($data): void {
-            $district = District::create(collect($data)->only(['state_id', 'name', 'by_road', 'short_description', 'description'])->all());
+            $district = District::create(collect($data)->only(['state_id', 'name', 'by_road'])->all());
             $this->syncSelections($district, $data);
         });
 
@@ -59,7 +59,7 @@ class DistrictController extends Controller
         $data = $this->validatedDistrict($request, $district);
 
         DB::transaction(function () use ($district, $data): void {
-            $district->update(collect($data)->only(['state_id', 'name', 'by_road', 'short_description', 'description'])->all());
+            $district->update(collect($data)->only(['state_id', 'name', 'by_road'])->all());
             $this->syncSelections($district, $data);
         });
 
@@ -106,14 +106,12 @@ class DistrictController extends Controller
     /** @return array<string, mixed> */
     private function validatedDistrict(Request $request, ?District $district = null): array
     {
-        abort_if(array_diff(array_keys($request->except(['_token', '_method'])), ['state_id', 'name', 'airport_ids', 'rail_station_ids', 'headquarter_ids', 'pins', 'by_road', 'short_description', 'description']) !== [], 422);
+        abort_if(array_diff(array_keys($request->except(['_token', '_method'])), ['state_id', 'name', 'airport_ids', 'rail_station_ids', 'headquarter_ids', 'pins', 'by_road']) !== [], 422);
 
         return $request->validate([
             'state_id' => ['required', 'integer', Rule::exists('states', 'id')->where('status', 'active')],
             'name' => ['required', 'string', 'min:2', 'max:150', 'not_regex:/[<>\pC]/u', Rule::unique('districts')->where('state_id', $request->input('state_id'))->ignore($district?->id)],
             'by_road' => ['nullable', 'string', 'max:5000', 'not_regex:/[<>\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/'],
-            'short_description' => ['nullable', 'string', 'max:500', 'not_regex:/[<>\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/'],
-            'description' => ['nullable', 'string', 'max:10000', 'not_regex:/[<>\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/'],
             'airport_ids' => ['sometimes', 'array', 'list'],
             'airport_ids.*' => ['required', 'integer', 'distinct', Rule::exists('airports', 'id')->where('status', 'active')],
             'rail_station_ids' => ['sometimes', 'array', 'list'],

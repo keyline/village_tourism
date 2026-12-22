@@ -77,7 +77,7 @@ class AdminVillagerOverviewTest extends TestCase
         foreach (['home', 'admin.dashboard'] as $name) {
             $this->get(route($name))->assertOk()->assertViewHas('registeredTouristCount', 2)
                 ->assertViewHas('pendingListingCount', 0)->assertSee('No listings awaiting review')
-                ->assertSee(route('admin.tourists.index'))->assertSee(route('admin.reports.index'))
+                ->assertSee(route('admin.tourists.index'))->assertDontSee('Reports &amp; insights', false)
                 ->assertSee('Refresh the page to update counts.')
                 ->assertDontSee('Awaiting tourist records')->assertDontSee('Upcoming');
         }

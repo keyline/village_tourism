@@ -29,11 +29,14 @@ class PhoneNumberValidationTest extends TestCase
     public static function numbers(): array
     {
         return [
-            'local' => ['9876543210', true], 'country code' => ['+91 98765 43210', true],
-            'international landline' => ['+44 (20) 1234-5678', true], 'local landline' => ['(020) 1234-5678', true],
-            'minimum digits' => ['1234567', true], 'maximum digits' => ['+123456789012345', true],
-            'too short' => ['123456', false], 'too long' => ['1234567890123456', false],
-            'punctuation only' => ['()---()', false], 'letters' => ['call9876543210', false],
+            'starts with six' => ['6123456789', true], 'starts with seven' => ['7123456789', true],
+            'starts with eight' => ['8123456789', true], 'starts with nine' => ['9123456789', true],
+            'too short' => ['987654321', false], 'too long' => ['98765432100', false],
+            'starts with zero' => ['0123456789', false], 'starts below six' => ['5123456789', false],
+            'leading space' => [' 9876543210', false], 'trailing space' => ['9876543210 ', false],
+            'plus sign' => ['+919876543210', false], 'hyphen' => ['98765-43210', false],
+            'parentheses' => ['(020)12345678', false], 'punctuation only' => ['()---()', false],
+            'letters' => ['call9876543210', false],
             'comma list' => ['9876543210,9123456789', false], 'slash list' => ['9876543210/9123456789', false],
             'semicolon list' => ['9876543210;9123456789', false], 'space list' => ['9876543210 9123456789', false],
             'misplaced plus' => ['98765+43210', false], 'extra plus' => ['++919876543210', false],
@@ -43,7 +46,7 @@ class PhoneNumberValidationTest extends TestCase
     }
 
     #[DataProvider('numbers')]
-    public function test_general_phone_validation_accepts_one_formatted_number(mixed $number, bool $valid): void
+    public function test_general_phone_validation_accepts_only_ten_digit_indian_mobile_numbers(mixed $number, bool $valid): void
     {
         $validator = Validator::make(['phone' => $number], ['phone' => ['required', new PhoneNumber]]);
 
@@ -96,7 +99,7 @@ class PhoneNumberValidationTest extends TestCase
         $key = $module === 'accommodations' ? 'contact_numbers' : 'contact_number';
         $errorKey = $module === 'accommodations' ? 'contact_numbers.0' : 'contact_number';
         $class = ContentModules::MODELS[$module];
-        foreach (['------', '123456', '1234567890123456', '9876543210,9123456789', '+44 (20 1234-5678'] as $invalid) {
+        foreach (['------', '987654321', '98765432100', '5123456789', '9876543210,9123456789', '+442012345678', '4420 12345678', ' 442012345678', '442012345678 '] as $invalid) {
             $payload = [...$data, $key => $module === 'accommodations' ? [$invalid] : $invalid];
             if ($villager) {
                 $this->postJson($path, $payload)->assertUnprocessable()->assertJsonValidationErrors($errorKey);
@@ -105,7 +108,7 @@ class PhoneNumberValidationTest extends TestCase
             }
             $this->assertSame(0, $class::query()->count());
         }
-        $valid = '+44 (20) 1234-5678';
+        $valid = '9876543210';
         $payload = [...$data, $key => $module === 'accommodations' ? [$valid] : $valid];
         if ($villager) {
             $this->postJson($path, $payload)->assertSuccessful();

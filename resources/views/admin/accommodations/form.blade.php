@@ -30,7 +30,7 @@
         <div class="admin-form-full"><x-admin.multi-select name="villager_ids" label="Villagers" :options="$villagers" :selected="old('villager_ids', isset($accommodation) ? $accommodation->villagers->modelKeys() : [])" placeholder="Select villagers" village-select-name="village_ids" /></div>
         <div class="admin-form-field admin-form-full"><label for="accommodation-contact-input">Contact numbers</label>
             <div id="accommodation-contact-tags" class="accommodation-contact-tags">@foreach ($selectedContacts as $number)<span class="accommodation-contact-tag"><span>{{ $number }}</span><input type="hidden" name="contact_numbers[]" value="{{ $number }}"><button type="button" aria-label="Remove contact {{ $number }}">&times;</button></span>@endforeach</div>
-            <div class="accommodation-contact-entry"><input id="accommodation-contact-input" type="tel" inputmode="tel" autocomplete="tel" maxlength="25" pattern="{{ \App\Rules\PhoneNumber::HTML_PATTERN }}" title="{{ \App\Rules\PhoneNumber::MESSAGE }}" placeholder="Enter a contact number"><button class="button secondary" id="accommodation-contact-add" type="button">Add number</button></div>
+            <div class="accommodation-contact-entry"><input id="accommodation-contact-input" type="tel" inputmode="numeric" autocomplete="tel" maxlength="10" pattern="{{ \App\Rules\PhoneNumber::HTML_PATTERN }}" title="{{ \App\Rules\PhoneNumber::MESSAGE }}" placeholder="Enter a contact number"><button class="button secondary" id="accommodation-contact-add" type="button">Add number</button></div>
             <small class="muted">Add each contact number separately. Up to 10 numbers; leave empty if none is available.</small>
             @error('contact_numbers')<p role="alert">{{ $message }}</p>@enderror @error('contact_numbers.*')<p role="alert">{{ $message }}</p>@enderror
         </div>
@@ -64,7 +64,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const add = () => {
         const number = input.value.trim();
         input.value = number;
-        if (!number || number.length > 25 || !input.checkValidity()) { input.setCustomValidity(@json(\App\Rules\PhoneNumber::MESSAGE)); input.reportValidity(); return; }
+        if (!number || number.length > 10 || !input.checkValidity()) { input.setCustomValidity(@json(\App\Rules\PhoneNumber::MESSAGE)); input.reportValidity(); return; }
         if ([...tags.querySelectorAll('input[name="contact_numbers[]"]')].some(field => field.value === number)) { input.setCustomValidity('This number has already been added.'); input.reportValidity(); return; }
         if (tags.children.length >= 10) { input.setCustomValidity('You can add up to 10 contact numbers.'); input.reportValidity(); return; }
         const tag = document.createElement('span'); tag.className = 'accommodation-contact-tag';

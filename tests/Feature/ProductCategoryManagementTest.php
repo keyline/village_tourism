@@ -31,9 +31,17 @@ class ProductCategoryManagementTest extends TestCase
         }
         $this->get(route('admin.product-categories.index'))->assertRedirect(route('admin.login'));
         $this->signIn();
-        $this->post(route('admin.product-categories.store'), ['name' => 'Mats'])->assertRedirect();
+        $this->get(route('admin.product-categories.index'))->assertOk()
+            ->assertSee('Product/Service Category')
+            ->assertDontSee('Product Category Master')
+            ->assertDontSee('Product Categories');
+        $this->get(route('admin.product-categories.create'))->assertOk()->assertSee('Add Product/Service Category');
+        $this->post(route('admin.product-categories.store'), ['name' => 'Mats'])
+            ->assertRedirect()
+            ->assertSessionHas('status', 'Product/Service Category added.');
         $category = ProductCategory::query()->where('name', 'Mats')->firstOrFail();
         $this->get(route('admin.product-categories.index', ['search' => 'Mats']))->assertOk()->assertSee('Mats');
+        $this->get(route('admin.product-categories.edit', $category))->assertOk()->assertSee('Edit Product/Service Category');
         $this->put(route('admin.product-categories.update', $category), ['name' => 'Floor mats'])->assertRedirect();
         $this->post(route('admin.product-categories.disable', $category))->assertRedirect();
         $this->assertSame('disabled', $category->fresh()->status);

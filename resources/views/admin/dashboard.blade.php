@@ -37,7 +37,7 @@
     <section class="modules" aria-label="Management sections">
         <a class="module" href="{{ route('admin.villages.index') }}"><span class="module-icon"><svg class="icon" aria-hidden="true"><use href="#i-map"/></svg></span><div><h3>Village directory</h3><p>Manage destinations and village information.</p></div></a>
         <a class="module" href="{{ route('admin.villagers.index') }}"><span class="module-icon"><svg class="icon" aria-hidden="true"><use href="#i-users"/></svg></span><div><h3>Community registrations</h3><p>Review villagers and manage their accounts.</p></div></a>
-        <a class="module" href="{{ route('admin.reports.index') }}"><span class="module-icon"><svg class="icon" aria-hidden="true"><use href="#i-chart"/></svg></span><div><h3>Reports & insights</h3><p>View registration and listing reports.</p></div></a>
+        {{-- <a class="module" href="{{ route('admin.reports.index') }}"><span class="module-icon"><svg class="icon" aria-hidden="true"><use href="#i-chart"/></svg></span><div><h3>Reports & insights</h3><p>View registration and listing reports.</p></div></a> --}}
     </section>
     <footer class="footer"><span>{{ config('app.name') }} &middot; Super Admin</span><span>For authorized administration only</span></footer>
 </div>

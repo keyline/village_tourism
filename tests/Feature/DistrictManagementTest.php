@@ -44,8 +44,6 @@ class DistrictManagementTest extends TestCase
             'headquarter_ids' => Headquarter::whereIn('name', ['Koraput', 'Jeypore'])->pluck('id')->all(),
             'pins' => ['764020', '764021'],
             'by_road' => "NH 26\nState highways",
-            'short_description' => 'Eastern Ghats landscapes',
-            'description' => 'District description.',
         ];
     }
 
@@ -67,6 +65,8 @@ class DistrictManagementTest extends TestCase
             ->assertSee('Search nearest hq')
             ->assertSee('type="checkbox" name="airport_ids[]"', false)
             ->assertSee('PIN codes')
+            ->assertDontSee('name="short_description"', false)
+            ->assertDontSee('id="district-description"', false)
             ->assertDontSee('Hold Ctrl or Command');
         $this->post(route('admin.districts.store'), $this->districtData())->assertRedirect(route('admin.districts.index'));
         $district = District::firstOrFail();
@@ -76,6 +76,8 @@ class DistrictManagementTest extends TestCase
         $this->assertCount(2, $district->railStations);
         $this->assertCount(2, $district->headquarters);
         $this->assertSame(['764020', '764021'], $district->pins()->orderBy('pin')->pluck('pin')->all());
+        $this->assertNull($district->short_description);
+        $this->assertNull($district->description);
         $this->get(route('admin.districts.index'))
             ->assertOk()
             ->assertSee('By air')
@@ -111,6 +113,18 @@ class DistrictManagementTest extends TestCase
         $data = $this->districtData();
         $data['status'] = 'active';
         $this->post(route('admin.districts.store'), $data)->assertStatus(422);
+        $this->assertDatabaseCount('districts', 0);
+    }
+
+    public function test_removed_description_fields_are_rejected_and_not_stored(): void
+    {
+        $this->signIn();
+        $data = $this->districtData();
+        $data['short_description'] = 'Eastern Ghats landscapes';
+        $data['description'] = 'District description.';
+
+        $this->post(route('admin.districts.store'), $data)->assertStatus(422);
+
         $this->assertDatabaseCount('districts', 0);
     }
 

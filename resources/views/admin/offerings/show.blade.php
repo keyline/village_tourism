@@ -13,15 +13,14 @@
         @endif
         <a class="button secondary" href="{{ route('admin.offerings.edit', $offering) }}">Edit</a>
         @if (in_array($offering->status, ['pending', 'deapproved'], true))
-            <x-admin.confirm-dialog :action="route('admin.offerings.approve', $offering)" title="Approve offering?" :message="'Approve '.$offering->name.'? It can be deapproved later.'" confirm-label="Approve"><input type="hidden" name="version" value="{{ $offering->version }}"><x-slot:trigger><button class="button" type="button">Approve</button></x-slot:trigger></x-admin.confirm-dialog>
+            <x-admin.confirm-dialog :action="route('admin.offerings.approve', $offering)" title="Approve offering?" :message="'Approve '.$offering->name.'? It can be disapproved later.'" confirm-label="Approve"><input type="hidden" name="version" value="{{ $offering->version }}"><x-slot:trigger><button class="button" type="button">Approve</button></x-slot:trigger></x-admin.confirm-dialog>
         @endif
         @if ($offering->status === 'approved')
-            <x-admin.confirm-dialog :action="route('admin.offerings.deapprove', $offering)" title="Deapprove offering?" :message="'Deapprove '.$offering->name.'? It will leave the approved state.'" confirm-label="Deapprove"><input type="hidden" name="version" value="{{ $offering->version }}"><x-slot:trigger><button class="button secondary" type="button">Deapprove</button></x-slot:trigger></x-admin.confirm-dialog>
+            <x-admin.confirm-dialog :action="route('admin.offerings.deapprove', $offering)" title="Disapprove offering?" :message="'Disapprove '.$offering->name.'? It will leave the approved state.'" confirm-label="Disapprove"><input type="hidden" name="version" value="{{ $offering->version }}"><x-slot:trigger><button class="button secondary" type="button">Disapprove</button></x-slot:trigger></x-admin.confirm-dialog>
         @endif
         @if ($offering->status !== 'deactivated')
             <x-admin.confirm-dialog :action="route('admin.offerings.deactivate', $offering)" title="Deactivate offering?" :message="'Deactivate '.$offering->name.'? It will be hidden. You can reactivate it later.'" confirm-label="Deactivate"><input type="hidden" name="version" value="{{ $offering->version }}"><x-slot:trigger><button class="button danger" type="button">Deactivate</button></x-slot:trigger></x-admin.confirm-dialog>
         @endif
-        <x-admin.delete-listing module="offerings" :record="$offering" />
     </div>
     <dl class="registration-details">
         <div class="registration-details-full"><dt>Short description</dt><dd>{{ $offering->short_description ?: '?' }}</dd></div>
@@ -33,7 +32,7 @@
         <div><dt>Villagers</dt><dd>{{ $offering->villagers->pluck('user.name')->join(', ') ?: 'Not selected' }}</dd></div>
         <div><dt>Location details</dt><dd>{{ $offering->location_text }}</dd></div>
         <div class="registration-details-full"><dt>Link</dt><dd>@if ($offering->link)<a href="{{ $offering->link }}" target="_blank" rel="noopener noreferrer">{{ $offering->link }}</a>@else — @endif</dd></div>
-        <div><dt>Status</dt><dd><span class="badge {{ $offering->status === 'deactivated' ? 'retired' : $offering->status }}">{{ ucfirst($offering->status) }}</span></dd></div>
+        <div><dt>Status</dt><dd><span class="badge {{ $offering->status === 'deactivated' ? 'retired' : $offering->status }}">{{ $offering->status === 'deapproved' ? 'Disapproved' : ucfirst($offering->status) }}</span></dd></div>
         @include('admin.partials.content-videos-gallery', ['record' => $offering])
         <div><dt>Version</dt><dd>{{ $offering->version }}</dd></div>
         @if ($offering->reviewed_at)<div><dt>Last reviewed</dt><dd>{{ $offering->reviewed_at->copy()->timezone('Asia/Kolkata')->format('d M Y, h:i A T') }} by {{ $offering->reviewer?->name ?? 'Former admin' }}</dd></div>@endif

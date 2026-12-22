@@ -217,7 +217,7 @@ class AdminTourTest extends TestCase
         $tour = Tour::query()->firstOrFail();
         $this->assertSame('approved', $tour->status);
         $this->assertSame($data['youtube_video_urls'], $tour->youtube_video_urls);
-        $this->get(route('admin.tours.show', $tour))->assertOk()->assertSee('Open on YouTube');
+        $this->get(route('admin.tours.show', $tour))->assertOk()->assertSee('Open on YouTube')->assertSee('Disapprove')->assertDontSee('Deapprove')->assertDontSee('>Delete</button>', false);
         $this->assertSame(['Cultural', 'Craft'], $tour->types);
         $this->assertSame(2, $tour->villages()->count());
         $this->assertSame(1, $tour->communities()->count());

@@ -16,15 +16,14 @@
         @endif
         <a class="button secondary" href="{{ route('admin.tours.edit', $tour) }}">Edit</a>
         @if (in_array($tour->status, ['pending', 'deapproved'], true))
-            <x-admin.confirm-dialog :action="route('admin.tours.approve', $tour)" title="Approve tour?" :message="'Approve '.$tour->name.'? It can be deapproved later.'" confirm-label="Approve"><input type="hidden" name="version" value="{{ $tour->version }}"><x-slot:trigger><button class="button" type="button" @disabled($tour->villages->isEmpty())>Approve</button></x-slot:trigger></x-admin.confirm-dialog>
+            <x-admin.confirm-dialog :action="route('admin.tours.approve', $tour)" title="Approve tour?" :message="'Approve '.$tour->name.'? It can be disapproved later.'" confirm-label="Approve"><input type="hidden" name="version" value="{{ $tour->version }}"><x-slot:trigger><button class="button" type="button" @disabled($tour->villages->isEmpty())>Approve</button></x-slot:trigger></x-admin.confirm-dialog>
         @endif
         @if ($tour->status === 'approved')
-            <x-admin.confirm-dialog :action="route('admin.tours.deapprove', $tour)" title="Deapprove tour?" :message="'Deapprove '.$tour->name.'? It will leave the approved state.'" confirm-label="Deapprove"><input type="hidden" name="version" value="{{ $tour->version }}"><x-slot:trigger><button class="button secondary" type="button">Deapprove</button></x-slot:trigger></x-admin.confirm-dialog>
+            <x-admin.confirm-dialog :action="route('admin.tours.deapprove', $tour)" title="Disapprove tour?" :message="'Disapprove '.$tour->name.'? It will leave the approved state.'" confirm-label="Disapprove"><input type="hidden" name="version" value="{{ $tour->version }}"><x-slot:trigger><button class="button secondary" type="button">Disapprove</button></x-slot:trigger></x-admin.confirm-dialog>
         @endif
         @if ($tour->status !== 'deactivated')
             <x-admin.confirm-dialog :action="route('admin.tours.deactivate', $tour)" title="Deactivate tour?" :message="'Deactivate '.$tour->name.'? It will be hidden. You can reactivate it later.'" confirm-label="Deactivate"><input type="hidden" name="version" value="{{ $tour->version }}"><x-slot:trigger><button class="button danger" type="button">Deactivate</button></x-slot:trigger></x-admin.confirm-dialog>
         @endif
-        <x-admin.delete-listing module="tours" :record="$tour" />
     </div>
     <dl class="registration-details">
         <div><dt>Short description</dt><dd>{{ $tour->short_description }}</dd></div>
@@ -38,7 +37,7 @@
         <div><dt>Type</dt><dd>{{ implode(', ', $tour->types) }}</dd></div>
         <div><dt>Latitudes</dt><dd>{{ $tour->villages->map(fn ($village) => $village->latitude ?? 'Not set')->join(', ') ?: 'Not selected' }}</dd></div>
         <div><dt>Longitudes</dt><dd>{{ $tour->villages->map(fn ($village) => $village->longitude ?? 'Not set')->join(', ') ?: 'Not selected' }}</dd></div>
-        <div><dt>Status</dt><dd><span class="badge {{ $tour->status === 'deactivated' ? 'retired' : $tour->status }}">{{ ucfirst($tour->status) }}</span></dd></div>
+        <div><dt>Status</dt><dd><span class="badge {{ $tour->status === 'deactivated' ? 'retired' : $tour->status }}">{{ $tour->status === 'deapproved' ? 'Disapproved' : ucfirst($tour->status) }}</span></dd></div>
         @include('admin.partials.content-videos-gallery', ['record' => $tour])
         <div><dt>Version</dt><dd>{{ $tour->version }}</dd></div>
         @if ($tour->reviewed_at)<div><dt>Last reviewed</dt><dd>{{ $tour->reviewed_at->copy()->timezone('Asia/Kolkata')->format('d M Y, h:i A T') }} by {{ $tour->reviewer?->name ?? 'Former admin' }}</dd></div>@endif

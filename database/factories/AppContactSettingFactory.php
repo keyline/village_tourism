@@ -10,6 +10,6 @@ class AppContactSettingFactory extends Factory
 {
     public function definition(): array
     {
-        return ['name' => 'SETU team', 'email' => 'support@example.test', 'phone' => '+91 9876543210'];
+        return ['name' => 'SETU team', 'email' => 'support@example.test', 'phone' => '9876543210'];
     }
 }

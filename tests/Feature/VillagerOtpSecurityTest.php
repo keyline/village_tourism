@@ -60,7 +60,9 @@ class VillagerOtpSecurityTest extends TestCase
 
     public function test_phone_and_challenge_inputs_reject_invalid_or_extra_values(): void
     {
-        $this->postJson('/api/v1/villager/otp', ['phone' => '123'])->assertUnprocessable()->assertJsonValidationErrors('phone');
+        foreach (['123', '98765 43210', '+919876543210', '98765-43210', ' 9876543210', '9876543210 ', '987654321a'] as $phone) {
+            $this->postJson('/api/v1/villager/otp', ['phone' => $phone])->assertUnprocessable()->assertJsonValidationErrors('phone');
+        }
         $this->postJson('/api/v1/villager/otp', ['phone' => '9876543210', 'role' => 'super_admin'])->assertUnprocessable();
         $this->postJson('/api/v1/villager/otp/verify', [])->assertUnprocessable()->assertJsonValidationErrors(['challenge_id', 'code']);
         $this->assertDatabaseCount('villager_sessions', 0);

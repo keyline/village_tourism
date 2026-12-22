@@ -46,7 +46,7 @@ class AdminLocalBusinessTest extends TestCase
             'name' => 'Sabai craft',
             'description' => 'Handwoven baskets made from Sabai grass.',
             'contact_person' => 'Padmini Naik',
-            'contact_number' => '12345678',
+            'contact_number' => '9876543210',
             'website' => 'www.indiaheritagehaat.com',
             'category_id' => Category::factory()->create(['name' => 'Product'])->id,
             'offering_type_ids' => [OfferingType::query()->where('name', 'Sabai Craft')->value('id')],
@@ -76,7 +76,7 @@ class AdminLocalBusinessTest extends TestCase
         $this->assertNull($business->contact_number);
         $this->assertNull($business->description);
         $this->assertSame(0, $business->photos()->count());
-        $this->get(route('admin.local-businesses.show', $business))->assertOk();
+        $this->get(route('admin.local-businesses.show', $business))->assertOk()->assertSee('Disapprove')->assertDontSee('Deapprove')->assertDontSee('>Delete</button>', false);
         $this->get(route('admin.local-businesses.edit', $business))->assertOk()->assertDontSee('(optional)');
 
         $this->put(route('admin.local-businesses.update', $business), [...$requiredFields, 'name' => 'Updated local business', 'version' => 2])

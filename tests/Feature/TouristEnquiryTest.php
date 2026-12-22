@@ -91,7 +91,7 @@ class TouristEnquiryTest extends TestCase
     /** @return array{name: string, phone: string, message: string, request_key: string} */
     private function details(): array
     {
-        return ['name' => 'Mira', 'phone' => '+91 98765 43210', 'message' => 'Could you share availability and more details?', 'request_key' => str_repeat('a', 32)];
+        return ['name' => 'Mira', 'phone' => '9876543210', 'message' => 'Could you share availability and more details?', 'request_key' => str_repeat('a', 32)];
     }
 
     /** @return array<string, array{string}> */

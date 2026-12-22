@@ -179,7 +179,7 @@ class AdminAttractionTest extends TestCase
         $this->assertSame([$first->id, $second->id], $attraction->villages()->orderBy('villages.id')->pluck('villages.id')->all());
         $this->assertSame([$villager->id], $attraction->villagers()->pluck('villager_profiles.id')->all());
         $this->get(route('admin.attractions.edit', $attraction))->assertOk()->assertSee('value="'.$villager->id.'" checked', false);
-        $this->get(route('admin.attractions.show', $attraction))->assertOk()->assertSee('Gupteswar Cave Temple')->assertSee('Koraput');
+        $this->get(route('admin.attractions.show', $attraction))->assertOk()->assertSee('Gupteswar Cave Temple')->assertSee('Koraput')->assertSee('Disapprove')->assertDontSee('Deapprove')->assertDontSee('>Delete</button>', false);
 
         $this->post(route('admin.attractions.approve', $attraction), ['version' => 2])->assertConflict();
         $this->assertSame('approved', $attraction->fresh()->status);

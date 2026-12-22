@@ -288,8 +288,8 @@ class SuperAdminLoginTest extends TestCase
             ->assertOk()
             ->assertSee('Pending villager approvals')
             ->assertSee('Pending listing approvals')
-            ->assertSee('Announcements')
-            ->assertSee('Reports')
+            ->assertDontSee('Announcements')
+            ->assertDontSee('Reports')
             ->assertSee('&lt;script&gt;', false)
             ->assertDontSee('<script>alert(1)</script>', false);
     }

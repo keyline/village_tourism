@@ -166,7 +166,7 @@ class AttractionController extends Controller
         $request->validate(['version' => ['required', 'integer', 'min:1']]);
         $this->changeStatus($request->attributes->get('admin_identity')['user'], $attraction, $from, $to, $request->integer('version'));
 
-        return redirect()->route('admin.attractions.show', $attraction)->with('status', 'Attraction '.$to.'.');
+        return redirect()->route('admin.attractions.show', $attraction)->with('status', 'Attraction '.($to === 'deapproved' ? 'disapproved' : $to).'.');
     }
 
     /** @param list<string> $from */

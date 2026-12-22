@@ -97,6 +97,9 @@ class AdminVillagerCreationTest extends TestCase
         $this->post(route('admin.villagers.store'), [...$data, 'village_id' => $otherVillage->id])->assertSessionHasErrors('village_id');
         $this->post(route('admin.villagers.store'), [...$data, 'district_id' => $otherDistrict->id, 'village_id' => $village->id])->assertSessionHasErrors('village_id');
         $data['village_id'] = $village->id;
+        foreach (['81179 70083', '+918117970083', '81179-70083', ' 8117970083', '8117970083 ', '811797008a'] as $phone) {
+            $this->post(route('admin.villagers.store'), [...$data, 'phone' => $phone])->assertSessionHasErrors('phone');
+        }
         $this->post(route('admin.villagers.store'), $data + ['role' => 'super_admin'])->assertStatus(422);
         $this->post(route('admin.villagers.store'), $data)->assertRedirect();
         $this->post(route('admin.villagers.store'), $data)->assertSessionHasErrors('phone');

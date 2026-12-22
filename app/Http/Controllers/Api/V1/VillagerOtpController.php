@@ -17,7 +17,7 @@ class VillagerOtpController extends Controller
     public function store(Request $request, VillagerOtp $otp): JsonResponse
     {
         abort_if(array_diff(array_keys($request->all()), ['phone']) !== [], 422);
-        $data = $request->validate(['phone' => ['required', 'string', 'regex:/^[6-9][0-9]{9}$/']]);
+        $data = $request->validate(['phone' => ['required', 'string', 'regex:/\\A[6-9][0-9]{9}\\z/']]);
         $key = 'villager-otp:'.hash('sha256', $data['phone']);
         abort_if(RateLimiter::tooManyAttempts($key, 5), 429, 'Too many codes requested. Please try again later.');
         $challenge = $otp->request($data['phone']);

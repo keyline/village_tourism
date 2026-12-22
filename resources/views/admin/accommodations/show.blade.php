@@ -13,15 +13,14 @@
         @endif
         <a class="button secondary" href="{{ route('admin.accommodations.edit', $accommodation) }}">Edit</a>
         @if (in_array($accommodation->status, ['pending', 'deapproved'], true))
-            <x-admin.confirm-dialog :action="route('admin.accommodations.approve', $accommodation)" title="Approve accommodation?" :message="'Approve '.$accommodation->name.'? It can be deapproved later.'" confirm-label="Approve"><input type="hidden" name="version" value="{{ $accommodation->version }}"><x-slot:trigger><button class="button" type="button">Approve</button></x-slot:trigger></x-admin.confirm-dialog>
+            <x-admin.confirm-dialog :action="route('admin.accommodations.approve', $accommodation)" title="Approve accommodation?" :message="'Approve '.$accommodation->name.'? It can be disapproved later.'" confirm-label="Approve"><input type="hidden" name="version" value="{{ $accommodation->version }}"><x-slot:trigger><button class="button" type="button">Approve</button></x-slot:trigger></x-admin.confirm-dialog>
         @endif
         @if ($accommodation->status === 'approved')
-            <x-admin.confirm-dialog :action="route('admin.accommodations.deapprove', $accommodation)" title="Deapprove accommodation?" :message="'Deapprove '.$accommodation->name.'? It will leave the approved state.'" confirm-label="Deapprove"><input type="hidden" name="version" value="{{ $accommodation->version }}"><x-slot:trigger><button class="button secondary" type="button">Deapprove</button></x-slot:trigger></x-admin.confirm-dialog>
+            <x-admin.confirm-dialog :action="route('admin.accommodations.deapprove', $accommodation)" title="Disapprove accommodation?" :message="'Disapprove '.$accommodation->name.'? It will leave the approved state.'" confirm-label="Disapprove"><input type="hidden" name="version" value="{{ $accommodation->version }}"><x-slot:trigger><button class="button secondary" type="button">Disapprove</button></x-slot:trigger></x-admin.confirm-dialog>
         @endif
         @if ($accommodation->status !== 'deactivated')
             <x-admin.confirm-dialog :action="route('admin.accommodations.deactivate', $accommodation)" title="Deactivate accommodation?" :message="'Deactivate '.$accommodation->name.'? It will be hidden. You can reactivate it later.'" confirm-label="Deactivate"><input type="hidden" name="version" value="{{ $accommodation->version }}"><x-slot:trigger><button class="button danger" type="button">Deactivate</button></x-slot:trigger></x-admin.confirm-dialog>
         @endif
-        <x-admin.delete-listing module="accommodations" :record="$accommodation" />
     </div>
     <dl class="registration-details">
         <div class="registration-details-full"><dt>Long description</dt><dd><x-admin.listing-description :value="$accommodation->description" /></dd></div>
@@ -33,7 +32,7 @@
         <div><dt>Locations</dt><dd>{{ $accommodation->villages->pluck('name')->join(', ') ?: 'Not selected' }}</dd></div>
         <div><dt>Villagers</dt><dd>{{ $accommodation->villagers->pluck('user.name')->join(', ') ?: 'Not selected' }}</dd></div>
         <div><dt>Contact numbers</dt><dd>{{ $accommodation->contacts->pluck('number')->join(', ') ?: '—' }}</dd></div>
-        <div><dt>Status</dt><dd><span class="badge {{ $accommodation->status === 'deactivated' ? 'retired' : $accommodation->status }}">{{ ucfirst($accommodation->status) }}</span></dd></div>
+        <div><dt>Status</dt><dd><span class="badge {{ $accommodation->status === 'deactivated' ? 'retired' : $accommodation->status }}">{{ $accommodation->status === 'deapproved' ? 'Disapproved' : ucfirst($accommodation->status) }}</span></dd></div>
         @include('admin.partials.content-videos-gallery', ['record' => $accommodation])
         <div><dt>Version</dt><dd>{{ $accommodation->version }}</dd></div>
         @if ($accommodation->reviewed_at)<div><dt>Last reviewed</dt><dd>{{ $accommodation->reviewed_at->copy()->timezone('Asia/Kolkata')->format('d M Y, h:i A T') }} by {{ $accommodation->reviewer?->name ?? 'Former admin' }}</dd></div>@endif

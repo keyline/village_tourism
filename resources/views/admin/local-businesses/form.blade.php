@@ -19,7 +19,7 @@
     <div class="admin-form-grid">
         <x-admin.form-field name="name" label="Local Business name *" :value="$localBusiness->name ?? null" maxlength="150" required />
         <x-admin.form-field name="contact_person" label="Contact person" :value="$localBusiness->contact_person ?? null" maxlength="150" />
-        <x-admin.form-field name="contact_number" label="Contact number" type="tel" inputmode="tel" autocomplete="tel" :value="$localBusiness->contact_number ?? null" maxlength="30" :pattern="\App\Rules\PhoneNumber::HTML_PATTERN" :title="\App\Rules\PhoneNumber::MESSAGE" />
+        <x-admin.form-field name="contact_number" label="Contact number" type="tel" inputmode="numeric" autocomplete="tel" :value="$localBusiness->contact_number ?? null" maxlength="10" :pattern="\App\Rules\PhoneNumber::HTML_PATTERN" :title="\App\Rules\PhoneNumber::MESSAGE" />
         <div class="admin-form-field"><label for="local-business-website">Website</label><input id="local-business-website" type="text" name="website" maxlength="2048" placeholder="www.example.com" value="{{ old('website', $localBusiness->website ?? '') }}">@error('website')<p role="alert">{{ $message }}</p>@enderror</div>
         <x-admin.description-field id="local-business-short-description" name="short_description" label="Short description" :value="$localBusiness->short_description ?? null" :maxlength="\App\Services\ListingDescription::SHORT_MAX_LENGTH" :rows="2" />
         <x-admin.description-field id="local-business-description" name="description" label="Long description" :value="$localBusiness->description ?? null" :max-words="\App\Rules\MaxWords::DESCRIPTION" :maxlength="10000" :rows="4" :rich-text="true" />

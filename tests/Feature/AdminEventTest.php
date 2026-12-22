@@ -55,7 +55,7 @@ class AdminEventTest extends TestCase
             'time_mode' => 'months',
             'from_month' => '12',
             'to_month' => '2',
-            'contact_number' => '+91 9876543210',
+            'contact_number' => '9876543210',
             'email' => 'events@example.org',
             'website' => 'https://example.org/festival',
         ];
@@ -117,7 +117,7 @@ class AdminEventTest extends TestCase
         $this->assertSame([$villager->id], $event->villagers()->pluck('villager_profiles.id')->all());
         $this->get(route('admin.events.edit', $event))->assertOk()->assertSee('value="'.$villager->id.'" checked', false);
         $this->get(route('admin.events.index'))->assertOk()->assertSee('December – February');
-        $this->get(route('admin.events.show', $event))->assertOk()->assertSee('events@example.org');
+        $this->get(route('admin.events.show', $event))->assertOk()->assertSee('events@example.org')->assertSee('Disapprove')->assertDontSee('Deapprove')->assertDontSee('>Delete</button>', false);
 
         $this->post(route('admin.events.approve', $event), ['version' => 2])->assertConflict();
         $this->assertSame('approved', $event->fresh()->status);
