@@ -45,7 +45,11 @@ class NearbyListingsSection extends StatelessWidget {
           : text.titleLarge,
     );
     final location = Text(
-      area == null ? 'Discover more around your next stop.' : 'In $area',
+      area == null
+          ? 'Discover more around your next stop.'
+          : catalog.nearMe && !section.isRegionalFallback
+          ? 'Within ${TouristCatalogProvider.nearbyRadiusKm} km · In ${directory.state?.label ?? area}'
+          : 'In $area',
       style: isJharkhand
           ? text.bodySmall?.copyWith(
               color: JharkhandColors.primary,
@@ -126,7 +130,12 @@ class NearbyListingsSection extends StatelessWidget {
                 ),
                 onPressed: () => context.pushNamed(
                   AppRoutes.search,
-                  queryParameters: {'module': module, 'q': ''},
+                  queryParameters: {
+                    'module': module,
+                    'q': '',
+                    if (catalog.nearMe && !section.isRegionalFallback)
+                      'near_me': '1',
+                  },
                 ),
                 child: isJharkhand
                     ? Row(
@@ -147,6 +156,14 @@ class NearbyListingsSection extends StatelessWidget {
           ],
         ),
         if (!isJharkhand) location,
+        if (section.isRegionalFallback && catalog.nearMe)
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Text(
+              'No nearby matches · Showing ${area ?? 'the selected area'}',
+              style: text.bodySmall,
+            ),
+          ),
         SizedBox(height: isJharkhand ? 12 * scale : 12),
         if (area == null ||
             section.error != null ||

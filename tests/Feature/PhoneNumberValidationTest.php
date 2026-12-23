@@ -72,7 +72,7 @@ class PhoneNumberValidationTest extends TestCase
         $district = District::query()->firstOrCreate(['name' => 'Koraput', 'state_id' => $state->id]);
         $village = Village::factory()->create(['state_id' => $state->id, 'district_id' => $district->id]);
         $data = ['name' => 'Village contact test', 'description' => 'Meet local makers and explore local heritage.',
-            'state_id' => $state->id, 'district_id' => $district->id, 'village_ids' => [$village->id]];
+            'latitude' => 19.1234567, 'longitude' => 82.7654321, 'state_id' => $state->id, 'district_id' => $district->id, 'village_ids' => [$village->id]];
         $categoryName = match ($module) {
             'events' => 'Event', 'local-businesses' => 'Product', default => 'Accommodation'
         };

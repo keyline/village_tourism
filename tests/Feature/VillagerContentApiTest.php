@@ -53,7 +53,7 @@ class VillagerContentApiTest extends TestCase
         $category = Category::factory()->create(['name' => match ($module) {
             'events' => 'Event', 'accommodations' => 'Accommodation', 'tours', 'offerings' => 'Service', default => 'Product',
         }]);
-        $data = ['name' => 'Community experience', 'state_id' => $state->id, 'district_id' => $district->id, 'village_ids' => [$village->id]];
+        $data = ['latitude' => 19.1234567, 'longitude' => 82.7654321, 'name' => 'Community experience', 'state_id' => $state->id, 'district_id' => $district->id, 'village_ids' => [$village->id]];
         if ($module !== 'attractions') {
             $data['category_id'] = $category->id;
         }

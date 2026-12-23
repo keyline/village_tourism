@@ -1,12 +1,21 @@
 import 'package:flutter/material.dart';
 
 import '../../models/villager_content.dart';
+import '../../models/listing_coordinates.dart';
 import '../../providers/village_directory_provider.dart';
 import 'rich_description_controller.dart';
 
 class ContentEditorValues {
   ContentEditorValues(this.definition, this.original) {
     selections.addAll({...definition.defaults, ...?original?.values});
+    final lat = double.tryParse(original?.values['latitude']?.toString() ?? '');
+    final lng = double.tryParse(
+      original?.values['longitude']?.toString() ?? '',
+    );
+    if (lat != null && lng != null) {
+      final point = ListingCoordinates(lat, lng);
+      if (point.isValid) coordinates = point;
+    }
     for (final field in definition.fields) {
       if (!['multi', 'select', 'videos'].contains(field.kind)) {
         final value = selections[field.name];
@@ -30,6 +39,7 @@ class ContentEditorValues {
   }
   ContentFormDefinition definition;
   final VillagerContentRecord? original;
+  ListingCoordinates? coordinates;
   final Map<String, dynamic> selections = {};
   final Map<String, TextEditingController> controllers = {};
   final Map<int, TextEditingController> existingDescriptions = {};
@@ -82,6 +92,10 @@ class ContentEditorValues {
                 : controllers[field.name]!.text.trim(),
         },
       'state_id': directory.state?.databaseId,
+      if (coordinates case final point?) ...{
+        'latitude': point.latitude,
+        'longitude': point.longitude,
+      },
       'district_id': int.tryParse(directory.district ?? ''),
       'village_ids': directory.selectedVillages
           .map((village) => int.parse(village.id))

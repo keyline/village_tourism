@@ -23,6 +23,7 @@
         @endif
     </div>
     <dl class="registration-details">
+        <x-admin.listing-location-details :record="$accommodation" :tour="false" />
         <div class="registration-details-full"><dt>Long description</dt><dd><x-admin.listing-description :value="$accommodation->description" /></dd></div>
         <div class="registration-details-full"><dt>Short description</dt><dd>{{ $accommodation->short_description ?: '?' }}</dd></div>
         <div><dt>Accommodation type</dt><dd>{{ $accommodation->accommodationType->name }}</dd></div>

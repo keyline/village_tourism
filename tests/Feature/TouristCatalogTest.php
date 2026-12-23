@@ -81,6 +81,151 @@ class TouristCatalogTest extends TestCase
     }
 
     /** @return list<array{string}> */
+    public static function nearbyModules(): array
+    {
+        return self::modules();
+    }
+
+    #[DataProvider('nearbyModules')]
+    public function test_nearby_results_use_listing_coordinates_and_preserve_publication_area_and_pagination(string $module): void
+    {
+        $village = $this->village();
+        $expected = [];
+        foreach (range(12, 1) as $index) {
+            $record = $this->listing($module, $village, name: 'Place '.$index);
+            $record->forceFill(['latitude' => $index / 100, 'longitude' => 0])->save();
+            $expected[$index] = $record->id;
+        }
+        ksort($expected);
+        $expected = array_values($expected);
+        $legacy = $this->listing($module, $village, name: 'Legacy without coordinates');
+        $this->listing($module, $village, 'pending')->forceFill(['latitude' => 0, 'longitude' => 0])->save();
+        $this->listing($module, $village)->forceFill(['latitude' => .5, 'longitude' => 0])->save();
+        $this->listing($module, $village)->forceFill(['latitude' => 91, 'longitude' => 0])->save();
+        $this->listing($module, $village)->forceFill(['latitude' => 0, 'longitude' => null])->save();
+        $inactive = $this->village('Inactive');
+        $inactive->forceFill(['status' => 'inactive'])->save();
+        $this->listing($module, $inactive)->forceFill(['latitude' => 0, 'longitude' => 0])->save();
+        $state = State::query()->where('name', 'Jharkhand')->firstOrFail();
+        $district = District::query()->firstOrCreate(['state_id' => $state->id, 'name' => 'Test district']);
+        $outside = Village::factory()->create(['state_id' => $state->id, 'district_id' => $district->id, 'state' => $state->name, 'district' => $district->name]);
+        $this->listing($module, $outside)->forceFill(['latitude' => 0, 'longitude' => 0])->save();
+        $filters = ['module' => $module, 'sort' => 'nearest', 'latitude' => 0, 'longitude' => 0, 'radius_km' => 50, 'state_id' => $village->state_id];
+        $first = $this->getJson('/api/v1/tourist/listings?'.http_build_query($filters))->assertOk()->assertJsonPath('meta.total', 12);
+        $this->assertSame(array_slice($expected, 0, 10), $first->json('data.*.id'));
+        $first->assertJsonPath('data.0.distance_km', 1.1);
+        $second = $this->getJson('/api/v1/tourist/listings?'.http_build_query([...$filters, 'page' => 2]))->assertOk();
+        $this->assertSame(array_slice($expected, 10), $second->json('data.*.id'));
+        $regular = $this->getJson('/api/v1/tourist/listings?'.http_build_query(['module' => $module, 'q' => 'Legacy']))->assertOk();
+        $regular->assertJsonPath('data.0.id', $legacy->id)->assertJsonMissingPath('data.0.distance_km');
+    }
+
+    public function test_nearby_distance_handles_zero_identical_points_and_stable_ties(): void
+    {
+        $village = $this->village();
+        $first = $this->listing('attractions', $village);
+        $second = $this->listing('attractions', $village);
+        foreach ([$first, $second] as $record) {
+            $record->forceFill(['latitude' => 0, 'longitude' => 0])->save();
+        }
+        $response = $this->getJson('/api/v1/tourist/listings?module=attractions&sort=nearest&latitude=0&longitude=0&radius_km=1')->assertOk();
+        $this->assertSame([$first->id, $second->id], $response->json('data.*.id'));
+        $this->assertEquals([0, 0], $response->json('data.*.distance_km'));
+        $this->getJson('/api/v1/tourist/listings?module=attractions&sort=nearest&latitude=90&longitude=180&radius_km=100')->assertOk()->assertJsonCount(0, 'data');
+    }
+
+    /** @return array<string, array{float, float, float, float, float}> */
+    public static function nearbyGeographicPoints(): array
+    {
+        return [
+            'local latitude' => [23.6, 85.3, 23.61, 85.3, 1.1],
+            'date line' => [0.0, 179.99, 0.0, -179.99, 2.2],
+            'southern hemisphere' => [-20.0, 140.0, -20.01, 140.0, 1.1],
+            'north pole' => [90.0, 180.0, 90.0, -180.0, 0.0],
+        ];
+    }
+
+    #[DataProvider('nearbyGeographicPoints')]
+    public function test_nearby_distance_supports_geographic_boundaries(float $latitude, float $longitude, float $listingLatitude, float $listingLongitude, float $distance): void
+    {
+        $record = $this->listing('attractions', $this->village());
+        $record->forceFill(['latitude' => $listingLatitude, 'longitude' => $listingLongitude])->save();
+        $response = $this->getJson('/api/v1/tourist/listings?'.http_build_query([
+            'module' => 'attractions', 'sort' => 'nearest', 'latitude' => $latitude, 'longitude' => $longitude, 'radius_km' => 3,
+        ]))->assertOk()->assertJsonCount(1, 'data')->assertJsonPath('data.0.id', $record->id);
+        $this->assertEquals($distance, $response->json('data.0.distance_km'));
+    }
+
+    #[DataProvider('exploreTabs')]
+    public function test_nearby_explore_tabs_filter_before_pagination_and_keep_distances(string $tab, array $modules): void
+    {
+        $village = $this->village();
+        foreach ($modules as $module) {
+            foreach (range(1, 7) as $index) {
+                $this->listing($module, $village, name: 'Near '.$index)->forceFill(['latitude' => $index / 100, 'longitude' => 0])->save();
+            }
+            $this->listing($module, $village, name: 'Outside radius')->forceFill(['latitude' => 2, 'longitude' => 0])->save();
+            $this->listing($module, $village, 'pending')->forceFill(['latitude' => 0, 'longitude' => 0])->save();
+            $this->listing($module, $village, name: 'Missing coordinates');
+        }
+        $this->listing('attractions', $village)->forceFill(['latitude' => 0, 'longitude' => 0])->save();
+        $filters = ['explore_tab' => $tab, 'sort' => 'nearest', 'latitude' => 0, 'longitude' => 0, 'radius_km' => 50, 'state_id' => $village->state_id];
+        $response = $this->getJson('/api/v1/tourist/listings?'.http_build_query($filters))->assertOk()->assertJsonPath('meta.total', count($modules) * 7);
+        $rows = $response->json('data');
+        if ($tab === 'experience') {
+            $response->assertJsonPath('data.0.module', 'tours')->assertJsonPath('data.1.module', 'local-businesses');
+            $next = $this->getJson('/api/v1/tourist/listings?'.http_build_query([...$filters, 'page' => 2]))->assertOk()->assertJsonCount(4, 'data');
+            $rows = [...$rows, ...$next->json('data')];
+        }
+        $keys = array_map(fn (array $row): string => $row['module'].':'.$row['id'], $rows);
+        $this->assertCount(count($keys), array_unique($keys));
+        foreach ($modules as $module) {
+            $distances = array_values(array_map(fn (array $row): float => $row['distance_km'], array_filter($rows, fn (array $row): bool => $row['module'] === $module)));
+            $this->assertEquals([1.1, 2.2, 3.3, 4.4, 5.6, 6.7, 7.8], $distances);
+        }
+    }
+
+    public function test_nearby_name_sort_keeps_the_radius_and_all_modules_can_be_searched_together(): void
+    {
+        $village = $this->village();
+        $z = $this->listing('attractions', $village, name: 'Z near')->forceFill(['latitude' => .01, 'longitude' => 0]);
+        $z->save();
+        $a = $this->listing('attractions', $village, name: 'A near')->forceFill(['latitude' => .02, 'longitude' => 0]);
+        $a->save();
+        $this->listing('attractions', $village, name: 'A far')->forceFill(['latitude' => 1, 'longitude' => 0])->save();
+        foreach (['offerings', 'tours', 'events', 'local-businesses', 'accommodations'] as $module) {
+            $this->listing($module, $village)->forceFill(['latitude' => .03, 'longitude' => 0])->save();
+        }
+        $point = ['latitude' => 0, 'longitude' => 0, 'radius_km' => 50];
+        $response = $this->getJson('/api/v1/tourist/listings?'.http_build_query([...$point, 'sort' => 'name', 'module' => 'attractions']))->assertOk()->assertJsonPath('meta.total', 2);
+        $this->assertSame([$a->id, $z->id], $response->json('data.*.id'));
+        $this->assertEquals([2.2, 1.1], $response->json('data.*.distance_km'));
+        $all = $this->getJson('/api/v1/tourist/listings?'.http_build_query([...$point, 'sort' => 'nearest']))->assertOk()->assertJsonPath('meta.total', 7);
+        $this->assertCount(6, array_unique($all->json('data.*.module')));
+    }
+
+    /** @return array<string, array{array<string, mixed>, list<string>}> */
+    public static function invalidNearbyFilters(): array
+    {
+        return [
+            'missing point' => [['sort' => 'nearest', 'module' => 'attractions'], ['latitude', 'longitude', 'radius_km']],
+            'partial point' => [['sort' => 'nearest', 'module' => 'attractions', 'latitude' => 0, 'radius_km' => 50], ['longitude']],
+            'out of range' => [['sort' => 'nearest', 'module' => 'offerings', 'latitude' => 91, 'longitude' => -181, 'radius_km' => 101], ['latitude', 'longitude', 'radius_km']],
+            'zero radius' => [['sort' => 'nearest', 'module' => 'offerings', 'latitude' => 0, 'longitude' => 0, 'radius_km' => 0], ['radius_km']],
+            'injection' => [['sort' => 'nearest', 'module' => 'attractions', 'latitude' => '0 OR 1=1', 'longitude' => 'NaN', 'radius_km' => 50], ['latitude', 'longitude']],
+            'unsupported module' => [['sort' => 'nearest', 'module' => 'invalid', 'latitude' => 0, 'longitude' => 0, 'radius_km' => 50], ['module']],
+            'incomplete name sort point' => [['sort' => 'name', 'latitude' => 0], ['longitude', 'radius_km']],
+            'point without explicit sort' => [['latitude' => 0, 'longitude' => 0, 'radius_km' => 50], ['sort']],
+        ];
+    }
+
+    #[DataProvider('invalidNearbyFilters')]
+    public function test_invalid_nearby_filters_return_422(array $filters, array $fields): void
+    {
+        $this->getJson('/api/v1/tourist/listings?'.http_build_query($filters))->assertUnprocessable()->assertJsonValidationErrors($fields);
+    }
+
+    /** @return list<array{string}> */
     public static function modules(): array
     {
         return array_map(fn (string $module): array => [$module], array_keys(ContentModules::MODELS));

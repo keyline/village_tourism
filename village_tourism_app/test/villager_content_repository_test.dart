@@ -7,6 +7,7 @@ import 'package:setu/data/villager_content_repository.dart';
 import 'package:setu/service/api_client.dart';
 import 'package:setu/service/app_constants.dart';
 import 'package:setu/models/listing_photo.dart';
+import 'package:setu/models/listing_coordinates.dart';
 
 import 'helpers/fake_image_picker.dart';
 
@@ -41,6 +42,53 @@ void main() {
     repository = VillagerContentRepository(client: client);
   });
   tearDown(() => repository.close());
+
+  test('area lookup retains regional overview zoom and explanation', () async {
+    client.httpClientAdapter = CaptureContentAdapter((request, body) async {
+      expect(request.headers['Authorization'], 'Bearer test-token');
+      return jsonResponse({
+        'latitude': 20.5,
+        'longitude': 84.5,
+        'zoom': 7,
+        'source': 'state_overview',
+        'message': 'Showing an overview of Odisha.',
+      });
+    });
+    final area = await repository.fetchMapCenter('test-token', {
+      'state_id': 1,
+      'district_id': 2,
+    });
+    expect(area.point.latitude, 20.5);
+    expect(area.point.longitude, 84.5);
+    expect(area.zoom, 7);
+    expect(area.message, 'Showing an overview of Odisha.');
+  });
+
+  test(
+    'portrait map requests retain authorization and the viewport dimensions',
+    () async {
+      client.httpClientAdapter = CaptureContentAdapter((request, body) async {
+        expect(request.headers['Authorization'], 'Bearer test-token');
+        expect(request.queryParameters, {
+          'latitude': 19.1,
+          'longitude': 82.1,
+          'zoom': 16,
+          'width': 360,
+          'height': 480,
+        });
+        return ResponseBody.fromBytes([1, 2, 3], 200);
+      });
+      expect(
+        await repository.fetchLocationMap(
+          'test-token',
+          const ListingCoordinates(19.1, 82.1),
+          16,
+          height: 480,
+        ),
+        [1, 2, 3],
+      );
+    },
+  );
 
   test(
     'owner detail parses map and visitor content without public photo URLs',

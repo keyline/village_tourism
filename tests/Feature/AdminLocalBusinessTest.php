@@ -53,6 +53,7 @@ class AdminLocalBusinessTest extends TestCase
             'product_category_ids' => ProductCategory::query()->pluck('id')->all(),
             'state_id' => $state->id,
             'district_id' => $district->id,
+            'latitude' => 19.1234567, 'longitude' => 82.7654321,
             'village_ids' => [$first->id, $second->id],
         ];
     }
@@ -62,7 +63,7 @@ class AdminLocalBusinessTest extends TestCase
         $this->signIn();
         $data = $this->details();
         $requiredFields = collect($data)->only([
-            'name', 'state_id', 'district_id', 'village_ids', 'offering_type_ids', 'product_category_ids',
+            'latitude', 'longitude', 'name', 'state_id', 'district_id', 'village_ids', 'offering_type_ids', 'product_category_ids',
         ])->all();
 
         $this->get(route('admin.local-businesses.create'))->assertOk()->assertDontSee('(optional)');

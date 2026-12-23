@@ -37,6 +37,7 @@ return [
 
     'google_maps' => [
         'geocoding_key' => env('GOOGLE_MAPS_GEOCODING_KEY'),
+        'client_key' => env('GOOGLE_MAPS_CLIENT_KEY'),
     ],
 
 ];

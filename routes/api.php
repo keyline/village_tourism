@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\V1\AppBannerController;
 use App\Http\Controllers\Api\V1\AppUpdateSettingController;
 use App\Http\Controllers\Api\V1\CategoryController;
+use App\Http\Controllers\Api\V1\ListingLocationController;
 use App\Http\Controllers\Api\V1\NotificationController;
 use App\Http\Controllers\Api\V1\StateController;
 use App\Http\Controllers\Api\V1\TouristAuthController;
@@ -47,6 +48,8 @@ Route::prefix('v1/villager')->name('api.v1.villager.')->group(function (): void 
         Route::get('/announcements', VillagerAnnouncementController::class)->name('announcements.index');
         Route::post('/application', [VillagerApplicationController::class, 'store'])->middleware('throttle:10,1')->name('application');
         Route::delete('/session', [VillagerApplicationController::class, 'destroy'])->name('logout');
+        Route::get('/content-location/map', [ListingLocationController::class, 'image'])->middleware('throttle:60,1')->name('content-location.map');
+        Route::get('/content-location/center', [ListingLocationController::class, 'center'])->middleware('throttle:20,1')->name('content-location.center');
         Route::get('/content/modules', [VillagerContentController::class, 'modules'])->name('content.modules');
         Route::get('/content/{module}/options', [VillagerContentController::class, 'options'])->name('content.options');
         Route::get('/content/{module}', [VillagerContentController::class, 'index'])->name('content.index');

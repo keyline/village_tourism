@@ -56,7 +56,7 @@ class AdminListingEditTest extends TestCase
             'events' => 'Event', 'accommodations' => 'Accommodation', 'local-businesses' => 'Product', default => 'Service',
         };
         Category::query()->where('name', $categoryName)->first() ?? Category::factory()->create(['name' => $categoryName]);
-        $data = ['name' => 'Community listing', 'state_id' => $state->id, 'district_id' => $district->id, 'village_ids' => [$village->id]];
+        $data = ['latitude' => 19.1234567, 'longitude' => 82.7654321, 'name' => 'Community listing', 'state_id' => $state->id, 'district_id' => $district->id, 'village_ids' => [$village->id]];
         if ($module !== 'accommodations') {
             $data['description'] = 'Meet the community and explore local heritage.';
         }

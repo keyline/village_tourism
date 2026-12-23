@@ -23,6 +23,7 @@
         @endif
     </div>
     <dl class="registration-details">
+        <x-admin.listing-location-details :record="$localBusiness" :tour="false" />
         <div class="registration-details-full"><dt>Short description</dt><dd>{{ $localBusiness->short_description ?: '?' }}</dd></div>
         <div><dt>Offering types</dt><dd>{{ $localBusiness->offeringTypes->pluck('name')->join(', ') }}</dd></div>
         <div><dt>Product categories</dt><dd>{{ $localBusiness->productCategories->pluck('name')->join(', ') }}</dd></div>

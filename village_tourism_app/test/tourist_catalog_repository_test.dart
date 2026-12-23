@@ -33,6 +33,30 @@ Map<String, dynamic> publicListing({String module = 'tours', int id = 7}) => {
 };
 
 void main() {
+  test(
+    'optional distance supports old responses and rejects invalid values',
+    () {
+      final base = Uri.parse('https://example.test/api/v1/');
+      for (final distance in [null, -1, 'NaN', 'Infinity', 'invalid']) {
+        expect(
+          TouristListing.fromJson({
+            ...publicListing(),
+            'distance_km': distance,
+          }, base).distanceKm,
+          isNull,
+        );
+      }
+      for (final distance in [0, 2.3, '12.5']) {
+        expect(
+          TouristListing.fromJson({
+            ...publicListing(),
+            'distance_km': distance,
+          }, base).distanceKm,
+          double.parse(distance.toString()),
+        );
+      }
+    },
+  );
   test('listing recognises SETU enquiry routing while older responses remain compatible', () {
     final base = Uri.parse('http://10.0.2.2/village_tourism/api/v1/');
     final fallback = TouristListing.fromJson({

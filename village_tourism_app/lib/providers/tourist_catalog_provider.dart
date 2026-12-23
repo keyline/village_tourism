@@ -7,8 +7,10 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../data/location_repository.dart';
 import '../data/tourist_catalog_repository.dart';
 import '../models/app_banner.dart';
+import '../models/listing_coordinates.dart';
 import '../models/tourist_listing.dart';
 import '../service/api_error.dart';
+import '../service/listing_device_location.dart';
 import 'village_directory_provider.dart';
 
 class TouristCatalogProvider extends ChangeNotifier {
@@ -16,13 +18,31 @@ class TouristCatalogProvider extends ChangeNotifier {
     this._repository,
     LocationRepository locations, {
     this._preferences,
-  }) : directory = VillageDirectoryProvider(locations, requireDistrict: false) {
+    ListingDeviceLocation? deviceLocation,
+  }) : _deviceLocation = deviceLocation ?? ListingDeviceLocation(),
+       directory = VillageDirectoryProvider(locations, requireDistrict: false) {
     _initialStateSelectionCompleted =
         _preferences?.getBool(initialStateSelectionKey) ?? false;
     directory.addListener(_directoryChanged);
   }
   final TouristCatalogRepository _repository;
   final SharedPreferences? _preferences;
+  final ListingDeviceLocation _deviceLocation;
+  ListingCoordinates? _nearbyPoint;
+  bool get nearMe => _nearbyPoint != null;
+  static const nearbyRadiusKm = 50;
+  bool isFindingLocation = false;
+  String? locationError;
+  int _locationRequest = 0;
+  bool _nearbySearch = false;
+  ({
+    String query,
+    String? module,
+    String? category,
+    String? community,
+    String sort,
+  })?
+  _sectionSearchOrigin;
   static const locationPreferenceKey = 'tourist_catalog_location';
   static const initialStateSelectionKey = 'initial_state_selection_completed';
   late bool _initialStateSelectionCompleted;
@@ -39,11 +59,19 @@ class TouristCatalogProvider extends ChangeNotifier {
   ExploreTab _exploreTab = ExploreTab.experience;
   ExploreTab get exploreTab => _exploreTab;
   final _explorePages = <ExploreTab, TouristCatalogPage>{};
+  final _exploreFallbacks = <ExploreTab>{};
   final _exploreRequests = <ExploreTab, Future<TouristCatalogPage>>{};
   String? _exploreScope;
   int _exploreRevision = 0;
-  String get _currentExploreScope =>
-      jsonEncode({..._locationFilters, 'sort': _sort});
+  String get _currentExploreScope => jsonEncode({
+    ...(nearMe ? _nearbyFilters : _locationFilters),
+    'sort': nearMe ? _nearbySort : _sort,
+  });
+  bool get isExploreRegionalFallback =>
+      _isExploreFeed &&
+      nearMe &&
+      _exploreScope == _currentExploreScope &&
+      _exploreFallbacks.contains(_exploreTab);
   Map<ExploreTab, int> get exploreTotals =>
       _exploreScope == _currentExploreScope
       ? {
@@ -64,7 +92,9 @@ class TouristCatalogProvider extends ChangeNotifier {
   String? _community;
   String? get community => _community;
   String _sort = 'newest';
-  String get sort => _sort;
+  String get _nearbySort => _sort == 'newest' ? 'nearest' : _sort;
+  bool get usesCurrentLocation => _nearbySearch || (nearMe && _isExploreFeed);
+  String get sort => usesCurrentLocation ? _nearbySort : _sort;
   String? error;
   bool isLoading = false;
   bool isLoadingMore = false;
@@ -100,9 +130,68 @@ class TouristCatalogProvider extends ChangeNotifier {
     if (_module != null) 'module': _module,
     if (_category != null) 'category': _category,
     if (_community != null) 'community': _community,
-    ..._locationFilters,
-    'sort': _sort,
+    ...(usesCurrentLocation && !isExploreRegionalFallback
+        ? _nearbyFilters
+        : _locationFilters),
+    'sort': isExploreRegionalFallback ? _sort : sort,
   };
+
+  Map<String, dynamic> get _nearbyFilters => {
+    if (directory.state?.databaseId case final int state) 'state_id': state,
+    if (_nearbyPoint case final point?) ...{
+      'latitude': point.latitude,
+      'longitude': point.longitude,
+      'radius_km': nearbyRadiusKm,
+    },
+  };
+
+  Future<void> useCurrentLocation() async {
+    if (_disposed || isFindingLocation) return;
+    if (directory.state == null) {
+      locationError = 'Choose a state before using Near me.';
+      _notify();
+      return;
+    }
+    final request = ++_locationRequest;
+    isFindingLocation = true;
+    locationError = null;
+    _notify();
+    try {
+      final point = await _deviceLocation.current();
+      if (_disposed || request != _locationRequest) return;
+      if (!point.isValid) throw const FormatException('Invalid location.');
+      _nearbyPoint = point;
+      await Future.wait([_reloadNearby(), refresh()]);
+    } catch (_) {
+      if (!_disposed && request == _locationRequest) {
+        locationError = 'Could not get your location. Check location access or browse the selected area.';
+      }
+    } finally {
+      if (!_disposed && request == _locationRequest) {
+        isFindingLocation = false;
+        _notify();
+      }
+    }
+  }
+
+  void _clearNearMe() {
+    _locationRequest++;
+    _nearbyPoint = null;
+    _nearbySearch = false;
+    isFindingLocation = false;
+    locationError = null;
+  }
+
+  Future<void> useSelectedArea() async {
+    _clearNearMe();
+    _notify();
+    await Future.wait([_reloadNearby(), refresh()]);
+  }
+
+  Future<void> _reloadNearby() => Future.wait([
+    for (final entry in _nearbySections.entries)
+      if (entry.value._enabled) loadNearbyListings(entry.key, force: true),
+  ]);
 
   Map<String, dynamic> get _locationFilters => {
     if (directory.state?.databaseId case final int state) 'state_id': state,
@@ -161,15 +250,47 @@ class TouristCatalogProvider extends ChangeNotifier {
     _notify();
   }
 
-  Future<void> enterSearch() async {
+  Future<void> enterSearch({bool nearMe = false, String? module}) async {
     if (_disposed) return;
     _searchPages++;
-    if (_searchPages == 1 && _defaultFeed) await refresh();
+    if (_searchPages == 1) {
+      _nearbySearch =
+          nearMe &&
+          this.nearMe &&
+          ['attractions', 'offerings'].contains(module);
+      if (['attractions', 'offerings'].contains(module)) {
+        _sectionSearchOrigin = (
+          query: _query,
+          module: _module,
+          category: _category,
+          community: _community,
+          sort: _sort,
+        );
+      }
+      if (_nearbySearch) {
+        _module = module;
+        _query = '';
+        _category = null;
+        _community = null;
+      }
+      if (_defaultFeed || _nearbySearch) await refresh();
+    }
   }
 
   Future<void> leaveSearch() async {
     if (_disposed || _searchPages == 0) return;
     _searchPages--;
+    if (_searchPages == 0) {
+      _nearbySearch = false;
+      if (_sectionSearchOrigin case final origin?) {
+        _query = origin.query;
+        _module = origin.module;
+        _category = origin.category;
+        _community = origin.community;
+        _sort = origin.sort;
+        _sectionSearchOrigin = null;
+      }
+    }
     if (_isExploreFeed) await refresh(force: false);
   }
 
@@ -193,6 +314,7 @@ class TouristCatalogProvider extends ChangeNotifier {
       _community = null;
     }
     _module = value;
+    if (!['attractions', 'offerings'].contains(value)) _nearbySearch = false;
     return refresh();
   }
 
@@ -205,6 +327,7 @@ class TouristCatalogProvider extends ChangeNotifier {
       throw ArgumentError.value(module, 'module');
     }
     _query = query.trim();
+    _nearbySearch = false;
     _module = module;
     _category = category;
     _community = null;
@@ -217,6 +340,7 @@ class TouristCatalogProvider extends ChangeNotifier {
   }
 
   Future<void> browseCommunity(String community, {String query = ''}) {
+    _nearbySearch = false;
     _query = query.trim();
     _module = 'tours';
     _category = null;
@@ -230,12 +354,21 @@ class TouristCatalogProvider extends ChangeNotifier {
   }
 
   Future<void> setSort(String value) {
-    if (!['newest', 'name'].contains(value)) throw ArgumentError.value(value);
-    _sort = value;
+    if (!['newest', 'name'].contains(value) &&
+        !(value == 'nearest' && nearMe)) {
+      throw ArgumentError.value(value);
+    }
+    if (value == 'nearest') {
+      _nearbySearch = true;
+      _sort = 'newest';
+    } else {
+      _sort = value;
+    }
     return refresh();
   }
 
   Future<void> selectState(String id) async {
+    _clearNearMe();
     final locations = directory.selectState(id);
     await Future.wait([
       locations,
@@ -250,18 +383,21 @@ class TouristCatalogProvider extends ChangeNotifier {
   }
 
   Future<void> selectDistrict(String? id) {
+    _clearNearMe();
     directory.selectDistrict(id);
     _saveLocation();
     return refresh();
   }
 
   Future<void> selectVillage(String? id) {
+    _clearNearMe();
     directory.selectVillage(id);
     _saveLocation();
     return refresh();
   }
 
   Future<void> browseVillage(String id) {
+    _clearNearMe();
     _query = '';
     _module = null;
     _category = null;
@@ -272,6 +408,7 @@ class TouristCatalogProvider extends ChangeNotifier {
   }
 
   Future<void> reset() async {
+    _clearNearMe();
     _query = '';
     _module = null;
     _category = null;
@@ -292,6 +429,7 @@ class TouristCatalogProvider extends ChangeNotifier {
         _exploreRevision++;
         _exploreScope = scope;
         _explorePages.clear();
+        _exploreFallbacks.clear();
         _exploreRequests.clear();
       }
       for (final other in ExploreTab.values) {
@@ -361,9 +499,23 @@ class TouristCatalogProvider extends ChangeNotifier {
     int revision,
   ) async {
     try {
-      final page = await _repository.fetchListings(
-        filters: {..._locationFilters, 'sort': _sort, 'explore_tab': tab.name},
+      final nearby = nearMe;
+      final regionalFilters = {
+        ..._locationFilters,
+        'sort': _sort,
+        'explore_tab': tab.name,
+      };
+      var page = await _repository.fetchListings(
+        filters: nearby
+            ? {..._nearbyFilters, 'sort': _nearbySort, 'explore_tab': tab.name}
+            : regionalFilters,
       );
+      if (_disposed || revision != _exploreRevision) return page;
+      if (nearby && page.total == 0) {
+        page = await _repository.fetchListings(filters: regionalFilters);
+        if (_disposed || revision != _exploreRevision) return page;
+        _exploreFallbacks.add(tab);
+      }
       if (!_disposed && revision == _exploreRevision) {
         _explorePages[tab] = page;
         _notify();
@@ -437,7 +589,9 @@ class TouristCatalogProvider extends ChangeNotifier {
     final section = nearbyListings(module);
     section._enabled = true;
     if (_disposed || !_started) return Future.value();
-    final location = _locationFilters;
+    final location = nearMe
+        ? {..._nearbyFilters, 'sort': 'nearest'}
+        : _locationFilters;
     if (location.isEmpty || directory.isLoading) {
       section._revision++;
       section._scope = null;
@@ -468,14 +622,22 @@ class TouristCatalogProvider extends ChangeNotifier {
     final section = nearbyListings(module);
     section.isLoading = true;
     section.error = null;
+    section.isRegionalFallback = false;
     section.items = const [];
     section.total = 0;
     _notify();
     try {
-      final result = await _repository.fetchListings(
-        filters: {...location, 'module': module, 'sort': 'newest'},
+      var result = await _repository.fetchListings(
+        filters: {'sort': 'newest', ...location, 'module': module},
       );
       if (_disposed || revision != section._revision) return;
+      if (location['sort'] == 'nearest' && result.total == 0) {
+        result = await _repository.fetchListings(
+          filters: {..._locationFilters, 'module': module, 'sort': 'newest'},
+        );
+        if (_disposed || revision != section._revision) return;
+        section.isRegionalFallback = true;
+      }
       section.items = List.unmodifiable(
         result.items.where((item) => item.module == module).take(6),
       );
@@ -559,6 +721,7 @@ class TouristCatalogProvider extends ChangeNotifier {
     _revision++;
     _exploreRevision++;
     _explorePages.clear();
+    _exploreFallbacks.clear();
     _exploreRequests.clear();
     for (final section in _nearbySections.values) {
       section._revision++;
@@ -574,6 +737,7 @@ class NearbyListingsState {
   int total = 0;
   bool isLoading = false;
   String? error;
+  bool isRegionalFallback = false;
   bool _enabled = false;
   String? _scope;
   int _revision = 0;

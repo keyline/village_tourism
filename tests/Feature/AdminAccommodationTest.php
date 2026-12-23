@@ -55,6 +55,7 @@ class AdminAccommodationTest extends TestCase
             'state_id' => $taluka->state_id,
             'district_id' => $taluka->district_id,
             'taluka_id' => $taluka->id,
+            'latitude' => 19.1234567, 'longitude' => 82.7654321,
             'village_ids' => [$village->id],
             'contact_numbers' => ['9123456789', '9876543210'],
         ];
@@ -70,6 +71,7 @@ class AdminAccommodationTest extends TestCase
             'accommodation_type_id' => $type->id,
             'state_id' => $taluka->state_id,
             'district_id' => $taluka->district_id,
+            'latitude' => 19.1234567, 'longitude' => 82.7654321,
             'village_ids' => [$village->id],
         ];
 

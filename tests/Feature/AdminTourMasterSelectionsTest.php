@@ -44,6 +44,7 @@ class AdminTourMasterSelectionsTest extends TestCase
             'category_id' => Category::factory()->create(['name' => 'Service'])->id,
             'state_id' => $state->id,
             'district_id' => $district->id,
+            'latitude' => 19.1234567, 'longitude' => 82.7654321,
             'village_ids' => [$village->id],
             'types' => ['Cultural'],
         ];

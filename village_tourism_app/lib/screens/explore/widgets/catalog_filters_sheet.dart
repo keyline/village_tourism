@@ -174,12 +174,18 @@ class CatalogFiltersSheet extends StatelessWidget {
                       ),
                       constraints: BoxConstraints(minHeight: 48),
                     ),
-                    items: const [
-                      DropdownMenuItem(
-                        value: 'newest',
-                        child: Text('Recently updated'),
-                      ),
-                      DropdownMenuItem(
+                    items: [
+                      if (catalog.nearMe)
+                        const DropdownMenuItem(
+                          value: 'nearest',
+                          child: Text('Nearest first (within 50 km)'),
+                        ),
+                      if (!catalog.usesCurrentLocation)
+                        const DropdownMenuItem(
+                          value: 'newest',
+                          child: Text('Recently updated'),
+                        ),
+                      const DropdownMenuItem(
                         value: 'name',
                         child: Text('Name (A-Z)'),
                       ),

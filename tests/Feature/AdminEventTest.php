@@ -50,6 +50,7 @@ class AdminEventTest extends TestCase
             'category_id' => $category->id,
             'state_id' => $first->state_id,
             'district_id' => $first->district_id,
+            'latitude' => 19.1234567, 'longitude' => 82.7654321,
             'village_ids' => [$first->id, $second->id],
             'types' => ['Festival', 'Cultural Event'],
             'time_mode' => 'months',
@@ -70,6 +71,7 @@ class AdminEventTest extends TestCase
             'name' => 'Village celebration',
             'state_id' => $village->state_id,
             'district_id' => $village->district_id,
+            'latitude' => 19.1234567, 'longitude' => 82.7654321,
             'village_ids' => [$village->id],
             'types' => ['Festival'],
         ];

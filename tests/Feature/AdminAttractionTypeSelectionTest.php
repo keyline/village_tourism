@@ -40,6 +40,7 @@ class AdminAttractionTypeSelectionTest extends TestCase
             'description' => 'Visitors can explore the local heritage site.',
             'state_id' => $state->id,
             'district_id' => $district->id,
+            'latitude' => 19.1234567, 'longitude' => 82.7654321,
             'village_ids' => [$village->id],
             'types' => ['Cultural Heritage'],
         ];

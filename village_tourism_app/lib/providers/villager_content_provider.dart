@@ -5,6 +5,7 @@ import 'package:flutter/foundation.dart';
 
 import '../data/villager_content_repository.dart';
 import '../models/villager_content.dart';
+import '../models/listing_coordinates.dart';
 import '../service/api_error.dart';
 import 'villager_onboarding_provider.dart';
 
@@ -84,6 +85,15 @@ class VillagerContentProvider extends ChangeNotifier {
 
   Future<ContentFormDefinition> options(String module) =>
       _authorized((token) => _repository.fetchOptions(token, module));
+  Future<ListingMapCenter> mapCenter(Map<String, dynamic> area) =>
+      _authorized((token) => _repository.fetchMapCenter(token, area));
+  Future<Uint8List> locationMap(
+    ListingCoordinates point,
+    int zoom, {
+    int height = 240,
+  }) => _authorized(
+    (token) => _repository.fetchLocationMap(token, point, zoom, height: height),
+  );
   Future<List<VillagerContentRecord>> records(String module) =>
       _authorized((token) => _repository.fetchRecords(token, module));
   Future<VillagerContentRecord> record(String module, int id) =>

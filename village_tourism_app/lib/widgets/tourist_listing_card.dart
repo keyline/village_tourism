@@ -191,6 +191,21 @@ class TouristListingCard extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
           ),
         ],
+        if (listing.distanceKm case final distance?) ...[
+          const SizedBox(height: 4),
+          Text(
+            distance < 1
+                ? 'Less than 1 km away'
+                : 'About ${distance.toStringAsFixed(1)} km away',
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: text.bodySmall?.copyWith(
+              color: featured
+                  ? AppColors.forTheme(context, AppColors.panel)
+                  : AppColors.forTheme(context, AppColors.muted),
+            ),
+          ),
+        ],
         if (listing.types.isNotEmpty) ...[
           SizedBox(
             height: isJharkhandGrid

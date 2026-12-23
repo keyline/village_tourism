@@ -54,6 +54,7 @@ class AdminOfferingTest extends TestCase
             'offering_type_ids' => [$type->id],
             'state_id' => $first->state_id,
             'district_id' => $first->district_id,
+            'latitude' => 19.1234567, 'longitude' => 82.7654321,
             'village_ids' => [$first->id, $second->id],
         ];
     }
@@ -67,6 +68,7 @@ class AdminOfferingTest extends TestCase
             'offering_type_ids' => [$type->id],
             'state_id' => $village->state_id,
             'district_id' => $village->district_id,
+            'latitude' => 19.1234567, 'longitude' => 82.7654321,
             'village_ids' => [$village->id],
         ];
 

@@ -122,6 +122,24 @@ Future<void> fillContentLocation(
   if (villages) {
     await chooseContentMulti(tester, 'villages', ['Dasmantpur', 'Jeypore']);
   }
+  await fillListingCoordinates(tester);
+}
+
+Future<void> fillListingCoordinates(WidgetTester tester) async {
+  final change = find.byKey(const Key('listing-change-location'));
+  if (change.evaluate().isNotEmpty) {
+    await tapVisible(tester, change);
+  }
+  await tapVisible(tester, find.byKey(const Key('listing-enter-coordinates')));
+  await tester.enterText(
+    find.byKey(const Key('listing-latitude')),
+    '19.1234567',
+  );
+  await tester.enterText(
+    find.byKey(const Key('listing-longitude')),
+    '82.7654321',
+  );
+  await tapVisible(tester, find.byKey(const Key('confirm-manual-location')));
 }
 
 Future<void> fillContentFields(WidgetTester tester, String module) async {

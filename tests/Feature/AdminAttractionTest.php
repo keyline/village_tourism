@@ -51,6 +51,7 @@ class AdminAttractionTest extends TestCase
             'description' => 'The temple and surrounding forest draw visitors throughout the year.',
             'state_id' => $first->state_id,
             'district_id' => $first->district_id,
+            'latitude' => 19.1234567, 'longitude' => 82.7654321,
             'village_ids' => [$first->id, $second->id],
             'types' => ['Cultural Heritage', 'Natural Heritage'],
         ];
@@ -64,6 +65,7 @@ class AdminAttractionTest extends TestCase
             'name' => 'Village nature site',
             'state_id' => $village->state_id,
             'district_id' => $village->district_id,
+            'latitude' => 19.1234567, 'longitude' => 82.7654321,
             'village_ids' => [$village->id],
             'types' => ['Natural Heritage'],
         ];

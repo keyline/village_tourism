@@ -23,6 +23,7 @@
         @endif
     </div>
     <dl class="registration-details">
+        <x-admin.listing-location-details :record="$attraction" :tour="false" />
         <div><dt>Short description</dt><dd>{{ $attraction->short_description }}</dd></div>
         <div class="registration-details-full"><dt>Long description</dt><dd><x-admin.listing-description :value="$attraction->description" /></dd></div>
         <div><dt>State</dt><dd>{{ $attraction->villages->first()?->state ?? 'Not selected' }}</dd></div>

@@ -15,6 +15,7 @@ import 'content_editor_values.dart';
 import 'content_form_field.dart';
 import 'content_location_fields.dart';
 import 'content_photo_fields.dart';
+import 'listing_location_field.dart';
 
 class VillagerContentEditorScreen extends StatefulWidget {
   const VillagerContentEditorScreen({
@@ -347,6 +348,34 @@ class _VillagerContentEditorScreenState
                         onChanged: _changed,
                         onParentChanged: () {
                           values.selections['taluka_id'] = null;
+                          values.coordinates = null;
+                          _changed();
+                        },
+                      ),
+                      ListingLocationField(
+                        key: ValueKey(
+                          'listing-point-${_directory.state?.id}-${_directory.district}',
+                        ),
+                        value: values.coordinates,
+                        required:
+                            values.original == null ||
+                            values.original?.values['latitude'] != null ||
+                            values.coordinates != null,
+                        tour: widget.module == 'tours',
+                        area: {
+                          'state_id': _directory.state?.databaseId,
+                          'district_id': int.tryParse(
+                            _directory.district ?? '',
+                          ),
+                          if (_directory.selectedVillages.isNotEmpty)
+                            'village_id': int.parse(
+                              _directory.selectedVillages.first.id,
+                            ),
+                          if (values.selections['taluka_id'] != null)
+                            'taluka_id': values.selections['taluka_id'],
+                        },
+                        onChanged: (point) {
+                          values.coordinates = point;
                           _changed();
                         },
                       ),

@@ -118,6 +118,8 @@ class TouristCatalog
     /** @param array<string, mixed> $filters */
     public function listings(array $filters): LengthAwarePaginator
     {
+        $nearest = ($filters['sort'] ?? null) === 'nearest';
+        $nearby = isset($filters['latitude'], $filters['longitude'], $filters['radius_km']);
         $union = null;
         $tabModules = self::EXPLORE_MODULES[$filters['explore_tab'] ?? ''] ?? null;
         foreach (ContentModules::MODELS as $module => $class) {
@@ -130,19 +132,35 @@ class TouristCatalog
             if (empty($filters['module']) && $tabModules !== null && ! in_array($module, $tabModules, true)) {
                 continue;
             }
-            $part = $this->query($module, $filters)->select(['id', 'name', 'updated_at'])->selectRaw('? AS module', [$module])->toBase();
+            $part = $this->query($module, $filters)->select(['id', 'name', 'updated_at'])->selectRaw('? AS module', [$module]);
+            if ($nearby) {
+                $part->whereBetween('latitude', [-90, 90])->whereBetween('longitude', [-180, 180])
+                    ->selectRaw('(COS(RADIANS(?)) * COS(RADIANS(latitude)) * COS(RADIANS(longitude) - RADIANS(?)) + SIN(RADIANS(?)) * SIN(RADIANS(latitude))) AS proximity_cosine', [$filters['latitude'], $filters['longitude'], $filters['latitude']]);
+            }
+            $part = $part->toBase();
             $union = $union === null ? $part : $union->unionAll($part);
         }
         if ($union === null) {
             return (new LengthAwarePaginator([], 0, 10, options: ['path' => LengthAwarePaginator::resolveCurrentPath()]))->withQueryString();
         }
         $catalog = DB::query()->fromSub($union, 'catalog');
+        if ($nearby) {
+            $distances = $catalog->select('catalog.*')->selectRaw('6371 * ACOS(CASE WHEN proximity_cosine > 1 THEN 1 WHEN proximity_cosine < -1 THEN -1 ELSE proximity_cosine END) AS distance_km');
+            $catalog = DB::query()->fromSub($distances, 'nearby_catalog')
+                ->whereRaw('distance_km <= CAST(? AS DECIMAL(10, 4))', [$filters['radius_km']]);
+        }
         if (($filters['explore_tab'] ?? null) === 'experience' && empty($filters['module'])) {
-            $moduleOrder = ($filters['sort'] ?? 'newest') === 'name' ? 'name ASC, id ASC' : 'updated_at DESC, id ASC';
-            $ranked = $catalog->select('catalog.*')
+            $moduleOrder = match ($filters['sort'] ?? 'newest') {
+                'nearest' => 'distance_km ASC, id ASC',
+                'name' => 'name ASC, id ASC',
+                default => 'updated_at DESC, id ASC',
+            };
+            $ranked = $catalog->select('*')
                 ->selectRaw('ROW_NUMBER() OVER (PARTITION BY module ORDER BY '.$moduleOrder.') AS module_position');
             $catalog = DB::query()->fromSub($ranked, 'ranked_catalog')
                 ->orderBy('module_position')->orderByRaw('CASE WHEN module = ? THEN 0 ELSE 1 END', ['tours']);
+        } elseif ($nearest) {
+            $catalog->orderBy('distance_km')->orderBy('module')->orderBy('id');
         } else {
             $catalog->when(($filters['sort'] ?? 'newest') === 'name', fn ($query) => $query->orderBy('name'), fn ($query) => $query->orderByDesc('updated_at'))
                 ->orderBy('module')->orderBy('id');
@@ -154,7 +172,14 @@ class TouristCatalog
                 $records[$module.':'.$record->id] = $record;
             }
         }
-        $rows->setCollection($rows->getCollection()->map(fn ($row) => $records[$row->module.':'.$row->id] ?? null)->filter()->values());
+        $rows->setCollection($rows->getCollection()->map(function ($row) use ($records, $nearby): ?Model {
+            $record = $records[$row->module.':'.$row->id] ?? null;
+            if ($record !== null && $nearby) {
+                $record->setAttribute('distance_km', (float) $row->distance_km);
+            }
+
+            return $record;
+        })->filter()->values());
 
         return $rows;
     }

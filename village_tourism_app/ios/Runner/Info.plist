@@ -30,6 +30,8 @@
 	<string>Select photos to show your listing on SETU.</string>
 	<key>NSCameraUsageDescription</key>
 	<string>Take photos of your products, stays and local experiences for your listing.</string>
+	<key>NSLocationWhenInUseUsageDescription</key>
+	<string>Use your current location to choose the exact place for your listing, only when you ask.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

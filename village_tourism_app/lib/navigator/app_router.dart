@@ -76,6 +76,7 @@ GoRouter createAppRouter(AppSessionProvider session) {
         name: AppRoutes.search,
         builder: (context, state) => SearchScreen(
           key: ValueKey(state.uri.toString()),
+          nearMe: state.uri.queryParameters['near_me'] == '1',
           initialCommunity: switch (state.uri.queryParameters['community']) {
             final String community
                 when community.trim().isNotEmpty && community.length <= 150 =>
