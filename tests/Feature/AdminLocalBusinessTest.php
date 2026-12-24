@@ -63,10 +63,11 @@ class AdminLocalBusinessTest extends TestCase
         $this->signIn();
         $data = $this->details();
         $requiredFields = collect($data)->only([
-            'latitude', 'longitude', 'name', 'state_id', 'district_id', 'village_ids', 'offering_type_ids', 'product_category_ids',
+            'name', 'state_id', 'district_id', 'village_ids', 'offering_type_ids', 'product_category_ids',
         ])->all();
 
-        $this->get(route('admin.local-businesses.create'))->assertOk()->assertDontSee('(optional)');
+        $this->get(route('admin.local-businesses.create'))->assertOk()->assertDontSee('(optional)')
+            ->assertDontSee('Listing location')->assertDontSee('name="latitude"', false)->assertDontSee('name="longitude"', false);
         $this->post(route('admin.local-businesses.store'), [])
             ->assertSessionHasErrors(['name', 'state_id', 'district_id', 'village_ids', 'offering_type_ids', 'product_category_ids']);
         $this->post(route('admin.local-businesses.store'), $requiredFields)
@@ -78,7 +79,8 @@ class AdminLocalBusinessTest extends TestCase
         $this->assertNull($business->description);
         $this->assertSame(0, $business->photos()->count());
         $this->get(route('admin.local-businesses.show', $business))->assertOk()->assertSee('Disapprove')->assertDontSee('Deapprove')->assertDontSee('>Delete</button>', false);
-        $this->get(route('admin.local-businesses.edit', $business))->assertOk()->assertDontSee('(optional)');
+        $this->get(route('admin.local-businesses.edit', $business))->assertOk()->assertDontSee('(optional)')
+            ->assertDontSee('Listing location')->assertDontSee('name="latitude"', false)->assertDontSee('name="longitude"', false);
 
         $this->put(route('admin.local-businesses.update', $business), [...$requiredFields, 'name' => 'Updated local business', 'version' => 2])
             ->assertRedirect()->assertSessionHasNoErrors();

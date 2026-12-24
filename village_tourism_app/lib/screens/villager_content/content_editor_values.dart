@@ -92,9 +92,11 @@ class ContentEditorValues {
                 : controllers[field.name]!.text.trim(),
         },
       'state_id': directory.state?.databaseId,
-      if (coordinates case final point?) ...{
-        'latitude': point.latitude,
-        'longitude': point.longitude,
+      if (definition.module != 'offerings' &&
+          definition.module != 'local-businesses' &&
+          coordinates != null) ...{
+        'latitude': coordinates!.latitude,
+        'longitude': coordinates!.longitude,
       },
       'district_id': int.tryParse(directory.district ?? ''),
       'village_ids': directory.selectedVillages

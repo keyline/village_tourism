@@ -171,7 +171,8 @@ class AdminContentForms
         $this->assignCategory($request, 'Service', $offering?->category_id);
         abort_if(array_diff(array_keys($request->except('_token', '_method', 'latitude', 'longitude')), ['name', 'short_description', 'description', 'location_text', 'link', 'category_id', 'offering_type_ids', 'new_offering_type_name', 'state_id', 'district_id', 'village_ids', 'villager_ids', 'version', 'youtube_video_urls', 'photos', 'remove_photo_ids', 'existing_photo_descriptions']) !== [], 422);
         $data = $request->validate([
-            ...$this->coordinateRules($request, $offering),
+            'latitude' => ['sometimes', 'nullable', 'required_with:longitude', 'numeric', 'between:-90,90'],
+            'longitude' => ['sometimes', 'nullable', 'required_with:latitude', 'numeric', 'between:-180,180'],
             'youtube_video_urls' => ['nullable', 'array', 'list', 'max:5'],
             'youtube_video_urls.*' => ['required', 'string', 'url', 'max:2048', 'distinct', new YouTubeVideoUrl],
             'name' => ['required', 'string', 'max:150'],
@@ -210,7 +211,8 @@ class AdminContentForms
             $request->merge(['website' => 'https://'.$website]);
         }
         $data = $request->validate([
-            ...$this->coordinateRules($request, $localBusiness),
+            'latitude' => ['sometimes', 'nullable', 'required_with:longitude', 'numeric', 'between:-90,90'],
+            'longitude' => ['sometimes', 'nullable', 'required_with:latitude', 'numeric', 'between:-180,180'],
             'youtube_video_urls' => ['nullable', 'array', 'list', 'max:5'],
             'youtube_video_urls.*' => ['required', 'string', 'url', 'max:2048', 'distinct', new YouTubeVideoUrl],
             'name' => ['required', 'string', 'max:150'],

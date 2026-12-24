@@ -25,6 +25,8 @@ class ImportOdishaWorkbook extends Command
 
     private array $counts = [];
 
+    private array $obsoletePhotoPaths = [];
+
     public function handle(): int
     {
         $sheets = json_decode(file_get_contents(database_path('seeders/odisha_2026.json')), true, 512, JSON_THROW_ON_ERROR);
@@ -35,6 +37,7 @@ class ImportOdishaWorkbook extends Command
         }
         $this->categories = DB::table('categories')->pluck('id', 'name')->all();
         DB::transaction(function () use ($sheets): void {
+            $this->clearPreviousOdishaData($sheets['Airports &Railway']);
             $this->districts($sheets['Airports &Railway']);
             $this->villages($sheets['Zone_Subzone']);
             $this->tours($sheets['Tour']);
@@ -45,12 +48,92 @@ class ImportOdishaWorkbook extends Command
             $this->businesses($sheets['Local Business']);
             $this->agencies($sheets['Guide Tour Agency']);
         }, 3);
+        $this->deleteObsoletePhotos();
         $this->cleanOrphanPhotos();
         foreach ($this->counts as $table => $count) {
             $this->line($table.': '.$count);
         }
 
         return self::SUCCESS;
+    }
+
+    private function clearPreviousOdishaData(array $districtRows): void
+    {
+        $villageIds = DB::table('villages')->where('state_id', $this->stateId)->pluck('id')->all();
+
+        foreach (['tours', 'attractions', 'events', 'accommodations', 'offerings', 'local_businesses'] as $table) {
+            $singular = $table === 'local_businesses' ? 'local_business' : rtrim($table, 's');
+            $pivot = $singular.'_village';
+            $foreign = $singular.'_id';
+            $ids = DB::table($pivot)->whereIn('village_id', $villageIds)->distinct()->pluck($foreign)->all();
+            if ($table === 'accommodations') {
+                $odishaTalukaIds = DB::table('talukas')->where('state_id', $this->stateId)->pluck('id')->all();
+                $ids = array_values(array_unique(array_merge($ids,
+                    DB::table('accommodations')->whereIn('taluka_id', $odishaTalukaIds)->pluck('id')->all())));
+            }
+            if ($ids === []) {
+                continue;
+            }
+
+            if (DB::table($pivot)->join('villages', 'villages.id', '=', $pivot.'.village_id')
+                ->whereIn($pivot.'.'.$foreign, $ids)->where('villages.state_id', '!=', $this->stateId)->exists()) {
+                throw new RuntimeException('An Odisha '.$table.' record is linked to another state.');
+            }
+
+            $photoTable = $singular.'_photos';
+            foreach (DB::table($photoTable)->whereIn($foreign, $ids)->get(['path', 'thumbnail_path']) as $photo) {
+                $this->obsoletePhotoPaths[] = $photo->path;
+                $this->obsoletePhotoPaths[] = $photo->thumbnail_path;
+            }
+            DB::table($table)->whereIn('id', $ids)->delete();
+            $this->counts['removed_'.$table] = count($ids);
+        }
+
+        $retainedVillageIds = DB::table('villager_profiles')->whereIn('village_id', $villageIds)->pluck('village_id')
+            ->merge(DB::table('village_villager_profile')->whereIn('village_id', $villageIds)->pluck('village_id'))
+            ->unique()->values()->all();
+        $retainedVillageIds = array_values(array_unique(array_merge($retainedVillageIds,
+            DB::table('announcement_village')->whereIn('village_id', $villageIds)->pluck('village_id')->all(),
+            DB::table('listings')->whereIn('village_id', $villageIds)->pluck('village_id')->all())));
+
+        DB::table('airport_village')->whereIn('village_id', $villageIds)->delete();
+        DB::table('rail_station_village')->whereIn('village_id', $villageIds)->delete();
+        DB::table('villages')->whereIn('id', $villageIds)->whereNotIn('id', $retainedVillageIds)->delete();
+        DB::table('villages')->whereIn('id', $retainedVillageIds)->update(['headquarter_id' => null]);
+
+        $districtIds = DB::table('districts')->where('state_id', $this->stateId)->pluck('id')->all();
+        DB::table('airport_district')->whereIn('district_id', $districtIds)->delete();
+        DB::table('district_rail_station')->whereIn('district_id', $districtIds)->delete();
+        DB::table('district_headquarter')->whereIn('district_id', $districtIds)->delete();
+        DB::table('district_pins')->whereIn('district_id', $districtIds)->delete();
+        DB::table('talukas')->whereIn('district_id', $districtIds)
+            ->whereNotIn('id', DB::table('villages')->where('state_id', $this->stateId)->whereNotNull('taluka_id')->pluck('taluka_id')->all())
+            ->delete();
+        DB::table('headquarters')->where('state_id', $this->stateId)->delete();
+
+        $newDistricts = array_map(fn (array $row): string => trim($row['A']), $districtRows);
+        DB::table('districts')->where('state_id', $this->stateId)->whereNotIn('name', $newDistricts)->delete();
+        $this->counts['retained_villager_locations'] = count($retainedVillageIds);
+    }
+
+    private function deleteObsoletePhotos(): void
+    {
+        $disk = Storage::disk('local');
+        foreach (array_unique($this->obsoletePhotoPaths) as $path) {
+            if (! $path) {
+                continue;
+            }
+            $referenced = false;
+            foreach (['tour', 'attraction', 'event', 'accommodation', 'offering', 'local_business'] as $name) {
+                if (DB::table($name.'_photos')->where('path', $path)->orWhere('thumbnail_path', $path)->exists()) {
+                    $referenced = true;
+                    break;
+                }
+            }
+            if (! $referenced) {
+                $disk->delete($path);
+            }
+        }
     }
 
     private function districts(array $rows): void
@@ -65,8 +148,8 @@ class ImportOdishaWorkbook extends Command
             foreach ($this->canonicalTransport($row['C'] ?? '', 'rail') as $station) {
                 $this->link('district_rail_station', ['rail_station_id' => $this->record('rail_stations', ['name' => $station]), 'district_id' => $districtId]);
             }
-            if (! empty($row['E'])) {
-                $this->link('district_headquarter', ['headquarter_id' => $this->record('headquarters', ['state_id' => $this->stateId, 'name' => trim($row['E'])]), 'district_id' => $districtId]);
+            foreach (array_filter(array_map('trim', explode(',', $row['E'] ?? ''))) as $headquarter) {
+                $this->link('district_headquarter', ['headquarter_id' => $this->record('headquarters', ['state_id' => $this->stateId, 'name' => $headquarter]), 'district_id' => $districtId]);
             }
             foreach (preg_split('/[,;\s]+/', $row['H'] ?? '') ?: [] as $pin) {
                 if (preg_match('/^\d{6}$/', $pin)) {
@@ -171,7 +254,7 @@ class ImportOdishaWorkbook extends Command
             $name = trim($row['A']);
             $type = str_contains(strtolower($name), 'resort') ? 'Resort' : 'Hotel';
             $talukaId = empty($row['C']) ? null : $this->record('talukas', ['district_id' => $this->districts[$district], 'name' => trim($row['C'])], ['state_id' => $this->stateId]);
-            $id = $this->listing('accommodations', $name, $district, $this->location($district, $name), [
+            $id = $this->listing('accommodations', $name, $district, $this->location($district, $row['C'] ?? $name), [
                 'category_id' => $this->categories['Accommodation'],
                 'accommodation_type_id' => $this->record('accommodation_types', ['name' => $type]), 'taluka_id' => $talukaId,
             ]);
@@ -329,6 +412,16 @@ class ImportOdishaWorkbook extends Command
 
     private function districtFrom(string $text): string
     {
+        $knownLocations = [
+            'Rangamatia' => 'Mayurbhanj', 'Kotpad' => 'Koraput', 'Dashamantaput' => 'Koraput',
+            'Dasmantpur' => 'Koraput', 'Laxmipur' => 'Koraput', 'Baipariguda' => 'Koraput',
+            'Kundra' => 'Koraput', 'Kenduguda' => 'Koraput', 'Potangi' => 'Koraput',
+        ];
+        foreach ($knownLocations as $location => $district) {
+            if (stripos($text, $location) !== false) {
+                return $district;
+            }
+        }
         foreach (array_keys($this->districts) as $district) {
             if (stripos($text, $district) !== false) {
                 return $district;
@@ -383,8 +476,8 @@ class ImportOdishaWorkbook extends Command
     private function canonicalTransport(string $value, string $mode): array
     {
         $names = $mode === 'airport'
-            ? ['Biju Patnaik International Airport' => 'Biju Patnaik International Airport', 'Visakhapatnam International Airport' => 'Visakhapatnam Airport', 'Veer Surendra Sai Airport' => 'Veer Surendra Sai Airport, Jharsuguda']
-            : ['Khordha Road' => 'Khordha Road', 'Bhubaneswar' => 'Bhubaneswar', 'Puri' => 'Puri', 'Cuttack' => 'Cuttack', 'Jajpur Keonjhar Road' => 'Jajpur Keonjhar Road', 'Bhadrak' => 'Bhadrak', 'Chhatrapur' => 'Chhatrapur', 'Brahmapur' => 'Brahmapur', 'Rairakhol' => 'Rairakhol', 'Koraput Junction' => 'Koraput Junction', 'Jeypore' => 'Jeypore Railway Station', 'Balasore' => 'Baleshwar Railway Station', 'Baripada' => 'Baripada Railway Station', 'Kendujhar' => 'Kendujhar', 'Dhenkanal' => 'Dhenkanal', 'Angul' => 'Angul', 'Sambalpur Junction' => 'Sambalpur Junction', 'Sambalpur' => 'Sambalpur Junction', 'Bargarh Road' => 'Bargarh Road', 'Jharsuguda Junction' => 'Jharsuguda Junction', 'Rourkela' => 'Rourkela', 'Balugaon' => 'Balugaon', 'Tangi' => 'Tangi'];
+            ? ['Biju Patnaik International Airport' => 'Biju Patnaik International Airport', 'Visakhapatnam Airport' => 'Visakhapatnam Airport', 'Jeypore Airport' => 'Jeypore Airport', 'Jagdalpur Airport' => 'Jagdalpur Airport', 'Netaji Subhas Chandra Bose International Airport' => 'Netaji Subhas Chandra Bose International Airport']
+            : ['Koraput Junction' => 'Koraput Junction', 'Jeypore Railway Station' => 'Jeypore Railway Station', 'Baripada Railway Station' => 'Baripada Railway Station', 'Baleshwar Railway Station' => 'Baleshwar Railway Station', 'Kotpad Road' => 'Kotpad Road'];
         $matches = [];
         foreach ($names as $needle => $name) {
             if (stripos($value, $needle) !== false) {

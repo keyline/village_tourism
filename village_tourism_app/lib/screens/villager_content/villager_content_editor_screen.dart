@@ -352,33 +352,35 @@ class _VillagerContentEditorScreenState
                           _changed();
                         },
                       ),
-                      ListingLocationField(
-                        key: ValueKey(
-                          'listing-point-${_directory.state?.id}-${_directory.district}',
-                        ),
-                        value: values.coordinates,
-                        required:
-                            values.original == null ||
-                            values.original?.values['latitude'] != null ||
-                            values.coordinates != null,
-                        tour: widget.module == 'tours',
-                        area: {
-                          'state_id': _directory.state?.databaseId,
-                          'district_id': int.tryParse(
-                            _directory.district ?? '',
+                      if (widget.module != 'offerings' &&
+                          widget.module != 'local-businesses')
+                        ListingLocationField(
+                          key: ValueKey(
+                            'listing-point-${_directory.state?.id}-${_directory.district}',
                           ),
-                          if (_directory.selectedVillages.isNotEmpty)
-                            'village_id': int.parse(
-                              _directory.selectedVillages.first.id,
+                          value: values.coordinates,
+                          required:
+                              values.original == null ||
+                              values.original?.values['latitude'] != null ||
+                              values.coordinates != null,
+                          tour: widget.module == 'tours',
+                          area: {
+                            'state_id': _directory.state?.databaseId,
+                            'district_id': int.tryParse(
+                              _directory.district ?? '',
                             ),
-                          if (values.selections['taluka_id'] != null)
-                            'taluka_id': values.selections['taluka_id'],
-                        },
-                        onChanged: (point) {
-                          values.coordinates = point;
-                          _changed();
-                        },
-                      ),
+                            if (_directory.selectedVillages.isNotEmpty)
+                              'village_id': int.parse(
+                                _directory.selectedVillages.first.id,
+                              ),
+                            if (values.selections['taluka_id'] != null)
+                              'taluka_id': values.selections['taluka_id'],
+                          },
+                          onChanged: (point) {
+                            values.coordinates = point;
+                            _changed();
+                          },
+                        ),
                       for (final field in fields.where(
                         (field) =>
                             !_common.contains(field.name) &&

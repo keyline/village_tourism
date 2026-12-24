@@ -10,6 +10,7 @@ import 'package:setu/navigator/app_routes.dart';
 import 'package:setu/screens/villager_content/villager_content_editor_screen.dart';
 import 'package:setu/screens/villager_content/villager_content_chooser_screen.dart';
 import 'package:setu/screens/villager_content/villager_content_section_screen.dart';
+import 'package:setu/screens/villager_content/listing_location_field.dart';
 import 'package:setu/screens/villager_approval/villager_approval_screen.dart';
 
 import 'helpers/content_test_helpers.dart';
@@ -163,6 +164,9 @@ void main() {
           findsNothing,
         );
         expect(find.byKey(const Key('content-category_id')), findsNothing);
+        if (['offerings', 'local-businesses'].contains(module.id)) {
+          expect(find.byType(ListingLocationField), findsNothing);
+        }
         if (module.id == 'accommodations') {
           expect(find.text('Taluka/Block'), findsOneWidget);
           expect(
@@ -193,6 +197,10 @@ void main() {
         expect(sent.containsKey('created_by'), isFalse);
         expect(sent.containsKey('status'), isFalse);
         expect(sent.containsKey('category_id'), isFalse);
+        if (['offerings', 'local-businesses'].contains(module.id)) {
+          expect(sent.containsKey('latitude'), isFalse);
+          expect(sent.containsKey('longitude'), isFalse);
+        }
         expect(
           repository.items[module.id]!.single.status,
           ContentStatus.pending,

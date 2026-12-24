@@ -68,11 +68,11 @@ class AdminOfferingTest extends TestCase
             'offering_type_ids' => [$type->id],
             'state_id' => $village->state_id,
             'district_id' => $village->district_id,
-            'latitude' => 19.1234567, 'longitude' => 82.7654321,
             'village_ids' => [$village->id],
         ];
 
-        $this->get(route('admin.offerings.create'))->assertOk()->assertDontSee('(optional)');
+        $this->get(route('admin.offerings.create'))->assertOk()->assertDontSee('(optional)')
+            ->assertDontSee('Listing location')->assertDontSee('name="latitude"', false)->assertDontSee('name="longitude"', false);
         $this->post(route('admin.offerings.store'), [])
             ->assertSessionHasErrors(['name', 'offering_type_ids', 'state_id', 'district_id', 'village_ids']);
         $this->post(route('admin.offerings.store'), $requiredFields)
@@ -82,7 +82,8 @@ class AdminOfferingTest extends TestCase
         $this->assertNull($offering->description);
         $this->assertNull($offering->location_text);
         $this->assertSame(0, $offering->photos()->count());
-        $this->get(route('admin.offerings.edit', $offering))->assertOk()->assertDontSee('(optional)');
+        $this->get(route('admin.offerings.edit', $offering))->assertOk()->assertDontSee('(optional)')
+            ->assertDontSee('Listing location')->assertDontSee('name="latitude"', false)->assertDontSee('name="longitude"', false);
 
         $this->put(route('admin.offerings.update', $offering), [...$requiredFields, 'name' => 'Updated craft offering', 'version' => 2])
             ->assertRedirect()->assertSessionHasNoErrors();

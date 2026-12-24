@@ -103,6 +103,7 @@ Future<void> chooseContentMulti(
 Future<void> fillContentLocation(
   WidgetTester tester, {
   bool villages = true,
+  bool coordinates = true,
 }) async {
   final stateField = find.byWidgetPredicate(
     (widget) => widget is AppDropdownField<String> && widget.label == 'State',
@@ -122,7 +123,7 @@ Future<void> fillContentLocation(
   if (villages) {
     await chooseContentMulti(tester, 'villages', ['Dasmantpur', 'Jeypore']);
   }
-  await fillListingCoordinates(tester);
+  if (coordinates) await fillListingCoordinates(tester);
 }
 
 Future<void> fillListingCoordinates(WidgetTester tester) async {
@@ -158,7 +159,11 @@ Future<void> fillContentFields(WidgetTester tester, String module) async {
       'Meet local makers and discover the heritage of our village.',
     );
   }
-  await fillContentLocation(tester, villages: module != 'accommodations');
+  await fillContentLocation(
+    tester,
+    villages: module != 'accommodations',
+    coordinates: !['offerings', 'local-businesses'].contains(module),
+  );
   if (['tours', 'attractions', 'events'].contains(module)) {
     await chooseContentMulti(tester, 'types', [
       module == 'tours'
