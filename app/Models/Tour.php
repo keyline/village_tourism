@@ -12,7 +12,10 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 #[Fillable(['latitude', 'longitude', 'category_id', 'name', 'short_description', 'description', 'types', 'youtube_video_urls'])]
 class Tour extends Model
 {
+    use HasListingTypes;
     use SoftDeletes;
+
+    protected $with = ['listingTypes'];
 
     public function category(): BelongsTo
     {

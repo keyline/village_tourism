@@ -69,7 +69,7 @@ class VillageManagementTest extends TestCase
 
         $this->get(route('admin.villages.index'))->assertRedirect(route('admin.login'));
         $this->post(route('admin.villages.store'), ['name' => 'A'])->assertRedirect(route('admin.login'));
-        $this->put(route('admin.villages.update', $village), ['name' => 'A'])->assertRedirect(route('admin.login'));
+        $this->put(route('admin.villages.update', $village), ['version' => $village->fresh()->version, ...['name' => 'A']])->assertRedirect(route('admin.login'));
         $this->post(route('admin.villages.retire', $village))->assertRedirect(route('admin.login'));
         $this->post(route('admin.villages.enable', $village))->assertRedirect(route('admin.login'));
         $this->assertSame('active', $village->fresh()->status);
@@ -86,13 +86,13 @@ class VillageManagementTest extends TestCase
         $this->get(route('admin.villages.index', ['search' => 'Lake']))->assertOk()->assertSee('Lake Village')->assertSee('aria-label="Admin sections"', false)->assertSee('aria-label="Mobile admin sections"', false)->assertSee('Super Admin account');
         $this->get(route('admin.villages.index', ['search' => 'Missing']))->assertOk()->assertDontSee('Lake Village');
         $this->get(route('admin.villages.edit', $village))->assertOk()->assertSee('Lake Village');
-        $this->put(route('admin.villages.update', $village), $this->villageData('River Village'))->assertRedirect(route('admin.villages.index'));
+        $this->put(route('admin.villages.update', $village), ['version' => $village->fresh()->version, ...$this->villageData('River Village')])->assertRedirect(route('admin.villages.index'));
         $this->post(route('admin.villages.retire', $village))->assertRedirect(route('admin.villages.index'));
 
         $this->assertDatabaseHas('villages', ['id' => $village->id, 'name' => 'River Village', 'status' => 'retired', 'retired_by' => $admin->id]);
         $this->assertNotNull($village->fresh()->retired_at);
-        $this->post(route('admin.villages.retire', $village))->assertStatus(409);
-        $this->put(route('admin.villages.update', $village), $this->villageData('Changed'))->assertStatus(409);
+        $this->post(route('admin.villages.retire', $village))->assertRedirect();
+        $this->put(route('admin.villages.update', $village), ['version' => $village->fresh()->version, ...$this->villageData('Changed')])->assertStatus(409);
     }
 
     public function test_admin_can_enable_an_inactive_village_without_losing_its_details_or_disable_history(): void
@@ -117,7 +117,7 @@ class VillageManagementTest extends TestCase
         Log::shouldHaveReceived('info')->once()->with('Village enabled.', ['village_id' => $village->id, 'admin_id' => $admin->id]);
         $this->get(route('admin.villages.index'))->assertOk()->assertSee('Disable village?')->assertSee('Edit Lake Village');
         $this->get(route('admin.villages.edit', $village))->assertOk();
-        $this->post(route('admin.villages.enable', $village))->assertStatus(409);
+        $this->post(route('admin.villages.enable', $village))->assertRedirect();
     }
 
     public function test_disabling_hides_a_village_and_enabling_restores_it_to_the_public_directory(): void
@@ -192,7 +192,7 @@ class VillageManagementTest extends TestCase
         $this->assertSame(0, $village->airports()->count());
         $this->assertSame(0, $village->railStations()->count());
 
-        $this->put(route('admin.villages.update', $village), [...$requiredFields, 'name' => 'Updated village'])
+        $this->put(route('admin.villages.update', $village), ['version' => $village->fresh()->version, ...[...$requiredFields, 'name' => 'Updated village']])
             ->assertRedirect(route('admin.villages.index'));
         $this->assertSame('Updated village', $village->fresh()->name);
     }
@@ -215,7 +215,7 @@ class VillageManagementTest extends TestCase
         $this->assertEqualsWithDelta(19.161232, (float) $village->latitude, 0.0000001);
         $this->get(route('admin.villages.edit', $village))->assertOk()->assertSee('Jeypore Airport')->assertSee('Jeypore Railway Station');
 
-        $this->put(route('admin.villages.update', $village), [...$this->villageData(), 'airport_ids' => [], 'rail_station_ids' => []])
+        $this->put(route('admin.villages.update', $village), ['version' => $village->fresh()->version, ...[...$this->villageData(), 'airport_ids' => [], 'rail_station_ids' => []]])
             ->assertRedirect(route('admin.villages.index'));
         $this->assertSame(0, $village->airports()->count());
         $this->assertSame(0, $village->railStations()->count());

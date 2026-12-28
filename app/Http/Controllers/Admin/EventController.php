@@ -184,7 +184,8 @@ class EventController extends Controller
                     && $villages->every(fn (Village $village): bool => $village->state_id === $location->state_id && $village->district_id === $location->district_id), 409, 'Selected villages must share an active district.');
                 abort_unless(State::query()->whereKey($location->state_id)->where('status', 'active')->lockForUpdate()->first(), 409, 'The selected state is inactive.');
                 abort_unless(District::query()->whereKey($location->district_id)->where('state_id', $location->state_id)->where('status', 'active')->lockForUpdate()->first(), 409, 'The selected district is inactive.');
-                abort_unless(EventType::query()->where('status', 'active')->whereIn('name', $locked->types)->count() === count($locked->types), 409, 'A selected event type is inactive.');
+                $types = $locked->listingTypes()->lockForUpdate()->get();
+                abort_unless($types->every(fn (EventType $type): bool => $type->status === 'active'), 409, 'A selected event type is inactive.');
             }
             DB::table('event_reviews')->insert([
                 'event_id' => $locked->id,

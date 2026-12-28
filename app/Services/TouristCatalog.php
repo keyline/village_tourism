@@ -67,7 +67,7 @@ class TouristCatalog
         if (isset($filters['category']) && $filters['category'] !== '') {
             $category = $filters['category'];
             if (in_array($module, ['tours', 'attractions', 'events'], true)) {
-                $query->whereJsonContains('types', $category);
+                $query->whereHas('listingTypes', fn (Builder $type) => $type->where('name', $category));
             } else {
                 $relation = $module === 'accommodations' ? 'accommodationType' : 'offeringTypes';
                 $query->whereHas($relation, fn (Builder $type) => $type->where('name', $category));
@@ -79,7 +79,7 @@ class TouristCatalog
             $query->where(function (Builder $search) use ($module, $pattern): void {
                 $columns = ['name', 'description', 'short_description'];
                 if (in_array($module, ['tours', 'attractions', 'events'], true)) {
-                    $columns[] = 'types';
+                    $search->orWhereHas('listingTypes', fn (Builder $type) => $type->whereRaw("LOWER(name) LIKE ? ESCAPE '!'", [$pattern]));
                 }
                 foreach ($columns as $column) {
                     $search->orWhereRaw("LOWER($column) LIKE ? ESCAPE '!'", [$pattern]);

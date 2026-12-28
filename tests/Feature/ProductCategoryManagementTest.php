@@ -42,7 +42,7 @@ class ProductCategoryManagementTest extends TestCase
         $category = ProductCategory::query()->where('name', 'Mats')->firstOrFail();
         $this->get(route('admin.product-categories.index', ['search' => 'Mats']))->assertOk()->assertSee('Mats');
         $this->get(route('admin.product-categories.edit', $category))->assertOk()->assertSee('Edit Product/Service Category');
-        $this->put(route('admin.product-categories.update', $category), ['name' => 'Floor mats'])->assertRedirect();
+        $this->put(route('admin.product-categories.update', $category), ['version' => $category->fresh()->version, ...['name' => 'Floor mats']])->assertRedirect();
         $this->post(route('admin.product-categories.disable', $category))->assertRedirect();
         $this->assertSame('disabled', $category->fresh()->status);
         $this->get(route('admin.product-categories.edit', $category))->assertConflict();

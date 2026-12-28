@@ -14,7 +14,7 @@
 </x-admin.page-heading>
 <div class="admin-card admin-card--compact"><form class="form admin-form--compact" method="post" action="{{ isset($district) ? route('admin.districts.update', $district) : route('admin.districts.store') }}">
     @csrf
-    @if (isset($district)) @method('PUT') @endif
+    @if (isset($district)) @method('PUT') <x-admin.master-version :record="$district" /> @endif
     <div class="admin-form-grid">
         <div class="admin-form-field"><label for="district-state">State *</label><select id="district-state" name="state_id" required aria-invalid="{{ $errors->has('state_id') ? 'true' : 'false' }}"><option value="">Select state</option>@foreach ($states as $state)<option value="{{ $state->id }}" @selected((string) old('state_id', $district->state_id ?? '') === (string) $state->id)>{{ $state->name }}</option>@endforeach</select>@error('state_id')<p role="alert">{{ $message }}</p>@enderror</div>
         <x-admin.form-field name="name" label="District name *" :value="$district->name ?? null" maxlength="150" required />

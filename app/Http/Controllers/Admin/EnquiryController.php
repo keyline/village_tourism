@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Models\Enquiry;
 use App\Services\ContentModules;
 use App\Services\Enquiries;
+use App\Services\TouristCatalog;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
@@ -14,7 +16,7 @@ use Symfony\Component\HttpKernel\Exception\HttpExceptionInterface;
 
 class EnquiryController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request, TouristCatalog $catalog): View
     {
         $labels = ContentModules::LABELS;
         $filters = $request->validate([
@@ -25,9 +27,13 @@ class EnquiryController extends Controller
         ]);
 
         return view('admin.enquiries.index', [
-            'enquiries' => Enquiry::query()->withCount('recipients')
+            'enquiries' => Enquiry::query()->with('listing')->withCount('recipients')
                 ->when($filters['search'] ?? null, fn ($query, $search) => $query->where(fn ($query) => $query
-                    ->where('listing_name', 'like', '%'.$search.'%')->orWhere('name', 'like', '%'.$search.'%')->orWhere('email', 'like', '%'.$search.'%')))
+                    ->where('listing_name', 'like', '%'.$search.'%')->orWhere('name', 'like', '%'.$search.'%')->orWhere('email', 'like', '%'.$search.'%')
+                    ->orWhereHasMorph('listing', array_values(ContentModules::MODELS), function (Builder $listing, string $class) use ($catalog, $search): void {
+                        $module = array_search($class, ContentModules::MODELS, true);
+                        $listing->mergeConstraintsFrom($catalog->query($module))->where('name', 'like', '%'.$search.'%');
+                    })))
                 ->when($filters['status'] ?? null, fn ($query, $status) => $status === 'needs_assignment'
                     ? $query->where('status', 'pending')->whereDoesntHave('recipients') : $query->where('status', $status))
                 ->when($filters['module'] ?? null, fn ($query, $module) => $query->where('module', $module))
@@ -40,7 +46,7 @@ class EnquiryController extends Controller
     public function show(Request $request, Enquiry $enquiry, Enquiries $enquiries): View
     {
         return view('admin.enquiries.show', [
-            'enquiry' => $enquiry->load(['recipients.user:id,name', 'responder:id,name,role']),
+            'enquiry' => $enquiry->load(['listing', 'recipients.user:id,name', 'responder:id,name,role']),
             'candidates' => $enquiry->status === 'pending' && $enquiry->recipients->isEmpty()
                 ? $enquiries->assignmentCandidates($enquiry)->with('user:id,name')->get()->sortBy('user.name') : collect(),
             'listingLabels' => ContentModules::LABELS,

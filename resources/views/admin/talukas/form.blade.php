@@ -8,7 +8,7 @@
 </x-admin.page-heading>
 <div class="admin-card admin-card--compact"><form class="form admin-form--compact" method="post" action="{{ isset($taluka) ? route('admin.talukas.update', $taluka) : route('admin.talukas.store') }}">
     @csrf
-    @if (isset($taluka)) @method('PUT') @endif
+    @if (isset($taluka)) @method('PUT') <x-admin.master-version :record="$taluka" /> @endif
     <div class="admin-form-grid">
         <div class="admin-form-field"><label for="taluka-state">State</label><select id="taluka-state" name="state_id" required aria-invalid="{{ $errors->has('state_id') ? 'true' : 'false' }}"><option value="">Select state</option>@foreach ($states as $state)<option value="{{ $state->id }}" @selected((string) old('state_id', $taluka->state_id ?? '') === (string) $state->id)>{{ $state->name }}</option>@endforeach</select>@error('state_id')<p role="alert">{{ $message }}</p>@enderror</div>
         <div class="admin-form-field"><label for="taluka-district">District</label><select id="taluka-district" name="district_id" required aria-invalid="{{ $errors->has('district_id') ? 'true' : 'false' }}"><option value="">Select district</option>@foreach ($districts as $district)<option value="{{ $district->id }}" data-state-id="{{ $district->state_id }}" @selected((string) old('district_id', $taluka->district_id ?? '') === (string) $district->id)>{{ $district->name }}</option>@endforeach</select>@error('district_id')<p role="alert">{{ $message }}</p>@enderror</div>

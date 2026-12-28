@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\Tour;
 use App\Models\TourType;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -46,7 +45,6 @@ class TourTypeController extends Controller
     {
         abort_if($tourType->status !== 'active', 409);
         $data = $this->validatedType($request, $tourType);
-        abort_if($data['name'] !== $tourType->name && Tour::query()->whereJsonContains('types', $tourType->name)->exists(), 409, 'This tour type is used by a tour. Add a new type instead.');
         $tourType->update($data);
 
         return redirect()->route('admin.tour-types.index')->with('status', 'Tour type updated.');

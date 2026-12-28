@@ -87,7 +87,7 @@ class AdminAttractionTypeSelectionTest extends TestCase
         $this->assertSame(1, Attraction::query()->count());
     }
 
-    public function test_attraction_type_master_is_protected_and_used_type_cannot_be_renamed(): void
+    public function test_attraction_type_master_is_protected_and_used_type_can_be_renamed(): void
     {
         $this->get(route('admin.attraction-types.index'))->assertRedirect(route('admin.login'));
         $this->signIn();
@@ -95,7 +95,7 @@ class AdminAttractionTypeSelectionTest extends TestCase
         $this->get(route('admin.attraction-types.index'))->assertOk()->assertSee('Natural Heritage');
         $this->post(route('admin.attraction-types.store'), ['name' => 'Local Legend'])->assertRedirect();
         $type = AttractionType::query()->where('name', 'Local Legend')->firstOrFail();
-        $this->put(route('admin.attraction-types.update', $type), ['name' => 'Oral History'])->assertRedirect();
+        $this->put(route('admin.attraction-types.update', $type), ['version' => $type->fresh()->version, ...['name' => 'Oral History']])->assertRedirect();
         $this->post(route('admin.attraction-types.disable', $type))->assertRedirect();
         $this->assertSame('disabled', $type->fresh()->status);
         $this->post(route('admin.attraction-types.enable', $type))->assertRedirect();
@@ -105,7 +105,8 @@ class AdminAttractionTypeSelectionTest extends TestCase
         $this->post(route('admin.attractions.deapprove', Attraction::query()->firstOrFail()), ['version' => 2])->assertRedirect();
         $attraction = Attraction::query()->firstOrFail();
         $used = AttractionType::query()->where('name', 'Cultural Heritage')->firstOrFail();
-        $this->put(route('admin.attraction-types.update', $used), ['name' => 'Changed'])->assertConflict();
+        $this->put(route('admin.attraction-types.update', $used), ['version' => $used->fresh()->version, ...['name' => 'Changed']])->assertRedirect();
+        $this->assertContains('Changed', Attraction::query()->firstOrFail()->types);
         $this->post(route('admin.attraction-types.disable', $used))->assertRedirect();
         $this->post(route('admin.attractions.approve', $attraction), ['version' => 3])->assertConflict();
     }

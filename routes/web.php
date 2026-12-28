@@ -43,6 +43,7 @@ use App\Http\Controllers\Admin\VillageMapController;
 use App\Http\Controllers\Admin\VillagerController;
 use App\Http\Controllers\Admin\VillagerManagementController;
 use App\Http\Middleware\AuthenticateSuperAdmin;
+use App\Http\Middleware\ProtectMasterEdits;
 use App\Services\ContentModules;
 use Illuminate\Support\Facades\Route;
 
@@ -56,7 +57,7 @@ Route::post('/admin/otp/resend', [OtpController::class, 'resend'])->middleware('
 Route::post('/admin/refresh', [RefreshController::class, 'store'])->middleware('throttle:10,1')->name('admin.refresh');
 Route::post('/admin/logout', [DashboardController::class, 'destroy'])->name('admin.logout');
 
-Route::middleware(AuthenticateSuperAdmin::class)->group(function (): void {
+Route::middleware([AuthenticateSuperAdmin::class, ProtectMasterEdits::class])->group(function (): void {
     Route::delete('/admin/{module}/{content}', [ContentDeletionController::class, 'destroy'])->whereIn('module', array_keys(ContentModules::MODELS))->whereNumber('content')->name('admin.content.destroy');
     Route::get('/admin/app-settings/app-updates', [AppUpdateSettingController::class, 'edit'])->name('admin.app-update-settings.edit');
     Route::put('/admin/app-settings/app-updates', [AppUpdateSettingController::class, 'update'])->name('admin.app-update-settings.update');

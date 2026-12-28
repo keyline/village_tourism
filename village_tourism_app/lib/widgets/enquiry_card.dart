@@ -41,7 +41,11 @@ class EnquiryCard extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 5),
-              Text(enquiry.listingName, style: text.titleSmall),
+              Text(enquiry.displayListingName, style: text.titleSmall),
+              if (enquiry.listingAvailable == false) ...[
+                const SizedBox(height: 5),
+                Text('Listing unavailable', style: text.bodySmall),
+              ],
               if (host) ...[
                 const SizedBox(height: 5),
                 Text(enquiry.name, style: text.bodySmall),

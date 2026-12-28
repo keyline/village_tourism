@@ -7,6 +7,7 @@ use App\Models\VillagerProfile;
 use App\Observers\ActivityNotificationObserver;
 use App\Services\AdminPendingReviews;
 use App\Services\ContentModules;
+use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
@@ -27,6 +28,8 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        Relation::morphMap(ContentModules::MODELS);
+
         foreach (ContentModules::MODELS as $model) {
             $model::observe(ActivityNotificationObserver::class);
         }

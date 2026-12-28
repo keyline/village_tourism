@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\Services\ContentModules;
 use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
@@ -341,6 +342,10 @@ class ImportOdishaWorkbook extends Command
             $this->counts[$table] = ($this->counts[$table] ?? 0) + 1;
         } else {
             DB::table($table)->where('id', $id)->update(array_filter($attributes, fn ($value): bool => $value !== null && $value !== '') + ['updated_at' => now()]);
+        }
+        if (in_array($table, ['tours', 'attractions', 'events'], true)) {
+            $class = ContentModules::MODELS[$table];
+            $class::query()->without('listingTypes')->findOrFail($id)->synchronizeListingTypes();
         }
         $this->link($pivot, [$foreign => $id, 'village_id' => $villageId]);
         $this->photo($table, $id);

@@ -32,7 +32,7 @@ class AccommodationTypeManagementTest extends TestCase
         $this->get(route('admin.accommodation-types.index'))->assertRedirect(route('admin.login'));
         $this->get(route('admin.accommodation-types.create'))->assertRedirect(route('admin.login'));
         $this->post(route('admin.accommodation-types.store'), ['name' => 'Resort'])->assertRedirect(route('admin.login'));
-        $this->put(route('admin.accommodation-types.update', $type), ['name' => 'Lodge'])->assertRedirect(route('admin.login'));
+        $this->put(route('admin.accommodation-types.update', $type), ['version' => $type->fresh()->version, ...['name' => 'Lodge']])->assertRedirect(route('admin.login'));
         $this->assertSame('Hotel', $type->fresh()->name);
     }
 
@@ -44,7 +44,7 @@ class AccommodationTypeManagementTest extends TestCase
         $this->get(route('admin.accommodation-types.index', ['search' => 'Hot']))->assertOk()->assertSee('Hotel');
         $this->get(route('admin.accommodation-types.index', ['search' => 'Missing']))->assertOk()->assertDontSee('Hotel');
         $this->get(route('admin.accommodation-types.edit', $type))->assertOk()->assertSee('Hotel');
-        $this->put(route('admin.accommodation-types.update', $type), ['name' => 'Resort'])->assertRedirect(route('admin.accommodation-types.index'));
+        $this->put(route('admin.accommodation-types.update', $type), ['version' => $type->fresh()->version, ...['name' => 'Resort']])->assertRedirect(route('admin.accommodation-types.index'));
         $this->assertDatabaseHas('accommodation_types', ['id' => $type->id, 'name' => 'Resort']);
     }
 
@@ -63,7 +63,7 @@ class AccommodationTypeManagementTest extends TestCase
         $this->seed(AccommodationTypeSeeder::class);
         $this->seed(AccommodationTypeSeeder::class);
 
-        $this->assertSame(['id', 'name', 'status', 'disabled_at', 'disabled_by'], Schema::getColumnListing('accommodation_types'));
+        $this->assertSame(['id', 'name', 'status', 'disabled_at', 'disabled_by', 'version'], Schema::getColumnListing('accommodation_types'));
         $this->assertDatabaseCount('accommodation_types', 6);
         foreach (['Hotel', 'Homestay', 'Guest House', 'Resort', 'Lodge', 'Farm Stay'] as $name) {
             $this->assertDatabaseHas('accommodation_types', ['name' => $name]);

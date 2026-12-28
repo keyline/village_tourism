@@ -12,7 +12,10 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 #[Fillable(['latitude', 'longitude', 'category_id', 'name', 'short_description', 'description', 'types', 'time_mode', 'from_date', 'to_date', 'from_month', 'to_month', 'contact_number', 'email', 'website', 'youtube_video_urls'])]
 class Event extends Model
 {
+    use HasListingTypes;
     use SoftDeletes;
+
+    protected $with = ['listingTypes'];
 
     public function category(): BelongsTo
     {

@@ -16,13 +16,13 @@ class TouristEnquiryController extends Controller
     {
         $request->validate(['page' => ['nullable', 'integer', 'min:1', 'max:100000']]);
 
-        return EnquiryResource::collection(Enquiry::query()->where('tourist_profile_id', $request->attributes->get('tourist_profile')->id)
+        return EnquiryResource::collection(Enquiry::query()->with('listing')->where('tourist_profile_id', $request->attributes->get('tourist_profile')->id)
             ->orderByDesc('id')->paginate(20)->withQueryString());
     }
 
     public function show(Request $request, int $enquiry): EnquiryResource
     {
-        return new EnquiryResource(Enquiry::query()->where('tourist_profile_id', $request->attributes->get('tourist_profile')->id)->findOrFail($enquiry));
+        return new EnquiryResource(Enquiry::query()->with('listing')->where('tourist_profile_id', $request->attributes->get('tourist_profile')->id)->findOrFail($enquiry));
     }
 
     public function store(Request $request, string $module, int $content, Enquiries $enquiries): EnquiryResource
@@ -35,6 +35,6 @@ class TouristEnquiryController extends Controller
             'request_key' => ['required', 'string', 'regex:/^[a-f0-9]{32}$/'],
         ]);
 
-        return new EnquiryResource($enquiries->submit($request, $module, $content, $data));
+        return new EnquiryResource($enquiries->submit($request, $module, $content, $data)->load('listing'));
     }
 }

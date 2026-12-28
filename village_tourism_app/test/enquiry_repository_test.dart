@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:setu/data/enquiry_repository.dart';
+import 'package:setu/models/enquiry.dart';
 
 import 'helpers/fake_api_adapter.dart';
 
@@ -24,6 +25,48 @@ Map<String, dynamic> enquiryJson() => {
 };
 
 void main() {
+  test(
+    'current titles are displayed while the original enquiry name is retained',
+    () {
+      final json = enquiryJson();
+      json['listing'] = {
+        ...json['listing'] as Map<String, dynamic>,
+        'current_name': 'Renamed village experience',
+        'display_name': 'Renamed village experience',
+        'available': true,
+      };
+      final enquiry = Enquiry.fromJson(json);
+      expect(enquiry.listingName, 'Village craft trail');
+      expect(enquiry.displayListingName, 'Renamed village experience');
+      expect(enquiry.listingRenamed, isTrue);
+      expect(enquiry.listingAvailable, isTrue);
+    },
+  );
+
+  test('unavailable listings preserve their saved enquiry title', () {
+    final json = enquiryJson();
+    json['listing'] = {
+      ...json['listing'] as Map<String, dynamic>,
+      'current_name': null,
+      'display_name': 'Village craft trail',
+      'available': false,
+    };
+    final enquiry = Enquiry.fromJson(json);
+    expect(enquiry.displayListingName, 'Village craft trail');
+    expect(enquiry.listingRenamed, isFalse);
+    expect(enquiry.listingAvailable, isFalse);
+  });
+
+  test(
+    'older API responses retain their title without an unavailable warning',
+    () {
+      final enquiry = Enquiry.fromJson(enquiryJson());
+      expect(enquiry.displayListingName, 'Village craft trail');
+      expect(enquiry.listingRenamed, isFalse);
+      expect(enquiry.listingAvailable, isNull);
+    },
+  );
+
   test('requests use role-specific endpoints, bearer authentication and only allowed form fields', () async {
     final requests = <RequestOptions>[];
     final dio = Dio(BaseOptions(baseUrl: 'http://localhost/api/v1/'));

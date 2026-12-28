@@ -100,14 +100,15 @@ class AdminTourMasterSelectionsTest extends TestCase
         $this->assertSame(1, Tour::query()->count());
     }
 
-    public function test_tour_type_master_is_admin_only_and_used_name_cannot_be_renamed(): void
+    public function test_tour_type_master_is_admin_only_and_used_name_can_be_renamed(): void
     {
         $this->get(route('admin.tour-types.index'))->assertRedirect(route('admin.login'));
         $this->signIn();
         $type = TourType::query()->where('name', 'Cultural')->firstOrFail();
         $this->post(route('admin.tours.store'), $this->tourData())->assertRedirect();
         $this->post(route('admin.tours.deapprove', Tour::query()->firstOrFail()), ['version' => 2])->assertRedirect();
-        $this->put(route('admin.tour-types.update', $type), ['name' => 'Renamed type'])->assertConflict();
+        $this->put(route('admin.tour-types.update', $type), ['version' => $type->fresh()->version, ...['name' => 'Renamed type']])->assertRedirect();
+        $this->assertContains('Renamed type', Tour::query()->firstOrFail()->types);
         $this->post(route('admin.tour-types.disable', $type))->assertRedirect();
         $this->get(route('admin.tours.create'))->assertOk()->assertDontSee('value="Cultural"', false);
         $this->post(route('admin.tours.approve', Tour::query()->firstOrFail()), ['version' => 3])->assertConflict();

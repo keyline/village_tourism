@@ -91,7 +91,7 @@ class AdminEventTypeSelectionTest extends TestCase
         $this->assertSame(1, Event::query()->count());
     }
 
-    public function test_event_type_master_is_protected_and_used_type_cannot_be_renamed(): void
+    public function test_event_type_master_is_protected_and_used_type_can_be_renamed(): void
     {
         $this->get(route('admin.event-types.index'))->assertRedirect(route('admin.login'));
         $this->signIn();
@@ -99,7 +99,7 @@ class AdminEventTypeSelectionTest extends TestCase
         $this->get(route('admin.event-types.index'))->assertOk()->assertSee('Festival');
         $this->post(route('admin.event-types.store'), ['name' => 'Oral Storytelling'])->assertRedirect();
         $type = EventType::query()->where('name', 'Oral Storytelling')->firstOrFail();
-        $this->put(route('admin.event-types.update', $type), ['name' => 'Storytelling'])->assertRedirect();
+        $this->put(route('admin.event-types.update', $type), ['version' => $type->fresh()->version, ...['name' => 'Storytelling']])->assertRedirect();
         $this->post(route('admin.event-types.disable', $type))->assertRedirect();
         $this->assertSame('disabled', $type->fresh()->status);
         $this->post(route('admin.event-types.enable', $type))->assertRedirect();
@@ -109,7 +109,8 @@ class AdminEventTypeSelectionTest extends TestCase
         $this->post(route('admin.events.deapprove', Event::query()->firstOrFail()), ['version' => 2])->assertRedirect();
         $event = Event::query()->firstOrFail();
         $used = EventType::query()->where('name', 'Festival')->firstOrFail();
-        $this->put(route('admin.event-types.update', $used), ['name' => 'Changed'])->assertConflict();
+        $this->put(route('admin.event-types.update', $used), ['version' => $used->fresh()->version, ...['name' => 'Changed']])->assertRedirect();
+        $this->assertContains('Changed', Event::query()->firstOrFail()->types);
         $this->post(route('admin.event-types.disable', $used))->assertRedirect();
         $this->post(route('admin.events.approve', $event), ['version' => 3])->assertConflict();
     }

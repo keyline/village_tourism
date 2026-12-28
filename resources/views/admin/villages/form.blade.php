@@ -15,7 +15,7 @@
 </x-admin.page-heading>
 <div class="admin-card admin-card--compact"><form class="form admin-form--compact" method="post" action="{{ isset($village) ? route('admin.villages.update', $village) : route('admin.villages.store') }}">
     @csrf
-    @if (isset($village)) @method('PUT') @endif
+    @if (isset($village)) @method('PUT') <x-admin.master-version :record="$village" /> @endif
     <section class="village-form-section"><div class="village-section-heading"><span>01</span><div><h2>Location</h2><p>Choose the administrative area, then enter the place name.</p></div></div>
         <div class="village-form-grid">
             <div class="admin-form-field"><label for="village-state">State *</label><select id="village-state" name="state_id" required><option value="">Select state</option>@foreach ($states as $state)<option value="{{ $state->id }}" @selected((string) $selectedState === (string) $state->id)>{{ $state->name }}</option>@endforeach</select>@error('state_id')<p role="alert">{{ $message }}</p>@enderror</div>

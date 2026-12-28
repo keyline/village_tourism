@@ -174,7 +174,17 @@ class _EnquiryDetailsScreenState extends State<EnquiryDetailsScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(enquiry.listingName, style: text.titleSmall),
+                    Text(enquiry.displayListingName, style: text.titleSmall),
+                    if (enquiry.listingAvailable == false) ...[
+                      const SizedBox(height: 6),
+                      Text('Listing unavailable', style: text.bodySmall),
+                    ] else if (enquiry.listingRenamed) ...[
+                      const SizedBox(height: 6),
+                      Text(
+                        'Enquired as: ${enquiry.listingName}',
+                        style: text.bodySmall,
+                      ),
+                    ],
                     const SizedBox(height: 6),
                     Text(enquiry.location, style: text.bodySmall),
                     const SizedBox(height: 10),

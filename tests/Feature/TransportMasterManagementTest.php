@@ -51,8 +51,8 @@ class TransportMasterManagementTest extends TestCase
         $station = RailStation::firstOrFail();
         $this->get(route('admin.airports.index'))->assertOk()->assertSee('Jeypore Airport');
         $this->get(route('admin.rail-stations.index'))->assertOk()->assertSee('Koraput Junction');
-        $this->put(route('admin.airports.update', $airport), ['name' => 'Visakhapatnam Airport'])->assertRedirect(route('admin.airports.index'));
-        $this->put(route('admin.rail-stations.update', $station), ['name' => 'Baripada Railway Station'])->assertRedirect(route('admin.rail-stations.index'));
+        $this->put(route('admin.airports.update', $airport), ['version' => $airport->fresh()->version, ...['name' => 'Visakhapatnam Airport']])->assertRedirect(route('admin.airports.index'));
+        $this->put(route('admin.rail-stations.update', $station), ['version' => $station->fresh()->version, ...['name' => 'Baripada Railway Station']])->assertRedirect(route('admin.rail-stations.index'));
         $this->assertDatabaseHas('airports', ['id' => $airport->id, 'name' => 'Visakhapatnam Airport']);
         $this->assertDatabaseHas('rail_stations', ['id' => $station->id, 'name' => 'Baripada Railway Station']);
     }
@@ -101,9 +101,9 @@ class TransportMasterManagementTest extends TestCase
         $this->get(route('admin.airports.index'))->assertOk()->assertSee('Inactive')->assertSee('aria-label="Activate Jeypore Airport"', false);
         $this->get(route('admin.rail-stations.index'))->assertOk()->assertSee('Inactive')->assertSee('aria-label="Activate Koraput Junction"', false);
         $this->get(route('admin.airports.edit', $airport))->assertStatus(409);
-        $this->put(route('admin.rail-stations.update', $station), ['name' => 'Changed'])->assertStatus(409);
-        $this->post(route('admin.airports.disable', $airport))->assertStatus(409);
-        $this->post(route('admin.rail-stations.disable', $station))->assertStatus(409);
+        $this->put(route('admin.rail-stations.update', $station), ['version' => $station->fresh()->version, ...['name' => 'Changed']])->assertStatus(409);
+        $this->post(route('admin.airports.disable', $airport))->assertRedirect();
+        $this->post(route('admin.rail-stations.disable', $station))->assertRedirect();
 
         $this->post(route('admin.airports.enable', $airport))->assertRedirect(route('admin.airports.index'));
         $this->post(route('admin.rail-stations.enable', $station))->assertRedirect(route('admin.rail-stations.index'));

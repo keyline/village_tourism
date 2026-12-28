@@ -32,7 +32,7 @@ class CommunityManagementTest extends TestCase
         $community = Community::factory()->create();
         $this->get(route('admin.communities.index'))->assertRedirect(route('admin.login'));
         $this->post(route('admin.communities.store'), ['name' => 'Test community'])->assertRedirect(route('admin.login'));
-        $this->put(route('admin.communities.update', $community), ['name' => 'Changed community'])->assertRedirect(route('admin.login'));
+        $this->put(route('admin.communities.update', $community), ['version' => $community->fresh()->version, ...['name' => 'Changed community']])->assertRedirect(route('admin.login'));
         $this->post(route('admin.communities.disable', $community))->assertRedirect(route('admin.login'));
         $this->assertSame('active', $community->fresh()->status);
     }
@@ -44,11 +44,11 @@ class CommunityManagementTest extends TestCase
         $community = Community::firstOrFail();
         $this->get(route('admin.communities.index', ['search' => 'Mirgan']))->assertOk()->assertSee('Mirgan weavers');
         $this->get(route('admin.communities.index', ['search' => 'Missing']))->assertOk()->assertDontSee('Mirgan weavers');
-        $this->put(route('admin.communities.update', $community), ['name' => 'Bhatra performers'])->assertRedirect(route('admin.communities.index'));
+        $this->put(route('admin.communities.update', $community), ['version' => $community->fresh()->version, ...['name' => 'Bhatra performers']])->assertRedirect(route('admin.communities.index'));
         $this->post(route('admin.communities.disable', $community))->assertRedirect(route('admin.communities.index'));
         $this->assertDatabaseHas('communities', ['id' => $community->id, 'name' => 'Bhatra performers', 'status' => 'disabled', 'disabled_by' => $admin->id]);
         $this->get(route('admin.communities.edit', $community))->assertStatus(409);
-        $this->put(route('admin.communities.update', $community), ['name' => 'Changed community'])->assertStatus(409);
+        $this->put(route('admin.communities.update', $community), ['version' => $community->fresh()->version, ...['name' => 'Changed community']])->assertStatus(409);
         $this->post(route('admin.communities.enable', $community))->assertRedirect(route('admin.communities.index'));
         $this->assertDatabaseHas('communities', ['id' => $community->id, 'status' => 'active', 'disabled_by' => null]);
     }

@@ -22,6 +22,12 @@ class EventTypeSelection
             $names[] = ($type ?? EventType::query()->firstOrCreate(['name' => $name]))->name;
         }
 
-        return array_values(array_unique($names));
+        $names = array_values(array_unique($names));
+        $types = EventType::query()->where('status', 'active')->whereIn('name', $names)->lockForUpdate()->get();
+        if ($types->count() !== count($names)) {
+            throw ValidationException::withMessages(['types' => 'A selected type changed or is inactive. Reload the type choices and try again.']);
+        }
+
+        return $names;
     }
 }

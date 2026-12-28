@@ -4,7 +4,12 @@
 @section('section-title', 'Enquiries')
 @section('content')
 <x-admin.page-heading class="admin-heading--details" :back-url="route('admin.enquiries.index')" back-label="Back to enquiries">
-    <h1>{{ $enquiry->listing_name }}</h1><p class="muted">ENQ-{{ str_pad((string) $enquiry->id, 6, '0', STR_PAD_LEFT) }} &middot; {{ $listingLabels[$enquiry->module] ?? $enquiry->module }}</p>
+    <h1>{{ $enquiry->displayListingName() }}</h1><p class="muted">ENQ-{{ str_pad((string) $enquiry->id, 6, '0', STR_PAD_LEFT) }} &middot; {{ $listingLabels[$enquiry->module] ?? $enquiry->module }}</p>
+    @if ($enquiry->currentListingName() === null)
+        <p class="muted">Listing unavailable</p>
+    @elseif ($enquiry->currentListingName() !== $enquiry->listing_name)
+        <p class="muted">Enquired as: {{ $enquiry->listing_name }}</p>
+    @endif
 </x-admin.page-heading>
 <div class="admin-card admin-card--compact admin-card--details enquiry-detail">
     <dl class="registration-details">

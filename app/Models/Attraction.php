@@ -12,7 +12,10 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 #[Fillable(['latitude', 'longitude', 'name', 'short_description', 'description', 'types', 'youtube_video_urls'])]
 class Attraction extends Model
 {
+    use HasListingTypes;
     use SoftDeletes;
+
+    protected $with = ['listingTypes'];
 
     public function villages(): BelongsToMany
     {

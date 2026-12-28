@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\Event;
 use App\Models\EventType;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -46,7 +45,6 @@ class EventTypeController extends Controller
     {
         abort_if($eventType->status !== 'active', 409);
         $data = $this->validatedType($request, $eventType);
-        abort_if($data['name'] !== $eventType->name && Event::query()->whereJsonContains('types', $eventType->name)->exists(), 409, 'This event type is used by an event. Add a new type instead.');
         $eventType->update($data);
 
         return redirect()->route('admin.event-types.index')->with('status', 'Event type updated.');

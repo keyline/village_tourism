@@ -32,7 +32,7 @@ class OfferingTypeManagementTest extends TestCase
         $this->get(route('admin.offering-types.index'))->assertRedirect(route('admin.login'));
         $this->get(route('admin.offering-types.create'))->assertRedirect(route('admin.login'));
         $this->post(route('admin.offering-types.store'), ['name' => 'Textile'])->assertRedirect(route('admin.login'));
-        $this->put(route('admin.offering-types.update', $type), ['name' => 'Bamboo'])->assertRedirect(route('admin.login'));
+        $this->put(route('admin.offering-types.update', $type), ['version' => $type->fresh()->version, ...['name' => 'Bamboo']])->assertRedirect(route('admin.login'));
         $this->assertSame('Handloom', $type->fresh()->name);
     }
 
@@ -44,7 +44,7 @@ class OfferingTypeManagementTest extends TestCase
         $this->get(route('admin.offering-types.index', ['search' => 'Hand']))->assertOk()->assertSee('Handloom');
         $this->get(route('admin.offering-types.index', ['search' => 'Missing']))->assertOk()->assertDontSee('Handloom');
         $this->get(route('admin.offering-types.edit', $type))->assertOk()->assertSee('Handloom');
-        $this->put(route('admin.offering-types.update', $type), ['name' => 'Textile'])->assertRedirect(route('admin.offering-types.index'));
+        $this->put(route('admin.offering-types.update', $type), ['version' => $type->fresh()->version, ...['name' => 'Textile']])->assertRedirect(route('admin.offering-types.index'));
         $this->assertDatabaseHas('offering_types', ['id' => $type->id, 'name' => 'Textile']);
     }
 
@@ -63,7 +63,7 @@ class OfferingTypeManagementTest extends TestCase
         $this->seed(OfferingTypeSeeder::class);
         $this->seed(OfferingTypeSeeder::class);
 
-        $this->assertSame(['id', 'name', 'status', 'disabled_at', 'disabled_by'], Schema::getColumnListing('offering_types'));
+        $this->assertSame(['id', 'name', 'status', 'disabled_at', 'disabled_by', 'version'], Schema::getColumnListing('offering_types'));
         $this->assertDatabaseCount('offering_types', 18);
         $this->assertDatabaseHas('offering_types', ['name' => 'Sabai Craft', 'status' => 'active']);
         foreach (['Handloom', 'Textile', 'Wood craft', 'Terracotta', 'Pottery', 'Bamboo', 'Grass craft', 'Natural fibre', 'Jewellery', 'Performing arts', 'Natural fibre craft', 'Basketry', 'Mats', 'Metal craft', 'Dokra casting', 'Dance', 'Music'] as $name) {

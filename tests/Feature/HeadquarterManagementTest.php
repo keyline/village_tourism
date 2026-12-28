@@ -33,7 +33,7 @@ class HeadquarterManagementTest extends TestCase
         $this->get(route('admin.headquarters.index'))->assertRedirect(route('admin.login'));
         $this->get(route('admin.headquarters.create'))->assertRedirect(route('admin.login'));
         $this->post(route('admin.headquarters.store'), ['name' => 'Jeypore'])->assertRedirect(route('admin.login'));
-        $this->put(route('admin.headquarters.update', $headquarter), ['name' => 'Changed'])->assertRedirect(route('admin.login'));
+        $this->put(route('admin.headquarters.update', $headquarter), ['version' => $headquarter->fresh()->version, ...['name' => 'Changed']])->assertRedirect(route('admin.login'));
         $this->post(route('admin.headquarters.disable', $headquarter))->assertRedirect(route('admin.login'));
         $this->assertSame('active', $headquarter->fresh()->status);
     }
@@ -47,7 +47,7 @@ class HeadquarterManagementTest extends TestCase
 
         $this->get(route('admin.headquarters.index', ['search' => 'Kora']))->assertOk()->assertSee('Koraput')->assertSee('aria-label="Deactivate Koraput"', false);
         $this->get(route('admin.headquarters.index', ['search' => 'Missing']))->assertOk()->assertDontSee('Koraput');
-        $this->put(route('admin.headquarters.update', $headquarter), ['name' => 'Jeypore', 'state_id' => $stateId])->assertRedirect(route('admin.headquarters.index'));
+        $this->put(route('admin.headquarters.update', $headquarter), ['version' => $headquarter->fresh()->version, ...['name' => 'Jeypore', 'state_id' => $stateId]])->assertRedirect(route('admin.headquarters.index'));
         $this->post(route('admin.headquarters.disable', $headquarter))->assertRedirect(route('admin.headquarters.index'));
 
         $this->assertDatabaseHas('headquarters', ['id' => $headquarter->id, 'name' => 'Jeypore', 'status' => 'disabled']);
@@ -55,8 +55,8 @@ class HeadquarterManagementTest extends TestCase
         $this->assertNotNull($headquarter->fresh()->disabled_by);
         $this->get(route('admin.headquarters.index'))->assertOk()->assertSee('Inactive')->assertSee('aria-label="Activate Jeypore"', false);
         $this->get(route('admin.headquarters.edit', $headquarter))->assertStatus(409);
-        $this->put(route('admin.headquarters.update', $headquarter), ['name' => 'Changed'])->assertStatus(409);
-        $this->post(route('admin.headquarters.disable', $headquarter))->assertStatus(409);
+        $this->put(route('admin.headquarters.update', $headquarter), ['version' => $headquarter->fresh()->version, ...['name' => 'Changed']])->assertStatus(409);
+        $this->post(route('admin.headquarters.disable', $headquarter))->assertRedirect();
 
         $this->post(route('admin.headquarters.enable', $headquarter))->assertRedirect(route('admin.headquarters.index'));
         $this->assertSame('active', $headquarter->fresh()->status);
@@ -91,7 +91,7 @@ class HeadquarterManagementTest extends TestCase
         $this->assertDatabaseHas('headquarters', ['name' => 'Shared HQ', 'state_id' => $jharkhand->id]);
         $headquarter = Headquarter::where('state_id', $jharkhand->id)->firstOrFail();
         $this->get(route('admin.headquarters.edit', $headquarter))->assertOk()->assertSee('State *');
-        $this->put(route('admin.headquarters.update', $headquarter), ['name' => 'Shared HQ', 'state_id' => $odisha->id])->assertSessionHasErrors('name');
+        $this->put(route('admin.headquarters.update', $headquarter), ['version' => $headquarter->fresh()->version, ...['name' => 'Shared HQ', 'state_id' => $odisha->id]])->assertSessionHasErrors('name');
     }
 
     public function test_hq_seed_has_one_row_per_name_and_does_not_reenable_disabled_records(): void

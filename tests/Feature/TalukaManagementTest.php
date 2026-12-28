@@ -58,7 +58,7 @@ class TalukaManagementTest extends TestCase
 
         $this->get(route('admin.talukas.index'))->assertOk()->assertSee('Kotpad')->assertSee('Koraput')->assertSee('Odisha');
         $this->get(route('admin.talukas.edit', $taluka))->assertOk()->assertSee('Kotpad');
-        $this->put(route('admin.talukas.update', $taluka), $this->talukaData('Kundra'))->assertRedirect(route('admin.talukas.index'));
+        $this->put(route('admin.talukas.update', $taluka), ['version' => $taluka->fresh()->version, ...$this->talukaData('Kundra')])->assertRedirect(route('admin.talukas.index'));
         $this->assertDatabaseHas('talukas', ['id' => $taluka->id, 'name' => 'Kundra', 'district_id' => $taluka->district_id, 'state_id' => $taluka->state_id]);
     }
 
