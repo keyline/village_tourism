@@ -2,16 +2,20 @@
 
 namespace App\Jobs;
 
+use App\Models\Enquiry;
 use App\Models\User;
 use App\Notifications\ActivityNotification;
 use App\Services\FirebaseMessaging;
+use App\Services\ListingDescription;
 use App\Services\PushDevices;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Notifications\DatabaseNotification;
 use Illuminate\Queue\Middleware\WithoutOverlapping;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use RuntimeException;
 use Throwable;
 
@@ -65,7 +69,7 @@ class SendActivityPush implements ShouldBeUnique, ShouldQueue
             return;
         }
         try {
-            $sent = $firebase->send($device->fid, $notification->id, $device->binding_id);
+            $sent = $firebase->send($device->fid, $notification->id, $device->binding_id, $this->notificationContent($notification, $user));
         } catch (RuntimeException $exception) {
             if ($exception->getCode() >= 400 && $exception->getCode() < 500
                 && ! in_array($exception->getCode(), [408, 429], true)) {
@@ -83,6 +87,28 @@ class SendActivityPush implements ShouldBeUnique, ShouldQueue
             return;
         }
         DB::table('push_deliveries')->where('id', $this->deliveryId)->update(['sent_at' => now(), 'updated_at' => now()]);
+    }
+
+    /** @return array{title: string, body: string}|null */
+    private function notificationContent(DatabaseNotification $notification, User $user): ?array
+    {
+        $enquiryId = $notification->data['target']['id'] ?? null;
+        if (($notification->data['kind'] ?? null) !== 'enquiry-replied' || $user->role !== 'tourist'
+            || ! is_int($enquiryId) || $enquiryId <= 0) {
+            return null;
+        }
+        $enquiry = Enquiry::query()->whereKey($enquiryId)->where('status', 'replied')->whereNotNull('reply_message')
+            ->whereHas('tourist', fn (Builder $query): Builder => $query->where('user_id', $user->id))
+            ->first(['listing_name', 'reply_message']);
+        if (! $enquiry) {
+            return null;
+        }
+        $descriptions = app(ListingDescription::class);
+        $listingName = Str::limit(Str::squish($descriptions->plainText($enquiry->listing_name)), 80);
+        $reply = Str::limit(Str::squish($descriptions->plainText($enquiry->reply_message)), 140);
+
+        return ['title' => 'Reply received', 'body' => ($listingName !== '' ? $listingName.': ' : '')
+            .($reply !== '' ? $reply : 'Open SETU to read the reply.')];
     }
 
     public function failed(?Throwable $exception): void

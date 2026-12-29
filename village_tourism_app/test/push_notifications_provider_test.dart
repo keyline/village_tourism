@@ -18,9 +18,25 @@ const binding = '00000000-0000-4000-8000-000000000099';
 const otherBinding = '00000000-0000-4000-8000-000000000098';
 const fid = 'abcdefghijklmnopqrstuv';
 
+ForegroundPushMessage foregroundMessage({String accountBinding = binding}) => (
+  title: 'Reply received',
+  body: 'Village craft trail: Please arrive at 10 am.',
+  data: {
+    'notification_id': notificationFixture().id,
+    'binding_id': accountBinding,
+  },
+);
+
 class FakeMessaging implements PushMessaging {
   final ids = StreamController<String>.broadcast(sync: true);
   final opens = StreamController<Map<String, dynamic>>.broadcast(sync: true);
+  final foreground = StreamController<ForegroundPushMessage>.broadcast(
+    sync: true,
+  );
+  final shown = <ForegroundPushMessage>[];
+  int clearCalls = 0;
+  String devicePlatform = 'android';
+  Future<void> Function()? display;
   Map<String, dynamic>? initial;
   bool allowed = true;
   int registerCalls = 0;
@@ -31,7 +47,17 @@ class FakeMessaging implements PushMessaging {
   @override
   Stream<Map<String, dynamic>> get openedMessages => opens.stream;
   @override
-  String get platform => 'android';
+  String get platform => devicePlatform;
+  @override
+  Stream<ForegroundPushMessage> get foregroundMessages => foreground.stream;
+  @override
+  Future<void> showForeground(ForegroundPushMessage message) async {
+    await display?.call();
+    shown.add(message);
+  }
+
+  @override
+  Future<void> clearForeground() async => clearCalls++;
   @override
   Future<Map<String, dynamic>?> initialMessage() async => initial;
   @override
@@ -124,11 +150,13 @@ void main() {
       push.dispose();
       expect(messaging.ids.hasListener, isFalse);
       expect(messaging.opens.hasListener, isFalse);
+      expect(messaging.foreground.hasListener, isFalse);
       session.dispose();
       tourist.dispose();
       villager.dispose();
       await messaging.ids.close();
       await messaging.opens.close();
+      await messaging.foreground.close();
     });
     return (
       push: push,
@@ -315,6 +343,147 @@ void main() {
       expect(s.push.takeDestination()?.id, notificationFixture().id);
     },
   );
+
+  test('foreground notification shows the preview once and its tap uses authenticated navigation', () async {
+    final s = store();
+    final item = notificationFixture();
+    var reads = 0;
+    s.notifications.reader = (token, id, host) async {
+      expect(token, s.tourist.accessToken);
+      expect(id, item.id);
+      reads++;
+      return (item: item, unreadCount: 0);
+    };
+    await login(s.tourist);
+    s.messaging.foreground.add(foregroundMessage());
+    s.messaging.foreground.add(foregroundMessage());
+    await settlePush();
+    expect(s.messaging.shown, hasLength(1));
+    expect(s.messaging.shown.single.title, 'Reply received');
+    expect(
+      s.messaging.shown.single.body,
+      'Village craft trail: Please arrive at 10 am.',
+    );
+    expect(reads, 0);
+    s.messaging.opens.add(foregroundMessage().data);
+    await settlePush();
+    expect(reads, 1);
+    expect(s.push.takeDestination()?.route, item.route);
+    s.messaging.foreground.add(foregroundMessage());
+    await settlePush();
+    expect(s.messaging.shown, hasLength(1));
+  });
+
+  test(
+    'guest and denied permission cannot show foreground notifications',
+    () async {
+      final s = store();
+      s.messaging.foreground.add(foregroundMessage());
+      await settlePush();
+      expect(s.messaging.shown, isEmpty);
+      s.messaging.allowed = false;
+      await login(s.tourist);
+      s.messaging.foreground.add(foregroundMessage());
+      await settlePush();
+      expect(s.messaging.shown, isEmpty);
+    },
+  );
+
+  test(
+    'foreground notifications reject other bindings and invalid destinations',
+    () async {
+      final s = store();
+      await login(s.tourist);
+      s.messaging.foreground.add(
+        foregroundMessage(accountBinding: otherBinding),
+      );
+      final valid = foregroundMessage();
+      for (final data in [
+        {'notification_id': '../admin', 'binding_id': binding},
+        {'binding_id': binding},
+        {'notification_id': valid.data['notification_id']},
+      ]) {
+        s.messaging.foreground.add((
+          title: valid.title,
+          body: valid.body,
+          data: data,
+        ));
+      }
+      await settlePush();
+      expect(s.messaging.shown, isEmpty);
+    },
+  );
+
+  test(
+    'iOS uses native Firebase presentation without a second local alert',
+    () async {
+      final s = store();
+      s.messaging.devicePlatform = 'ios';
+      await login(s.tourist);
+      s.messaging.foreground.add(foregroundMessage());
+      await settlePush();
+      expect(s.messaging.shown, isEmpty);
+    },
+  );
+
+  test('background lifecycle does not create a local duplicate', () async {
+    final s = store();
+    await login(s.tourist);
+    s.push.didChangeAppLifecycleState(AppLifecycleState.paused);
+    s.messaging.foreground.add(foregroundMessage());
+    await settlePush();
+    expect(s.messaging.shown, isEmpty);
+    s.push.didChangeAppLifecycleState(AppLifecycleState.resumed);
+    await settlePush();
+    s.messaging.foreground.add(foregroundMessage());
+    await settlePush();
+    expect(s.messaging.shown, hasLength(1));
+  });
+
+  test('switching accounts clears alerts and rejects late messages for the old binding', () async {
+    final s = store();
+    await login(s.tourist);
+    s.messaging.foreground.add(foregroundMessage());
+    await settlePush();
+    s.session.signOut();
+    s.devices.loader = (_) async => otherBinding;
+    await login(s.tourist, 'other@example.com');
+    expect(s.messaging.clearCalls, greaterThan(0));
+    s.messaging.foreground.add(foregroundMessage());
+    await settlePush();
+    expect(s.messaging.shown, hasLength(1));
+    s.messaging.foreground.add(foregroundMessage(accountBinding: otherBinding));
+    await settlePush();
+    expect(s.messaging.shown, hasLength(2));
+  });
+
+  test('logout during native display clears the stale notification', () async {
+    final s = store();
+    final pending = Completer<void>();
+    s.messaging.display = () => pending.future;
+    await login(s.tourist);
+    s.messaging.foreground.add(foregroundMessage());
+    await settlePush();
+    s.session.signOut();
+    pending.complete();
+    await settlePush();
+    expect(s.messaging.clearCalls, greaterThan(0));
+    expect(s.push.takeDestination(), isNull);
+  });
+
+  test('native display failure leaves the session working and allows a later delivery', () async {
+    final s = store();
+    await login(s.tourist);
+    s.messaging.display = () async => throw StateError('display unavailable');
+    s.messaging.foreground.add(foregroundMessage());
+    await settlePush();
+    expect(s.messaging.shown, isEmpty);
+    expect(s.tourist.isSignedIn, isTrue);
+    s.messaging.display = null;
+    s.messaging.foreground.add(foregroundMessage());
+    await settlePush();
+    expect(s.messaging.shown, hasLength(1));
+  });
 
   test('resume refreshes the backend registration and dispose removes Firebase listeners', () async {
     final s = store();

@@ -32,6 +32,10 @@ class PushNotificationsProvider extends ChangeNotifier
       onError: (Object _) => _retryLater(),
     );
     _opens = messaging!.openedMessages.listen(_opened, onError: (Object _) {});
+    _foreground = messaging!.foregroundMessages.listen(
+      _received,
+      onError: (Object _) {},
+    );
     unawaited(_initialMessage());
     _sessionChanged();
   }
@@ -44,6 +48,8 @@ class PushNotificationsProvider extends ChangeNotifier
   final VillagerSessionStore _installationStore;
   StreamSubscription<String>? _registrations;
   StreamSubscription<Map<String, dynamic>>? _opens;
+  StreamSubscription<ForegroundPushMessage>? _foreground;
+  final Set<String> _foregroundIds = {};
   Future<void> _pending = Future.value();
   Timer? _retry;
   String? _installationKey;
@@ -98,12 +104,16 @@ class PushNotificationsProvider extends ChangeNotifier
     _bindingId = null;
     _successfulFid = null;
     _destination = null;
+    _foregroundIds.clear();
     _retry?.cancel();
     _retryCount = 0;
     if (oldToken != null && (oldToken != token || oldHost != host)) {
       _pendingOpen = null;
       _lastOpened = null;
       _enqueue(() async {
+        try {
+          await messaging!.clearForeground();
+        } catch (_) {}
         try {
           final key = await _key();
           await devices.remove(oldToken, host: oldHost, installationKey: key);
@@ -228,6 +238,40 @@ class PushNotificationsProvider extends ChangeNotifier
     _enqueue(_resolveOpen);
   }
 
+  void _received(ForegroundPushMessage message) {
+    final generation = _generation;
+    _enqueue(() async {
+      final id = message.data['notification_id'];
+      if (!_current(generation) ||
+          !_active ||
+          messaging!.platform != 'android' ||
+          _token == null ||
+          !_permissionGranted ||
+          _bindingId == null ||
+          message.data['binding_id'] != _bindingId ||
+          id is! String ||
+          !RegExp(
+            r'^[a-fA-F0-9]{8}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{4}-[a-fA-F0-9]{12}$',
+          ).hasMatch(id) ||
+          _foregroundIds.contains(id)) {
+        return;
+      }
+      try {
+        await messaging!.showForeground(message);
+        if (!_current(generation) || !_active) {
+          await messaging!.clearForeground();
+          return;
+        }
+        _foregroundIds.add(id);
+        if (_foregroundIds.length > 100) {
+          _foregroundIds.remove(_foregroundIds.first);
+        }
+      } catch (_) {
+        debugPrint('Foreground notification could not be displayed.');
+      }
+    });
+  }
+
   Future<void> _resolveOpen() async {
     final data = _pendingOpen;
     final token = _token;
@@ -276,6 +320,7 @@ class PushNotificationsProvider extends ChangeNotifier
     _retry?.cancel();
     _registrations?.cancel();
     _opens?.cancel();
+    _foreground?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     session.removeListener(_sessionChanged);
     session.tourist.removeListener(_sessionChanged);

@@ -3,11 +3,15 @@
 namespace Tests\Feature;
 
 use App\Jobs\SendActivityPush;
+use App\Models\Enquiry;
 use App\Models\User;
+use App\Models\VillagerProfile;
 use App\Services\ActivityNotifications;
+use App\Services\AdminToken;
 use App\Services\FirebaseAccessToken;
 use App\Services\FirebaseMessaging;
 use App\Services\PushDevices;
+use App\Services\VillagerSession;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\DB;
@@ -86,6 +90,123 @@ class FirebasePushTest extends TestCase
             && ! str_contains(json_encode($request->data()), 'Private')
             && $request->hasHeader('Authorization', 'Bearer test-oauth'));
         $this->assertNotNull(DB::table('push_deliveries')->sole()->sent_at);
+    }
+
+    public function test_admin_reply_push_shows_the_listing_and_saved_reply_preview(): void
+    {
+        Queue::fake([SendActivityPush::class]);
+        config()->set('services.firebase.enabled', true);
+        config()->set('admin.jwt_key', bin2hex(random_bytes(32)));
+        [$user] = $this->device();
+        $enquiry = Enquiry::factory()->create([
+            'tourist_profile_id' => DB::table('tourist_profiles')->where('user_id', $user->id)->value('id'),
+            'listing_name' => 'Talamiting Waterfall',
+        ]);
+        $admin = User::factory()->create(['role' => 'super_admin', 'is_active' => true]);
+        $this->fakeFirebase();
+
+        $this->withCookie('admin_token', app(AdminToken::class)->issue($admin))
+            ->post(route('admin.enquiries.reply', $enquiry), ['message' => 'Tested'])
+            ->assertRedirect()->assertSessionHasNoErrors();
+        $this->runDelivery();
+
+        Http::assertSent(fn (Request $request): bool => $request['message']['notification'] === [
+            'title' => 'Reply received', 'body' => 'Talamiting Waterfall: Tested',
+        ] && $request['message']['data'] === [
+            'notification_id' => DB::table('notifications')->sole()->id,
+            'binding_id' => DB::table('push_devices')->sole()->binding_id,
+        ]);
+        $this->assertDatabaseHas('enquiries', ['id' => $enquiry->id, 'reply_message' => 'Tested', 'status' => 'replied']);
+        $this->assertNotNull(DB::table('push_deliveries')->sole()->sent_at);
+    }
+
+    public function test_enterprise_reply_uses_the_same_push_preview_as_an_admin_reply(): void
+    {
+        Queue::fake([SendActivityPush::class]);
+        config()->set('services.firebase.enabled', true);
+        [$user] = $this->device();
+        $enquiry = Enquiry::factory()->create([
+            'tourist_profile_id' => DB::table('tourist_profiles')->where('user_id', $user->id)->value('id'),
+            'listing_name' => 'Village craft trail',
+        ]);
+        $host = VillagerProfile::factory()->create(['approval_status' => 'approved']);
+        $enquiry->recipients()->attach($host);
+        $this->fakeFirebase();
+
+        $this->withToken(app(VillagerSession::class)->issue($host->phone))
+            ->postJson('/api/v1/villager/enquiries/'.$enquiry->id.'/reply', ['message' => 'Please arrive at 10 am.'])
+            ->assertOk();
+        $this->runDelivery();
+
+        Http::assertSent(fn (Request $request): bool => $request['message']['notification'] === [
+            'title' => 'Reply received', 'body' => 'Village craft trail: Please arrive at 10 am.',
+        ]);
+        $this->assertDatabaseHas('enquiries', ['id' => $enquiry->id, 'replied_by' => $host->user_id, 'status' => 'replied']);
+    }
+
+    /** @return array<string, array{string, string, string}> */
+    public static function replyPreviews(): array
+    {
+        return [
+            'markup and whitespace' => ['<b>Craft &amp; heritage</b>', "<p>Meet &amp; explore.</p>\n<script>hidden()</script><p>Tomorrow at 10.</p>", 'Craft & heritage: Meet & explore. Tomorrow at 10.'],
+            'long listing and reply' => [str_repeat('L', 100), str_repeat('R', 300), str_repeat('L', 80).'...: '.str_repeat('R', 140).'...'],
+            'regional text' => ['Odisha trail', 'ନମସ୍କାର 🌿', 'Odisha trail: ନମସ୍କାର 🌿'],
+            'missing listing name' => ['', 'Please arrive at 10 am.', 'Please arrive at 10 am.'],
+            'empty formatted preview' => ['Village trail', '<script>hidden()</script>', 'Village trail: Open SETU to read the reply.'],
+        ];
+    }
+
+    #[DataProvider('replyPreviews')]
+    public function test_reply_previews_are_plain_text_and_bounded(string $listingName, string $reply, string $body): void
+    {
+        Queue::fake([SendActivityPush::class]);
+        config()->set('services.firebase.enabled', true);
+        [$user] = $this->device();
+        $enquiry = Enquiry::factory()->create([
+            'tourist_profile_id' => DB::table('tourist_profiles')->where('user_id', $user->id)->value('id'),
+            'listing_name' => $listingName, 'reply_message' => $reply, 'status' => 'replied',
+        ]);
+        app(ActivityNotifications::class)->enquiryReplied($enquiry);
+        $this->fakeFirebase();
+
+        $this->runDelivery();
+
+        Http::assertSent(fn (Request $request): bool => $request['message']['notification'] === ['title' => 'Reply received', 'body' => $body]);
+    }
+
+    public function test_a_notification_cannot_preview_another_tourists_reply(): void
+    {
+        Queue::fake([SendActivityPush::class]);
+        config()->set('services.firebase.enabled', true);
+        [$user] = $this->device();
+        $otherEnquiry = Enquiry::factory()->create(['status' => 'replied', 'reply_message' => 'Another account private reply']);
+        app(ActivityNotifications::class)->send($user, 'enquiry-replied', 'Reply received', 'Village trail', ['id' => $otherEnquiry->id]);
+        $this->fakeFirebase();
+
+        $this->runDelivery();
+
+        Http::assertSent(fn (Request $request): bool => $request['message']['notification'] === [
+            'title' => 'SETU', 'body' => 'You have a new update. Open SETU to view it.',
+        ] && ! str_contains(json_encode($request->data()), 'Another account private reply'));
+    }
+
+    public function test_a_pending_enquiry_does_not_expose_an_unpublished_reply_preview(): void
+    {
+        Queue::fake([SendActivityPush::class]);
+        config()->set('services.firebase.enabled', true);
+        [$user] = $this->device();
+        $enquiry = Enquiry::factory()->create([
+            'tourist_profile_id' => DB::table('tourist_profiles')->where('user_id', $user->id)->value('id'),
+            'status' => 'pending', 'reply_message' => 'Unpublished reply draft',
+        ]);
+        app(ActivityNotifications::class)->enquiryReplied($enquiry);
+        $this->fakeFirebase();
+
+        $this->runDelivery();
+
+        Http::assertSent(fn (Request $request): bool => $request['message']['notification'] === [
+            'title' => 'SETU', 'body' => 'You have a new update. Open SETU to view it.',
+        ] && ! str_contains(json_encode($request->data()), 'Unpublished reply draft'));
     }
 
     public function test_transaction_rollback_removes_both_inbox_and_pending_deliveries_without_dispatch(): void
