@@ -9,16 +9,29 @@ import '../service/api_error.dart';
 import 'app_session_provider.dart';
 
 class NotificationsProvider extends ChangeNotifier with WidgetsBindingObserver {
-  NotificationsProvider(this.session, this.repository) {
+  NotificationsProvider(
+    this.session,
+    this.repository, {
+    Stream<void>? pushUpdates,
+    this._requestPushPermission,
+  }) {
     session.addListener(_sessionChanged);
     session.tourist.addListener(_sessionChanged);
     session.villager.addListener(_sessionChanged);
     WidgetsBinding.instance.addObserver(this);
     _sessionChanged();
+    _pushSubscription = pushUpdates?.listen(
+      (_) => unawaited(load(refresh: true)),
+      onError: (Object _) {
+        debugPrint('Push notification updates are unavailable.');
+      },
+    );
   }
 
   final AppSessionProvider session;
   final NotificationRepository repository;
+  final Future<void> Function()? _requestPushPermission;
+  StreamSubscription<void>? _pushSubscription;
   String? _token;
   bool _host = false;
   bool _disposed = false;
@@ -48,6 +61,11 @@ class NotificationsProvider extends ChangeNotifier with WidgetsBindingObserver {
   int get unreadCount => _unreadCount;
   int get sessionVersion => _generation;
   bool get hasMore => _loaded && _page < _lastPage;
+
+  Future<void> requestPushPermission() async {
+    if (_disposed || _token == null) return;
+    await _requestPushPermission?.call();
+  }
 
   void _sessionChanged() {
     final host = session.isVillager;
@@ -194,6 +212,7 @@ class NotificationsProvider extends ChangeNotifier with WidgetsBindingObserver {
   @override
   void dispose() {
     _disposed = true;
+    _pushSubscription?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     session.removeListener(_sessionChanged);
     session.tourist.removeListener(_sessionChanged);

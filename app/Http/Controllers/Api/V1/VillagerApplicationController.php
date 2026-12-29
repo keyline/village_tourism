@@ -102,7 +102,12 @@ class VillagerApplicationController extends Controller
     public function destroy(Request $request): JsonResponse
     {
         abort_if($request->all() !== [], 422);
-        DB::table('villager_sessions')->where('token_hash', $request->attributes->get('villager_session_hash'))->delete();
+        DB::transaction(function () use ($request): void {
+            $hash = $request->attributes->get('villager_session_hash');
+            DB::table('villager_sessions')->where('token_hash', $hash)->lockForUpdate()->first();
+            DB::table('push_devices')->where('session_hash', $hash)->delete();
+            DB::table('villager_sessions')->where('token_hash', $hash)->delete();
+        });
 
         return response()->json(['message' => 'Signed out.']);
     }

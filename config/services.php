@@ -40,4 +40,12 @@ return [
         'client_key' => env('GOOGLE_MAPS_CLIENT_KEY'),
     ],
 
+    'firebase' => [
+        'enabled' => (bool) env('FIREBASE_PUSH_ENABLED', false),
+        'project_id' => env('FIREBASE_PROJECT_ID', 'setu-d74af'),
+        'credentials' => env('FIREBASE_CREDENTIALS'),
+        'queue_connection' => env('FIREBASE_QUEUE_CONNECTION', 'database'),
+        'queue' => env('FIREBASE_QUEUE', 'push'),
+    ],
+
 ];

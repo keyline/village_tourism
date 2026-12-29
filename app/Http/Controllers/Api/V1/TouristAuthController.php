@@ -64,7 +64,12 @@ class TouristAuthController extends Controller
 
     public function destroy(Request $request): JsonResponse
     {
-        DB::table('tourist_sessions')->where('token_hash', $request->attributes->get('tourist_session_hash'))->delete();
+        DB::transaction(function () use ($request): void {
+            $hash = $request->attributes->get('tourist_session_hash');
+            DB::table('tourist_sessions')->where('token_hash', $hash)->lockForUpdate()->first();
+            DB::table('push_devices')->where('session_hash', $hash)->delete();
+            DB::table('tourist_sessions')->where('token_hash', $hash)->delete();
+        });
 
         return response()->json(['data' => ['signed_out' => true]]);
     }

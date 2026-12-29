@@ -9,8 +9,7 @@ import 'package:setu/data/app_update_repository.dart';
 import 'package:setu/models/app_update_policy.dart';
 import 'package:setu/providers/app_update_provider.dart';
 
-const playLink =
-    'https://play.google.com/store/apps/details?id=com.example.setu_app';
+const playLink = 'https://play.google.com/store/apps/details?id=com.setu.app';
 const appleLink = 'https://apps.apple.com/in/app/setu/id123456789';
 
 AppUpdatePolicy policy(

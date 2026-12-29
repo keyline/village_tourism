@@ -10,7 +10,7 @@ import '../../../widgets/listing_community_tags.dart';
 import '../../villager_content/content_preview_media.dart';
 import 'listing_photo_gallery.dart';
 import 'listing_travel_connections.dart';
-import 'nearby_accommodations_section.dart';
+import 'nearby_listing_categories.dart';
 
 class ListingDetailsContent extends StatelessWidget {
   const ListingDetailsContent({
@@ -155,8 +155,8 @@ class ListingDetailsContent extends StatelessWidget {
                 Text('Videos', style: text.titleSmall),
                 ContentPreviewVideos(urls: listing.videos),
               ],
-              if (ownerStatus == null && listing.module != 'accommodations')
-                NearbyAccommodationsSection(
+              if (ownerStatus == null)
+                NearbyListingCategories(
                   key: ObjectKey(listing),
                   listing: listing,
                 ),

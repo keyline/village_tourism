@@ -15,8 +15,7 @@ import 'package:setu/theme/app_theme.dart';
 import 'package:setu/widgets/app_update_guard.dart';
 import 'package:setu/widgets/connection_guard.dart';
 
-const _playLink =
-    'https://play.google.com/store/apps/details?id=com.example.setu_app';
+const _playLink = 'https://play.google.com/store/apps/details?id=com.setu.app';
 
 AppUpdatePolicy _required() => AppUpdatePolicy.fromJson({
   'minimum_version': '1.0.0',

@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'app.dart';
+import 'service/firebase_notifications.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -21,5 +22,15 @@ Future<void> main() async {
   } catch (error) {
     debugPrint('Could not restore the selected location: $error');
   }
-  runApp(TourismApp(preferences: preferences));
+  final firebaseReady = await initializeFirebaseNotifications();
+  runApp(
+    TourismApp(
+      preferences: preferences,
+      notificationUpdates: firebaseReady ? firebaseNotificationUpdates : null,
+      pushMessaging: firebaseReady ? FirebasePushMessaging() : null,
+      requestPushPermission: firebaseReady
+          ? requestPushNotificationPermission
+          : null,
+    ),
+  );
 }
