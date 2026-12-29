@@ -20,7 +20,7 @@ class AuthenticateVillager
         $session = DB::table('villager_sessions')->where('token_hash', hash('sha256', $token))->where('expires_at', '>', now())->first();
         abort_unless($session && hash_equals($tokens->subject($session->phone), $claims['sub']), 401, 'Your session has expired. Please sign in again.');
         $profile = VillagerProfile::withTrashed()->with('user')->where('phone', $session->phone)->first();
-        abort_if($profile && ($profile->trashed() || $profile->user->role !== 'villager' || ! $profile->user->is_active), 403, 'This villager account is unavailable. Please contact the SETU team.');
+        abort_if($profile && ($profile->trashed() || $profile->user->role !== 'villager' || ! $profile->user->is_active), 403, 'This enterprise account is unavailable. Please contact the SETU team.');
         $request->attributes->set('villager_phone', $session->phone);
         $request->attributes->set('villager_session_hash', $session->token_hash);
 

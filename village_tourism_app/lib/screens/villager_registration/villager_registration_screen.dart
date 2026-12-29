@@ -24,7 +24,7 @@ class VillagerRegistrationScreen extends StatelessWidget {
       child: HeritageIdentity(
         region: region,
         child: const AccountPageLayout(
-          title: 'Villager registration',
+          title: 'Enterprise registration',
           centerContent: true,
           heading: 'Bring your community to SETU',
           description: 'Your mobile number is verified. Add your details to submit your profile for manual review.',

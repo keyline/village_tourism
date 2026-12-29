@@ -201,8 +201,8 @@ class AdminEnquiryTest extends TestCase
         foreach ([$pending, $inactive, $otherVillage, $deleted] as $invalid) {
             $this->post($path, ['villager_ids' => [$invalid->id]])->assertSessionHasErrors('villager_ids');
         }
-        $this->post($path, ['villager_ids' => []])->assertSessionHasErrors('villager_ids');
-        $this->post($path, ['villager_ids' => [$host->id, $host->id]])->assertSessionHasErrors('villager_ids.0');
+        $this->post($path, ['villager_ids' => []])->assertSessionHasErrors(['villager_ids' => 'The enterprises field is required.']);
+        $this->post($path, ['villager_ids' => [$host->id, $host->id]])->assertSessionHasErrors(['villager_ids.0' => 'The enterprise field has a duplicate value.']);
         $this->post($path, ['villager_ids' => [$host->id], 'status' => 'replied'])->assertUnprocessable();
         $this->assertDatabaseCount('enquiry_villager_profile', 0);
         $this->post($path, ['villager_ids' => [$host->id, $secondary->id]])->assertRedirect()->assertSessionHasNoErrors();

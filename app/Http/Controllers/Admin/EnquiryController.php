@@ -60,7 +60,7 @@ class EnquiryController extends Controller
         $data = $request->validate([
             'villager_ids' => ['required', 'array', 'list', 'min:1', 'max:20'],
             'villager_ids.*' => ['required', 'integer', 'distinct'],
-        ]);
+        ], [], ['villager_ids' => 'enterprises', 'villager_ids.*' => 'enterprise']);
         try {
             $enquiries->assignAsAdmin($request, $enquiry->id, $data['villager_ids']);
         } catch (HttpExceptionInterface $exception) {
@@ -71,7 +71,7 @@ class EnquiryController extends Controller
             return redirect()->route('admin.enquiries.show', $enquiry)->with('status', $exception->getMessage());
         }
 
-        return redirect()->route('admin.enquiries.show', $enquiry)->with('status', 'Enquiry assigned. The selected villagers can respond in their inbox.');
+        return redirect()->route('admin.enquiries.show', $enquiry)->with('status', 'Enquiry assigned. The selected enterprises can respond in their inbox.');
     }
 
     public function reply(Request $request, Enquiry $enquiry, Enquiries $enquiries): RedirectResponse

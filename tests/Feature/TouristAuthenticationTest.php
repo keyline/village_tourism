@@ -129,7 +129,7 @@ class TouristAuthenticationTest extends TestCase
             ->assertJsonPath('errors.code.0', 'The code is incorrect or expired. Request another code if needed.');
         $this->postJson('/api/v1/tourist/otp/verify', ['challenge_id' => $challenge['challenge_id'], 'code' => $challenge['local_code']])
             ->assertForbidden()
-            ->assertJsonPath('message', 'This email is registered as a Villager. Use a different email for Tourist sign-in.')
+            ->assertJsonPath('message', 'This email is registered as an Enterprise. Use a different email for Tourist sign-in.')
             ->assertJsonMissingPath('data.token');
 
         $this->assertSame('villager', $villager->fresh()->role);

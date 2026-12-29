@@ -38,7 +38,7 @@ class AnnouncementController extends Controller
             'audiences' => collect([
                 'all_users' => 'All Users',
                 'tourists' => 'Tourists',
-                'villagers' => 'Villagers',
+                'villagers' => 'Enterprises',
                 'selected_users' => 'Selected Users',
             ])->map(fn (string $name, string $id): object => (object) ['id' => $id, 'name' => $name])->values(),
             'villagers' => VillagerProfile::query()->where('approval_status', 'approved')

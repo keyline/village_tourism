@@ -96,6 +96,16 @@ class AnnouncementFormPageTest extends TestCase
         $this->withToken($token)->getJson(route('api.v1.villager.announcements.index'))->assertOk()->assertJsonCount(0, 'data');
     }
 
+    public function test_existing_audience_values_display_enterprise_labels_without_changing_stored_values(): void
+    {
+        $announcement = $this->createAnnouncement([
+            'target_audiences' => ['villagers', 'location_villagers'],
+        ]);
+
+        $this->assertSame('Enterprises, Location-Based Enterprises', $announcement->audienceLabel());
+        $this->assertSame(['villagers', 'location_villagers'], $announcement->fresh()->target_audiences);
+    }
+
     public function test_selected_villager_feed_excludes_other_approved_villagers(): void
     {
         $village = $this->village();

@@ -1,11 +1,11 @@
 @extends('admin.layout')
-@section('title', 'Villagers')
+@section('title', 'Enterprises')
 @section('section-key', 'villagers')
-@section('section-title', 'Villagers')
+@section('section-title', 'Enterprises')
 @section('content')
 <x-admin.page-heading>
-    <h1>Villagers</h1><p class="muted">Search registrations and review account status.</p>
-    <x-slot:actions><a class="button" href="{{ route('admin.villagers.create') }}">Add villager</a></x-slot:actions>
+    <h1>Enterprises</h1><p class="muted">Search registrations and review account status.</p>
+    <x-slot:actions><a class="button" href="{{ route('admin.villagers.create') }}">Add enterprise</a></x-slot:actions>
 </x-admin.page-heading>
 <div class="admin-card">
     <form method="get" action="{{ route('admin.villagers.index') }}" class="directory-filters" role="search">
@@ -14,7 +14,7 @@
         <label>Village<select name="village"><option value="">All villages</option>@foreach ($villages as $village)<option value="{{ $village->id }}" @selected((string) $villageId === (string) $village->id)>{{ $village->name }} — {{ $village->district }}, {{ $village->state }}</option>@endforeach</select></label>
         <button class="button" type="submit">Apply filters</button><a href="{{ route('admin.villagers.index') }}">Clear</a>
     </form>
-    <x-admin.table :headers="['Name', 'Address', 'Phone', 'Village', 'Status', 'Actions']" empty-message="No villagers match these filters.">
+    <x-admin.table :headers="['Name', 'Address', 'Phone', 'Village', 'Status', 'Actions']" empty-message="No enterprises match these filters.">
         @foreach ($registrations as $registration)
             <tr>
                 <td>{{ $registration->user->name }}</td>

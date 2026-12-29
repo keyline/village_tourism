@@ -52,7 +52,7 @@ class VillagerManagementController extends Controller
         ]);
         $administration->update($villagerProfile, $request->integer('submission_version'), $data, $request->attributes->get('admin_identity')['user']);
 
-        return redirect()->route('admin.villagers.show', $villagerProfile)->with('status', 'Villager details updated.');
+        return redirect()->route('admin.villagers.show', $villagerProfile)->with('status', 'Enterprise details updated.');
     }
 
     public function disable(Request $request, VillagerProfile $villagerProfile, VillagerAdministration $administration): RedirectResponse
@@ -60,7 +60,7 @@ class VillagerManagementController extends Controller
         $this->validateVersion($request);
         $administration->setActive($villagerProfile, $request->integer('submission_version'), false, $request->attributes->get('admin_identity')['user']);
 
-        return redirect()->route('admin.villagers.pending')->with('status', 'Villager disabled. App access has been revoked.');
+        return redirect()->route('admin.villagers.pending')->with('status', 'Enterprise disabled. App access has been revoked.');
     }
 
     public function enable(Request $request, VillagerProfile $villagerProfile, VillagerAdministration $administration): RedirectResponse
@@ -68,7 +68,7 @@ class VillagerManagementController extends Controller
         $this->validateVersion($request);
         $administration->setActive($villagerProfile, $request->integer('submission_version'), true, $request->attributes->get('admin_identity')['user']);
 
-        return redirect()->route('admin.villagers.pending')->with('status', 'Villager enabled. Approval status is unchanged.');
+        return redirect()->route('admin.villagers.pending')->with('status', 'Enterprise enabled. Approval status is unchanged.');
     }
 
     public function destroy(Request $request, VillagerProfile $villagerProfile, VillagerAdministration $administration): RedirectResponse
@@ -76,7 +76,7 @@ class VillagerManagementController extends Controller
         $this->validateVersion($request);
         $administration->remove($villagerProfile, $request->integer('submission_version'), $request->attributes->get('admin_identity')['user']);
 
-        return redirect()->route('admin.villagers.pending')->with('status', 'Villager removed. Registration and review history have been retained.');
+        return redirect()->route('admin.villagers.pending')->with('status', 'Enterprise removed. Registration and review history have been retained.');
     }
 
     /** @param list<string> $fields */

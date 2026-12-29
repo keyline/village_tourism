@@ -17,17 +17,17 @@ class VillagerEntryCard extends StatelessWidget {
     return AccountOptionCard(
       title: application == null
           ? provider.hasVerifiedPhone
-                ? 'Complete villager registration'
-                : 'Villager account'
+                ? 'Complete enterprise registration'
+                : 'Enterprise account'
           : provider.isApproved
           ? 'My workspace'
-          : 'Villager application',
+          : 'Enterprise application',
       description: application == null
           ? provider.hasVerifiedPhone
                 ? '${provider.formattedPhone} · Add your contact details and optional location.'
                 : 'Sign in or register using your mobile number.'
           : showIdentity
-          ? '${application.registration.name} · Villager\n${application.registration.formattedPhone}\n${application.status.label} · ${application.registration.locationLabel}'
+          ? '${application.registration.name} · Enterprise\n${application.registration.formattedPhone}\n${application.status.label} · ${application.registration.locationLabel}'
           : '${application.status.label} · ${application.registration.locationLabel}',
       icon: Icons.cottage_outlined,
       onTap: () => context.pushNamed(

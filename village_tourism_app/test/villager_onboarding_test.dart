@@ -80,13 +80,15 @@ void main() async {
       await tester.pumpAndSettle();
       await tester.tap(find.text('Profile'));
       await tester.pumpAndSettle();
-      await tapVisible(tester, find.text('Villager account'));
+      await tapVisible(tester, find.text('Enterprise account'));
       expect(find.byType(AccountRoleScreen), findsOneWidget);
       await tapVisible(tester, find.text('Continue as a tourist'));
       expect(find.byType(TouristSignInScreen), findsOneWidget);
       await tapVisible(tester, find.byTooltip('Back'));
-      await tapVisible(tester, find.text('Continue as a villager'));
+      await tapVisible(tester, find.text('Continue as an enterprise'));
       expect(find.byType(VillagerSignInScreen), findsOneWidget);
+      expect(find.text('Enterprise access'), findsOneWidget);
+      expect(find.text('Villager access'), findsNothing);
     },
   );
 
@@ -244,12 +246,12 @@ void main() async {
       }
       await tapVisible(tester, find.text('Back to Profile'));
       expect(find.text('Welcome, traveller'), findsNothing);
-      expect(find.textContaining('Sita \u00b7 Villager'), findsOneWidget);
-      expect(find.text('Villager account'), findsNothing);
+      expect(find.textContaining('Sita \u00b7 Enterprise'), findsOneWidget);
+      expect(find.text('Enterprise account'), findsNothing);
       expect(find.text('Continue as a tourist'), findsNothing);
       expect(find.text('Sign in with email'), findsNothing);
       expect(find.text('Sign out'), findsOneWidget);
-      expect(find.text('Switch villager account'), findsNothing);
+      expect(find.text('Switch enterprise account'), findsNothing);
       expect(provider.application!.status, VillagerApprovalStatus.pending);
     },
   );

@@ -42,7 +42,7 @@ class VillagerApplicationController extends Controller
             $session = DB::table('villager_sessions')->where('token_hash', $request->attributes->get('villager_session_hash'))->where('expires_at', '>', now())->lockForUpdate()->first();
             abort_unless($session, 401, 'Please sign in again.');
             $profile = VillagerProfile::withTrashed()->where('phone', $phone)->lockForUpdate()->first();
-            abort_if($profile?->trashed(), 403, 'This villager account is unavailable. Please contact the SETU team.');
+            abort_if($profile?->trashed(), 403, 'This enterprise account is unavailable. Please contact the SETU team.');
             abort_if($profile && $profile->approval_status !== 'rejected', 409, 'This application has already been submitted. Refresh its status.');
             abort_unless(($profile?->submission_version ?? 0) === (int) $data['submission_version'], 409, 'Your application has changed. Refresh and try again.');
             if (isset($data['state_id'])) {

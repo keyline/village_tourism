@@ -317,7 +317,7 @@ void main() {
     },
   );
 
-  testWidgets('pending villagers cannot open owner preview routes', (
+  testWidgets('pending enterprises cannot open owner preview routes', (
     tester,
   ) async {
     await openContentWorkspace(tester, phone: '9000000001');

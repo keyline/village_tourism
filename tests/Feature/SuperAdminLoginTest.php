@@ -286,7 +286,7 @@ class SuperAdminLoginTest extends TestCase
         $this->withCookie('admin_token', $token)
             ->get(route('home'))
             ->assertOk()
-            ->assertSee('Pending villager approvals')
+            ->assertSee('Pending enterprise approvals')
             ->assertSee('Pending listing approvals')
             ->assertDontSee('Announcements')
             ->assertDontSee('Reports')

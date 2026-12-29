@@ -134,7 +134,7 @@ class VillagerWorkspaceProvider extends ChangeNotifier {
     if (!canManage || _identity == null) {
       return (
         item: null,
-        error: 'Your villager profile must be approved first.',
+        error: 'Your enterprise profile must be approved first.',
       );
     }
     if (_loading || _saving || !_loaded) {
@@ -254,7 +254,7 @@ class VillagerWorkspaceProvider extends ChangeNotifier {
   }
 
   String? reply(String id, String message) {
-    if (!canManage) return 'Your villager profile must be approved first.';
+    if (!canManage) return 'Your enterprise profile must be approved first.';
     return _activities.replyTo(id, message, listingIds: _ownedIds);
   }
 

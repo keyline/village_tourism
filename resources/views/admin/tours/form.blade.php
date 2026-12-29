@@ -9,7 +9,7 @@
     $selectedDistrict = old('district_id', $selectedVillage?->district_id ?? '');
 @endphp
 <x-admin.page-heading :back-url="isset($tour) ? route('admin.tours.show', $tour) : route('admin.tours.index')" back-label="Back to tours">
-    <h1>{{ isset($tour) ? 'Edit tour' : 'Add tour' }}</h1><p class="muted">{{ isset($tour) ? "Admin edits keep the current approval status. Villager edits require review." : "Enter the tour details from the Tour sheet. Listings created by Admin are approved immediately." }}</p>
+    <h1>{{ isset($tour) ? 'Edit tour' : 'Add tour' }}</h1><p class="muted">{{ isset($tour) ? "Admin edits keep the current approval status. Enterprise edits require review." : "Enter the tour details from the Tour sheet. Listings created by Admin are approved immediately." }}</p>
     @if (isset($tour) && $tour->status === 'deactivated')<p class="muted">Saving changes keeps this listing deactivated until you reactivate it.</p>@endif
 </x-admin.page-heading>
 <div class="admin-card admin-card--compact"><form class="form admin-form--compact" method="post" enctype="multipart/form-data" action="{{ isset($tour) ? route('admin.tours.update', $tour) : route('admin.tours.store') }}">
@@ -24,7 +24,7 @@
         <div class="admin-form-field"><label for="tour-district">District *</label><select id="tour-district" name="district_id" required><option value="">Select district</option>@foreach ($districts as $district)<option value="{{ $district->id }}" data-state-id="{{ $district->state_id }}" @selected((string) $selectedDistrict === (string) $district->id)>{{ $district->name }}</option>@endforeach</select>@error('district_id')<p role="alert">{{ $message }}</p>@enderror</div>
         <div class="admin-form-full"><x-admin.multi-select name="village_ids" label="Locations / villages *" :options="$villages" :selected="old('village_ids', isset($tour) ? $tour->villages->modelKeys() : [])" placeholder="Select villages" district-select-id="tour-district" :include-coordinates="true" /></div>
         <x-admin.listing-location :record="$tour ?? null" :tour="true" />
-        <div class="admin-form-full"><x-admin.multi-select name="villager_ids" label="Villagers (optional)" :options="$villagers" :selected="old('villager_ids', isset($tour) ? $tour->villagers->modelKeys() : [])" placeholder="Select villagers" village-select-name="village_ids" /></div>
+        <div class="admin-form-full"><x-admin.multi-select name="villager_ids" label="Enterprises" :options="$villagers" :selected="old('villager_ids', isset($tour) ? $tour->villagers->modelKeys() : [])" placeholder="Select enterprises" village-select-name="village_ids" /></div>
         @if (isset($tour) && $tour->source_location)<small class="muted admin-form-full">Excel source location: {{ $tour->source_location }}</small>@endif
         <x-admin.multi-select name="community_ids" label="Communities" :options="$communities" :selected="old('community_ids', isset($tour) ? $tour->communities->modelKeys() : [])" placeholder="Select communities" create-name="new_community_name" :create-value="old('new_community_name')" :create-maxlength="150" />
         <x-admin.multi-select name="types" label="Type *" :options="$types" :selected="old('types', $tour->types ?? [])" placeholder="Select tour types" create-name="new_tour_type_name" :create-value="old('new_tour_type_name')" :create-maxlength="100" />

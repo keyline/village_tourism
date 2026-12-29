@@ -24,11 +24,11 @@ class VillagerListings
         }
         $query = VillagerProfile::query()->where('phone', $phone);
         $profile = ($lock ? $query->lockForUpdate() : $query)->first();
-        abort_unless($profile, 403, 'Your villager profile must be approved first.');
+        abort_unless($profile, 403, 'Your enterprise profile must be approved first.');
         $userQuery = $profile->user();
         $user = ($lock ? $userQuery->lockForUpdate() : $userQuery)->firstOrFail();
-        abort_unless($user->is_active && $user->role === 'villager', 403, 'This villager account is unavailable.');
-        abort_unless($profile->approval_status === 'approved', 403, 'Your villager profile must be approved first.');
+        abort_unless($user->is_active && $user->role === 'villager', 403, 'This enterprise account is unavailable.');
+        abort_unless($profile->approval_status === 'approved', 403, 'Your enterprise profile must be approved first.');
         $profile->setRelation('user', $user);
 
         return $profile;

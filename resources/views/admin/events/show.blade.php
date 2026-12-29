@@ -29,7 +29,7 @@
         <div><dt>State</dt><dd>{{ $event->villages->first()?->state ?? 'Not selected' }}</dd></div>
         <div><dt>District</dt><dd>{{ $event->villages->first()?->district ?? 'Not selected' }}</dd></div>
         <div><dt>Locations</dt><dd>{{ $event->villages->pluck('name')->join(', ') }}</dd></div>
-        <div><dt>Villagers</dt><dd>{{ $event->villagers->pluck('user.name')->join(', ') ?: 'Not selected' }}</dd></div>
+        <div><dt>Enterprises</dt><dd>{{ $event->villagers->pluck('user.name')->join(', ') ?: 'Not selected' }}</dd></div>
         <div><dt>Type</dt><dd>{{ implode(', ', $event->types) }}</dd></div>
         <div><dt>Time range</dt><dd>{{ $event->timeLabel() }}</dd></div>
         <div><dt>Contact number</dt><dd>{{ $event->contact_number ?: '—' }}</dd></div>

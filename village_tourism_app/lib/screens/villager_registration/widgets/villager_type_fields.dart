@@ -35,7 +35,7 @@ class VillagerTypeFields extends StatelessWidget {
           Expanded(
             child: Text(
               session.registrationOptionsError ??
-                  'No villager types are available. Please try again later.',
+                  'No enterprise types are available. Please try again later.',
               style: Theme.of(context).textTheme.bodySmall,
             ),
           ),
@@ -59,13 +59,13 @@ class VillagerTypeFields extends StatelessWidget {
           key: const Key('villager-type'),
           child: AppDropdownField<String>(
             key: ValueKey(selectedType?.value),
-            label: 'Villager type',
+            label: 'Enterprise type',
             initialValue: selectedType?.value,
             options: {
               for (final option in options.types) option.value: option.value,
             },
             validator: (value) =>
-                value == null ? 'Select your villager type.' : null,
+                value == null ? 'Select your enterprise type.' : null,
             onChanged: (value) {
               if (value != null) onTypeChanged(value);
             },

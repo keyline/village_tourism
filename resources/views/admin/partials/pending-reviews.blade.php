@@ -3,7 +3,7 @@
     <div class="pending-reviews-panel">
         <strong>Pending reviews</strong>
         <p>Refresh the page to update counts.</p>
-        @foreach (['villagers' => 'Villagers', ...\App\Services\ContentModules::LABELS] as $module => $label)
+        @foreach (['villagers' => 'Enterprises', ...\App\Services\ContentModules::LABELS] as $module => $label)
             <a href="{{ route('admin.'.$module.'.index', ['status' => 'pending']) }}"><span>{{ $label }}</span><span class="pending-review-total" data-pending-panel-count="{{ $module }}">{{ $pendingReviews['counts'][$module] }}</span></a>
         @endforeach
     </div>

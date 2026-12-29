@@ -32,7 +32,7 @@ class AdminVillagerAssignments
         $data = $request->validate([
             'villager_ids' => ['sometimes', 'array', 'list'],
             'villager_ids.*' => ['required', 'integer', 'distinct', 'exists:villager_profiles,id'],
-        ]);
+        ], [], ['villager_ids' => 'enterprises', 'villager_ids.*' => 'enterprise']);
         $ids = $data['villager_ids'] ?? [];
         if ($ids === []) {
             return [];
@@ -45,7 +45,7 @@ class AdminVillagerAssignments
             ->pluck('id')->all();
 
         if (count($allowedIds) !== count($ids)) {
-            throw ValidationException::withMessages(['villager_ids' => 'Choose villagers linked to the selected villages.']);
+            throw ValidationException::withMessages(['villager_ids' => 'Choose enterprises linked to the selected villages.']);
         }
 
         return $ids;

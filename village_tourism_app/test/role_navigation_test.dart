@@ -158,7 +158,7 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.byType(ProfileScreen), findsOneWidget);
         expect(find.text('traveller@example.com'), findsOneWidget);
-        expect(find.text('Villager account'), findsNothing);
+        expect(find.text('Enterprise account'), findsNothing);
         expect(find.text('My workspace'), findsNothing);
       }
       await tapVisible(tester, find.text('Home'));

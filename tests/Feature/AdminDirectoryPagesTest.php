@@ -34,7 +34,7 @@ class AdminDirectoryPagesTest extends TestCase
         $this->get(route('admin.villagers.index'))->assertOk()
             ->assertSee('class="master-menu"', false)
             ->assertDontSee('master-menu-trigger active', false)
-            ->assertSee('Villagers')
+            ->assertSee('Enterprises')
             ->assertSee('<span>Listing</span>', false)
             ->assertDontSee('Announcements')
             ->assertDontSee('Reports');

@@ -14,7 +14,7 @@
         <div><dt>State</dt><dd>{{ $announcement->state?->name ?? 'Not selected' }}</dd></div>
         <div><dt>District</dt><dd>{{ $announcement->district?->name ?? 'Not selected' }}</dd></div>
         <div><dt>Villages</dt><dd>{{ $announcement->villages->pluck('name')->join(', ') ?: 'Not selected' }}</dd></div>
-        <div><dt>Selected Villagers</dt><dd>{{ $announcement->selectedVillagers->pluck('user.name')->join(', ') ?: 'Not selected' }}</dd></div>
+        <div><dt>Selected Enterprises</dt><dd>{{ $announcement->selectedVillagers->pluck('user.name')->join(', ') ?: 'Not selected' }}</dd></div>
         <div><dt>Event</dt><dd>{{ $announcement->event?->name ?? 'Not selected' }}</dd></div>
         <div><dt>Sending Type</dt><dd>{{ $announcement->sending_type === 'send_now' ? 'Send Now' : 'Schedule for Later' }}</dd></div>
         <div><dt>From</dt><dd>{{ $announcement->starts_at->copy()->timezone('Asia/Kolkata')->format('d M Y, H:i') }} IST</dd></div>

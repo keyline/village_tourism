@@ -32,7 +32,7 @@
         <div><dt>State</dt><dd>{{ $tour->villages->first()?->state ?? 'Not selected' }}</dd></div>
         <div><dt>District</dt><dd>{{ $tour->villages->first()?->district ?? 'Not selected' }}</dd></div>
         <div><dt>Locations</dt><dd>{{ $tour->villages->pluck('name')->join(', ') ?: 'Needs village mapping' }}</dd></div>
-        <div><dt>Villagers</dt><dd>{{ $tour->villagers->pluck('user.name')->join(', ') ?: 'Not selected' }}</dd></div>
+        <div><dt>Enterprises</dt><dd>{{ $tour->villagers->pluck('user.name')->join(', ') ?: 'Not selected' }}</dd></div>
         @if ($tour->source_location)<div><dt>Source location</dt><dd>{{ $tour->source_location }}</dd></div>@endif
         <div><dt>Communities</dt><dd>{{ $tour->communities->pluck('name')->join(', ') ?: '—' }}</dd></div>
         <div><dt>Type</dt><dd>{{ implode(', ', $tour->types) }}</dd></div>

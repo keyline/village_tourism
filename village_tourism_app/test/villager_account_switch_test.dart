@@ -39,8 +39,8 @@ void main() async {
   Future<void> signOutAndOpenVillagerAccess(WidgetTester tester) async {
     await tapVisible(tester, find.text('Sign out'));
     expect(find.text('Welcome, traveller'), findsOneWidget);
-    await tapVisible(tester, find.text('Villager account'));
-    await tapVisible(tester, find.text('Continue as a villager'));
+    await tapVisible(tester, find.text('Enterprise account'));
+    await tapVisible(tester, find.text('Continue as an enterprise'));
   }
 
   testWidgets(
@@ -125,14 +125,14 @@ void main() async {
       expect(find.text('traveller@example.com'), findsNothing);
       expect(find.textContaining('Sita'), findsOneWidget);
       expect(find.text('Sign out'), findsOneWidget);
-      expect(find.text('Switch villager account'), findsNothing);
+      expect(find.text('Switch enterprise account'), findsNothing);
       await tapVisible(tester, find.text('Sign out'));
       expect(session.profile, isNull);
       expect(find.text('Welcome, traveller'), findsOneWidget);
       expect(find.text('traveller@example.com'), findsNothing);
-      expect(find.text('Villager application'), findsNothing);
+      expect(find.text('Enterprise application'), findsNothing);
       expect(find.textContaining('9000000001'), findsNothing);
-      expect(find.text('Villager account'), findsOneWidget);
+      expect(find.text('Enterprise account'), findsOneWidget);
       final context = tester.element(find.text('Welcome, traveller'));
       expect(
         context.read<VillagerOnboardingProvider>().hasVerifiedPhone,
@@ -153,16 +153,16 @@ void main() async {
       GoRouter.of(tester.element(find.byType(VillagerRegistrationScreen)))
           .go('/profile');
       await tester.pumpAndSettle();
-      expect(find.text('Complete villager registration'), findsOneWidget);
+      expect(find.text('Complete enterprise registration'), findsOneWidget);
       expect(find.text('Welcome, traveller'), findsNothing);
-      expect(find.text('Villager account'), findsNothing);
+      expect(find.text('Enterprise account'), findsNothing);
       expect(find.text('Continue as a tourist'), findsNothing);
       expect(find.text('Sign in with email'), findsNothing);
       await tapVisible(tester, find.text('Sign out'));
       expect(find.text('Welcome, traveller'), findsOneWidget);
       expect(find.text('Sign in with email'), findsOneWidget);
-      expect(find.text('Villager account'), findsOneWidget);
-      expect(find.text('Complete villager registration'), findsNothing);
+      expect(find.text('Enterprise account'), findsOneWidget);
+      expect(find.text('Complete enterprise registration'), findsNothing);
     },
   );
 }

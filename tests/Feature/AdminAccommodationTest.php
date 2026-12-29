@@ -104,7 +104,7 @@ class AdminAccommodationTest extends TestCase
         $villager = VillagerProfile::factory()->create(['village_id' => $village->id]);
         $data = $this->details($category, $type, $taluka);
 
-        $this->get(route('admin.accommodations.create'))->assertOk()->assertSee('Villagers');
+        $this->get(route('admin.accommodations.create'))->assertOk()->assertSee('Enterprises');
         $this->post(route('admin.accommodations.store'), [...$data, 'villager_ids' => [$villager->id]])->assertSessionHasErrors('villager_ids');
         $this->post(route('admin.accommodations.store'), [...$data, 'village_ids' => [$otherVillage->id], 'villager_ids' => [$villager->id]])->assertSessionHasErrors('villager_ids');
         $this->post(route('admin.accommodations.store'), [...$data, 'village_ids' => [$village->id], 'villager_ids' => [$villager->id]])->assertRedirect();

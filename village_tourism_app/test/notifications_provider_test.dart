@@ -269,7 +269,7 @@ void main() {
     expect(store.provider.unreadCount, 0);
   });
 
-  test('pending villagers can load reviews; expired authorization clears private data', () async {
+  test('pending enterprises can load reviews; expired authorization clears private data', () async {
     final store = notificationStore();
     store.repository.records['villager:9000000001'] = [
       notificationFixture(host: true),

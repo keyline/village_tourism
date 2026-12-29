@@ -9,7 +9,7 @@
     $selectedDistrict = old('district_id', $selectedVillage?->district_id ?? '');
 @endphp
 <x-admin.page-heading :back-url="isset($localBusiness) ? route('admin.local-businesses.show', $localBusiness) : route('admin.local-businesses.index')" back-label="Back to local businesses">
-    <h1>{{ isset($localBusiness) ? 'Edit local business' : 'Add local business' }}</h1><p class="muted">{{ isset($localBusiness) ? "Admin edits keep the current approval status. Villager edits require review." : "Enter the business details. Listings created by Admin are approved immediately." }}</p>
+    <h1>{{ isset($localBusiness) ? 'Edit local business' : 'Add local business' }}</h1><p class="muted">{{ isset($localBusiness) ? "Admin edits keep the current approval status. Enterprise edits require review." : "Enter the business details. Listings created by Admin are approved immediately." }}</p>
     @if (isset($localBusiness) && $localBusiness->status === 'deactivated')<p class="muted">Saving changes keeps this listing deactivated until you reactivate it.</p>@endif
 </x-admin.page-heading>
 <div class="admin-card admin-card--compact"><form class="form admin-form--compact" method="post" enctype="multipart/form-data" action="{{ isset($localBusiness) ? route('admin.local-businesses.update', $localBusiness) : route('admin.local-businesses.store') }}">
@@ -28,7 +28,7 @@
         <div class="admin-form-field"><label for="local-business-state">State *</label><select id="local-business-state" name="state_id" required><option value="">Select state</option>@foreach ($states as $state)<option value="{{ $state->id }}" @selected((string) $selectedState === (string) $state->id)>{{ $state->name }}</option>@endforeach</select>@error('state_id')<p role="alert">{{ $message }}</p>@enderror</div>
         <div class="admin-form-field"><label for="local-business-district">District *</label><select id="local-business-district" name="district_id" required><option value="">Select district</option>@foreach ($districts as $district)<option value="{{ $district->id }}" data-state-id="{{ $district->state_id }}" @selected((string) $selectedDistrict === (string) $district->id)>{{ $district->name }}</option>@endforeach</select>@error('district_id')<p role="alert">{{ $message }}</p>@enderror</div>
         <div class="admin-form-full"><x-admin.multi-select name="village_ids" label="Locations / villages *" :options="$villages" :selected="old('village_ids', isset($localBusiness) ? $localBusiness->villages->modelKeys() : [])" placeholder="Select villages" district-select-id="local-business-district" /></div>
-        <div class="admin-form-full"><x-admin.multi-select name="villager_ids" label="Villagers" :options="$villagers" :selected="old('villager_ids', isset($localBusiness) ? $localBusiness->villagers->modelKeys() : [])" placeholder="Select villagers" village-select-name="village_ids" /></div>
+        <div class="admin-form-full"><x-admin.multi-select name="villager_ids" label="Enterprises" :options="$villagers" :selected="old('villager_ids', isset($localBusiness) ? $localBusiness->villagers->modelKeys() : [])" placeholder="Select enterprises" village-select-name="village_ids" /></div>
         <div class="admin-form-full">@include('admin.partials.content-photos-form', ['record' => $localBusiness ?? null, 'photoRoute' => 'admin.local-businesses.photos.show', 'photosLabel' => 'Photos'])</div>
         <div class="admin-form-full">@include('admin.partials.content-videos-form', ['record' => $localBusiness ?? null, 'videosLabel' => 'YouTube videos'])</div>
     </div>

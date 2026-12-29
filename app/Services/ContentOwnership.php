@@ -16,6 +16,6 @@ class ContentOwnership
             return;
         }
         $profile = VillagerProfile::query()->where('user_id', $creator->id)->lockForUpdate()->first();
-        abort_unless($creator->role === 'villager' && $profile && $profile->approval_status === 'approved', 409, 'The villager must be active and approved before this submission can be approved.');
+        abort_unless($creator->role === 'villager' && $profile && $profile->approval_status === 'approved', 409, 'The enterprise must be active and approved before this submission can be approved.');
     }
 }

@@ -22,9 +22,9 @@
 <a class="nav-item {{ $active === 'rail-stations' ? 'active' : '' }}" href="{{ route('admin.rail-stations.index') }}" @if ($active === 'rail-stations') aria-current="page" @endif><svg class="icon" aria-hidden="true"><use href="#i-map"/></svg>Rail Station</a>
     </div>
 </details>
-<a class="nav-item {{ $active === 'villagers' ? 'active' : '' }}" data-pending-nav="villagers" href="{{ route('admin.villagers.index') }}" @if ($active === 'villagers') aria-current="page" @endif><svg class="icon" aria-hidden="true"><use href="#i-users"/></svg>Villagers
+<a class="nav-item {{ $active === 'villagers' ? 'active' : '' }}" data-pending-nav="villagers" href="{{ route('admin.villagers.index') }}" @if ($active === 'villagers') aria-current="page" @endif><svg class="icon" aria-hidden="true"><use href="#i-users"/></svg>Enterprises
     @if ($pendingVillagerNavigationCount > 0)
-        <span class="nav-count" data-pending-count="villagers" aria-label="{{ $pendingVillagerNavigationCount }} pending villager {{ $pendingVillagerNavigationCount === 1 ? 'request' : 'requests' }}">{{ $pendingVillagerNavigationCount }}</span>
+        <span class="nav-count" data-pending-count="villagers" aria-label="{{ $pendingVillagerNavigationCount }} pending enterprise {{ $pendingVillagerNavigationCount === 1 ? 'request' : 'requests' }}">{{ $pendingVillagerNavigationCount }}</span>
     @endif
 </a>
 <a class="nav-item {{ $active === 'tourists' ? 'active' : '' }}" href="{{ route('admin.tourists.index') }}" @if ($active === 'tourists') aria-current="page" @endif><svg class="icon" aria-hidden="true"><use href="#i-users"/></svg>Tourists</a>

@@ -11,7 +11,7 @@
     $months = [1 => 'January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
 @endphp
 <x-admin.page-heading :back-url="isset($event) ? route('admin.events.show', $event) : route('admin.events.index')" back-label="Back to events">
-    <h1>{{ isset($event) ? 'Edit event' : 'Add event' }}</h1><p class="muted">{{ isset($event) ? "Admin edits keep the current approval status. Villager edits require review." : "Enter the event details. Listings created by Admin are approved immediately." }}</p>
+    <h1>{{ isset($event) ? 'Edit event' : 'Add event' }}</h1><p class="muted">{{ isset($event) ? "Admin edits keep the current approval status. Enterprise edits require review." : "Enter the event details. Listings created by Admin are approved immediately." }}</p>
     @if (isset($event) && $event->status === 'deactivated')<p class="muted">Saving changes keeps this listing deactivated until you reactivate it.</p>@endif
 </x-admin.page-heading>
 <div class="admin-card admin-card--compact"><form class="form admin-form--compact" method="post" enctype="multipart/form-data" action="{{ isset($event) ? route('admin.events.update', $event) : route('admin.events.store') }}">
@@ -26,7 +26,7 @@
         <div class="admin-form-field"><label for="event-district">District *</label><select id="event-district" name="district_id" required><option value="">Select district</option>@foreach ($districts as $district)<option value="{{ $district->id }}" data-state-id="{{ $district->state_id }}" @selected((string) $selectedDistrict === (string) $district->id)>{{ $district->name }}</option>@endforeach</select>@error('district_id')<p role="alert">{{ $message }}</p>@enderror</div>
         <x-admin.multi-select name="village_ids" label="Locations / villages *" :options="$villages" :selected="old('village_ids', isset($event) ? $event->villages->modelKeys() : [])" placeholder="Select villages" district-select-id="event-district" />
         <x-admin.listing-location :record="$event ?? null" :tour="false" />
-        <div class="admin-form-full"><x-admin.multi-select name="villager_ids" label="Villagers" :options="$villagers" :selected="old('villager_ids', isset($event) ? $event->villagers->modelKeys() : [])" placeholder="Select villagers" village-select-name="village_ids" /></div>
+        <div class="admin-form-full"><x-admin.multi-select name="villager_ids" label="Enterprises" :options="$villagers" :selected="old('villager_ids', isset($event) ? $event->villagers->modelKeys() : [])" placeholder="Select enterprises" village-select-name="village_ids" /></div>
         <x-admin.multi-select name="types" label="Type *" :options="$types" :selected="old('types', $event->types ?? [])" placeholder="Select event types" create-name="new_event_type_name" :create-value="old('new_event_type_name')" :create-maxlength="100" />
         <div class="admin-form-field"><label for="event-time-mode">Time range</label><select id="event-time-mode" name="time_mode"><option value="">Select time range</option><option value="dates" @selected($selectedTimeMode === 'dates')>Exact dates</option><option value="months" @selected($selectedTimeMode === 'months')>Months only (no date or year)</option></select>@error('time_mode')<p role="alert">{{ $message }}</p>@enderror</div>
         <div class="event-time-fields admin-form-full" data-time-mode="dates">

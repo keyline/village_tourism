@@ -9,7 +9,7 @@
 <div class="admin-card">
     <form method="get" action="{{ route('admin.reports.show', $report) }}" class="report-filters" role="search">
         <label>Search<input type="search" name="search" value="{{ $filters['search'] ?? '' }}" maxlength="100" placeholder="{{ $details['search'] }}"></label>
-        @if ($report === 'pending-approvals')<label>Queue<select name="type"><option value="">All approvals</option><option value="villagers" @selected(($filters['type'] ?? '') === 'villagers')>Villagers</option><option value="listings" @selected(($filters['type'] ?? '') === 'listings')>Listings</option></select></label>@endif
+        @if ($report === 'pending-approvals')<label>Queue<select name="type"><option value="">All approvals</option><option value="villagers" @selected(($filters['type'] ?? '') === 'villagers')>Enterprises</option><option value="listings" @selected(($filters['type'] ?? '') === 'listings')>Listings</option></select></label>@endif
         <label>From<input type="date" name="from" value="{{ $filters['from'] ?? '' }}"></label>
         <label>To<input type="date" name="to" value="{{ $filters['to'] ?? '' }}"></label>
         <button class="button" type="submit">Apply filters</button><a href="{{ route('admin.reports.show', $report) }}">Clear</a>

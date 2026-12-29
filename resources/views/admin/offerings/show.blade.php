@@ -30,7 +30,7 @@
         <div><dt>State</dt><dd>{{ $offering->villages->first()?->state ?? 'Not selected' }}</dd></div>
         <div><dt>District</dt><dd>{{ $offering->villages->first()?->district ?? 'Not selected' }}</dd></div>
         <div><dt>Villages</dt><dd>{{ $offering->villages->pluck('name')->join(', ') }}</dd></div>
-        <div><dt>Villagers</dt><dd>{{ $offering->villagers->pluck('user.name')->join(', ') ?: 'Not selected' }}</dd></div>
+        <div><dt>Enterprises</dt><dd>{{ $offering->villagers->pluck('user.name')->join(', ') ?: 'Not selected' }}</dd></div>
         <div><dt>Location details</dt><dd>{{ $offering->location_text }}</dd></div>
         <div class="registration-details-full"><dt>Link</dt><dd>@if ($offering->link)<a href="{{ $offering->link }}" target="_blank" rel="noopener noreferrer">{{ $offering->link }}</a>@else — @endif</dd></div>
         <div><dt>Status</dt><dd><span class="badge {{ $offering->status === 'deactivated' ? 'retired' : $offering->status }}">{{ $offering->status === 'deapproved' ? 'Disapproved' : ucfirst($offering->status) }}</span></dd></div>

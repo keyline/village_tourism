@@ -31,7 +31,7 @@
         <div><dt>District</dt><dd>{{ $accommodation->taluka?->district?->name ?? $accommodation->villages->first()?->district ?? '—' }}</dd></div>
         <div><dt>Taluka/Block</dt><dd>{{ $accommodation->taluka?->name ?? '—' }}</dd></div>
         <div><dt>Locations</dt><dd>{{ $accommodation->villages->pluck('name')->join(', ') ?: 'Not selected' }}</dd></div>
-        <div><dt>Villagers</dt><dd>{{ $accommodation->villagers->pluck('user.name')->join(', ') ?: 'Not selected' }}</dd></div>
+        <div><dt>Enterprises</dt><dd>{{ $accommodation->villagers->pluck('user.name')->join(', ') ?: 'Not selected' }}</dd></div>
         <div><dt>Contact numbers</dt><dd>{{ $accommodation->contacts->pluck('number')->join(', ') ?: '—' }}</dd></div>
         <div><dt>Status</dt><dd><span class="badge {{ $accommodation->status === 'deactivated' ? 'retired' : $accommodation->status }}">{{ $accommodation->status === 'deapproved' ? 'Disapproved' : ucfirst($accommodation->status) }}</span></dd></div>
         @include('admin.partials.content-videos-gallery', ['record' => $accommodation])

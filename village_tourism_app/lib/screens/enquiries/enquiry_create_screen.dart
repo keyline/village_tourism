@@ -219,7 +219,7 @@ class _EnquiryCreateScreenState extends State<EnquiryCreateScreen> {
                         const SizedBox(height: 8),
                         Text(
                           listing.enquiryHandledBySetu
-                              ? 'Your contact details will be shared with the SETU team and any villager assigned to help with your enquiry.'
+                              ? 'Your contact details will be shared with the SETU team and any enterprise assigned to help with your enquiry.'
                               : 'Your name, verified email and any phone number you provide will be shared with the host and SETU team for this enquiry.',
                           style: text.bodySmall,
                         ),

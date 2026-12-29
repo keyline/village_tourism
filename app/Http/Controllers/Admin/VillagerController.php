@@ -61,7 +61,7 @@ class VillagerController extends Controller
             return $profile;
         }, 3);
 
-        return redirect()->route('admin.villagers.show', $profile)->with('status', 'Villager added. Review the registration before approval.');
+        return redirect()->route('admin.villagers.show', $profile)->with('status', 'Enterprise added. Review the registration before approval.');
     }
 
     public function index(Request $request): View

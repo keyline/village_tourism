@@ -176,7 +176,7 @@ void main() {
             ),
           );
         }
-        expect(find.text('Villagers (optional)'), findsNothing);
+        expect(find.text('Enterprises (optional)'), findsNothing);
         expect(find.byKey(const Key('listing-price')), findsNothing);
         expect(find.text('Photos (optional) · 0/10'), findsOneWidget);
         await fillContentFields(tester, module.id);
@@ -457,7 +457,7 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
-  testWidgets('pending villagers cannot open any content creation route', (
+  testWidgets('pending enterprises cannot open any content creation route', (
     tester,
   ) async {
     await openContentWorkspace(tester, phone: '9000000001');

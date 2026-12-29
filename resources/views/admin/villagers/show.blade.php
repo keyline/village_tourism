@@ -1,10 +1,10 @@
 @extends('admin.layout')
-@section('title', 'Review villager registration')
+@section('title', 'Review enterprise registration')
 @section('section-key', 'villagers')
-@section('section-title', 'Villagers')
+@section('section-title', 'Enterprises')
 @section('content')
 <x-admin.page-heading class="admin-heading--details" :back-url="route('admin.villagers.pending')" back-label="Back to registrations">
-    <h1>Villager registration</h1><p class="muted">Review the submitted details before making a decision.</p>
+    <h1>Enterprise registration</h1><p class="muted">Review the submitted details before making a decision.</p>
 </x-admin.page-heading>
 <div class="admin-card admin-card--details">
     <x-admin.villager-actions :registration="$registration" :show-view="false" />
@@ -27,7 +27,7 @@
     @if ($registration->approval_status === 'pending')
         <div class="review-actions">
             @if ($canApprove)
-                <x-admin.confirm-dialog :action="route('admin.villagers.approve', $registration)" title="Approve villager?" :message="'Approve '.$registration->user->name.'? This decision cannot be changed here.'" confirm-label="Approve">
+                <x-admin.confirm-dialog :action="route('admin.villagers.approve', $registration)" title="Approve enterprise?" :message="'Approve '.$registration->user->name.'? This decision cannot be changed here.'" confirm-label="Approve">
                     <input type="hidden" name="submission_version" value="{{ $registration->submission_version }}">
                     <x-slot:trigger><button class="button" type="button">Approve</button></x-slot:trigger>
                 </x-admin.confirm-dialog>

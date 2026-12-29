@@ -38,7 +38,7 @@ class AdminPendingReviewTest extends TestCase
         $this->withCookie('admin_token', app(AdminToken::class)->issue($admin));
 
         $this->get(route('admin.local-businesses.index'))->assertOk()
-            ->assertSee('aria-label="1 pending villager request"', false)
+            ->assertSee('aria-label="1 pending enterprise request"', false)
             ->assertSee('Refresh the page to update counts.')
             ->assertDontSee('data-pending-initial', false)
             ->assertDontSee('data-endpoint=', false);

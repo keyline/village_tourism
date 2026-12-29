@@ -11,16 +11,16 @@
     </section>
     <div class="section-title"><h2>At a glance</h2><p>Current registrations and review queues.</p></div>
     <section class="metrics" aria-label="Dashboard totals">
-        <article class="metric"><span class="metric-icon"><svg class="icon" aria-hidden="true"><use href="#i-users"/></svg></span><p class="metric-value">{{ $pendingVillagerCount }}</p><h3 class="metric-label">Pending villager approvals</h3><p class="metric-note"><a href="{{ route('admin.villagers.pending', ['status' => 'pending']) }}">Review pending applications</a></p></article>
+        <article class="metric"><span class="metric-icon"><svg class="icon" aria-hidden="true"><use href="#i-users"/></svg></span><p class="metric-value">{{ $pendingVillagerCount }}</p><h3 class="metric-label">Pending enterprise approvals</h3><p class="metric-note"><a href="{{ route('admin.villagers.pending', ['status' => 'pending']) }}">Review pending applications</a></p></article>
         <article class="metric"><span class="metric-icon"><svg class="icon" aria-hidden="true"><use href="#i-list"/></svg></span><p class="metric-value">{{ $pendingListingCount }}</p><h3 class="metric-label">Pending listing approvals</h3><p class="metric-note"><a href="{{ route('admin.pending-listings.index') }}">Review all listing types</a></p></article>
-        <article class="metric"><span class="metric-icon"><svg class="icon" aria-hidden="true"><use href="#i-map"/></svg></span><p class="metric-value">{{ $registeredVillagerCount }}</p><h3 class="metric-label">Registered villagers</h3><p class="metric-note"><a href="{{ route('admin.villagers.index') }}">View all registrations</a></p></article>
+        <article class="metric"><span class="metric-icon"><svg class="icon" aria-hidden="true"><use href="#i-map"/></svg></span><p class="metric-value">{{ $registeredVillagerCount }}</p><h3 class="metric-label">Registered enterprises</h3><p class="metric-note"><a href="{{ route('admin.villagers.index') }}">View all registrations</a></p></article>
         <article class="metric"><span class="metric-icon"><svg class="icon" aria-hidden="true"><use href="#i-users"/></svg></span><p class="metric-value">{{ $registeredTouristCount }}</p><h3 class="metric-label">Registered tourists</h3><p class="metric-note"><a href="{{ route('admin.tourists.index') }}">View all tourists</a></p></article>
     </section>
     <div class="panels">
         <section class="panel" aria-labelledby="attention-title">
             <div class="panel-header"><div><h2 id="attention-title">Needs attention</h2><p>Requests waiting for your decision.</p></div><span class="pending-review-total">{{ $pendingReviewCount }} pending</span></div>
             <div class="dashboard-attention">
-                <div class="dashboard-attention-row"><div><h3>{{ $pendingVillagerCount > 0 ? 'Villager applications need review' : 'No applications awaiting review' }}</h3><p>{{ $pendingVillagerCount > 0 ? 'Review profiles before approving access.' : 'All villager registrations have been reviewed.' }}</p><a href="{{ route('admin.villagers.pending', ['status' => $pendingVillagerCount > 0 ? 'pending' : 'all']) }}">{{ $pendingVillagerCount > 0 ? 'Review applications' : 'View all registrations' }}</a></div><span class="pending-review-total">{{ $pendingVillagerCount }}</span></div>
+                <div class="dashboard-attention-row"><div><h3>{{ $pendingVillagerCount > 0 ? 'Enterprise applications need review' : 'No applications awaiting review' }}</h3><p>{{ $pendingVillagerCount > 0 ? 'Review profiles before approving access.' : 'All enterprise registrations have been reviewed.' }}</p><a href="{{ route('admin.villagers.pending', ['status' => $pendingVillagerCount > 0 ? 'pending' : 'all']) }}">{{ $pendingVillagerCount > 0 ? 'Review applications' : 'View all registrations' }}</a></div><span class="pending-review-total">{{ $pendingVillagerCount }}</span></div>
                 <div class="dashboard-attention-row"><div><h3>{{ $pendingListingCount > 0 ? 'Listings need review' : 'No listings awaiting review' }}</h3><p>New and edited listings require approval.</p><a href="{{ route('admin.pending-listings.index') }}">View listing queues</a></div><span class="pending-review-total">{{ $pendingListingCount }}</span></div>
             </div>
         </section>
@@ -36,7 +36,7 @@
     <div class="section-title" id="modules"><h2>Manage your workspace</h2><p>Open a management section.</p></div>
     <section class="modules" aria-label="Management sections">
         <a class="module" href="{{ route('admin.villages.index') }}"><span class="module-icon"><svg class="icon" aria-hidden="true"><use href="#i-map"/></svg></span><div><h3>Village directory</h3><p>Manage destinations and village information.</p></div></a>
-        <a class="module" href="{{ route('admin.villagers.index') }}"><span class="module-icon"><svg class="icon" aria-hidden="true"><use href="#i-users"/></svg></span><div><h3>Community registrations</h3><p>Review villagers and manage their accounts.</p></div></a>
+        <a class="module" href="{{ route('admin.villagers.index') }}"><span class="module-icon"><svg class="icon" aria-hidden="true"><use href="#i-users"/></svg></span><div><h3>Community registrations</h3><p>Review enterprises and manage their accounts.</p></div></a>
         {{-- <a class="module" href="{{ route('admin.reports.index') }}"><span class="module-icon"><svg class="icon" aria-hidden="true"><use href="#i-chart"/></svg></span><div><h3>Reports & insights</h3><p>View registration and listing reports.</p></div></a> --}}
     </section>
     <footer class="footer"><span>{{ config('app.name') }} &middot; Super Admin</span><span>For authorized administration only</span></footer>

@@ -186,7 +186,7 @@ void main() async {
       expect(find.text('New enquiries'), findsOneWidget);
       await tapVisible(tester, find.byTooltip('Profile'));
       expect(find.text('My workspace'), findsOneWidget);
-      expect(find.text('Villager account'), findsNothing);
+      expect(find.text('Enterprise account'), findsNothing);
       expect(find.text('Sign in with email'), findsNothing);
       await tapVisible(tester, find.text('My workspace'));
       expect(find.byType(VillagerDashboardScreen), findsOneWidget);
@@ -204,7 +204,7 @@ void main() async {
         expect(find.byType(VillagerDashboardScreen), findsOneWidget);
       }
       await tapVisible(tester, find.byTooltip('Profile'));
-      expect(find.text('Switch villager account'), findsNothing);
+      expect(find.text('Switch enterprise account'), findsNothing);
       await tapVisible(tester, find.text('Sign out'));
       expect(find.text('Welcome, traveller'), findsOneWidget);
       expect(find.textContaining('9000000003'), findsNothing);

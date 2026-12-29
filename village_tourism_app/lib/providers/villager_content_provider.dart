@@ -45,7 +45,7 @@ class VillagerContentProvider extends ChangeNotifier {
     final token = _identity;
     final revision = _revision;
     if (token == null) {
-      throw StateError('Your villager profile must be approved first.');
+      throw StateError('Your enterprise profile must be approved first.');
     }
     try {
       final result = await action(token);

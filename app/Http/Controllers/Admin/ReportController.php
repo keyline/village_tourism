@@ -21,7 +21,7 @@ class ReportController extends Controller
         $reports = [
             'pending-approvals' => [
                 'title' => 'Pending approvals',
-                'description' => 'Review the queue for villager registrations and listings.',
+                'description' => 'Review the queue for enterprise registrations and listings.',
                 'columns' => ['Item', 'Type', 'Village', 'Submitted', 'Waiting time'],
                 'search' => 'Search item or village',
             ],
@@ -32,10 +32,10 @@ class ReportController extends Controller
                 'search' => 'Search category',
             ],
             'enquiries-per-villager' => [
-                'title' => 'Enquiries per villager',
-                'description' => 'View aggregate mobile enquiry totals by villager.',
-                'columns' => ['Villager', 'Village', 'Enquiries', 'Latest enquiry'],
-                'search' => 'Search villager or village',
+                'title' => 'Enquiries per enterprise',
+                'description' => 'View aggregate mobile enquiry totals by enterprise.',
+                'columns' => ['Enterprise', 'Village', 'Enquiries', 'Latest enquiry'],
+                'search' => 'Search enterprise or village',
             ],
         ];
 

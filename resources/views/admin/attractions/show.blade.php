@@ -29,7 +29,7 @@
         <div><dt>State</dt><dd>{{ $attraction->villages->first()?->state ?? 'Not selected' }}</dd></div>
         <div><dt>District</dt><dd>{{ $attraction->villages->first()?->district ?? 'Not selected' }}</dd></div>
         <div><dt>Locations</dt><dd>{{ $attraction->villages->pluck('name')->join(', ') }}</dd></div>
-        <div><dt>Villagers</dt><dd>{{ $attraction->villagers->pluck('user.name')->join(', ') ?: 'Not selected' }}</dd></div>
+        <div><dt>Enterprises</dt><dd>{{ $attraction->villagers->pluck('user.name')->join(', ') ?: 'Not selected' }}</dd></div>
         <div><dt>Type</dt><dd>{{ implode(', ', $attraction->types) }}</dd></div>
         <div><dt>Status</dt><dd><span class="badge {{ $attraction->status === 'deactivated' ? 'retired' : $attraction->status }}">{{ $attraction->status === 'deapproved' ? 'Disapproved' : ucfirst($attraction->status) }}</span></dd></div>
         @include('admin.partials.content-videos-gallery', ['record' => $attraction])

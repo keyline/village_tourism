@@ -119,9 +119,12 @@ class VillagerRegistrationFieldsTest extends TestCase
     {
         $village = $this->location();
         $token = app(VillagerSession::class)->issue('9876543210');
-        $this->withToken($token)->postJson('/api/v1/villager/application', [
+        $response = $this->withToken($token)->postJson('/api/v1/villager/application', [
             ...$this->details([$village->id]), $field => $value,
         ])->assertUnprocessable()->assertJsonValidationErrors($error);
+        if ($error === 'villager_type') {
+            $response->assertJsonPath('errors.villager_type.0', 'The selected enterprise type is invalid.');
+        }
         $this->assertDatabaseCount('villager_profiles', 0);
     }
 

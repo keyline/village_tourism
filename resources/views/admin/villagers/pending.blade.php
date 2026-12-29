@@ -1,10 +1,10 @@
 @extends('admin.layout')
-@section('title', 'Villager registrations')
+@section('title', 'Enterprise registrations')
 @section('section-key', 'villagers')
-@section('section-title', 'Villagers')
+@section('section-title', 'Enterprises')
 @section('content')
-<x-admin.page-heading :back-url="route('admin.villagers.index')" back-label="Back to villagers">
-    <h1>Villager registrations</h1><p class="muted">Review registrations and manage villager access.</p>
+<x-admin.page-heading :back-url="route('admin.villagers.index')" back-label="Back to enterprises">
+    <h1>Enterprise registrations</h1><p class="muted">Review registrations and manage enterprise access.</p>
 </x-admin.page-heading>
 <div class="admin-card admin-card--list">
     <form method="get" action="{{ route('admin.villagers.pending') }}" class="admin-search villager-filter" autocomplete="off">

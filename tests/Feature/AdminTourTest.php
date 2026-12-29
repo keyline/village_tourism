@@ -122,8 +122,12 @@ class AdminTourTest extends TestCase
         $unrelated = VillagerProfile::factory()->create(['village_id' => $other->id]);
         $data = $this->details($category, $first, $second, Community::factory()->create());
 
-        $this->get(route('admin.tours.create'))->assertOk()->assertSee('Villagers (optional)')
+        $this->get(route('admin.tours.create'))->assertOk()->assertSee('class="admin-multi-select-label">Enterprises</span>', false)
+            ->assertDontSee('Enterprises (optional)')
+            ->assertSee('Select enterprises')->assertDontSee('Villagers (optional)')->assertDontSee('Select villagers')
             ->assertSee('data-village-ids="'.$first->id.'"', false);
+        $this->post(route('admin.tours.store'), [...$data, 'villager_ids' => 'invalid'])
+            ->assertSessionHasErrors(['villager_ids' => 'The enterprises field must be an array.']);
         $this->post(route('admin.tours.store'), [...$data, 'villager_ids' => [$unrelated->id]])->assertSessionHasErrors('villager_ids');
         $this->assertDatabaseCount('tours', 0);
         $this->post(route('admin.tours.store'), [...$data, 'villager_ids' => [$matching->id, $alsoMatching->id]])->assertRedirect();
@@ -131,7 +135,11 @@ class AdminTourTest extends TestCase
         $this->assertEqualsCanonicalizing([$matching->id, $alsoMatching->id], $tour->villagers()->pluck('villager_profiles.id')->all());
         $this->get(route('admin.tours.show', $tour))->assertOk()->assertSee($matching->user->name);
 
-        $this->get(route('admin.tours.edit', $tour))->assertOk()->assertSee('value="'.$matching->id.'" checked', false);
+        $this->get(route('admin.tours.edit', $tour))->assertOk()
+            ->assertSee('class="admin-multi-select-label">Enterprises</span>', false)->assertSee('Select enterprises')
+            ->assertDontSee('Enterprises (optional)')
+            ->assertDontSee('Villagers (optional)')->assertDontSee('Select villagers')
+            ->assertSee('value="'.$matching->id.'" checked', false);
         $this->put(route('admin.tours.update', $tour), [...$data, 'version' => 2])->assertRedirect();
         $this->assertCount(0, $tour->villagers()->get());
     }

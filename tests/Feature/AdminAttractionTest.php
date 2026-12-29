@@ -70,6 +70,8 @@ class AdminAttractionTest extends TestCase
             'types' => ['Natural Heritage'],
         ];
 
+        $this->get(route('admin.attractions.create'))->assertOk()
+            ->assertSee('class="admin-multi-select-label">Enterprises</span>', false)->assertDontSee('Enterprises (optional)');
         $this->post(route('admin.attractions.store'), [])
             ->assertSessionHasErrors(['name', 'state_id', 'district_id', 'village_ids', 'types']);
         $this->post(route('admin.attractions.store'), $requiredFields)
@@ -81,6 +83,8 @@ class AdminAttractionTest extends TestCase
         $this->assertSame(0, $attraction->villagers()->count());
         $this->assertSame(0, $attraction->photos()->count());
 
+        $this->get(route('admin.attractions.edit', $attraction))->assertOk()
+            ->assertSee('class="admin-multi-select-label">Enterprises</span>', false)->assertDontSee('Enterprises (optional)');
         $this->put(route('admin.attractions.update', $attraction), [...$requiredFields, 'name' => 'Updated nature site', 'version' => 2])
             ->assertRedirect()->assertSessionHasNoErrors();
         $this->assertSame('Updated nature site', $attraction->fresh()->name);

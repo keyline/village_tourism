@@ -175,7 +175,7 @@ void main() {
       for (final path in ['/', '/account', '/workspace', '/editor']) {
         router.go(path);
         await tester.pumpAndSettle();
-        expect(bell, findsOneWidget, reason: 'Villager on $path');
+        expect(bell, findsOneWidget, reason: 'Enterprise on $path');
       }
       router.go(AppRoutes.notificationsPath);
       await tester.pumpAndSettle();

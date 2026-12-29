@@ -33,7 +33,7 @@
         <div><dt>State</dt><dd>{{ $localBusiness->villages->first()?->state ?? 'Not selected' }}</dd></div>
         <div><dt>District</dt><dd>{{ $localBusiness->villages->first()?->district ?? 'Not selected' }}</dd></div>
         <div><dt>Villages</dt><dd>{{ $localBusiness->villages->pluck('name')->join(', ') }}</dd></div>
-        <div><dt>Villagers</dt><dd>{{ $localBusiness->villagers->pluck('user.name')->join(', ') ?: 'Not selected' }}</dd></div>
+        <div><dt>Enterprises</dt><dd>{{ $localBusiness->villagers->pluck('user.name')->join(', ') ?: 'Not selected' }}</dd></div>
         <div><dt>Website</dt><dd>@if ($localBusiness->website)<a href="{{ $localBusiness->website }}" target="_blank" rel="noopener noreferrer">{{ $localBusiness->website }}</a>@else — @endif</dd></div>
         <div><dt>Status</dt><dd><span class="badge {{ $localBusiness->status === 'deactivated' ? 'retired' : $localBusiness->status }}">{{ $localBusiness->status === 'deapproved' ? 'Disapproved' : ucfirst($localBusiness->status) }}</span></dd></div>
         @include('admin.partials.content-videos-gallery', ['record' => $localBusiness])
