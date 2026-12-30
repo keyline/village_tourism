@@ -589,6 +589,42 @@ class TouristCatalogTest extends TestCase
         ];
     }
 
+    /** @return array<string, array{string, int}> */
+    public static function experienceCountSorts(): array
+    {
+        return ['newest' => ['newest', 3], 'name' => ['name', 3], 'nearest' => ['nearest', 2]];
+    }
+
+    #[DataProvider('experienceCountSorts')]
+    public function test_experience_totals_count_filtered_records_without_ranking(string $sort, int $total): void
+    {
+        $village = $this->village();
+        $tour = $this->listing('tours', $village);
+        $tour->forceFill(['latitude' => 19, 'longitude' => 82])->save();
+        $tour->villages()->attach($this->village('Second location'));
+        $this->listing('local-businesses', $village)->forceFill(['latitude' => 19.01, 'longitude' => 82])->save();
+        $this->listing('tours', $village)->forceFill(['latitude' => 25, 'longitude' => 85])->save();
+        $this->listing('tours', $village, 'pending')->forceFill(['latitude' => 19, 'longitude' => 82])->save();
+        $filters = ['explore_tab' => 'experience', 'state_id' => $village->state_id, 'sort' => $sort];
+        if ($sort === 'nearest') {
+            $filters += ['latitude' => 19, 'longitude' => 82, 'radius_km' => 50];
+        }
+
+        DB::enableQueryLog();
+        try {
+            $this->getJson('/api/v1/tourist/listings?'.http_build_query($filters))->assertOk()
+                ->assertJsonPath('meta.total', $total)->assertJsonCount($total, 'data');
+            $queries = collect(DB::getQueryLog())->pluck('query')->map(fn (string $query): string => strtolower($query));
+        } finally {
+            DB::disableQueryLog();
+            DB::flushQueryLog();
+        }
+        $counts = $queries->filter(fn (string $query): bool => str_contains($query, 'count(*)'));
+        $this->assertCount(1, $counts);
+        $this->assertStringNotContainsString('row_number()', $counts->first());
+        $this->assertCount(1, $queries->filter(fn (string $query): bool => str_contains($query, 'row_number()')));
+    }
+
     #[DataProvider('experienceStateAndSort')]
     public function test_experiences_alternate_modules_across_pages_in_each_state(string $stateName, string $sort): void
     {

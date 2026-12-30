@@ -54,7 +54,7 @@ class VillageCard extends StatelessWidget {
                   child: SizedBox(
                     width: 72,
                     height: 82,
-                    child: AppImage(asset: village.image),
+                    child: AppImage(asset: village.image, thumbnail: true),
                   ),
                 ),
                 const SizedBox(width: 10),

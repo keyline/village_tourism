@@ -42,7 +42,7 @@ class WorkspaceListingCard extends StatelessWidget {
                   child: SizedBox(
                     width: 68,
                     height: 76,
-                    child: AppImage(asset: listing.image),
+                    child: AppImage(asset: listing.image, thumbnail: true),
                   ),
                 ),
                 const SizedBox(width: 10),

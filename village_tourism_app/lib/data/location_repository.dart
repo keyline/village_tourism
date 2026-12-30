@@ -14,6 +14,23 @@ class LocationRepository {
 
   Dio? _client;
   Dio get _dio => _client ??= createApiClient(connection: _connection);
+  final _locationRequests =
+      <(String, int), Future<Response<Map<String, dynamic>>>>{};
+
+  Future<Response<Map<String, dynamic>>> _fetchLocationPage(
+    TourismState state,
+    int page,
+  ) {
+    final key = (state.label, page);
+    return _locationRequests[key] ??= _dio
+        .get<Map<String, dynamic>>(
+          ApiEndpoints.registrationLocations,
+          queryParameters: {'state': state.label, 'page': page},
+        )
+        .whenComplete(() {
+          _locationRequests.remove(key);
+        });
+  }
 
   Future<List<TourismState>> fetchStates() async {
     final response = await _dio.get<Map<String, dynamic>>(
@@ -30,10 +47,7 @@ class LocationRepository {
   }
 
   Future<List<TourismDistrict>> fetchDistricts(TourismState state) async {
-    final response = await _dio.get<Map<String, dynamic>>(
-      ApiEndpoints.registrationLocations,
-      queryParameters: {'state': state.label},
-    );
+    final response = await _fetchLocationPage(state, 1);
     final data = response.data?['data'];
     if (data is! Map<String, dynamic> || data['districts'] is! List) {
       throw const FormatException('Invalid districts response.');
@@ -50,10 +64,7 @@ class LocationRepository {
     var page = 1;
     var lastPage = 1;
     do {
-      final response = await _dio.get<Map<String, dynamic>>(
-        ApiEndpoints.registrationLocations,
-        queryParameters: {'state': state.label, 'page': page},
-      );
+      final response = await _fetchLocationPage(state, page);
       final body = response.data;
       if (body
           case {

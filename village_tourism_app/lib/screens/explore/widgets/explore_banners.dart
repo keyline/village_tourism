@@ -194,7 +194,7 @@ class _ExploreBannersState extends State<_BannerCarousel>
                           child: Stack(
                             fit: StackFit.expand,
                             children: [
-                              AppImage(asset: banner.imageUrl),
+                              AppImage(asset: banner.imageUrl, thumbnail: true),
                               DecoratedBox(
                                 decoration: BoxDecoration(
                                   gradient: LinearGradient(
@@ -313,7 +313,7 @@ class _ExploreBannersState extends State<_BannerCarousel>
                     child: IgnorePointer(
                       child: ArtworkImage(
                         HeritageIdentity.of(context) == HeritageRegion.odisha
-                            ? 'assets/images/xd-odisha-wheel.svg'
+                            ? 'assets/images/xd-odisha-wheel.png'
                             : 'assets/images/xd-jharkhand-elephant.webp',
                         fit: BoxFit.contain,
                         excludeFromSemantics: true,

@@ -57,7 +57,14 @@ void main() {
               if (hasBrokenPhoto) {
                 await tester.runAsync(
                   () => precacheImage(
-                    const AssetImage('assets/images/missing-photo.png'),
+                    tester
+                        .widget<Image>(
+                          find.descendant(
+                            of: find.byType(AppImage),
+                            matching: find.byType(Image),
+                          ),
+                        )
+                        .image,
                     tester.element(find.byType(AppImage)),
                     onError: (_, _) {},
                   ),
@@ -113,7 +120,14 @@ void main() {
       );
       await tester.runAsync(
         () => precacheImage(
-          AssetImage(asset),
+          tester
+              .widget<Image>(
+                find.descendant(
+                  of: find.byType(AppImage),
+                  matching: find.byType(Image),
+                ),
+              )
+              .image,
           tester.element(find.byType(AppImage)),
           onError: (_, _) {},
         ),

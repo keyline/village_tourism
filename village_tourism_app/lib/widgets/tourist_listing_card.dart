@@ -56,6 +56,7 @@ class TouristListingCard extends StatelessWidget {
             else
               AppImage(
                 asset: listing.photos.first.thumbnailUrl,
+                thumbnail: true,
                 fallback: photoPlaceholder,
               ),
             Positioned(

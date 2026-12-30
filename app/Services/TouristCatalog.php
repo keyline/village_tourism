@@ -149,7 +149,9 @@ class TouristCatalog
             $catalog = DB::query()->fromSub($distances, 'nearby_catalog')
                 ->whereRaw('distance_km <= CAST(? AS DECIMAL(10, 4))', [$filters['radius_km']]);
         }
+        $total = null;
         if (($filters['explore_tab'] ?? null) === 'experience' && empty($filters['module'])) {
+            $total = (clone $catalog)->count();
             $moduleOrder = match ($filters['sort'] ?? 'newest') {
                 'nearest' => 'distance_km ASC, id ASC',
                 'name' => 'name ASC, id ASC',
@@ -165,7 +167,7 @@ class TouristCatalog
             $catalog->when(($filters['sort'] ?? 'newest') === 'name', fn ($query) => $query->orderBy('name'), fn ($query) => $query->orderByDesc('updated_at'))
                 ->orderBy('module')->orderBy('id');
         }
-        $rows = $catalog->paginate(10)->withQueryString();
+        $rows = $catalog->paginate(10, total: $total)->withQueryString();
         $records = [];
         foreach ($rows->getCollection()->groupBy('module') as $module => $group) {
             foreach ($this->query($module, $filters)->whereKey($group->pluck('id'))->with($this->relations($module))->get() as $record) {

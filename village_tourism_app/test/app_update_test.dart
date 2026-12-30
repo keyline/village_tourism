@@ -149,6 +149,78 @@ void main() {
       },
     );
 
+    test(
+      'policy loads alongside installed metadata without bypassing the gate',
+      () async {
+        final version = Completer<String>();
+        final response = Completer<AppUpdatePolicy>();
+        var policyStarted = false;
+        final update = AppUpdateProvider(
+          platform: MobilePlatform.android,
+          preferences: preferences,
+          loadVersion: () => version.future,
+          loadPolicy: (_) {
+            policyStarted = true;
+            return response.future;
+          },
+        );
+        addTearDown(update.dispose);
+        final pending = update.check();
+        expect(policyStarted, isTrue);
+        response.complete(policy('1.0.0'));
+        await Future<void>.delayed(Duration.zero);
+        expect(update.isReady, isFalse);
+        expect(update.isBlocked, isTrue);
+        version.complete('0.1.0');
+        await pending;
+        expect(update.requiresUpdate, isTrue);
+        expect(update.isBlocked, isTrue);
+      },
+    );
+
+    test('an early policy failure is handled after restoring the cached requirement', () async {
+      await preferences.setString(
+        'setu.app_update.android',
+        jsonEncode(policy('1.0.0').toJson()),
+      );
+      final version = Completer<String>();
+      final update = AppUpdateProvider(
+        platform: MobilePlatform.android,
+        preferences: preferences,
+        loadVersion: () => version.future,
+        loadPolicy: (_) async => throw StateError('Offline'),
+      );
+      addTearDown(update.dispose);
+      final pending = update.check();
+      await Future<void>.delayed(Duration.zero);
+      expect(update.isBlocked, isTrue);
+      version.complete('0.1.0');
+      await pending;
+      expect(update.checkFailed, isTrue);
+      expect(update.requiresUpdate, isTrue);
+      expect(update.isBlocked, isTrue);
+    });
+
+    test(
+      'a cached required update appears while the policy request is pending',
+      () async {
+        await preferences.setString(
+          'setu.app_update.android',
+          jsonEncode(policy('1.0.0').toJson()),
+        );
+        final response = Completer<AppUpdatePolicy>();
+        final update = create(load: (_) => response.future);
+        final pending = update.check();
+        await Future<void>.delayed(Duration.zero);
+        expect(update.isReady, isTrue);
+        expect(update.requiresUpdate, isTrue);
+        expect(update.isChecking, isTrue);
+        response.complete(const AppUpdatePolicy());
+        await pending;
+        expect(update.isBlocked, isFalse);
+      },
+    );
+
     test('startup stays covered until the first check finishes', () async {
       final response = Completer<AppUpdatePolicy>();
       final update = create(load: (_) => response.future);

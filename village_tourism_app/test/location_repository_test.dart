@@ -1,9 +1,11 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:setu/data/demo_locations.dart';
 import 'package:setu/data/location_repository.dart';
+import 'package:setu/providers/village_directory_provider.dart';
 import 'package:setu/service/api_client.dart';
 
 import 'helpers/fake_api_adapter.dart';
@@ -28,6 +30,195 @@ void main() {
       ),
     );
   }
+
+  Map<String, dynamic> locationPage(int page, {String district = 'Angul'}) => {
+    'data': {
+      'districts': [
+        {'id': 2, 'name': district, 'state_id': 1},
+      ],
+      'villages': [
+        {
+          'id': page,
+          'name': 'Village $page',
+          'state': 'Odisha',
+          'district': district,
+          'state_id': 1,
+          'district_id': 2,
+        },
+      ],
+    },
+    'meta': {'last_page': 2},
+  };
+
+  test('directory restoration shares the first state page and keeps the saved village', () async {
+    final requests = <Map<String, dynamic>>[];
+    client.httpClientAdapter = FakeApiAdapter((request) async {
+      requests.add(Map.of(request.queryParameters));
+      final page = request.queryParameters['state'] == null
+          ? {
+              'data': {
+                'states': [
+                  {'id': 'odisha', 'name': 'Odisha', 'state_id': 1},
+                ],
+                'districts': [],
+                'villages': [],
+              },
+              'meta': {'last_page': 1},
+            }
+          : locationPage(request.queryParameters['page'] as int? ?? 1);
+      return ResponseBody.fromString(
+        jsonEncode(page),
+        200,
+        headers: {
+          Headers.contentTypeHeader: ['application/json'],
+        },
+      );
+    });
+    final directory = VillageDirectoryProvider(
+      repository,
+      requireDistrict: false,
+    );
+    addTearDown(directory.dispose);
+    await directory.load(
+      stateId: 'odisha',
+      districtId: '2',
+      villageId: '2',
+      selectDefaultState: false,
+    );
+    expect(directory.state?.id, 'odisha');
+    expect(directory.district, '2');
+    expect(directory.village?.id, '2');
+    expect(directory.villages, hasLength(2));
+    expect(directory.error, isNull);
+    expect(requests, [
+      {},
+      {'state': 'Odisha', 'page': 1},
+      {'state': 'Odisha', 'page': 2},
+    ]);
+  });
+
+  test(
+    'concurrent districts and villages share page one and retain pagination',
+    () async {
+      final firstPage = Completer<void>();
+      final firstPageStarted = Completer<void>();
+      final pages = <int>[];
+      client.httpClientAdapter = FakeApiAdapter((request) async {
+        final page = request.queryParameters['page'] as int? ?? 1;
+        pages.add(page);
+        if (page == 1) {
+          if (!firstPageStarted.isCompleted) firstPageStarted.complete();
+          await firstPage.future;
+        }
+        return ResponseBody.fromString(
+          jsonEncode(locationPage(page)),
+          200,
+          headers: {
+            Headers.contentTypeHeader: ['application/json'],
+          },
+        );
+      });
+      final districts = repository.fetchDistricts(odishaState);
+      final villages = repository.fetchVillages(odishaState);
+      await firstPageStarted.future;
+      firstPage.complete();
+      expect((await districts).single.name, 'Angul');
+      expect((await villages).map((village) => village.id), ['1', '2']);
+      expect(pages, [1, 2]);
+    },
+  );
+
+  test(
+    'completed requests are refreshed rather than cached between loads',
+    () async {
+      var district = 'Angul';
+      var calls = 0;
+      client.httpClientAdapter = FakeApiAdapter((request) async {
+        calls++;
+        final page = locationPage(1, district: district);
+        page['meta'] = {'last_page': 1};
+        return ResponseBody.fromString(
+          jsonEncode(page),
+          200,
+          headers: {
+            Headers.contentTypeHeader: ['application/json'],
+          },
+        );
+      });
+      await Future.wait([
+        repository.fetchDistricts(odishaState),
+        repository.fetchVillages(odishaState),
+      ]);
+      expect(calls, 1);
+      district = 'Updated district';
+      final refreshed = await repository.fetchDistricts(odishaState);
+      expect(calls, 2);
+      expect(refreshed.single.name, 'Updated district');
+    },
+  );
+
+  test(
+    'failed shared requests propagate to both callers and can be retried',
+    () async {
+      var fail = true;
+      var calls = 0;
+      client.httpClientAdapter = FakeApiAdapter((request) async {
+        calls++;
+        return ResponseBody.fromString(
+          jsonEncode(fail ? {'message': 'Offline'} : locationPage(1)),
+          fail ? 503 : 200,
+          headers: {
+            Headers.contentTypeHeader: ['application/json'],
+          },
+        );
+      });
+      await expectLater(
+        Future.wait([
+          repository.fetchDistricts(odishaState),
+          repository.fetchVillages(odishaState),
+        ]),
+        throwsA(isA<DioException>()),
+      );
+      expect(calls, 1);
+      fail = false;
+      expect(
+        (await repository.fetchDistricts(odishaState)).single.name,
+        'Angul',
+      );
+      expect(calls, 2);
+    },
+  );
+
+  test(
+    'concurrent requests for different states do not share responses',
+    () async {
+      final states = <String>[];
+      client.httpClientAdapter = FakeApiAdapter((request) async {
+        final state = request.queryParameters['state'] as String;
+        states.add(state);
+        return ResponseBody.fromString(
+          jsonEncode({
+            'data': {
+              'districts': [
+                {'id': state == 'Odisha' ? 1 : 2, 'name': '$state district'},
+              ],
+            },
+          }),
+          200,
+          headers: {
+            Headers.contentTypeHeader: ['application/json'],
+          },
+        );
+      });
+      final results = await Future.wait([
+        repository.fetchDistricts(odishaState),
+        repository.fetchDistricts(jharkhandState),
+      ]);
+      expect(states, ['Odisha', 'Jharkhand']);
+      expect(results[0].single.name, 'Odisha district');
+      expect(results[1].single.name, 'Jharkhand district');
+    },
+  );
 
   test(
     'loads server states and requests JSON from the configured API',

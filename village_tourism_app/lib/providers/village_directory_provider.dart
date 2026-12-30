@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 
 import '../data/location_repository.dart';
@@ -136,9 +138,10 @@ class VillageDirectoryProvider extends ChangeNotifier {
     _error = null;
     notifyListeners();
     try {
-      final loadedDistricts = await _repository.fetchDistricts(selected);
-      if (!_isCurrent(version)) return;
-      final loaded = await _repository.fetchVillages(selected);
+      final (loadedDistricts, loaded) = await (
+        _repository.fetchDistricts(selected),
+        _repository.fetchVillages(selected),
+      ).wait;
       if (!_isCurrent(version)) return;
       _allVillages = List.unmodifiable(loaded);
       _districtRecords = List.unmodifiable(loadedDistricts);

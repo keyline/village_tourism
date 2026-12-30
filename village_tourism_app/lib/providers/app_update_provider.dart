@@ -65,6 +65,10 @@ class AppUpdateProvider extends ChangeNotifier {
       return;
     }
     try {
+      final policyRequest = Future.sync(() => loadPolicy(platform!))
+          .timeout(const Duration(seconds: 8));
+      // Observe early errors while version and cached policy are being restored.
+      policyRequest.ignore();
       _installedVersion ??= AppVersion.parse(
         await loadVersion().timeout(const Duration(seconds: 5)),
       );
@@ -91,8 +95,7 @@ class AppUpdateProvider extends ChangeNotifier {
         _ready = true;
         notifyListeners();
       }
-      final policy = await loadPolicy(platform!)
-          .timeout(const Duration(seconds: 8));
+      final policy = await policyRequest;
       if (_disposed) return;
       _policy = policy;
       try {

@@ -536,7 +536,9 @@ class TouristCatalogProvider extends ChangeNotifier {
   Future<void> loadBanners({bool force = false}) {
     if (_disposed) return Future.value();
     _bannersEnabled = true;
-    if (_started && isRestoringLocation) return Future.value();
+    if (_started && isRestoringLocation && directory.state == null) {
+      return Future.value();
+    }
     final stateId = directory.state?.databaseId;
     if (_bannersStateId != stateId) {
       _bannersStateId = stateId;
@@ -575,7 +577,7 @@ class TouristCatalogProvider extends ChangeNotifier {
 
   void _directoryChanged() {
     if (_bannersEnabled &&
-        !isRestoringLocation &&
+        (!isRestoringLocation || directory.state != null) &&
         _bannersStateId != directory.state?.databaseId) {
       unawaited(loadBanners());
     }
