@@ -1,0 +1,136 @@
+/* Admin interaction effects. Loaded last by the admin layout; colours come from admin-theme.css. */
+.admin-ui { --fx-ease: cubic-bezier(.2,.7,.2,1); --fx-lift: 0 16px 34px -12px #48271938; }
+
+/* Smooth transitions */
+.admin-ui :is(.nav-item,.button,.row-action,.logout,.hero-link,.admin-search button,.admin-search a,.admin-pagination a,.pending-reviews>summary,.pending-reviews-panel a,.admin-confirm-actions button) { transition: background-color .2s, border-color .2s, color .2s, box-shadow .25s, transform .25s var(--fx-ease); }
+.admin-ui :is(input,select,textarea,.admin-multi-select summary) { transition: border-color .2s, box-shadow .2s, background-color .2s; }
+.admin-ui :is(.metric,.panel,.module,.admin-card) { transition: border-color .3s, box-shadow .35s, transform .35s var(--fx-ease); }
+.admin-ui :is(.metric-icon,.module-icon,.nav-item .icon,.hero-link .icon,.logout .icon,.row-action .icon) { transition: background-color .3s, color .3s, transform .35s var(--fx-ease); }
+.admin-ui .admin-table tbody td { transition: background-color .18s, box-shadow .18s; }
+.admin-ui .admin-table tbody tr { transition: background-color .18s; }
+
+/* Dashboard cards: the whole card opens its link */
+.dashboard-overview :is(.metric,.module) { position: relative; overflow: hidden; isolation: isolate; }
+.dashboard-overview :is(.metric,.module)::before {
+    content: ''; position: absolute; inset: -1px; z-index: -1; pointer-events: none;
+    background:
+        radial-gradient(circle 150px at var(--fx-x, 80%) var(--fx-y, 20%), #ffd98a59, transparent),
+        radial-gradient(circle at 100% 115%, #ffe3ad2e 0 70px, #ffe3ad1c 71px 115px, #ffe3ad0f 116px 165px, transparent 166px),
+        linear-gradient(120deg, #6d2c10, #92411a 55%, #b8622c);
+    clip-path: circle(0 at 32px 32px); transition: clip-path .6s var(--fx-ease);
+}
+.dashboard-overview :is(.metric,.module)::after { content: '\2197'; content: '\2197' / ''; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: #fff0cc; color: var(--admin-primary); font-size: 16px; font-weight: 700; line-height: 1; opacity: 0; transform: translate(-14px,14px) scale(.4); transition: opacity .25s, transform .45s cubic-bezier(.3,1.6,.5,1); pointer-events: none; }
+.dashboard-overview .metric::after { position: absolute; top: 14px; right: 14px; }
+.dashboard-overview .module::after { flex: none; margin-left: auto; }
+.dashboard-overview :is(.metric-value,.metric-label,.metric-note,.metric-note a,.module h3,.module p) { transition: color .3s, transform .4s var(--fx-ease); }
+.dashboard-overview .metric-value { transform-origin: 0 60%; }
+.dashboard-overview .metric-note a::after, .dashboard-attention-row a::after { content: ''; position: absolute; inset: 0; border-radius: inherit; }
+.dashboard-overview .metric:has(a:focus-visible) { outline: 2px solid var(--admin-primary); outline-offset: 3px; }
+.dashboard-attention-row { position: relative; }
+.dashboard-attention-row::before, .dashboard-review-queues a::before { content: ''; position: absolute; inset: 2px -8px; z-index: 0; border-radius: 10px; background: var(--admin-paper); opacity: 0; transition: opacity .2s; pointer-events: none; }
+.dashboard-attention-row > *, .dashboard-review-queues a > * { position: relative; z-index: 1; }
+.dashboard-attention-row > div { position: static; }
+.dashboard-attention-row > div > :is(h3,p) { position: relative; z-index: 1; }
+.dashboard-attention-row a { position: static; display: inline-block; }
+.dashboard-attention-row a::after { z-index: 2; }
+.dashboard-review-queues a { position: relative; }
+.dashboard-review-queues a > span:first-child { transition: transform .3s var(--fx-ease), color .2s; }
+.dashboard-overview .pending-review-total { transition: background-color .25s, color .25s, transform .3s var(--fx-ease); }
+
+/* Light sweep on primary buttons */
+.admin-ui :is(.button:not(.secondary):not(.danger),.hero-link) { position: relative; overflow: hidden; }
+.admin-ui :is(.button:not(.secondary):not(.danger),.hero-link)::after { content: ''; position: absolute; top: 0; bottom: 0; left: -60%; width: 40%; background: linear-gradient(100deg,transparent,#ffffff59,transparent); transform: skewX(-18deg); pointer-events: none; }
+
+/* Photos */
+.admin-ui .content-photo-previews img { transition: transform .4s var(--fx-ease), box-shadow .35s; }
+
+@media (hover: hover) {
+    .admin-ui .nav-item:not(.active):hover { color: #fff; transform: translateX(4px); }
+    .admin-ui .nav-item:hover > .icon:not(.master-menu-chevron) { transform: scale(1.14); }
+    .admin-ui .mobile-menu .nav-item:not(.active):hover { background: var(--admin-paper); color: var(--admin-primary); }
+
+    .dashboard-overview :is(.metric,.module):hover { z-index: 1; border-color: #92411a; background: #fff; box-shadow: 0 26px 46px -16px #6d2c1099, 0 0 0 4px #e0b06033; transform: perspective(800px) translateY(-8px) rotateX(var(--fx-tilt-x, 0deg)) rotateY(var(--fx-tilt-y, 0deg)) scale(1.02); }
+    .dashboard-overview :is(.metric,.module):hover::before { clip-path: circle(150% at 32px 32px); }
+    .dashboard-overview .metric:hover :is(.metric-value,.metric-label), .dashboard-overview .module:hover h3 { color: #fff0cc; }
+    .dashboard-overview .metric:hover :is(.metric-note,.metric-note a), .dashboard-overview .module:hover p { color: #fbeadb; }
+    .dashboard-overview .metric:hover .metric-value { transform: scale(1.22); }
+    .dashboard-overview :is(.metric,.module):hover::after { opacity: 1; transform: none; }
+    .admin-ui .metrics .metric:hover .metric-icon, .dashboard-overview .module:hover .module-icon { border-color: #fff0cc; background: #fff0cc; color: var(--admin-primary); transform: rotate(-8deg) scale(1.12); }
+    .dashboard-overview .panel:hover { border-color: #d9b59c; box-shadow: 0 12px 30px -12px #48271929; }
+    .dashboard-attention-row:hover::before, .dashboard-review-queues a:hover::before { opacity: 1; }
+    .dashboard-attention-row:hover a { color: var(--admin-primary); }
+    .dashboard-review-queues a:hover { color: var(--admin-primary); text-decoration: none; }
+    .dashboard-review-queues a:hover > span:first-child { transform: translateX(5px); }
+    .dashboard-overview :is(.dashboard-attention-row,.dashboard-review-queues a):hover .pending-review-total { background: var(--admin-primary); color: #fff; transform: scale(1.1); }
+
+    .admin-ui :is(.button,.hero-link,.admin-search button,.admin-confirm-submit):hover:not(:disabled) { box-shadow: 0 8px 18px -6px #92411a66; transform: translateY(-2px); }
+    .admin-ui :is(.button.secondary,.admin-search a,.logout,.row-action,.admin-pagination a,.pending-reviews>summary):hover:not(:disabled) { box-shadow: 0 5px 12px -5px #48271940; transform: translateY(-1px); }
+    .admin-ui :is(.admin-pagination a,.pending-reviews>summary):hover { background: var(--admin-paper); border-color: var(--admin-primary); }
+    .admin-ui :is(.button:not(.secondary):not(.danger),.hero-link):hover::after { left: 120%; transition: left .6s ease; }
+    .admin-ui .hero-link:hover .icon { transform: translateX(4px); }
+    .admin-ui .logout:hover .icon { transform: translateX(3px); }
+    .admin-ui .row-action:hover .icon { transform: scale(1.15); }
+
+    .admin-ui .admin-table tbody tr:hover td:not(.admin-table-empty) { background: #fdf8ef; }
+    .admin-ui .admin-table tbody tr:hover td:first-child:not(.admin-table-empty) { box-shadow: inset 3px 0 var(--admin-primary); }
+    .admin-ui :is(.admin-form-field,.admin-search,.reject-form) :is(input,select,textarea):hover:not(:disabled):not(:focus):not([aria-invalid=true]), .admin-ui .admin-multi-select summary:hover { border-color: #c08a68; }
+    .admin-ui .content-photo-previews img:hover { box-shadow: var(--fx-lift); transform: scale(1.04); }
+}
+.admin-ui :is(.button,.row-action,.logout,.hero-link,.admin-search button,.admin-search a,.admin-confirm-actions button):active:not(:disabled) { transform: scale(.97); transition-duration: .08s; }
+
+/* Entrance motion. "backwards" leaves no transform behind, so dropdowns still stack correctly. */
+@media (prefers-reduced-motion: no-preference) {
+    @view-transition { navigation: auto; }
+    .content > :not(.dashboard-overview):not(dialog), .dashboard-overview > :not(.metrics):not(.panels):not(.modules), .dashboard-overview :is(.metric,.panel,.module) { animation: fx-rise .5s var(--fx-ease) backwards; }
+    .dashboard-overview .hero { animation-delay: .05s; }
+    .dashboard-overview .metric:nth-child(1) { animation-delay: .1s; }
+    .dashboard-overview .metric:nth-child(2) { animation-delay: .16s; }
+    .dashboard-overview .metric:nth-child(3) { animation-delay: .22s; }
+    .dashboard-overview .metric:nth-child(4) { animation-delay: .28s; }
+    .dashboard-overview .panel:nth-child(1) { animation-delay: .3s; }
+    .dashboard-overview .panel:nth-child(2) { animation-delay: .36s; }
+    .admin-ui .admin-confirm-dialog[open], .admin-ui .content-photo-dialog[open] { animation: fx-pop .25s var(--fx-ease); }
+    .admin-ui .admin-confirm-dialog[open]::backdrop { animation: fx-fade .25s ease; }
+    .admin-ui :is(.pending-reviews[open]>.pending-reviews-panel,.master-menu[open]>.master-menu-links) { animation: fx-drop .22s var(--fx-ease); }
+}
+@keyframes fx-rise { from { opacity: 0; transform: translateY(14px); } }
+@keyframes fx-pop { from { opacity: 0; transform: translateY(10px) scale(.96); } }
+@keyframes fx-drop { from { opacity: 0; transform: translateY(-6px); } }
+@keyframes fx-fade { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) {
+    .admin-ui *, .admin-ui *::before, .admin-ui *::after { transition-duration: .01ms !important; }
+    .admin-ui :is(.metric,.module,.nav-item,.button,.row-action,.logout,.hero-link,.metric-icon,.module-icon,.icon,.content-photo-previews img,.admin-search button,.admin-search a,.admin-pagination a,.pending-reviews>summary,.pending-review-total):is(:hover,:active,:hover *) { transform: none !important; }
+}
+
+/* Slow ambient background behind every admin page. Only transform and opacity animate. */
+.workspace { position: relative; isolation: isolate; }
+.workspace-backdrop { position: fixed; z-index: -1; inset: 0 0 0 252px; overflow: hidden; pointer-events: none; }
+.workspace-backdrop > span { position: absolute; border-radius: 50%; }
+.workspace-backdrop .glow { width: 68vmax; height: 68vmax; background: radial-gradient(closest-side, var(--glow), transparent); }
+.workspace-backdrop .glow:nth-child(1) { --glow: #f2b25e6b; top: -30vmax; right: -14vmax; animation: glow-one 24s ease-in-out infinite alternate; }
+.workspace-backdrop .glow:nth-child(2) { --glow: #dd865547; bottom: -34vmax; left: -18vmax; animation: glow-two 30s ease-in-out infinite alternate; }
+.workspace-backdrop .glow:nth-child(3) { --glow: #a9bd7f4d; top: 12vmax; left: 22vmax; animation: glow-three 27s ease-in-out infinite alternate; }
+.workspace-backdrop .ring { top: -45vmax; right: -45vmax; width: 90vmax; height: 90vmax; border: 1.5px solid #c9804f; opacity: 0; animation: ring-spread 21s linear infinite; }
+.workspace-backdrop .ring:nth-child(5) { animation-delay: -7s; }
+.workspace-backdrop .ring:nth-child(6) { animation-delay: -14s; }
+.workspace-backdrop .speck { bottom: -12px; left: var(--left); width: var(--size); height: var(--size); background: #d99a4e; opacity: 0; animation: speck-rise var(--time) linear var(--delay) infinite; }
+.workspace-backdrop .speck:nth-child(3n+1) { --size: 6px; --time: 26s; }
+.workspace-backdrop .speck:nth-child(3n+2) { --size: 4px; --time: 33s; }
+.workspace-backdrop .speck:nth-child(3n) { --size: 8px; --time: 39s; }
+.workspace-backdrop .speck:nth-child(7) { --left: 5%; --delay: -4s; }
+.workspace-backdrop .speck:nth-child(8) { --left: 17%; --delay: -19s; }
+.workspace-backdrop .speck:nth-child(9) { --left: 28%; --delay: -31s; }
+.workspace-backdrop .speck:nth-child(10) { --left: 41%; --delay: -12s; }
+.workspace-backdrop .speck:nth-child(11) { --left: 53%; --delay: -27s; }
+.workspace-backdrop .speck:nth-child(12) { --left: 64%; --delay: -8s; }
+.workspace-backdrop .speck:nth-child(13) { --left: 76%; --delay: -21s; }
+.workspace-backdrop .speck:nth-child(14) { --left: 87%; --delay: -15s; }
+.workspace-backdrop .speck:nth-child(15) { --left: 97%; --delay: -34s; }
+@keyframes glow-one { to { transform: translate(-34vmax, 16vmax) scale(1.15); } }
+@keyframes glow-two { to { transform: translate(38vmax, -14vmax) scale(1.2); } }
+@keyframes glow-three { from { transform: translate(-16vmax, 10vmax) scale(.8); } to { transform: translate(20vmax, -14vmax) scale(1.1); } }
+@keyframes ring-spread { 0% { opacity: 0; transform: scale(.15); } 15% { opacity: .34; } 100% { opacity: 0; transform: scale(1.7); } }
+@keyframes speck-rise { 0% { opacity: 0; transform: translate(0, 0); } 12% { opacity: .55; } 50% { transform: translate(26px, -52vh); } 85% { opacity: .4; } 100% { opacity: 0; transform: translate(-14px, -104vh); } }
+@media (max-width: 950px) { .workspace-backdrop { left: 0; } }
+@media (prefers-reduced-motion: reduce) { .workspace-backdrop > span { animation: none !important; } }
+@media print { .workspace-backdrop { display: none; } }

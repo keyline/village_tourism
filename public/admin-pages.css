@@ -248,3 +248,35 @@
 @media (max-width: 1000px) { .enquiry-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 600px) { .enquiry-filters { grid-template-columns: minmax(0, 1fr); } }
 
+/* Dashboard banner scene: gentle motion, disabled for reduced-motion users. */
+.dashboard-overview .hero-art { position: relative; overflow: visible; }
+.dashboard-overview .hero::before { animation: hero-ring 12s ease-in-out infinite alternate; }
+.hero-art :is(.hero-sun,.hero-wing,.hero-smoke,.hero-tree,.hero-canopy,.hero-foliage,.hero-leaf) { transform-box: fill-box; transform-origin: center; }
+.hero-art :is(.hero-tree,.hero-canopy) { transform-origin: 50% 100%; }
+.hero-sun { animation: hero-glow 5s ease-in-out infinite alternate; }
+.hero-cloud { opacity: 0; animation: hero-cloud var(--time) linear var(--delay) infinite; }
+.hero-birds { opacity: 0; animation: hero-birds 24s linear -5s infinite; }
+.hero-wing { animation: hero-wing .6s ease-in-out var(--delay, 0s) infinite alternate; }
+.hero-smoke { opacity: 0; animation: hero-smoke 6s ease-out var(--delay, 0s) infinite; }
+.hero-lamp { animation: hero-lamp 3.5s ease-in-out var(--delay, 0s) infinite alternate; }
+.hero-tree { animation: hero-tree 6s ease-in-out infinite; }
+.hero-canopy { animation: hero-canopy 6s ease-in-out .2s infinite; }
+.hero-foliage { animation: hero-foliage 1.6s ease-in-out infinite alternate; }
+.hero-leaf { opacity: 0; animation: hero-leaf 8s linear var(--delay, 0s) infinite; }
+@keyframes hero-ring { to { transform: scale(1.07); } }
+@keyframes hero-glow { from { transform: scale(.85); opacity: .5; } to { transform: scale(1.15); opacity: 1; } }
+@keyframes hero-cloud { 0% { opacity: 0; transform: translateX(-330px); } 12%, 88% { opacity: var(--fade); } 100% { opacity: 0; transform: translateX(340px); } }
+@keyframes hero-birds { 0% { opacity: 0; transform: translate(-260px, 40px); } 12% { opacity: .85; } 50% { transform: translate(60px, -6px); } 90% { opacity: .85; } 100% { opacity: 0; transform: translate(360px, -80px); } }
+@keyframes hero-wing { to { transform: scaleY(.25); } }
+@keyframes hero-smoke { 0% { opacity: 0; transform: scale(.5); } 20% { opacity: .5; } 100% { opacity: 0; transform: translate(26px, -58px) scale(2.6); } }
+@keyframes hero-lamp { from { opacity: .5; } to { opacity: 1; } }
+@keyframes hero-tree { 0%, 100% { transform: rotate(-1deg); } 20% { transform: rotate(3deg); } 32% { transform: rotate(1.5deg); } 45% { transform: rotate(4deg); } 70% { transform: rotate(-.5deg); } }
+@keyframes hero-canopy { 0%, 100% { transform: skewX(2deg); } 20% { transform: skewX(-7deg); } 32% { transform: skewX(-3deg); } 45% { transform: skewX(-10deg); } 70% { transform: skewX(2deg); } }
+@keyframes hero-foliage { from { transform: translate(-1px, 1px); } to { transform: translate(2px, -2px) scale(1.04); } }
+@keyframes hero-leaf { 0% { opacity: 0; transform: none; } 10% { opacity: .95; } 50% { transform: translate(24px, 34px) rotate(220deg); } 85% { opacity: .9; } 100% { opacity: 0; transform: translate(58px, 86px) rotate(480deg); } }
+@media (prefers-reduced-motion: reduce) {
+    .dashboard-overview .hero::before, .hero-art * { animation: none !important; }
+    .hero-cloud { opacity: var(--fade); transform: translateX(-110px); }
+    .hero-cloud:nth-child(2) { transform: translateX(150px); }
+    .hero-cloud:nth-child(3) { transform: translateX(60px); }
+}

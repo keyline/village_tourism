@@ -8,11 +8,13 @@
 @include('admin.partials.styles')
 <link rel="stylesheet" href="{{ asset('admin-pages.css') }}?v={{ filemtime(public_path('admin-pages.css')) }}">
 <x-admin.theme-head />
+<link rel="stylesheet" href="{{ asset('admin-effects.css') }}?v={{ filemtime(public_path('admin-effects.css')) }}">
 </head><body class="admin-ui">
 @include('admin.partials.icons')
 <div class="shell">
 <x-admin.sidebar :admin="$admin" :active="trim($__env->yieldContent('section-key'))" />
 <div class="workspace">
+<div class="workspace-backdrop" aria-hidden="true"><span class="glow"></span><span class="glow"></span><span class="glow"></span><span class="ring"></span><span class="ring"></span><span class="ring"></span>@for ($speck = 0; $speck < 9; $speck++)<span class="speck"></span>@endfor</div>
 <header class="topbar">
                 <div class="topbar-inner">
                 <x-admin.mobile-navigation :active="trim($__env->yieldContent('section-key'))" />
@@ -27,5 +29,5 @@
                 </div>
                 </div>
             </header>
-<main class="content"><x-admin.flash />@yield('content')</main></div></div><script src="{{ asset('admin-pending-reviews.js') }}?v={{ filemtime(public_path('admin-pending-reviews.js')) }}" defer></script><script src="{{ asset('admin-app-preview.js') }}?v={{ filemtime(public_path('admin-app-preview.js')) }}" defer></script></body></html>
+<main class="content"><x-admin.flash />@yield('content')</main></div></div><script src="{{ asset('admin-pending-reviews.js') }}?v={{ filemtime(public_path('admin-pending-reviews.js')) }}" defer></script><script src="{{ asset('admin-app-preview.js') }}?v={{ filemtime(public_path('admin-app-preview.js')) }}" defer></script><script src="{{ asset('admin-effects.js') }}?v={{ filemtime(public_path('admin-effects.js')) }}" defer></script></body></html>
 
