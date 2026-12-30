@@ -36,48 +36,78 @@ void main() {
     ('view-all-arrow', const Size(12, 6.4)),
     ('empty-events', const Size(42, 44)),
     ('bottom-navigation', const Size(430, 78)),
+    ('odisha-header', const Size(112, 74)),
+    ('odisha-wheel', const Size(166.8, 148.8)),
   ]) {
-    testWidgets('$name SVG preserves the existing Jharkhand artwork', (
+    testWidgets('$name artwork preserves the original appearance', (
       tester,
     ) async {
       const boundaryKey = Key('artwork-comparison');
-      final base = 'assets/images/xd-jharkhand-$name';
-      final reference = File('test/fixtures/artwork/xd-jharkhand-$name.png');
+      final isOdisha = name.startsWith('odisha-');
+      final base = 'assets/images/xd-${isOdisha ? name : 'jharkhand-$name'}';
+      final reference = File(
+        isOdisha
+            ? 'test/fixtures/artwork/xd-$name.svg'
+            : 'test/fixtures/artwork/xd-jharkhand-$name.png',
+      );
+      final loader = isOdisha
+          ? SvgStringLoader(reference.readAsStringSync())
+          : SvgAssetLoader('$base.svg');
       final fit = name == 'bottom-navigation' ? BoxFit.fill : BoxFit.contain;
       await tester.pumpWidget(const MaterialApp(home: SizedBox()));
       final context = tester.element(find.byType(SizedBox).first);
       await tester.runAsync(() async {
-        final loader = SvgAssetLoader('$base.svg');
         await svg.cache.putIfAbsent(
           loader.cacheKey(context),
           () => loader.loadBytes(context),
         );
-        await precacheImage(FileImage(reference), context);
+        await precacheImage(
+          isOdisha ? AssetImage('$base.png') : FileImage(reference),
+          context,
+        );
       });
 
-      Future<Uint8List> capture(String extension) async {
+      Future<Uint8List> capture(String extension, double pixelRatio) async {
         await tester.pumpWidget(
           MaterialApp(
             home: Align(
               alignment: Alignment.topLeft,
               child: RepaintBoundary(
                 key: boundaryKey,
-                child: ColoredBox(
-                  color: Colors.white,
-                  child: extension == 'png'
-                      ? Image.file(
-                          reference,
-                          width: size.width,
-                          height: size.height,
-                          fit: fit,
-                          excludeFromSemantics: true,
-                        )
-                      : ArtworkImage(
-                          '$base.svg',
-                          width: size.width,
-                          height: size.height,
-                          fit: fit,
-                        ),
+                child: SizedBox.fromSize(
+                  size: size,
+                  child: ColoredBox(
+                    color: Colors.white,
+                    child: extension == 'png'
+                        ? isOdisha
+                              ? ArtworkImage(
+                                  '$base.png',
+                                  width: size.width,
+                                  height: size.height,
+                                  fit: fit,
+                                )
+                              : Image.file(
+                                  reference,
+                                  width: size.width,
+                                  height: size.height,
+                                  fit: fit,
+                                  excludeFromSemantics: true,
+                                )
+                        : isOdisha
+                        ? SvgPicture(
+                            loader,
+                            width: size.width,
+                            height: size.height,
+                            fit: fit,
+                            excludeFromSemantics: true,
+                          )
+                        : ArtworkImage(
+                            '$base.svg',
+                            width: size.width,
+                            height: size.height,
+                            fit: fit,
+                          ),
+                  ),
                 ),
               ),
             ),
@@ -89,7 +119,7 @@ void main() {
           find.byKey(boundaryKey),
         );
         final bytes = await tester.runAsync(() async {
-          final image = await boundary.toImage(pixelRatio: 3);
+          final image = await boundary.toImage(pixelRatio: pixelRatio);
           final data = await image.toByteData(
             format: ui.ImageByteFormat.rawRgba,
           );
@@ -99,15 +129,21 @@ void main() {
         return bytes!;
       }
 
-      final before = await capture('png');
-      final after = await capture('svg');
-      expect(after.length, before.length);
-      var difference = 0;
-      for (var index = 0; index < before.length; index++) {
-        difference += (before[index] - after[index]).abs();
+      for (final pixelRatio in isOdisha ? [1.0, 3.0, 4.0] : [3.0]) {
+        final before = await capture('png', pixelRatio);
+        final after = await capture('svg', pixelRatio);
+        expect(after.length, before.length);
+        var difference = 0;
+        for (var index = 0; index < before.length; index++) {
+          difference += (before[index] - after[index]).abs();
+        }
+        // Vector edge antialiasing differs from resampling a high-resolution PNG.
+        expect(
+          difference / before.length,
+          lessThan(4),
+          reason: '$name at $pixelRatio',
+        );
       }
-      // Vector edge antialiasing differs from resampling a high-resolution PNG.
-      expect(difference / before.length, lessThan(4), reason: name);
       expect(tester.takeException(), isNull);
     });
   }

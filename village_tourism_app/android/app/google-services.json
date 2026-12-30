@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "160820401742",
+    "project_id": "setu-d74af",
+    "storage_bucket": "setu-d74af.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:160820401742:android:9c98c361354c3ffc94151f",
+        "android_client_info": {
+          "package_name": "com.setu.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCuoAB2OiSL-e13ArDOQE8qrO6Cjo-sJP0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

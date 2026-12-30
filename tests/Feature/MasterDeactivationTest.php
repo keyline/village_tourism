@@ -47,7 +47,7 @@ class MasterDeactivationTest extends TestCase
         $this->get(route('admin.states.index'))->assertOk()->assertSee('aria-label="Activate Odisha"', false);
         $this->get(route('admin.districts.create'))->assertOk()->assertDontSee('<option value="'.$state->id.'">Odisha</option>', false);
         $this->get(route('admin.talukas.create'))->assertOk()->assertDontSee('<option value="'.$state->id.'">Odisha</option>', false);
-        $this->post(route('admin.states.disable', $state))->assertStatus(409);
+        $this->post(route('admin.states.disable', $state))->assertRedirect();
         $this->post(route('admin.states.enable', $state))->assertRedirect(route('admin.states.index'));
         $this->assertSame('active', $state->fresh()->status);
     }
@@ -71,7 +71,7 @@ class MasterDeactivationTest extends TestCase
             $this->assertNotNull($record->fresh()->disabled_at);
             $this->assertNotNull($record->fresh()->disabled_by);
             $this->get(route('admin.'.$routePrefix.'.edit', $record))->assertStatus(409);
-            $this->post(route('admin.'.$routePrefix.'.disable', $record))->assertStatus(409);
+            $this->post(route('admin.'.$routePrefix.'.disable', $record))->assertRedirect();
             $this->get(route('admin.'.$routePrefix.'.index'))->assertOk()->assertSee('aria-label="Activate '.$record->name.'"', false);
             $this->post(route('admin.'.$routePrefix.'.enable', $record))->assertRedirect(route('admin.'.$routePrefix.'.index'));
             $this->assertSame('active', $record->fresh()->status);

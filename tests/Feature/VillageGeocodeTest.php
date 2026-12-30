@@ -198,6 +198,61 @@ class VillageGeocodeTest extends TestCase
             ->assertJsonPath('longitude', 82.4360075);
     }
 
+    public function test_bargarh_district_suffix_is_accepted_without_weakening_state_matching(): void
+    {
+        $this->signIn();
+        $state = State::query()->where('name', 'Odisha')->firstOrFail();
+        $district = District::query()->create(['name' => 'Bargarh', 'state_id' => $state->id]);
+        Http::preventStrayRequests();
+        Http::fake(['maps.googleapis.com/*' => Http::response([
+            'status' => 'OK',
+            'results' => [[
+                'address_components' => [['long_name' => 'Bargarh District'], ['long_name' => 'Odisha'], ['long_name' => 'India']],
+                'geometry' => ['location' => ['lat' => 21.3, 'lng' => 83.6]],
+            ]],
+        ])]);
+        $this->get(route('admin.villages.map-center', ['state_id' => $state->id, 'district_id' => $district->id]), ['Accept' => 'application/json'])
+            ->assertOk()->assertJsonPath('source', 'area')->assertJsonPath('latitude', 21.3);
+        Http::assertSentCount(1);
+    }
+
+    public function test_district_without_saved_coordinates_or_lookup_result_opens_a_state_overview(): void
+    {
+        $this->signIn();
+        Http::preventStrayRequests();
+        Http::fake(['maps.googleapis.com/*' => Http::response(['status' => 'ZERO_RESULTS', 'results' => []])]);
+        foreach (['Odisha', 'Jharkhand'] as $stateName) {
+            $state = State::query()->where('name', $stateName)->firstOrFail();
+            $district = District::query()->create(['name' => $stateName === 'Odisha' ? 'Bargarh' : 'Test district', 'state_id' => $state->id]);
+            $village = Village::factory()->create(['state_id' => $state->id, 'district_id' => $district->id, 'latitude' => null, 'longitude' => null]);
+            $response = $this->get(route('admin.villages.map-center', ['state_id' => $state->id, 'district_id' => $district->id, 'village_id' => $village->id]), ['Accept' => 'application/json'])
+                ->assertOk()->assertJsonPath('source', 'state_overview')->assertJsonPath('zoom', 7)->assertJsonPath('approximate', true);
+            $this->assertStringContainsString($stateName, $response->json('message'));
+            $this->assertNull($village->fresh()->latitude);
+            $this->assertNull($village->fresh()->longitude);
+        }
+        Http::assertSentCount(2);
+    }
+
+    public function test_unavailable_or_wrong_state_lookup_still_allows_map_selection(): void
+    {
+        $this->signIn();
+        $data = $this->lookupData();
+        Http::preventStrayRequests();
+        Http::fake(['maps.googleapis.com/*' => Http::sequence()
+            ->push(['status' => 'REQUEST_DENIED', 'error_message' => 'provider configuration'])
+            ->push(['status' => 'OK', 'results' => [[
+                'address_components' => [['long_name' => 'Koraput'], ['long_name' => 'Jharkhand'], ['long_name' => 'India']],
+                'geometry' => ['location' => ['lat' => 0, 'lng' => 0]],
+            ]]])]);
+        for ($attempt = 0; $attempt < 2; $attempt++) {
+            $this->get(route('admin.villages.map-center', $data), ['Accept' => 'application/json'])
+                ->assertOk()->assertJsonPath('source', 'state_overview')->assertJsonPath('latitude', 20.5)
+                ->assertDontSee('provider configuration');
+        }
+        Http::assertSentCount(2);
+    }
+
     public function test_lookup_rejects_wrong_area_match(): void
     {
         $this->signIn();

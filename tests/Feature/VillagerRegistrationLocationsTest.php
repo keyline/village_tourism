@@ -6,11 +6,29 @@ use App\Models\District;
 use App\Models\State;
 use App\Models\Village;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\DB;
 use Tests\TestCase;
 
 class VillagerRegistrationLocationsTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_states_only_request_does_not_query_districts_or_villages(): void
+    {
+        DB::enableQueryLog();
+        try {
+            $this->getJson('/api/v1/registration-locations')->assertOk()
+                ->assertJsonFragment(['id' => 'odisha', 'name' => 'Odisha'])
+                ->assertJsonPath('data.districts', [])
+                ->assertJsonPath('data.villages', [])
+                ->assertJsonPath('meta.last_page', 1);
+            $queries = DB::getQueryLog();
+        } finally {
+            DB::disableQueryLog();
+            DB::flushQueryLog();
+        }
+        $this->assertCount(1, $queries);
+    }
 
     public function test_registration_locations_use_active_masters_and_canonical_names(): void
     {

@@ -35,7 +35,7 @@ class ListingCard extends StatelessWidget {
                 child: Stack(
                   fit: StackFit.expand,
                   children: [
-                    AppImage(asset: listing.image),
+                    AppImage(asset: listing.image, thumbnail: true),
                     Positioned(
                       left: 8,
                       top: 8,

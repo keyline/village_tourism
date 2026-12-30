@@ -17,7 +17,7 @@
     <x-admin.table :headers="['Listing', 'Traveller', 'Enquiry', 'Status', 'Timeline (IST)', 'Actions']" empty-message="No enquiries match these filters.">
         @foreach ($enquiries as $enquiry)
             <tr>
-                <td><strong>{{ $enquiry->listing_name }}</strong><small class="enquiry-meta">{{ $listingLabels[$enquiry->module] ?? $enquiry->module }}</small></td>
+                <td><strong>{{ $enquiry->displayListingName() }}</strong><small class="enquiry-meta">{{ $listingLabels[$enquiry->module] ?? $enquiry->module }}</small>@if ($enquiry->currentListingName() === null)<small class="enquiry-meta">Listing unavailable</small>@endif</td>
                 <td>{{ $enquiry->name }}<small class="enquiry-meta">{{ $enquiry->email }}</small></td>
                 <td><span class="enquiry-snippet">{{ $enquiry->message }}</span><small class="enquiry-meta">ENQ-{{ str_pad((string) $enquiry->id, 6, '0', STR_PAD_LEFT) }}</small></td>
                 <td><span class="badge {{ $enquiry->status === 'pending' ? 'pending' : '' }}">{{ $enquiry->status === 'pending' ? ($enquiry->recipients_count === 0 ? 'Needs assignment' : 'Pending response') : 'Replied' }}</span></td>

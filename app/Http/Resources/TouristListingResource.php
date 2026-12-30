@@ -61,6 +61,9 @@ class TouristListingResource extends JsonResource
 
         return [
             'id' => $this->id, 'module' => $module, 'name' => $this->name,
+            'latitude' => $this->latitude === null ? null : (float) $this->latitude,
+            'longitude' => $this->longitude === null ? null : (float) $this->longitude,
+            'distance_km' => $this->when($this->resource->getAttribute('distance_km') !== null, fn (): float => round((float) $this->resource->getAttribute('distance_km'), 1)),
             'can_enquire' => true,
             'enquiry_handler' => $recipients->isEmpty() ? 'setu' : 'host',
             'short_description' => (string) $this->resource->getAttribute('short_description'),

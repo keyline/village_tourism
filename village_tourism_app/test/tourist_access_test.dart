@@ -34,7 +34,7 @@ void main() {
     await tester.tap(find.text('Profile'));
     await tester.pumpAndSettle();
     expect(find.text('Welcome, traveller'), findsOneWidget);
-    expect(find.text('Villager account'), findsOneWidget);
+    expect(find.text('Enterprise account'), findsOneWidget);
     await tester.tap(find.text('Sign in with email'));
     await tester.pumpAndSettle();
     expect(find.byType(TouristSignInScreen), findsOneWidget);
@@ -82,7 +82,7 @@ void main() {
       expect(find.text('traveller@example.com'), findsOneWidget);
       expect(find.text('Not added (optional)'), findsOneWidget);
       expect(find.text('Tourist'), findsOneWidget);
-      expect(find.text('Villager account'), findsNothing);
+      expect(find.text('Enterprise account'), findsNothing);
       expect(find.text('Sign in with email'), findsNothing);
       expect(
         find.text('Sign in or register using your mobile number.'),
@@ -176,7 +176,7 @@ void main() {
       await tester.tap(find.text('Sign out'));
       await tester.pumpAndSettle();
       expect(find.text('Welcome, traveller'), findsOneWidget);
-      expect(find.text('Villager account'), findsOneWidget);
+      expect(find.text('Enterprise account'), findsOneWidget);
       expect(find.text('traveller@example.com'), findsNothing);
       final session = tester
           .element(find.byType(ProfileScreen))

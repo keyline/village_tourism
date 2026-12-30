@@ -59,9 +59,9 @@ class Announcement extends Model
         return collect($this->target_audiences ?? [])->map(fn (string $audience): string => match ($audience) {
             'all_users' => 'All Users',
             'tourists' => 'Tourists',
-            'villagers' => 'Villagers',
+            'villagers' => 'Enterprises',
             'selected_users', 'selected_villagers' => 'Selected Users',
-            'location_villagers' => 'Location-Based Villagers',
+            'location_villagers' => 'Location-Based Enterprises',
             default => $audience,
         })->join(', ');
     }

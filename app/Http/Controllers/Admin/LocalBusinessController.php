@@ -172,7 +172,7 @@ class LocalBusinessController extends Controller
         $request->validate(['version' => ['required', 'integer', 'min:1']]);
         $this->changeStatus($request->attributes->get('admin_identity')['user'], $localBusiness, $from, $to, $request->integer('version'));
 
-        return redirect()->route('admin.local-businesses.show', $localBusiness)->with('status', 'Local business '.($to === 'deapproved' ? 'deapproved' : $to).'.');
+        return redirect()->route('admin.local-businesses.show', $localBusiness)->with('status', 'Local business '.($to === 'deapproved' ? 'disapproved' : $to).'.');
     }
 
     /** @param list<string> $from */

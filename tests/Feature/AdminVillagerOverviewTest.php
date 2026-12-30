@@ -53,6 +53,7 @@ class AdminVillagerOverviewTest extends TestCase
         VillagerProfile::factory()->create(['user_id' => User::factory()->create(['role' => 'user'])->id]);
         foreach (['home', 'admin.dashboard'] as $route) {
             $this->get(route($route))->assertOk()->assertViewHas('registeredVillagerCount', 1)->assertViewHas('pendingVillagerCount', 1)
+                ->assertSee('Registered enterprises')->assertSee('Pending enterprise approvals')
                 ->assertSee(route('admin.villagers.pending', ['status' => 'pending']))->assertSee('Review applications');
         }
         $this->post(route('admin.villagers.approve', $registration), ['submission_version' => 1])->assertRedirect();
@@ -77,7 +78,7 @@ class AdminVillagerOverviewTest extends TestCase
         foreach (['home', 'admin.dashboard'] as $name) {
             $this->get(route($name))->assertOk()->assertViewHas('registeredTouristCount', 2)
                 ->assertViewHas('pendingListingCount', 0)->assertSee('No listings awaiting review')
-                ->assertSee(route('admin.tourists.index'))->assertSee(route('admin.reports.index'))
+                ->assertSee(route('admin.tourists.index'))->assertDontSee('Reports &amp; insights', false)
                 ->assertSee('Refresh the page to update counts.')
                 ->assertDontSee('Awaiting tourist records')->assertDontSee('Upcoming');
         }
@@ -95,7 +96,7 @@ class AdminVillagerOverviewTest extends TestCase
 
         foreach (['home', 'admin.dashboard', 'admin.villages.index', 'admin.villagers.pending'] as $route) {
             $response = $this->get(route($route))->assertOk()
-                ->assertSee('aria-label="2 pending villager requests"', false);
+                ->assertSee('aria-label="2 pending enterprise requests"', false);
 
             $this->assertSame(2, substr_count($response->getContent(), 'class="nav-count"'));
         }
@@ -108,11 +109,11 @@ class AdminVillagerOverviewTest extends TestCase
         $rejected = VillagerProfile::factory()->create();
         $removed = VillagerProfile::factory()->create();
 
-        $this->get(route('admin.villages.index'))->assertOk()->assertSee('aria-label="3 pending villager requests"', false);
+        $this->get(route('admin.villages.index'))->assertOk()->assertSee('aria-label="3 pending enterprise requests"', false);
         $this->post(route('admin.villagers.approve', $approved), ['submission_version' => 1])->assertRedirect();
-        $this->get(route('admin.villages.index'))->assertOk()->assertSee('aria-label="2 pending villager requests"', false);
+        $this->get(route('admin.villages.index'))->assertOk()->assertSee('aria-label="2 pending enterprise requests"', false);
         $this->post(route('admin.villagers.reject', $rejected), ['submission_version' => 1, 'rejection_reason' => 'Please update your address.'])->assertRedirect();
-        $this->get(route('admin.villages.index'))->assertOk()->assertSee('aria-label="1 pending villager request"', false);
+        $this->get(route('admin.villages.index'))->assertOk()->assertSee('aria-label="1 pending enterprise request"', false);
         $this->delete(route('admin.villagers.destroy', $removed), ['submission_version' => 1])->assertRedirect();
         $this->get(route('admin.villages.index'))->assertOk()->assertDontSee('class="nav-count"', false);
     }

@@ -1,4 +1,4 @@
-package com.example.setu_app
+package com.setu.app
 
 import io.flutter.embedding.android.FlutterActivity
 

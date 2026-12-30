@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 
-#[Fillable(['category_id', 'name', 'short_description', 'contact_person', 'contact_number', 'website', 'description', 'youtube_video_urls'])]
+#[Fillable(['latitude', 'longitude', 'category_id', 'name', 'short_description', 'contact_person', 'contact_number', 'website', 'description', 'youtube_video_urls'])]
 class LocalBusiness extends Model
 {
     use SoftDeletes;
@@ -56,6 +56,6 @@ class LocalBusiness extends Model
 
     protected function casts(): array
     {
-        return ['youtube_video_urls' => 'array', 'reviewed_at' => 'datetime', 'deactivated_at' => 'datetime', 'version' => 'integer'];
+        return ['latitude' => 'decimal:7', 'longitude' => 'decimal:7', 'youtube_video_urls' => 'array', 'reviewed_at' => 'datetime', 'deactivated_at' => 'datetime', 'version' => 'integer'];
     }
 }

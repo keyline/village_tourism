@@ -3,7 +3,7 @@
     <div class="content-photo-previews">
         @forelse ($record->photos as $photo)
             <figure>
-                <a href="{{ route($photoRoute, [$record, $photo, 'original']) }}" target="_blank" rel="noopener noreferrer" aria-label="Open full resolution photo in a new tab">
+                <a href="{{ route($photoRoute, [$record, $photo, 'original']) }}" data-photo-viewer-open data-photo-alt="{{ $photo->description ?: 'Photo of '.$record->name }}" data-photo-caption="{{ $photo->description }}" aria-label="View full-size photo">
                     <img src="{{ route($photoRoute, [$record, $photo, 'thumbnail']) }}" alt="{{ $photo->description ?: 'Photo of '.$record->name }}" loading="lazy" width="120" height="90">
                 </a>
                 @if ($photo->description)<figcaption>{{ $photo->description }}</figcaption>@endif
@@ -17,3 +17,4 @@
         @endforelse
     </div>
 </section>
+@include('admin.partials.content-photo-viewer')

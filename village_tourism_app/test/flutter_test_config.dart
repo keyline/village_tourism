@@ -13,7 +13,7 @@ Future<void> testExecutable(FutureOr<void> Function() testMain) async {
     SharedPreferences.setMockInitialValues({});
     PackageInfo.setMockInitialValues(
       appName: 'SETU',
-      packageName: 'com.example.setu_app',
+      packageName: 'com.setu.app',
       version: '0.1.0',
       buildNumber: '1',
       buildSignature: '',

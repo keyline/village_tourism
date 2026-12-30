@@ -75,7 +75,7 @@ class VillagerContactFields extends StatelessWidget {
             hintText: '+91 98765 43210',
             errorMaxLines: 3,
             helperText:
-                'Use “Switch villager account” to register another number.',
+                'Use “Switch enterprise account” to register another number.',
             suffixIcon: Icon(Icons.verified_outlined, size: 17),
             helperMaxLines: 2,
           ),

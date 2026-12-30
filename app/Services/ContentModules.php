@@ -97,14 +97,14 @@ class ContentModules
             $months = array_map(fn (int $month): array => ['value' => (string) $month, 'label' => date('F', mktime(0, 0, 0, $month, 1))], range(1, 12));
             $fields[] = $this->field('from_month', 'From month', 'select', true, options: $months, when: ['time_mode' => 'months']);
             $fields[] = $this->field('to_month', 'To month', 'select', true, options: $months, when: ['time_mode' => 'months']);
-            $fields[] = $this->field('contact_number', 'Contact number', 'phone', maxLength: 25);
+            $fields[] = $this->field('contact_number', 'Contact number', 'phone', maxLength: 10);
             $fields[] = $this->field('email', 'Email', 'email', maxLength: 254);
         }
         if ($module === 'accommodations') {
             $fields[] = $this->field('accommodation_type_id', 'Accommodation type', 'select', true, options: $this->choices(AccommodationType::query()->where('status', 'active')->orderBy('name')->get()));
             $talukas = Taluka::query()->where('status', 'active')->whereHas('state', fn ($query) => $query->where('status', 'active'))->whereHas('district', fn ($query) => $query->where('status', 'active')->whereColumn('districts.state_id', 'talukas.state_id'))->orderBy('name')->get();
             $fields[] = $this->field('taluka_id', 'Taluka/Block', 'select', true, options: $talukas->map(fn (Taluka $taluka): array => ['value' => (string) $taluka->id, 'label' => $taluka->name, 'district_id' => $taluka->district_id, 'state_id' => $taluka->state_id])->all());
-            $fields[] = $this->field('contact_numbers', 'Contact numbers (one per line)', 'contacts');
+            $fields[] = $this->field('contact_numbers', 'Contact numbers (one per line)', 'contacts', maxLength: 10);
         }
         if (in_array($module, ['offerings', 'local-businesses'], true)) {
             $fields[] = $this->field('offering_type_ids', 'Offering types', 'multi', true, options: $this->choices(OfferingType::query()->where('status', 'active')->orderBy('name')->get()));
@@ -116,7 +116,7 @@ class ContentModules
         if ($module === 'local-businesses') {
             $fields[] = $this->field('product_category_ids', 'Product categories', 'multi', true, options: $this->choices(ProductCategory::query()->where('status', 'active')->orderBy('name')->get()));
             $fields[] = $this->field('contact_person', 'Contact person', 'text', true, 150);
-            $fields[] = $this->field('contact_number', 'Contact number', 'phone', true, 30);
+            $fields[] = $this->field('contact_number', 'Contact number', 'phone', true, 10);
         }
         if (in_array($module, ['events', 'local-businesses'], true)) {
             $fields[] = $this->field('website', 'Website', 'url', maxLength: 2048);

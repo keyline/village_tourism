@@ -76,6 +76,9 @@ class TouristListing {
     this.district = '',
     this.stateId,
     this.districtId,
+    this.latitude,
+    this.longitude,
+    this.distanceKm,
     this.villages = const [],
     this.mapLocations = const [],
     this.travelConnections = const [],
@@ -117,6 +120,15 @@ class TouristListing {
       district: (json['district'] as Map)['name'] as String,
       stateId: (json['state'] as Map)['id'] as int?,
       districtId: (json['district'] as Map)['id'] as int?,
+      latitude: double.tryParse(json['latitude']?.toString() ?? ''),
+      longitude: double.tryParse(json['longitude']?.toString() ?? ''),
+      distanceKm: switch (double.tryParse(
+        json['distance_km']?.toString() ?? '',
+      )) {
+        final double distance when distance.isFinite && distance >= 0 =>
+          distance,
+        _ => null,
+      },
       villages: List.unmodifiable(
         (json['villages'] as List).map((row) => (row as Map)['name'] as String),
       ),
@@ -181,10 +193,37 @@ class TouristListing {
   final String district;
   final int? stateId;
   final int? districtId;
+  final double? latitude;
+  final double? longitude;
+  final double? distanceKm;
   final List<String> villages;
   final List<ListingMapLocation> mapLocations;
   final List<VillageTravelConnections> travelConnections;
   List<ListingMapLocation> get locationsForMap {
+    final lat = latitude;
+    final lng = longitude;
+    if (lat != null &&
+        lng != null &&
+        lat.isFinite &&
+        lng.isFinite &&
+        lat >= -90 &&
+        lat <= 90 &&
+        lng >= -180 &&
+        lng <= 180) {
+      return [
+        ListingMapLocation(
+          name: name,
+          district: district,
+          state: state,
+          latitude: lat,
+          longitude: lng,
+        ),
+      ];
+    }
+    return villageLocations;
+  }
+
+  List<ListingMapLocation> get villageLocations {
     if (mapLocations.isNotEmpty) {
       return mapLocations.where((place) => place.label.isNotEmpty).toList();
     }

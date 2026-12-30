@@ -11,7 +11,7 @@
     <form method="get" action="{{ route('admin.attractions.index') }}" class="directory-filters" role="search">
         <label>Search<input type="search" name="search" value="{{ $filters['search'] ?? '' }}" maxlength="100" placeholder="Attraction name"></label>
         @include('admin.partials.state-filter', ['selectedStateId' => $filters['state_id'] ?? null])
-        <label>Status<select name="status"><option value="">All statuses</option>@foreach (['pending' => 'Pending', 'approved' => 'Approved', 'deapproved' => 'Deapproved', 'deactivated' => 'Deactivated'] as $value => $label)<option value="{{ $value }}" @selected(($filters['status'] ?? '') === $value)>{{ $label }}</option>@endforeach</select></label>
+        <label>Status<select name="status"><option value="">All statuses</option>@foreach (['pending' => 'Pending', 'approved' => 'Approved', 'deapproved' => 'Disapproved', 'deactivated' => 'Deactivated'] as $value => $label)<option value="{{ $value }}" @selected(($filters['status'] ?? '') === $value)>{{ $label }}</option>@endforeach</select></label>
         <button class="button" type="submit">Apply filters</button><a href="{{ route('admin.attractions.index') }}">Clear</a>
     </form>
     <x-admin.table :headers="['Attraction', 'Type', 'District', 'Locations', 'Status', 'Photos', 'Timeline (IST)', 'Actions']" empty-message="No attractions match these filters.">
@@ -21,7 +21,7 @@
                 <td>{{ implode(', ', $attraction->types) }}</td>
                 <td>{{ $attraction->villages->first()?->district ?? '—' }}</td>
                 <td>{{ $attraction->villages->pluck('name')->join(', ') }}</td>
-                <td><span class="badge {{ $attraction->status === 'deactivated' ? 'retired' : '' }}">{{ ucfirst($attraction->status) }}</span></td>
+                <td><span class="badge {{ $attraction->status === 'deactivated' ? 'retired' : '' }}">{{ $attraction->status === 'deapproved' ? 'Disapproved' : ucfirst($attraction->status) }}</span></td>
                 <td>@include('admin.partials.content-photo-gallery', ['record' => $attraction, 'photoRoute' => 'admin.attractions.photos.show', 'galleryId' => 'attraction-photos-'.$attraction->id])</td><td>@include('admin.partials.content-timestamps', ['record' => $attraction])</td><td><a href="{{ route('admin.attractions.show', $attraction) }}">View details</a></td>
             </tr>
         @endforeach

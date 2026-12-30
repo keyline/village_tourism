@@ -20,7 +20,10 @@ import 'helpers/fake_villager_repository.dart';
   VillagerOnboardingProvider villager,
   FakeNotificationRepository repository,
 })
-notificationStore() {
+notificationStore({
+  Stream<void>? pushUpdates,
+  Future<void> Function()? requestPushPermission,
+}) {
   final tourists = FakeTouristRepository();
   final tourist = testTouristProvider(repository: tourists);
   final villager = testVillagerProvider();
@@ -28,7 +31,12 @@ notificationStore() {
   final repository = FakeNotificationRepository(
     identity: (token) => tourists.tokens[token] ?? token,
   );
-  final provider = NotificationsProvider(session, repository);
+  final provider = NotificationsProvider(
+    session,
+    repository,
+    pushUpdates: pushUpdates,
+    requestPushPermission: requestPushPermission,
+  );
   addTearDown(() {
     provider.dispose();
     session.dispose();
@@ -55,6 +63,80 @@ Future<void> signIn(
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
+
+  test(
+    'push updates reload the authenticated inbox and stop after logout',
+    () async {
+      final updates = StreamController<void>();
+      addTearDown(updates.close);
+      final store = notificationStore(pushUpdates: updates.stream);
+      updates.add(null);
+      await Future<void>.delayed(Duration.zero);
+      expect(store.repository.requests, isEmpty);
+
+      await signIn(store.tourist);
+      final requests = store.repository.requests.length;
+      store.repository.records['tourist:mira@example.com'] = [
+        notificationFixture(),
+      ];
+      updates.add(null);
+      await Future<void>.delayed(Duration.zero);
+      expect(store.repository.requests.length, requests + 1);
+      expect(store.provider.items.single.title, 'Reply received');
+
+      store.session.signOut();
+      updates.add(null);
+      await Future<void>.delayed(Duration.zero);
+      expect(store.repository.requests.length, requests + 1);
+      expect(store.provider.items, isEmpty);
+    },
+  );
+
+  test('push permissions are requested only for a signed-in account', () async {
+    var requests = 0;
+    final store = notificationStore(
+      requestPushPermission: () async => requests++,
+    );
+    await store.provider.requestPushPermission();
+    expect(requests, 0);
+    await signIn(store.tourist);
+    await store.provider.requestPushPermission();
+    expect(requests, 1);
+    store.session.signOut();
+    await store.provider.requestPushPermission();
+    expect(requests, 1);
+  });
+
+  test('disposing the inbox removes its push listener', () async {
+    final updates = StreamController<void>();
+    addTearDown(updates.close);
+    final store = notificationStore();
+    final feed = NotificationsProvider(
+      store.session,
+      store.repository,
+      pushUpdates: updates.stream,
+    );
+    expect(updates.hasListener, isTrue);
+    feed.dispose();
+    expect(updates.hasListener, isFalse);
+    updates.add(null);
+    await Future<void>.delayed(Duration.zero);
+    expect(store.repository.requests, isEmpty);
+  });
+
+  test('push stream failures preserve the existing inbox', () async {
+    final updates = StreamController<void>();
+    addTearDown(updates.close);
+    final store = notificationStore(pushUpdates: updates.stream);
+    store.repository.records['tourist:mira@example.com'] = [
+      notificationFixture(),
+    ];
+    await signIn(store.tourist);
+    updates.addError(StateError('Push stream failed'));
+    await Future<void>.delayed(Duration.zero);
+    expect(store.provider.items, hasLength(1));
+    expect(store.provider.error, isNull);
+  });
 
   test('pagination uses the full unread count and server reads survive a new provider', () async {
     final store = notificationStore();
@@ -187,7 +269,7 @@ void main() {
     expect(store.provider.unreadCount, 0);
   });
 
-  test('pending villagers can load reviews; expired authorization clears private data', () async {
+  test('pending enterprises can load reviews; expired authorization clears private data', () async {
     final store = notificationStore();
     store.repository.records['villager:9000000001'] = [
       notificationFixture(host: true),

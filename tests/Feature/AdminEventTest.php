@@ -50,12 +50,13 @@ class AdminEventTest extends TestCase
             'category_id' => $category->id,
             'state_id' => $first->state_id,
             'district_id' => $first->district_id,
+            'latitude' => 19.1234567, 'longitude' => 82.7654321,
             'village_ids' => [$first->id, $second->id],
             'types' => ['Festival', 'Cultural Event'],
             'time_mode' => 'months',
             'from_month' => '12',
             'to_month' => '2',
-            'contact_number' => '+91 9876543210',
+            'contact_number' => '9876543210',
             'email' => 'events@example.org',
             'website' => 'https://example.org/festival',
         ];
@@ -70,6 +71,7 @@ class AdminEventTest extends TestCase
             'name' => 'Village celebration',
             'state_id' => $village->state_id,
             'district_id' => $village->district_id,
+            'latitude' => 19.1234567, 'longitude' => 82.7654321,
             'village_ids' => [$village->id],
             'types' => ['Festival'],
         ];
@@ -117,7 +119,7 @@ class AdminEventTest extends TestCase
         $this->assertSame([$villager->id], $event->villagers()->pluck('villager_profiles.id')->all());
         $this->get(route('admin.events.edit', $event))->assertOk()->assertSee('value="'.$villager->id.'" checked', false);
         $this->get(route('admin.events.index'))->assertOk()->assertSee('December – February');
-        $this->get(route('admin.events.show', $event))->assertOk()->assertSee('events@example.org');
+        $this->get(route('admin.events.show', $event))->assertOk()->assertSee('events@example.org')->assertSee('Disapprove')->assertDontSee('Deapprove')->assertDontSee('>Delete</button>', false);
 
         $this->post(route('admin.events.approve', $event), ['version' => 2])->assertConflict();
         $this->assertSame('approved', $event->fresh()->status);

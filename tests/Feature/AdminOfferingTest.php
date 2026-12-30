@@ -54,6 +54,7 @@ class AdminOfferingTest extends TestCase
             'offering_type_ids' => [$type->id],
             'state_id' => $first->state_id,
             'district_id' => $first->district_id,
+            'latitude' => 19.1234567, 'longitude' => 82.7654321,
             'village_ids' => [$first->id, $second->id],
         ];
     }
@@ -70,7 +71,8 @@ class AdminOfferingTest extends TestCase
             'village_ids' => [$village->id],
         ];
 
-        $this->get(route('admin.offerings.create'))->assertOk()->assertDontSee('(optional)');
+        $this->get(route('admin.offerings.create'))->assertOk()->assertDontSee('(optional)')
+            ->assertDontSee('Listing location')->assertDontSee('name="latitude"', false)->assertDontSee('name="longitude"', false);
         $this->post(route('admin.offerings.store'), [])
             ->assertSessionHasErrors(['name', 'offering_type_ids', 'state_id', 'district_id', 'village_ids']);
         $this->post(route('admin.offerings.store'), $requiredFields)
@@ -80,7 +82,8 @@ class AdminOfferingTest extends TestCase
         $this->assertNull($offering->description);
         $this->assertNull($offering->location_text);
         $this->assertSame(0, $offering->photos()->count());
-        $this->get(route('admin.offerings.edit', $offering))->assertOk()->assertDontSee('(optional)');
+        $this->get(route('admin.offerings.edit', $offering))->assertOk()->assertDontSee('(optional)')
+            ->assertDontSee('Listing location')->assertDontSee('name="latitude"', false)->assertDontSee('name="longitude"', false);
 
         $this->put(route('admin.offerings.update', $offering), [...$requiredFields, 'name' => 'Updated craft offering', 'version' => 2])
             ->assertRedirect()->assertSessionHasNoErrors();
@@ -109,7 +112,7 @@ class AdminOfferingTest extends TestCase
         $this->assertSame([$villager->id], $offering->villagers()->pluck('villager_profiles.id')->all());
         $this->get(route('admin.offerings.edit', $offering))->assertOk()->assertSee('value="'.$villager->id.'" checked', false);
         $this->get(route('admin.offerings.index'))->assertOk()->assertSee('Kotpad / Girla');
-        $this->get(route('admin.offerings.show', $offering))->assertOk()->assertSee('https://example.org/handloom');
+        $this->get(route('admin.offerings.show', $offering))->assertOk()->assertSee('https://example.org/handloom')->assertSee('Disapprove')->assertDontSee('Deapprove')->assertDontSee('>Delete</button>', false);
 
         $this->post(route('admin.offerings.approve', $offering), ['version' => 2])->assertConflict();
         $this->assertSame('approved', $offering->fresh()->status);

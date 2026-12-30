@@ -4,9 +4,11 @@ Future<T?> showAppSelectionSheet<T>({
   required BuildContext context,
   required WidgetBuilder builder,
   bool useRootNavigator = false,
+  bool enableDrag = true,
 }) => showModalBottomSheet<T>(
   context: context,
   useRootNavigator: useRootNavigator,
+  enableDrag: enableDrag,
   isScrollControlled: true,
   useSafeArea: true,
   showDragHandle: false,

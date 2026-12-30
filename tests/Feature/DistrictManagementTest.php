@@ -44,8 +44,6 @@ class DistrictManagementTest extends TestCase
             'headquarter_ids' => Headquarter::whereIn('name', ['Koraput', 'Jeypore'])->pluck('id')->all(),
             'pins' => ['764020', '764021'],
             'by_road' => "NH 26\nState highways",
-            'short_description' => 'Eastern Ghats landscapes',
-            'description' => 'District description.',
         ];
     }
 
@@ -67,6 +65,8 @@ class DistrictManagementTest extends TestCase
             ->assertSee('Search nearest hq')
             ->assertSee('type="checkbox" name="airport_ids[]"', false)
             ->assertSee('PIN codes')
+            ->assertDontSee('name="short_description"', false)
+            ->assertDontSee('id="district-description"', false)
             ->assertDontSee('Hold Ctrl or Command');
         $this->post(route('admin.districts.store'), $this->districtData())->assertRedirect(route('admin.districts.index'));
         $district = District::firstOrFail();
@@ -76,6 +76,8 @@ class DistrictManagementTest extends TestCase
         $this->assertCount(2, $district->railStations);
         $this->assertCount(2, $district->headquarters);
         $this->assertSame(['764020', '764021'], $district->pins()->orderBy('pin')->pluck('pin')->all());
+        $this->assertNull($district->short_description);
+        $this->assertNull($district->description);
         $this->get(route('admin.districts.index'))
             ->assertOk()
             ->assertSee('By air')
@@ -89,7 +91,7 @@ class DistrictManagementTest extends TestCase
         $data = $this->districtData();
         $data['airport_ids'] = [Airport::where('name', 'Visakhapatnam Airport')->value('id')];
         $data['pins'] = ['764022'];
-        $this->put(route('admin.districts.update', $district), $data)->assertRedirect(route('admin.districts.index'));
+        $this->put(route('admin.districts.update', $district), ['version' => $district->fresh()->version, ...$data])->assertRedirect(route('admin.districts.index'));
         $this->assertSame(['Visakhapatnam Airport'], $district->fresh()->airports->pluck('name')->all());
         $this->assertSame(['764022'], $district->fresh()->pins->pluck('pin')->all());
     }
@@ -114,6 +116,18 @@ class DistrictManagementTest extends TestCase
         $this->assertDatabaseCount('districts', 0);
     }
 
+    public function test_removed_description_fields_are_rejected_and_not_stored(): void
+    {
+        $this->signIn();
+        $data = $this->districtData();
+        $data['short_description'] = 'Eastern Ghats landscapes';
+        $data['description'] = 'District description.';
+
+        $this->post(route('admin.districts.store'), $data)->assertStatus(422);
+
+        $this->assertDatabaseCount('districts', 0);
+    }
+
     public function test_only_state_and_district_name_are_required_when_creating_or_editing(): void
     {
         $this->signIn();
@@ -129,7 +143,7 @@ class DistrictManagementTest extends TestCase
         $this->assertCount(0, $district->headquarters);
         $this->assertCount(0, $district->pins);
 
-        $this->put(route('admin.districts.update', $district), ['state_id' => $stateId, 'name' => 'Updated district'])
+        $this->put(route('admin.districts.update', $district), ['version' => $district->fresh()->version, ...['state_id' => $stateId, 'name' => 'Updated district']])
             ->assertRedirect(route('admin.districts.index'));
         $this->assertSame('Updated district', $district->fresh()->name);
     }
@@ -140,10 +154,10 @@ class DistrictManagementTest extends TestCase
         $this->post(route('admin.districts.store'), $this->districtData())->assertRedirect(route('admin.districts.index'));
         $district = District::firstOrFail();
 
-        $this->put(route('admin.districts.update', $district), [
+        $this->put(route('admin.districts.update', $district), ['version' => $district->fresh()->version, ...[
             'state_id' => $district->state_id,
             'name' => $district->name,
-        ])->assertRedirect(route('admin.districts.index'));
+        ]])->assertRedirect(route('admin.districts.index'));
 
         $this->assertCount(0, $district->fresh()->airports);
         $this->assertCount(0, $district->fresh()->railStations);
@@ -172,8 +186,8 @@ class DistrictManagementTest extends TestCase
         $this->assertSame('disabled', $district->fresh()->status);
         $this->assertNotNull($district->fresh()->disabled_by);
         $this->get(route('admin.districts.edit', $district))->assertStatus(409);
-        $this->put(route('admin.districts.update', $district), $this->districtData())->assertStatus(409);
-        $this->post(route('admin.districts.disable', $district))->assertStatus(409);
+        $this->put(route('admin.districts.update', $district), ['version' => $district->fresh()->version, ...$this->districtData()])->assertStatus(409);
+        $this->post(route('admin.districts.disable', $district))->assertRedirect();
 
         $this->post(route('admin.districts.enable', $district))->assertRedirect(route('admin.districts.index'));
         $this->assertSame('active', $district->fresh()->status);

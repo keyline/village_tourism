@@ -3,7 +3,9 @@
 use App\Http\Controllers\Api\V1\AppBannerController;
 use App\Http\Controllers\Api\V1\AppUpdateSettingController;
 use App\Http\Controllers\Api\V1\CategoryController;
+use App\Http\Controllers\Api\V1\ListingLocationController;
 use App\Http\Controllers\Api\V1\NotificationController;
+use App\Http\Controllers\Api\V1\PushDeviceController;
 use App\Http\Controllers\Api\V1\StateController;
 use App\Http\Controllers\Api\V1\TouristAuthController;
 use App\Http\Controllers\Api\V1\TouristEnquiryController;
@@ -36,6 +38,8 @@ Route::prefix('v1/villager')->name('api.v1.villager.')->group(function (): void 
     Route::post('/otp', [VillagerOtpController::class, 'store'])->middleware('throttle:10,1')->name('otp');
     Route::post('/otp/verify', [VillagerOtpController::class, 'verify'])->middleware('throttle:20,1')->name('otp.verify');
     Route::middleware(AuthenticateVillager::class)->group(function (): void {
+        Route::put('/push-device', [PushDeviceController::class, 'store'])->middleware('throttle:30,1')->name('push-device.store');
+        Route::delete('/push-device', [PushDeviceController::class, 'destroy'])->middleware('throttle:30,1')->name('push-device.destroy');
         Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
         Route::post('/notifications/read-all', [NotificationController::class, 'readAll'])->middleware('throttle:30,1')->name('notifications.read-all');
         Route::post('/notifications/{notification}/read', [NotificationController::class, 'read'])->whereUuid('notification')->middleware('throttle:60,1')->name('notifications.read');
@@ -47,6 +51,8 @@ Route::prefix('v1/villager')->name('api.v1.villager.')->group(function (): void 
         Route::get('/announcements', VillagerAnnouncementController::class)->name('announcements.index');
         Route::post('/application', [VillagerApplicationController::class, 'store'])->middleware('throttle:10,1')->name('application');
         Route::delete('/session', [VillagerApplicationController::class, 'destroy'])->name('logout');
+        Route::get('/content-location/map', [ListingLocationController::class, 'image'])->middleware('throttle:60,1')->name('content-location.map');
+        Route::get('/content-location/center', [ListingLocationController::class, 'center'])->middleware('throttle:20,1')->name('content-location.center');
         Route::get('/content/modules', [VillagerContentController::class, 'modules'])->name('content.modules');
         Route::get('/content/{module}/options', [VillagerContentController::class, 'options'])->name('content.options');
         Route::get('/content/{module}', [VillagerContentController::class, 'index'])->name('content.index');
@@ -73,6 +79,8 @@ Route::prefix('v1/tourist')->name('api.v1.tourist.')->group(function (): void {
     Route::post('/otp', [TouristAuthController::class, 'requestCode'])->middleware('throttle:10,1,tourist-otp')->name('otp');
     Route::post('/otp/verify', [TouristAuthController::class, 'verify'])->middleware('throttle:20,1,tourist-otp-verify')->name('otp.verify');
     Route::middleware(AuthenticateTourist::class)->group(function (): void {
+        Route::put('/push-device', [PushDeviceController::class, 'store'])->middleware('throttle:30,1')->name('push-device.store');
+        Route::delete('/push-device', [PushDeviceController::class, 'destroy'])->middleware('throttle:30,1')->name('push-device.destroy');
         Route::get('/notifications', [NotificationController::class, 'index'])->name('notifications.index');
         Route::post('/notifications/read-all', [NotificationController::class, 'readAll'])->middleware('throttle:30,1')->name('notifications.read-all');
         Route::post('/notifications/{notification}/read', [NotificationController::class, 'read'])->whereUuid('notification')->middleware('throttle:60,1')->name('notifications.read');

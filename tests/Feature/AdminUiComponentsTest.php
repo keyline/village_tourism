@@ -108,4 +108,19 @@ class AdminUiComponentsTest extends TestCase
         $photo->assertSee(route('admin.tours.photos.show', [$record, $record->photos->first(), 'original']));
         $photo->assertSee('data-preview-photo', false);
     }
+
+    public function test_listing_photo_thumbnails_open_in_the_shared_modal(): void
+    {
+        $record = (new Tour(['name' => 'Village tour']))->forceFill(['id' => 42]);
+        $record->setRelation('photos', collect([(new TourPhoto(['description' => 'Village gathering']))->forceFill(['id' => 9])]));
+        $photoRoute = 'admin.tours.photos.show';
+        $view = $this->blade('@include("admin.partials.content-photo-previews", ["record" => $record, "photoRoute" => $photoRoute]) @include("admin.partials.content-photo-gallery", ["record" => $record, "photoRoute" => $photoRoute, "galleryId" => "tour-gallery"])', compact('record', 'photoRoute'));
+
+        $view->assertSee('href="'.route($photoRoute, [$record, $record->photos->first(), 'original']).'" data-photo-viewer-open', false);
+        $view->assertSee('data-photo-caption="Village gathering"', false);
+        $view->assertSee('<dialog class="content-photo-viewer" data-photo-viewer', false);
+        $view->assertSee('dialog.showModal()', false);
+        $view->assertDontSee('target="_blank"', false);
+        $view->assertDontSee('Open full resolution photo in a new tab');
+    }
 }

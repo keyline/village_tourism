@@ -7,6 +7,7 @@ import 'package:provider/provider.dart';
 import 'package:setu/data/tourist_catalog_repository.dart';
 import 'package:setu/models/tourism_state.dart';
 import 'package:setu/models/app_banner.dart';
+import 'package:setu/models/village.dart';
 import 'package:setu/providers/tourist_catalog_provider.dart';
 import 'package:setu/widgets/app_image.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -326,6 +327,50 @@ void main() {
     );
   }
 
+  test(
+    'banners load before villages finish while listings wait for saved filters',
+    () async {
+      SharedPreferences.setMockInitialValues({
+        TouristCatalogProvider.locationPreferenceKey:
+            '{"state":"odisha","district":"42","village":"41"}',
+      });
+      final preferences = await SharedPreferences.getInstance();
+      final repository = FakeTouristCatalogRepository();
+      final villages = Completer<List<Village>>();
+      final locations = FakeLocationRepository(
+        states: [contentState],
+        villages: contentVillages,
+      )..villagesLoader = (_) => villages.future;
+      final provider = TouristCatalogProvider(
+        repository,
+        locations,
+        preferences: preferences,
+      );
+      addTearDown(provider.dispose);
+      final starting = provider.start();
+      await provider.loadBanners();
+      await Future<void>.delayed(Duration.zero);
+      expect(provider.isRestoringLocation, isTrue);
+      expect(repository.bannerStateIds, [21]);
+      expect(provider.banners, isNotEmpty);
+      expect(repository.calls, isEmpty);
+      villages.complete(contentVillages);
+      await starting;
+      expect(provider.isRestoringLocation, isFalse);
+      expect(repository.bannerCalls, 1);
+      expect(repository.calls, isNotEmpty);
+      expect(
+        repository.calls.every(
+          (call) =>
+              call['state_id'] == 21 &&
+              call['district_id'] == '42' &&
+              call['village_id'] == '41',
+        ),
+        isTrue,
+      );
+    },
+  );
+
   test('restored location scopes the first banner request', () async {
     SharedPreferences.setMockInitialValues({
       TouristCatalogProvider.locationPreferenceKey: '{"state":"jharkhand"}',
@@ -411,7 +456,13 @@ void main() {
       expect(find.byTooltip('Next banner'), findsNothing);
       await tester.pump(const Duration(seconds: 10));
       expect(find.bySemanticsLabel('Banner 1 of 1'), findsOneWidget);
-      await tester.tap(find.byKey(const Key('explore-banner-0')));
+      final action = find.descendant(
+        of: find.byKey(const Key('explore-banner-0')),
+        matching: find.text('Discover tours'),
+      );
+      await tester.ensureVisible(action);
+      await tester.pumpAndSettle();
+      await tester.tap(action);
       await tester.pumpAndSettle();
       expect(provider.module, 'tours');
       expect(provider.filters['state_id'], 20);

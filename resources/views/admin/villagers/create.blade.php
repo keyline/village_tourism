@@ -1,10 +1,10 @@
 @extends('admin.layout')
-@section('title', 'Add villager')
+@section('title', 'Add enterprise')
 @section('section-key', 'villagers')
-@section('section-title', 'Villagers')
+@section('section-title', 'Enterprises')
 @section('content')
-<x-admin.page-heading :back-url="route('admin.villagers.index')" back-label="Back to villagers">
-    <h1>Add villager</h1><p class="muted">Add contact details. New registrations require review.</p>
+<x-admin.page-heading :back-url="route('admin.villagers.index')" back-label="Back to enterprises">
+    <h1>Add enterprise</h1><p class="muted">Add contact details. New registrations require review.</p>
 </x-admin.page-heading>
 <div class="admin-card admin-card--compact">
 <form class="form admin-form--compact" method="post" action="{{ route('admin.villagers.store') }}">
@@ -18,7 +18,7 @@
     <div class="admin-form-field"><label for="villager-district">District (optional)</label><select id="villager-district" name="district_id"><option value="">Select district</option>@foreach ($districts as $district)<option value="{{ $district->id }}" data-state-id="{{ $district->state_id }}" @selected((string) old('district_id') === (string) $district->id)>{{ $district->name }}</option>@endforeach</select>@error('district_id')<p role="alert">{{ $message }}</p>@enderror</div>
     <div class="admin-form-field admin-form-full"><label for="villager-village">Village / location (optional)</label><select id="villager-village" name="village_id"><option value="">Select village</option>@foreach ($villages as $village)<option value="{{ $village->id }}" data-district-id="{{ $village->district_id }}" @selected((string) old('village_id') === (string) $village->id)>{{ $village->name }}</option>@endforeach</select>@error('village_id')<p role="alert">{{ $message }}</p>@enderror</div>
     </div>
-    <div class="actions admin-form-actions"><a class="button secondary" href="{{ route('admin.villagers.index') }}">Cancel</a><button class="button" type="submit">Add villager</button></div>
+    <div class="actions admin-form-actions"><a class="button secondary" href="{{ route('admin.villagers.index') }}">Cancel</a><button class="button" type="submit">Add enterprise</button></div>
 </form>
 </div>
 <script>

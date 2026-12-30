@@ -103,6 +103,7 @@ Future<void> chooseContentMulti(
 Future<void> fillContentLocation(
   WidgetTester tester, {
   bool villages = true,
+  bool coordinates = true,
 }) async {
   final stateField = find.byWidgetPredicate(
     (widget) => widget is AppDropdownField<String> && widget.label == 'State',
@@ -122,6 +123,24 @@ Future<void> fillContentLocation(
   if (villages) {
     await chooseContentMulti(tester, 'villages', ['Dasmantpur', 'Jeypore']);
   }
+  if (coordinates) await fillListingCoordinates(tester);
+}
+
+Future<void> fillListingCoordinates(WidgetTester tester) async {
+  final change = find.byKey(const Key('listing-change-location'));
+  if (change.evaluate().isNotEmpty) {
+    await tapVisible(tester, change);
+  }
+  await tapVisible(tester, find.byKey(const Key('listing-enter-coordinates')));
+  await tester.enterText(
+    find.byKey(const Key('listing-latitude')),
+    '19.1234567',
+  );
+  await tester.enterText(
+    find.byKey(const Key('listing-longitude')),
+    '82.7654321',
+  );
+  await tapVisible(tester, find.byKey(const Key('confirm-manual-location')));
 }
 
 Future<void> fillContentFields(WidgetTester tester, String module) async {
@@ -140,7 +159,11 @@ Future<void> fillContentFields(WidgetTester tester, String module) async {
       'Meet local makers and discover the heritage of our village.',
     );
   }
-  await fillContentLocation(tester, villages: module != 'accommodations');
+  await fillContentLocation(
+    tester,
+    villages: module != 'accommodations',
+    coordinates: !['offerings', 'local-businesses'].contains(module),
+  );
   if (['tours', 'attractions', 'events'].contains(module)) {
     await chooseContentMulti(tester, 'types', [
       module == 'tours'

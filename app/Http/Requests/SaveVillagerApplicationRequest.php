@@ -70,4 +70,10 @@ class SaveVillagerApplicationRequest extends FormRequest
     {
         return ['email.unique' => 'This email is already linked to an account. Use another email or leave this field blank.'];
     }
+
+    /** @return array<string, string> */
+    public function attributes(): array
+    {
+        return ['villager_type' => 'enterprise type'];
+    }
 }

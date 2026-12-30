@@ -11,6 +11,7 @@ class SearchScreen extends StatelessWidget {
     this.initialModule,
     this.initialCategory,
     this.initialCommunity,
+    this.nearMe = false,
     super.key,
   });
 
@@ -20,6 +21,7 @@ class SearchScreen extends StatelessWidget {
   final String? initialModule;
   final String? initialCategory;
   final String? initialCommunity;
+  final bool nearMe;
 
   @override
   Widget build(BuildContext context) => TouristCatalogView(
@@ -28,5 +30,6 @@ class SearchScreen extends StatelessWidget {
     initialModule: initialModule,
     initialCategory: initialCategory,
     initialCommunity: initialCommunity,
+    nearMe: nearMe,
   );
 }

@@ -27,7 +27,10 @@ class TouristListingController extends Controller
             'state_id' => ['nullable', 'integer', 'min:1'],
             'district_id' => ['nullable', 'integer', 'min:1'],
             'village_id' => ['nullable', 'integer', 'min:1'],
-            'sort' => ['nullable', Rule::in(['newest', 'name'])],
+            'sort' => ['required_with:latitude,longitude,radius_km', 'nullable', Rule::in(['newest', 'name', 'nearest'])],
+            'latitude' => ['required_if:sort,nearest', 'required_with:longitude,radius_km', 'numeric', 'between:-90,90'],
+            'longitude' => ['required_if:sort,nearest', 'required_with:latitude,radius_km', 'numeric', 'between:-180,180'],
+            'radius_km' => ['required_if:sort,nearest', 'required_with:latitude,longitude', 'numeric', 'between:1,100'],
             'page' => ['nullable', 'integer', 'min:1', 'max:100000'],
         ]);
 

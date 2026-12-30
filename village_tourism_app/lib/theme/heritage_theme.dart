@@ -53,7 +53,7 @@ enum HeritageRegion {
 
   String? get headerAsset => switch (this) {
     neutral => null,
-    odisha => 'assets/images/xd-odisha-header.svg',
+    odisha => 'assets/images/xd-odisha-header.png',
     jharkhand => 'assets/images/xd-jharkhand-header.webp',
   };
 

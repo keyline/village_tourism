@@ -3,13 +3,13 @@
 use App\Http\Controllers\Admin\AccommodationController;
 use App\Http\Controllers\Admin\AccommodationTypeController;
 use App\Http\Controllers\Admin\AirportController;
-use App\Http\Controllers\Admin\AnnouncementController;
+// use App\Http\Controllers\Admin\AnnouncementController;
 use App\Http\Controllers\Admin\AppBannerController;
 use App\Http\Controllers\Admin\AppContactSettingController;
 use App\Http\Controllers\Admin\AppUpdateSettingController;
 use App\Http\Controllers\Admin\AttractionController;
 use App\Http\Controllers\Admin\AttractionTypeController;
-use App\Http\Controllers\Admin\CategoryController;
+// use App\Http\Controllers\Admin\CategoryController;
 use App\Http\Controllers\Admin\CommunityController;
 use App\Http\Controllers\Admin\ContentDeletionController;
 use App\Http\Controllers\Admin\ContentPhotoController;
@@ -29,7 +29,7 @@ use App\Http\Controllers\Admin\PendingVillagerController;
 use App\Http\Controllers\Admin\ProductCategoryController;
 use App\Http\Controllers\Admin\RailStationController;
 use App\Http\Controllers\Admin\RefreshController;
-use App\Http\Controllers\Admin\ReportController;
+// use App\Http\Controllers\Admin\ReportController;
 use App\Http\Controllers\Admin\StateController;
 use App\Http\Controllers\Admin\TalukaController;
 use App\Http\Controllers\Admin\TourController;
@@ -43,6 +43,7 @@ use App\Http\Controllers\Admin\VillageMapController;
 use App\Http\Controllers\Admin\VillagerController;
 use App\Http\Controllers\Admin\VillagerManagementController;
 use App\Http\Middleware\AuthenticateSuperAdmin;
+use App\Http\Middleware\ProtectMasterEdits;
 use App\Services\ContentModules;
 use Illuminate\Support\Facades\Route;
 
@@ -56,7 +57,7 @@ Route::post('/admin/otp/resend', [OtpController::class, 'resend'])->middleware('
 Route::post('/admin/refresh', [RefreshController::class, 'store'])->middleware('throttle:10,1')->name('admin.refresh');
 Route::post('/admin/logout', [DashboardController::class, 'destroy'])->name('admin.logout');
 
-Route::middleware(AuthenticateSuperAdmin::class)->group(function (): void {
+Route::middleware([AuthenticateSuperAdmin::class, ProtectMasterEdits::class])->group(function (): void {
     Route::delete('/admin/{module}/{content}', [ContentDeletionController::class, 'destroy'])->whereIn('module', array_keys(ContentModules::MODELS))->whereNumber('content')->name('admin.content.destroy');
     Route::get('/admin/app-settings/app-updates', [AppUpdateSettingController::class, 'edit'])->name('admin.app-update-settings.edit');
     Route::put('/admin/app-settings/app-updates', [AppUpdateSettingController::class, 'update'])->name('admin.app-update-settings.update');
@@ -129,7 +130,7 @@ Route::middleware(AuthenticateSuperAdmin::class)->group(function (): void {
     Route::put('/admin/villages/{village}', [VillageController::class, 'update'])->name('admin.villages.update');
     Route::post('/admin/villages/{village}/retire', [VillageController::class, 'retire'])->name('admin.villages.retire');
     Route::post('/admin/villages/{village}/enable', [VillageController::class, 'enable'])->name('admin.villages.enable');
-    Route::get('/admin/categories', [CategoryController::class, 'index'])->name('admin.categories.index');
+    // Route::get('/admin/categories', [CategoryController::class, 'index'])->name('admin.categories.index');
     Route::get('/admin/districts', [DistrictController::class, 'index'])->name('admin.districts.index');
     Route::get('/admin/talukas', [TalukaController::class, 'index'])->name('admin.talukas.index');
     Route::get('/admin/talukas/create', [TalukaController::class, 'create'])->name('admin.talukas.create');
@@ -163,12 +164,12 @@ Route::middleware(AuthenticateSuperAdmin::class)->group(function (): void {
     Route::put('/admin/rail-stations/{railStation}', [RailStationController::class, 'update'])->name('admin.rail-stations.update');
     Route::post('/admin/rail-stations/{railStation}/disable', [RailStationController::class, 'disable'])->name('admin.rail-stations.disable');
     Route::post('/admin/rail-stations/{railStation}/enable', [RailStationController::class, 'enable'])->name('admin.rail-stations.enable');
-    Route::get('/admin/categories/create', [CategoryController::class, 'create'])->name('admin.categories.create');
-    Route::post('/admin/categories', [CategoryController::class, 'store'])->name('admin.categories.store');
-    Route::get('/admin/categories/{category}/edit', [CategoryController::class, 'edit'])->name('admin.categories.edit');
-    Route::put('/admin/categories/{category}', [CategoryController::class, 'update'])->name('admin.categories.update');
-    Route::post('/admin/categories/{category}/retire', [CategoryController::class, 'retire'])->name('admin.categories.retire');
-    Route::post('/admin/categories/{category}/enable', [CategoryController::class, 'enable'])->name('admin.categories.enable');
+    // Route::get('/admin/categories/create', [CategoryController::class, 'create'])->name('admin.categories.create');
+    // Route::post('/admin/categories', [CategoryController::class, 'store'])->name('admin.categories.store');
+    // Route::get('/admin/categories/{category}/edit', [CategoryController::class, 'edit'])->name('admin.categories.edit');
+    // Route::put('/admin/categories/{category}', [CategoryController::class, 'update'])->name('admin.categories.update');
+    // Route::post('/admin/categories/{category}/retire', [CategoryController::class, 'retire'])->name('admin.categories.retire');
+    // Route::post('/admin/categories/{category}/enable', [CategoryController::class, 'enable'])->name('admin.categories.enable');
     Route::get('/admin/villagers', [VillagerController::class, 'index'])->name('admin.villagers.index');
     Route::get('/admin/villagers/create', [VillagerController::class, 'create'])->name('admin.villagers.create');
     Route::post('/admin/villagers', [VillagerController::class, 'store'])->name('admin.villagers.store');
@@ -257,12 +258,12 @@ Route::middleware(AuthenticateSuperAdmin::class)->group(function (): void {
     Route::put('/admin/tourists/{tourist}', [TouristController::class, 'update'])->name('admin.tourists.update');
     Route::post('/admin/tourists/{tourist}/deactivate', [TouristController::class, 'deactivate'])->name('admin.tourists.deactivate');
     Route::get('/admin/tourists/{tourist}', [TouristController::class, 'show'])->name('admin.tourists.show');
-    Route::get('/admin/reports', [ReportController::class, 'index'])->name('admin.reports.index');
-    Route::get('/admin/reports/{report}', [ReportController::class, 'show'])->name('admin.reports.show');
-    Route::get('/admin/announcements', [AnnouncementController::class, 'index'])->name('admin.announcements.index');
-    Route::get('/admin/announcements/create', [AnnouncementController::class, 'create'])->name('admin.announcements.create');
-    Route::post('/admin/announcements', [AnnouncementController::class, 'store'])->name('admin.announcements.store');
-    Route::get('/admin/announcements/{announcement}', [AnnouncementController::class, 'show'])->name('admin.announcements.show');
+    // Route::get('/admin/reports', [ReportController::class, 'index'])->name('admin.reports.index');
+    // Route::get('/admin/reports/{report}', [ReportController::class, 'show'])->name('admin.reports.show');
+    // Route::get('/admin/announcements', [AnnouncementController::class, 'index'])->name('admin.announcements.index');
+    // Route::get('/admin/announcements/create', [AnnouncementController::class, 'create'])->name('admin.announcements.create');
+    // Route::post('/admin/announcements', [AnnouncementController::class, 'store'])->name('admin.announcements.store');
+    // Route::get('/admin/announcements/{announcement}', [AnnouncementController::class, 'show'])->name('admin.announcements.show');
     Route::get('/admin/villagers/{villagerProfile}/edit', [VillagerManagementController::class, 'edit'])->name('admin.villagers.edit');
     Route::put('/admin/villagers/{villagerProfile}', [VillagerManagementController::class, 'update'])->name('admin.villagers.update');
     Route::post('/admin/villagers/{villagerProfile}/disable', [VillagerManagementController::class, 'disable'])->name('admin.villagers.disable');

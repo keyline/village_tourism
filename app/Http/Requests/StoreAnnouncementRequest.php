@@ -85,10 +85,16 @@ class StoreAnnouncementRequest extends FormRequest
                             ->orWhereHas('villages', fn ($villages) => $villages->whereIn('villages.id', $villageIds));
                     })->count();
                 if ($activeCount !== count($ids)) {
-                    $validator->errors()->add('selected_villager_ids', 'Choose approved, active villagers linked to the selected villages.');
+                    $validator->errors()->add('selected_villager_ids', 'Choose approved, active enterprises linked to the selected villages.');
                 }
             }
         }];
+    }
+
+    /** @return array<string, string> */
+    public function attributes(): array
+    {
+        return ['selected_villager_ids' => 'selected enterprises', 'selected_villager_ids.*' => 'selected enterprise'];
     }
 
     private function selectsUsers(): bool

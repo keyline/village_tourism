@@ -122,7 +122,7 @@ class Enquiries
             $users = User::query()->whereKey($recipients->pluck('user_id'))->where('role', 'villager')->where('is_active', true)->lockForUpdate()->pluck('id');
             $recipients = $recipients->whereIn('user_id', $users);
             if ($recipients->count() !== count($ids)) {
-                throw ValidationException::withMessages(['villager_ids' => 'Choose approved, active villagers linked to the villages for this listing.']);
+                throw ValidationException::withMessages(['villager_ids' => 'Choose approved, active enterprises linked to the villages for this listing.']);
             }
             $enquiry->recipients()->attach($recipients->modelKeys());
             $this->notifications->enquiryReceived($enquiry, $recipients->pluck('user_id'));

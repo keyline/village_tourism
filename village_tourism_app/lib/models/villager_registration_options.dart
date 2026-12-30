@@ -19,7 +19,7 @@ class VillagerRegistrationOptions {
       final value = row as Map<String, dynamic>;
       final field = value['detail_field'] as String;
       if (!['guide_type', 'other_type'].contains(field)) {
-        throw const FormatException('Unsupported villager type.');
+        throw const FormatException('Unsupported enterprise type.');
       }
       return VillagerTypeOption(
         value: value['value'] as String,
@@ -27,7 +27,7 @@ class VillagerRegistrationOptions {
       );
     }).toList();
     if (types.map((type) => type.value).toSet().length != types.length) {
-      throw const FormatException('Duplicate villager types.');
+      throw const FormatException('Duplicate enterprise types.');
     }
     return VillagerRegistrationOptions(
       types: List.unmodifiable(types),
@@ -44,12 +44,12 @@ class VillagerRegistrationOptions {
 
   String? validateDetails(String type, String guideType, String otherType) {
     final option = typeFor(type);
-    if (option == null) return 'Select an available villager type.';
+    if (option == null) return 'Select an available enterprise type.';
     if (option.detailField == 'guide_type' && !guideTypes.contains(guideType)) {
       return 'Select an available guide type.';
     }
     if (option.detailField == 'other_type') {
-      if (otherType.trim().isEmpty) return 'Describe your villager type.';
+      if (otherType.trim().isEmpty) return 'Describe your enterprise type.';
       if (otherType.trim().length > 100) return 'Use up to 100 characters.';
     }
     return null;

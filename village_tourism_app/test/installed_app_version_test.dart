@@ -9,7 +9,7 @@ void main() {
   setUp(() {
     PackageInfo.setMockInitialValues(
       appName: 'SETU',
-      packageName: 'com.example.setu_app',
+      packageName: 'com.setu.app',
       version: '2.0.0',
       buildNumber: '1',
       buildSignature: '',
@@ -43,7 +43,7 @@ void main() {
             minimumVersion: AppVersion.parse('1.0.0'),
             storeUrl: Uri.parse(
               platform == MobilePlatform.android
-                  ? 'https://play.google.com/store/apps/details?id=com.example.setu_app'
+                  ? 'https://play.google.com/store/apps/details?id=com.setu.app'
                   : 'https://apps.apple.com/app/id123456789',
             ),
           ),

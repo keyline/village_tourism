@@ -78,6 +78,73 @@ void main() {
     );
   });
 
+  for (final state in ['jharkhand', 'odisha']) {
+    testWidgets(
+      '$state categories stay full width with a swipe hint and scroll indicator',
+      (tester) async {
+        tester.view.devicePixelRatio = 1;
+        tester.view.physicalSize = const Size(320, 844);
+        tester.platformDispatcher.textScaleFactorTestValue = 1.5;
+        addTearDown(tester.view.reset);
+        addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+        final repository = FakeTouristCatalogRepository();
+        await pumpCatalog(tester, repository);
+        await chooseCatalogLocation(tester, 'state', state);
+        final strip = find.byKey(const PageStorageKey('catalog-modules'));
+        final indicator = find.byKey(
+          const Key('catalog-category-scroll-indicator'),
+        );
+        final hint = find.byKey(const Key('catalog-category-swipe-hint'));
+        final catalog = tester.element(strip).read<TouristCatalogProvider>();
+        final scrollbar = tester.widget<RawScrollbar>(indicator);
+        final position = tester
+            .state<ScrollableState>(
+              find
+                  .descendant(of: strip, matching: find.byType(Scrollable))
+                  .first,
+            )
+            .position;
+        expect(hint.hitTestable(), findsOneWidget);
+        expect(find.byTooltip('More categories'), findsNothing);
+        expect(find.byTooltip('Previous categories'), findsNothing);
+        expect(tester.getSize(strip).width, tester.getSize(indicator).width);
+        expect(scrollbar.thumbVisibility, isTrue);
+        expect(scrollbar.controller!.position, same(position));
+        final requests = repository.calls.length;
+        await tester.drag(strip, const Offset(-180, 0));
+        await tester.pumpAndSettle();
+        expect(position.pixels, greaterThan(0));
+        expect(catalog.module, isNull);
+        expect(repository.calls.length, requests);
+        await tester.drag(strip, const Offset(-1400, 0));
+        await tester.pumpAndSettle();
+        expect(position.pixels, closeTo(position.maxScrollExtent, 1));
+        await tester.tap(find.widgetWithText(ChoiceChip, 'Local businesses'));
+        await tester.pumpAndSettle();
+        expect(catalog.module, 'local-businesses');
+        expect(repository.calls.last['module'], 'local-businesses');
+        await tester.drag(strip, const Offset(1400, 0));
+        await tester.pumpAndSettle();
+        expect(position.pixels, closeTo(0, 1));
+        await tester.tap(find.widgetWithText(ChoiceChip, 'All'));
+        await tester.pumpAndSettle();
+        expect(catalog.module, isNull);
+        final narrowViewport = position.viewportDimension;
+        tester.view.physicalSize = const Size(1400, 1000);
+        await tester.pumpAndSettle();
+        expect(position.viewportDimension, greaterThan(narrowViewport));
+        expect(
+          position.pixels,
+          inInclusiveRange(position.minScrollExtent, position.maxScrollExtent),
+        );
+        tester.view.physicalSize = const Size(320, 844);
+        await tester.pumpAndSettle();
+        expect(hint.hitTestable(), findsOneWidget);
+        expect(tester.takeException(), isNull);
+      },
+    );
+  }
+
   testWidgets('module filters follow the search field and show approved data', (
     tester,
   ) async {

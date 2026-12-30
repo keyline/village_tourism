@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Http\Resources\EnquiryResource;
 use App\Models\AccommodationType;
 use App\Models\Category;
 use App\Models\District;
@@ -88,10 +89,106 @@ class TouristEnquiryTest extends TestCase
         return $record;
     }
 
+    #[DataProvider('modules')]
+    public function test_renamed_listing_titles_are_current_for_tourists_and_hosts_without_rewriting_history(string $module): void
+    {
+        $host = $this->host();
+        $record = $this->listing($module, $host);
+        [$token, $profile] = $this->tourist();
+        $enquiry = Enquiry::factory()->create(['tourist_profile_id' => $profile, 'module' => $module, 'content_id' => $record->id]);
+        $enquiry->recipients()->attach($host->id);
+        $record->update(['name' => 'Renamed village experience']);
+
+        $this->withToken($token)->getJson('/api/v1/tourist/enquiries')->assertOk()
+            ->assertJsonPath('data.0.listing.name', 'Village craft trail')
+            ->assertJsonPath('data.0.listing.current_name', 'Renamed village experience')
+            ->assertJsonPath('data.0.listing.display_name', 'Renamed village experience')
+            ->assertJsonPath('data.0.listing.available', true);
+        $this->getJson('/api/v1/tourist/enquiries/'.$enquiry->id)->assertOk()
+            ->assertJsonPath('data.listing.display_name', 'Renamed village experience');
+        $this->withToken(app(VillagerSession::class)->issue($host->phone))
+            ->getJson('/api/v1/villager/enquiries')->assertOk()
+            ->assertJsonPath('data.0.listing.display_name', 'Renamed village experience');
+        $this->getJson('/api/v1/villager/enquiries/'.$enquiry->id)->assertOk()
+            ->assertJsonPath('data.listing.display_name', 'Renamed village experience');
+        $this->postJson('/api/v1/villager/enquiries/'.$enquiry->id.'/reply', ['message' => 'Please visit the village information desk.'])
+            ->assertOk()->assertJsonPath('data.listing.display_name', 'Renamed village experience');
+        $this->assertDatabaseHas('enquiries', ['id' => $enquiry->id, 'listing_name' => 'Village craft trail', 'status' => 'replied']);
+    }
+
+    #[DataProvider('modules')]
+    public function test_unpublished_listing_names_are_hidden_and_enquiry_snapshots_remain_readable(string $module): void
+    {
+        $host = $this->host();
+        $record = $this->listing($module, $host);
+        [$token, $profile] = $this->tourist();
+        $enquiry = Enquiry::factory()->create(['tourist_profile_id' => $profile, 'module' => $module, 'content_id' => $record->id]);
+        $record->forceFill(['name' => 'Private unpublished title', 'status' => 'pending'])->save();
+
+        $this->withToken($token)->getJson('/api/v1/tourist/enquiries')->assertOk()
+            ->assertJsonPath('data.0.listing.current_name', null)
+            ->assertJsonPath('data.0.listing.display_name', 'Village craft trail')
+            ->assertJsonPath('data.0.listing.available', false)
+            ->assertDontSee('Private unpublished title');
+        $this->getJson('/api/v1/tourist/enquiries/'.$enquiry->id)->assertOk()
+            ->assertJsonPath('data.listing.name', 'Village craft trail')
+            ->assertJsonPath('data.listing.available', false)->assertDontSee('Private unpublished title');
+    }
+
+    /** @return array<string, array{string}> */
+    public static function unavailableListings(): array
+    {
+        return array_combine(
+            ['deapproved', 'deactivated', 'deleted', 'removed', 'village', 'state', 'district'],
+            array_map(fn (string $reason): array => [$reason], ['deapproved', 'deactivated', 'deleted', 'removed', 'village', 'state', 'district']),
+        );
+    }
+
+    #[DataProvider('unavailableListings')]
+    public function test_unavailable_listings_fall_back_to_saved_names(string $reason): void
+    {
+        $host = $this->host();
+        $record = $this->listing('tours', $host);
+        [$token, $profile] = $this->tourist();
+        $enquiry = Enquiry::factory()->create(['tourist_profile_id' => $profile, 'content_id' => $record->id]);
+        $record->update(['name' => 'Unavailable new title']);
+        match ($reason) {
+            'deleted' => $record->delete(),
+            'removed' => $record->forceDelete(),
+            'village' => $host->village->forceFill(['status' => 'retired'])->save(),
+            'state' => State::query()->whereKey($host->village->state_id)->update(['status' => 'disabled']),
+            'district' => District::query()->whereKey($host->village->district_id)->update(['status' => 'disabled']),
+            default => $record->forceFill(['status' => $reason])->save(),
+        };
+
+        $this->withToken($token)->getJson('/api/v1/tourist/enquiries/'.$enquiry->id)->assertOk()
+            ->assertJsonPath('data.listing.current_name', null)
+            ->assertJsonPath('data.listing.display_name', 'Village craft trail')
+            ->assertJsonPath('data.listing.available', false)->assertDontSee('Unavailable new title');
+        $this->assertDatabaseHas('enquiries', ['id' => $enquiry->id, 'listing_name' => 'Village craft trail']);
+    }
+
+    public function test_enquiry_listing_titles_are_loaded_in_one_query_per_module(): void
+    {
+        $record = $this->listing('tours', $this->host());
+        Enquiry::factory()->count(10)->create(['content_id' => $record->id]);
+        DB::enableQueryLog();
+        DB::flushQueryLog();
+        try {
+            $items = Enquiry::query()->with('listing')->get();
+            $data = EnquiryResource::collection($items)->resolve();
+            $this->assertCount(10, $data);
+            $this->assertSame('Village craft trail', $data[0]['listing']['current_name']);
+            $this->assertCount(2, DB::getQueryLog());
+        } finally {
+            DB::disableQueryLog();
+        }
+    }
+
     /** @return array{name: string, phone: string, message: string, request_key: string} */
     private function details(): array
     {
-        return ['name' => 'Mira', 'phone' => '+91 98765 43210', 'message' => 'Could you share availability and more details?', 'request_key' => str_repeat('a', 32)];
+        return ['name' => 'Mira', 'phone' => '9876543210', 'message' => 'Could you share availability and more details?', 'request_key' => str_repeat('a', 32)];
     }
 
     /** @return array<string, array{string}> */

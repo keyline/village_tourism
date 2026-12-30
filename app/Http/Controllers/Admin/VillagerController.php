@@ -33,7 +33,7 @@ class VillagerController extends Controller
         $data = $request->validate([
             'first_name' => ['required', 'string', 'max:40'],
             'last_name' => ['nullable', 'string', 'max:40'],
-            'phone' => ['required', 'regex:/^[6-9][0-9]{9}$/', Rule::unique('villager_profiles', 'phone')],
+            'phone' => ['required', 'regex:/\\A[6-9][0-9]{9}\\z/', Rule::unique('villager_profiles', 'phone')],
             'email' => ['nullable', 'email', 'max:255', Rule::unique('users', 'email')],
             'state_id' => ['nullable', 'required_with:district_id,village_id', 'integer', Rule::exists('states', 'id')->where('status', 'active')],
             'district_id' => ['nullable', 'required_with:village_id', 'integer', Rule::exists('districts', 'id')->where('state_id', $request->input('state_id'))->where('status', 'active')],
@@ -61,7 +61,7 @@ class VillagerController extends Controller
             return $profile;
         }, 3);
 
-        return redirect()->route('admin.villagers.show', $profile)->with('status', 'Villager added. Review the registration before approval.');
+        return redirect()->route('admin.villagers.show', $profile)->with('status', 'Enterprise added. Review the registration before approval.');
     }
 
     public function index(Request $request): View

@@ -10,8 +10,10 @@ class ListingLocation extends StatelessWidget {
   const ListingLocation({required this.listing, super.key});
   final TouristListing listing;
 
-  Future<void> _openMap(BuildContext context) async {
-    final locations = listing.locationsForMap;
+  Future<void> _openMap(BuildContext context, {bool villages = false}) async {
+    final locations = villages
+        ? listing.villageLocations
+        : listing.locationsForMap;
     final place = locations.length == 1
         ? locations.first
         : await showAppSelectionSheet<ListingMapLocation>(
@@ -40,7 +42,7 @@ class ListingLocation extends StatelessWidget {
   Widget build(BuildContext context) {
     final isJharkhand =
         Theme.of(context).colorScheme.primary == JharkhandColors.primary;
-    final locations = listing.locationsForMap;
+    final locations = listing.villageLocations;
     final area = [
       listing.district,
       listing.state,
@@ -53,7 +55,7 @@ class ListingLocation extends StatelessWidget {
               button: true,
               label: 'View all ${locations.length} villages',
               child: InkWell(
-                onTap: () => _openMap(context),
+                onTap: () => _openMap(context, villages: true),
                 borderRadius: BorderRadius.circular(8),
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(minHeight: 48),

@@ -41,7 +41,7 @@ class AboutScreen extends StatelessWidget {
                   Text('Accounts & privacy'),
                   SizedBox(height: 4),
                   Text(
-                    'Tourists sign in by email. Villagers use a mobile number and need manual approval. Share your phone only when you want a host to contact you.',
+                    'Tourists sign in by email. Enterprises use a mobile number and need manual approval. Share your phone only when you want a host to contact you.',
                   ),
                   SizedBox(height: 14),
                   Text('Enquiries & payments'),

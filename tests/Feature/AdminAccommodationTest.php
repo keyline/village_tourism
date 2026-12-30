@@ -55,8 +55,9 @@ class AdminAccommodationTest extends TestCase
             'state_id' => $taluka->state_id,
             'district_id' => $taluka->district_id,
             'taluka_id' => $taluka->id,
+            'latitude' => 19.1234567, 'longitude' => 82.7654321,
             'village_ids' => [$village->id],
-            'contact_numbers' => ['06854 231127', '+91 9876543210'],
+            'contact_numbers' => ['9123456789', '9876543210'],
         ];
     }
 
@@ -70,6 +71,7 @@ class AdminAccommodationTest extends TestCase
             'accommodation_type_id' => $type->id,
             'state_id' => $taluka->state_id,
             'district_id' => $taluka->district_id,
+            'latitude' => 19.1234567, 'longitude' => 82.7654321,
             'village_ids' => [$village->id],
         ];
 
@@ -102,7 +104,7 @@ class AdminAccommodationTest extends TestCase
         $villager = VillagerProfile::factory()->create(['village_id' => $village->id]);
         $data = $this->details($category, $type, $taluka);
 
-        $this->get(route('admin.accommodations.create'))->assertOk()->assertSee('Villagers');
+        $this->get(route('admin.accommodations.create'))->assertOk()->assertSee('Enterprises');
         $this->post(route('admin.accommodations.store'), [...$data, 'villager_ids' => [$villager->id]])->assertSessionHasErrors('villager_ids');
         $this->post(route('admin.accommodations.store'), [...$data, 'village_ids' => [$otherVillage->id], 'villager_ids' => [$villager->id]])->assertSessionHasErrors('villager_ids');
         $this->post(route('admin.accommodations.store'), [...$data, 'village_ids' => [$village->id], 'villager_ids' => [$villager->id]])->assertRedirect();
@@ -133,18 +135,18 @@ class AdminAccommodationTest extends TestCase
         $this->assertSame('approved', $accommodation->status);
         $this->assertSame($data['youtube_video_urls'], $accommodation->youtube_video_urls);
         $this->assertSame($taluka->id, $accommodation->taluka_id);
-        $this->assertSame(['06854 231127', '+91 9876543210'], $accommodation->contacts()->pluck('number')->all());
+        $this->assertSame(['9123456789', '9876543210'], $accommodation->contacts()->pluck('number')->all());
         $this->get(route('admin.accommodations.index'))->assertOk()->assertSee('Hotel Hello Jeypore')->assertSee('Jeypore');
-        $this->get(route('admin.accommodations.show', $accommodation))->assertOk()->assertSee('+91 9876543210');
+        $this->get(route('admin.accommodations.show', $accommodation))->assertOk()->assertSee('9876543210')->assertSee('Disapprove')->assertDontSee('Deapprove')->assertDontSee('>Delete</button>', false);
 
         $this->post(route('admin.accommodations.approve', $accommodation), ['version' => 2])->assertConflict();
         $this->assertSame('approved', $accommodation->fresh()->status);
         $this->post(route('admin.accommodations.deapprove', $accommodation), ['version' => 1])->assertConflict();
         $this->post(route('admin.accommodations.deapprove', $accommodation), ['version' => 2])->assertRedirect();
-        $this->put(route('admin.accommodations.update', $accommodation), [...$data, 'version' => 3, 'contact_numbers' => ['06854 231127']])
+        $this->put(route('admin.accommodations.update', $accommodation), [...$data, 'version' => 3, 'contact_numbers' => ['9123456789']])
             ->assertRedirect()->assertSessionHasNoErrors();
         $this->assertSame('deapproved', $accommodation->fresh()->status);
-        $this->assertSame(['06854 231127'], $accommodation->contacts()->pluck('number')->all());
+        $this->assertSame(['9123456789'], $accommodation->contacts()->pluck('number')->all());
         $this->post(route('admin.accommodations.deactivate', $accommodation), ['version' => 4])->assertRedirect();
         $this->get(route('admin.accommodations.edit', $accommodation))->assertOk();
         $this->assertDatabaseCount('accommodation_reviews', 3);

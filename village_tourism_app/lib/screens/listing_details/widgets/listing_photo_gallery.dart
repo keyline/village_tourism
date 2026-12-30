@@ -28,6 +28,7 @@ class _ListingPhotoGalleryState extends State<ListingPhotoGallery> {
       widget.photoBuilder?.call(index, thumbnail) ??
       AppImage(
         asset: widget.photos[index],
+        thumbnail: thumbnail,
         fallback: widget.module == null
             ? null
             : ListingPhotoFallback(

@@ -6,18 +6,55 @@ import 'package:dio/dio.dart';
 import '../providers/connection_provider.dart';
 
 import '../models/listing_photo.dart';
+import '../models/listing_coordinates.dart';
 import '../models/villager_content.dart';
 import '../service/api_client.dart';
 import '../service/app_constants.dart';
 import '../service/api_endpoints.dart';
 
 class VillagerContentRepository {
-  VillagerContentRepository({this._client, this._connection});
+  VillagerContentRepository({this._client, this._connection}) {
+    _mapClient = _client;
+  }
   final ConnectionProvider? _connection;
   Dio? _client;
+  Dio? _mapClient;
+  Dio get _maps => _mapClient ??= createApiClient();
   Dio get _dio => _client ??= createApiClient(connection: _connection);
   Options _authorized(String token) =>
       Options(headers: {'Authorization': 'Bearer $token'});
+
+  Future<ListingMapCenter> fetchMapCenter(
+    String token,
+    Map<String, dynamic> area,
+  ) async {
+    final response = await _maps.get<Map<String, dynamic>>(
+      'villager/content-location/center',
+      queryParameters: area,
+      options: _authorized(token),
+    );
+    return ListingMapCenter.fromJson(response.data!);
+  }
+
+  Future<Uint8List> fetchLocationMap(
+    String token,
+    ListingCoordinates point,
+    int zoom, {
+    int height = 240,
+  }) async {
+    final response = await _maps.get<List<int>>(
+      'villager/content-location/map',
+      queryParameters: {
+        'latitude': point.latitude,
+        'longitude': point.longitude,
+        'zoom': zoom,
+        'width': 360,
+        'height': height,
+      },
+      options: _authorized(token).copyWith(responseType: ResponseType.bytes),
+    );
+    return Uint8List.fromList(response.data!);
+  }
 
   Future<List<ContentSection>> fetchModules(String token) async {
     final response = await _dio.get<Map<String, dynamic>>(
@@ -180,5 +217,8 @@ class VillagerContentRepository {
     return Uint8List.fromList(response.data!);
   }
 
-  void close() => _client?.close(force: true);
+  void close() {
+    _client?.close(force: true);
+    if (!identical(_client, _mapClient)) _mapClient?.close(force: true);
+  }
 }

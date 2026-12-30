@@ -3,7 +3,6 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\Attraction;
 use App\Models\AttractionType;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -46,7 +45,6 @@ class AttractionTypeController extends Controller
     {
         abort_if($attractionType->status !== 'active', 409);
         $data = $this->validatedType($request, $attractionType);
-        abort_if($data['name'] !== $attractionType->name && Attraction::query()->whereJsonContains('types', $attractionType->name)->exists(), 409, 'This attraction type is used by an attraction. Add a new type instead.');
         $attractionType->update($data);
 
         return redirect()->route('admin.attraction-types.index')->with('status', 'Attraction type updated.');

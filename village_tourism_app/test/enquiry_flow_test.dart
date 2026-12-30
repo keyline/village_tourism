@@ -62,6 +62,66 @@ Future<void> openForm(WidgetTester tester) async {
 }
 
 void main() {
+  for (final available in [true, false]) {
+    testWidgets(
+      available
+          ? 'renamed enquiry titles appear in My Activity with original names in details'
+          : 'unavailable listings retain readable enquiry cards and details',
+      (tester) async {
+        final fixtures = await pumpEnquiries(tester);
+        await openForm(tester);
+        fixtures.enquiries.sender = () async {
+          final enquiry = enquiryFixture(
+            email: 'traveller@example.com',
+            currentListingName: available ? 'Renamed village experience' : null,
+            listingAvailable: available,
+          );
+          fixtures.enquiries.records.add(enquiry);
+          return enquiry;
+        };
+        await enterRequestField(tester, 'request-name', 'Mira');
+        await enterRequestField(
+          tester,
+          'enquiry-message',
+          'Please share availability and details about the trail.',
+        );
+        await tapVisible(tester, find.byKey(const Key('submit-enquiry')));
+        expect(find.byType(EnquiryDetailsScreen), findsOneWidget);
+        if (available) {
+          expect(find.text('Renamed village experience'), findsOneWidget);
+          expect(find.text('Enquired as: Village craft trail'), findsOneWidget);
+          expect(find.text('Listing unavailable'), findsNothing);
+        } else {
+          expect(find.text('Village craft trail'), findsOneWidget);
+          expect(find.text('Listing unavailable'), findsOneWidget);
+        }
+        await tapVisible(tester, find.text('View My Activity'));
+        final card = find.byType(EnquiryCard);
+        expect(card, findsOneWidget);
+        expect(
+          find.descendant(
+            of: card,
+            matching: find.text(
+              available ? 'Renamed village experience' : 'Village craft trail',
+            ),
+          ),
+          findsOneWidget,
+        );
+        await tapVisible(tester, card);
+        expect(find.byType(EnquiryDetailsScreen), findsOneWidget);
+        expect(
+          find.text(
+            available
+                ? 'Enquired as: Village craft trail'
+                : 'Listing unavailable',
+          ),
+          findsOneWidget,
+        );
+        expect(tester.takeException(), isNull);
+      },
+    );
+  }
+
   testWidgets('unassigned listing sends an enquiry to the SETU team', (
     tester,
   ) async {

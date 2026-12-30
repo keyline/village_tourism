@@ -58,13 +58,16 @@ class AdminVillagerCreationTest extends TestCase
         $this->assertDatabaseCount('villager_profiles', 0);
 
         $this->signIn();
-        $this->get(route('admin.villagers.create'))->assertOk()->assertDontSee('Villager type')
+        $this->get(route('admin.villagers.create'))->assertOk()->assertDontSee('Enterprise type')
+            ->assertSee('Add enterprise')->assertDontSee('Add villager')
             ->assertSee('id="villager-state"', false)->assertSee('id="villager-district"', false)
             ->assertSee('data-district-id="'.$first->district_id.'"', false);
-        $this->post(route('admin.villagers.store'), $data)->assertRedirect();
+        $this->post(route('admin.villagers.store'), $data)->assertRedirect()
+            ->assertSessionHas('status', 'Enterprise added. Review the registration before approval.');
 
         $profile = VillagerProfile::query()->firstOrFail();
         $this->assertSame('Ramesh Mandar', $profile->user->name);
+        $this->assertSame('villager', $profile->user->role);
         $this->assertSame('pending', $profile->approval_status);
         $this->assertSame($first->id, $profile->village_id);
         $this->assertSame([$first->id], $profile->villages()->orderBy('villages.id')->pluck('villages.id')->all());
@@ -97,6 +100,9 @@ class AdminVillagerCreationTest extends TestCase
         $this->post(route('admin.villagers.store'), [...$data, 'village_id' => $otherVillage->id])->assertSessionHasErrors('village_id');
         $this->post(route('admin.villagers.store'), [...$data, 'district_id' => $otherDistrict->id, 'village_id' => $village->id])->assertSessionHasErrors('village_id');
         $data['village_id'] = $village->id;
+        foreach (['81179 70083', '+918117970083', '81179-70083', ' 8117970083', '8117970083 ', '811797008a'] as $phone) {
+            $this->post(route('admin.villagers.store'), [...$data, 'phone' => $phone])->assertSessionHasErrors('phone');
+        }
         $this->post(route('admin.villagers.store'), $data + ['role' => 'super_admin'])->assertStatus(422);
         $this->post(route('admin.villagers.store'), $data)->assertRedirect();
         $this->post(route('admin.villagers.store'), $data)->assertSessionHasErrors('phone');
@@ -111,7 +117,7 @@ class AdminVillagerCreationTest extends TestCase
         $this->post(route('admin.villagers.store'), $this->details([$first->id]))->assertRedirect();
         $profile = VillagerProfile::query()->firstOrFail();
 
-        $this->get(route('admin.villagers.edit', $profile))->assertOk()->assertDontSee('Villager type')->assertSee('name="village_id"', false);
+        $this->get(route('admin.villagers.edit', $profile))->assertOk()->assertDontSee('Enterprise type')->assertSee('name="village_id"', false);
         $this->put(route('admin.villagers.update', $profile), [
             'name' => 'Ramesh Mandar', 'email' => 'ramesh@example.com', 'address' => '',
             'state_id' => $second->state_id, 'district_id' => $second->district_id, 'village_id' => $second->id,

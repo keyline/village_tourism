@@ -128,7 +128,7 @@ class VillagerManagementTest extends TestCase
         $removed = VillagerProfile::factory()->create(['phone' => '9234567890']);
         $removed->delete();
         $token = app(VillagerSession::class)->issue($profile->phone);
-        foreach (['', '12345', '5123456789', '987654321a', $other->phone, $removed->phone] as $phone) {
+        foreach (['', '12345', '5123456789', '98765 43210', '+919876543210', '98765-43210', ' 9876543210', '9876543210 ', '987654321a', $other->phone, $removed->phone] as $phone) {
             $this->put(route('admin.villagers.update', $profile), [...$this->details($profile), 'phone' => $phone])->assertSessionHasErrors('phone');
         }
         $this->assertDatabaseHas('villager_profiles', ['id' => $profile->id, 'phone' => '9876543210', 'submission_version' => 1]);

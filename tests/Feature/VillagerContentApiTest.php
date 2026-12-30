@@ -54,6 +54,9 @@ class VillagerContentApiTest extends TestCase
             'events' => 'Event', 'accommodations' => 'Accommodation', 'tours', 'offerings' => 'Service', default => 'Product',
         }]);
         $data = ['name' => 'Community experience', 'state_id' => $state->id, 'district_id' => $district->id, 'village_ids' => [$village->id]];
+        if (! in_array($module, ['offerings', 'local-businesses'], true)) {
+            $data += ['latitude' => 19.1234567, 'longitude' => 82.7654321];
+        }
         if ($module !== 'attractions') {
             $data['category_id'] = $category->id;
         }

@@ -8,6 +8,7 @@ use App\Models\Enquiry;
 use App\Models\State;
 use App\Models\Tour;
 use App\Models\User;
+use App\Models\Village;
 use App\Models\VillagerProfile;
 use App\Services\AdminToken;
 use App\Services\VillagerSession;
@@ -33,6 +34,32 @@ class AdminEnquiryTest extends TestCase
         $this->withCookie('admin_token', app(AdminToken::class)->issue($admin));
 
         return $admin;
+    }
+
+    public function test_enquiry_titles_and_search_follow_renamed_listings_while_preserving_original_names(): void
+    {
+        $admin = $this->signIn();
+        $state = State::query()->where('name', 'Odisha')->firstOrFail();
+        $district = District::query()->create(['state_id' => $state->id, 'name' => 'Koraput']);
+        $village = Village::factory()->create(['state_id' => $state->id, 'district_id' => $district->id]);
+        $tour = Tour::query()->forceCreate(['name' => 'Renamed craft experience', 'category_id' => Category::factory()->create()->id,
+            'short_description' => 'Local crafts', 'description' => 'Meet village artisans.', 'types' => ['Cultural'],
+            'status' => 'approved', 'created_by' => $admin->id]);
+        $tour->villages()->attach($village->id);
+        $enquiry = Enquiry::factory()->create(['content_id' => $tour->id, 'listing_name' => 'Original craft experience']);
+
+        $this->get(route('admin.enquiries.index', ['search' => 'Renamed craft']))->assertOk()
+            ->assertSee('Renamed craft experience')
+            ->assertViewHas('enquiries', fn ($items): bool => $items->total() === 1);
+        $this->get(route('admin.enquiries.index', ['search' => 'Original craft']))->assertOk()
+            ->assertSee('Renamed craft experience')
+            ->assertViewHas('enquiries', fn ($items): bool => $items->total() === 1);
+        $this->get(route('admin.enquiries.show', $enquiry))->assertOk()
+            ->assertSee('Renamed craft experience')->assertSee('Enquired as: Original craft experience');
+        $tour->delete();
+        $this->get(route('admin.enquiries.show', $enquiry))->assertOk()
+            ->assertSee('Original craft experience')->assertSee('Listing unavailable')->assertDontSee('Renamed craft experience');
+        $this->assertDatabaseHas('enquiries', ['id' => $enquiry->id, 'listing_name' => 'Original craft experience']);
     }
 
     public function test_guests_and_non_admin_accounts_cannot_read_or_reply_to_enquiries(): void
@@ -174,8 +201,8 @@ class AdminEnquiryTest extends TestCase
         foreach ([$pending, $inactive, $otherVillage, $deleted] as $invalid) {
             $this->post($path, ['villager_ids' => [$invalid->id]])->assertSessionHasErrors('villager_ids');
         }
-        $this->post($path, ['villager_ids' => []])->assertSessionHasErrors('villager_ids');
-        $this->post($path, ['villager_ids' => [$host->id, $host->id]])->assertSessionHasErrors('villager_ids.0');
+        $this->post($path, ['villager_ids' => []])->assertSessionHasErrors(['villager_ids' => 'The enterprises field is required.']);
+        $this->post($path, ['villager_ids' => [$host->id, $host->id]])->assertSessionHasErrors(['villager_ids.0' => 'The enterprise field has a duplicate value.']);
         $this->post($path, ['villager_ids' => [$host->id], 'status' => 'replied'])->assertUnprocessable();
         $this->assertDatabaseCount('enquiry_villager_profile', 0);
         $this->post($path, ['villager_ids' => [$host->id, $secondary->id]])->assertRedirect()->assertSessionHasNoErrors();

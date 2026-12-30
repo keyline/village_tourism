@@ -44,7 +44,7 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
-        await tapVisible(tester, find.text('Continue as a villager'));
+        await tapVisible(tester, find.text('Continue as an enterprise'));
         tester.view.viewInsets = FakeViewPadding(
           bottom: size.height < 500 ? 160 : 280,
         );
@@ -60,8 +60,8 @@ void main() {
         expect(tester.takeException(), isNull);
         await tapVisible(tester, find.text('Back to Profile'));
         await tapVisible(tester, find.text('Sign out'));
-        await tapVisible(tester, find.text('Villager account'));
-        await tapVisible(tester, find.text('Continue as a villager'));
+        await tapVisible(tester, find.text('Enterprise account'));
+        await tapVisible(tester, find.text('Continue as an enterprise'));
         expect(find.byType(VillagerSignInScreen), findsOneWidget);
         await signInVillager(tester, '9000000002');
         expect(find.text('Changes required'), findsOneWidget);

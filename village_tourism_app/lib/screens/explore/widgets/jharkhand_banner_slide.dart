@@ -36,7 +36,7 @@ class JharkhandBannerSlide extends StatelessWidget {
                 key: const Key('jharkhand-banner-photo'),
                 fit: StackFit.expand,
                 children: [
-                  AppImage(asset: banner.imageUrl),
+                  AppImage(asset: banner.imageUrl, thumbnail: true),
                   const ColoredBox(color: Color(0x59000000)),
                 ],
               ),

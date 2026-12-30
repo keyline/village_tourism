@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:setu/data/villager_content_repository.dart';
 import 'package:setu/models/villager_content.dart';
+import 'package:setu/models/listing_coordinates.dart';
 
 const contentSections = [
   ContentSection(id: 'tours', label: 'Tours'),
@@ -14,6 +15,38 @@ const contentSections = [
 ];
 
 class FakeVillagerContentRepository extends VillagerContentRepository {
+  final mapRequests = <({ListingCoordinates point, int zoom, int height})>[];
+  bool mapUnavailable = false;
+  Future<Uint8List> Function()? mapImageLoader;
+  ListingMapCenter mapArea = const ListingMapCenter(
+    point: ListingCoordinates(19.1, 82.1),
+  );
+  int mapCenterRequests = 0;
+  Future<ListingMapCenter> Function()? mapCenterLoader;
+  @override
+  Future<ListingMapCenter> fetchMapCenter(
+    String token,
+    Map<String, dynamic> area,
+  ) async {
+    mapCenterRequests++;
+    return mapCenterLoader != null ? await mapCenterLoader!() : mapArea;
+  }
+
+  @override
+  Future<Uint8List> fetchLocationMap(
+    String token,
+    ListingCoordinates point,
+    int zoom, {
+    int height = 240,
+  }) async {
+    mapRequests.add((point: point, zoom: zoom, height: height));
+    if (mapUnavailable) throw StateError('Map unavailable');
+    if (mapImageLoader != null) return mapImageLoader!();
+    return base64Decode(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR4nGP48OHZfwAJYAPGcC690QAAAABJRU5ErkJggg==',
+    );
+  }
+
   final Map<String, List<VillagerContentRecord>> items = {};
   Future<List<ContentSection>> Function(String)? modulesLoader;
   Future<ContentFormDefinition> Function(String, String)? optionsLoader;

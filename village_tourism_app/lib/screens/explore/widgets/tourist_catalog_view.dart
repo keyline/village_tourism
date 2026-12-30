@@ -15,6 +15,7 @@ import '../../../theme/app_theme.dart';
 import '../../../theme/heritage_theme.dart';
 import '../../../theme/listing_icons.dart';
 import '../../../widgets/experience_search_field.dart';
+import '../../../widgets/app_selection_sheet.dart';
 import 'catalog_filters_sheet.dart';
 import 'explore_banners.dart';
 import 'explore_listing_tabs.dart';
@@ -31,6 +32,7 @@ class TouristCatalogView extends StatefulWidget {
     this.initialModule,
     this.initialCategory,
     this.initialCommunity,
+    this.nearMe = false,
     super.key,
   });
   final bool searchPage;
@@ -38,6 +40,7 @@ class TouristCatalogView extends StatefulWidget {
   final String? initialModule;
   final String? initialCategory;
   final String? initialCommunity;
+  final bool nearMe;
   @override
   State<TouristCatalogView> createState() => _TouristCatalogViewState();
 }
@@ -46,6 +49,8 @@ class _TouristCatalogViewState extends State<TouristCatalogView> {
   late final TextEditingController _search = TextEditingController(
     text: widget.initialQuery ?? context.read<TouristCatalogProvider>().query,
   );
+  final ScrollController _modulesScroll = ScrollController();
+  bool _modulesOverflow = false;
   Timer? _debounce;
   TouristCatalogProvider? _searchCatalog;
 
@@ -69,7 +74,10 @@ class _TouristCatalogViewState extends State<TouristCatalogView> {
       final catalog = context.read<TouristCatalogProvider>();
       if (widget.searchPage) {
         _searchCatalog = catalog;
-        catalog.enterSearch();
+        catalog.enterSearch(
+          nearMe: widget.nearMe,
+          module: widget.initialModule,
+        );
       }
       if (!widget.searchPage) {
         catalog.loadAttractions();
@@ -113,6 +121,7 @@ class _TouristCatalogViewState extends State<TouristCatalogView> {
     if (_searchCatalog case final catalog?) {
       scheduleMicrotask(catalog.leaveSearch);
     }
+    _modulesScroll.dispose();
     _search.dispose();
     super.dispose();
   }
@@ -170,6 +179,63 @@ class _TouristCatalogViewState extends State<TouristCatalogView> {
       constraints: const BoxConstraints(maxWidth: 600),
       builder: (_) => CatalogFiltersSheet(onReset: _reset),
     );
+  }
+
+  Future<void> _openDiscoveryLocation() async {
+    final catalog = context.read<TouristCatalogProvider>();
+    final directory = catalog.directory;
+    final area =
+        directory.village?.name ??
+        directory.districtRecord?.name ??
+        directory.state?.label ??
+        'Choose an area';
+    final choice = await showAppSelectionSheet<String>(
+      context: context,
+      useRootNavigator: true,
+      builder: (sheetContext) => AppSelectionSheet(
+        title: 'Explore by location',
+        sliver: SliverList.list(
+          children: [
+            const Padding(
+              padding: EdgeInsets.only(bottom: 12),
+              child: Text('Applies to attractions, offerings and Explore.'),
+            ),
+            ListTile(
+              key: const Key('discovery-near-me'),
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(Icons.my_location),
+              title: const Text('Use my current location'),
+              subtitle: const Text(
+                'Find places within 50 km in the selected state',
+              ),
+              trailing: catalog.nearMe ? const Icon(Icons.check) : null,
+              enabled: !catalog.isFindingLocation,
+              onTap: () => Navigator.of(sheetContext).pop('current'),
+            ),
+            ListTile(
+              key: const Key('discovery-selected-area'),
+              contentPadding: EdgeInsets.zero,
+              leading: const Icon(Icons.place_outlined),
+              title: Text(area),
+              subtitle: const Text('Browse the selected area'),
+              trailing: TextButton(
+                key: const Key('discovery-change-area'),
+                onPressed: () => Navigator.of(sheetContext).pop('choose'),
+                child: const Text('Change'),
+              ),
+              onTap: () => Navigator.of(sheetContext).pop('selected'),
+            ),
+          ],
+        ),
+      ),
+    );
+    if (!mounted) return;
+    if (choice == 'current') {
+      unawaited(catalog.useCurrentLocation());
+    } else if (choice == 'selected' || choice == 'choose') {
+      unawaited(catalog.useSelectedArea());
+      if (choice == 'choose') _openFilters();
+    }
   }
 
   @override
@@ -326,148 +392,234 @@ class _TouristCatalogViewState extends State<TouristCatalogView> {
                           ),
                         ),
                       const SizedBox(height: 12),
-                      SingleChildScrollView(
-                        key: const PageStorageKey('catalog-modules'),
-                        scrollDirection: Axis.horizontal,
-                        child: Theme(
-                          data: isJharkhand
-                              ? Theme.of(context)
-                                    .copyWith(canvasColor: Colors.transparent)
-                              : Theme.of(context),
-                          child: Row(
-                            spacing: isJharkhand ? 40 : 8,
-                            children: [
-                              for (final entry in {
-                                '': 'All',
-                                ...touristListingModules,
-                              }.entries)
-                                ChoiceChip(
-                                  padding: isJharkhand
-                                      ? const EdgeInsets.symmetric(vertical: 8)
-                                      : null,
-                                  labelPadding: isJharkhand
-                                      ? EdgeInsets.zero
-                                      : null,
-                                  avatar: isJharkhand || entry.key.isEmpty
-                                      ? null
-                                      : Icon(
-                                          listingModuleIcon(entry.key),
-                                          size: 17,
-                                          color: catalog.module == entry.key
-                                              ? Colors.white
-                                              : Theme.of(context)
-                                                    .colorScheme
-                                                    .primary,
-                                        ),
-                                  label: isJharkhand
-                                      ? Column(
-                                          mainAxisSize: MainAxisSize.min,
-                                          children: [
-                                            Stack(
-                                              clipBehavior: Clip.none,
-                                              alignment: Alignment.bottomCenter,
-                                              children: [
-                                                ArtworkImage(
-                                                  entry.key.isEmpty
-                                                      ? 'assets/images/xd-jharkhand-all.png'
-                                                      : 'assets/images/xd-jharkhand-${entry.key.replaceAll('_', '-')}.svg',
-                                                  height: categoryArtworkSize,
-                                                  width: categoryArtworkSize,
-                                                ),
-                                                if ((catalog.module ?? '') ==
-                                                    entry.key)
-                                                  Positioned(
-                                                    bottom:
-                                                        -3 *
-                                                        categoryArtworkScale,
-                                                    child: Container(
-                                                      key: Key(
-                                                        'catalog-active-module-${entry.key.isEmpty ? 'all' : entry.key}',
+                      NotificationListener<ScrollMetricsNotification>(
+                        onNotification: (notification) {
+                          final overflows =
+                              notification.metrics.maxScrollExtent > 1;
+                          if (_modulesOverflow != overflows) {
+                            setState(() => _modulesOverflow = overflows);
+                          }
+                          return false;
+                        },
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            ScrollConfiguration(
+                              behavior: ScrollConfiguration.of(context)
+                                  .copyWith(scrollbars: false),
+                              child: RawScrollbar(
+                                key: const Key(
+                                  'catalog-category-scroll-indicator',
+                                ),
+                                controller: _modulesScroll,
+                                thumbVisibility: true,
+                                trackVisibility: true,
+                                thickness: 3,
+                                radius: const Radius.circular(3),
+                                thumbColor: Theme.of(context)
+                                    .colorScheme
+                                    .primary
+                                    .withValues(alpha: .6),
+                                trackColor: Theme.of(context)
+                                    .colorScheme
+                                    .primary
+                                    .withValues(alpha: .12),
+                                trackBorderColor: Colors.transparent,
+                                child: Padding(
+                                  padding: const EdgeInsets.only(bottom: 10),
+                                  child: SingleChildScrollView(
+                                    key: const PageStorageKey(
+                                      'catalog-modules',
+                                    ),
+                                    controller: _modulesScroll,
+                                    scrollDirection: Axis.horizontal,
+                                    child: Theme(
+                                      data: isJharkhand
+                                          ? Theme.of(context).copyWith(
+                                              canvasColor: Colors.transparent,
+                                            )
+                                          : Theme.of(context),
+                                      child: Row(
+                                        spacing: isJharkhand ? 40 : 8,
+                                        children: [
+                                          for (final entry in {
+                                            '': 'All',
+                                            ...touristListingModules,
+                                          }.entries)
+                                            ChoiceChip(
+                                              padding: isJharkhand
+                                                  ? const EdgeInsets.symmetric(
+                                                      vertical: 8,
+                                                    )
+                                                  : null,
+                                              labelPadding: isJharkhand
+                                                  ? EdgeInsets.zero
+                                                  : null,
+                                              avatar:
+                                                  isJharkhand ||
+                                                      entry.key.isEmpty
+                                                  ? null
+                                                  : Icon(
+                                                      listingModuleIcon(
+                                                        entry.key,
                                                       ),
-                                                      width:
-                                                          13 *
-                                                          categoryArtworkScale,
-                                                      height:
-                                                          13 *
-                                                          categoryArtworkScale,
-                                                      alignment:
-                                                          Alignment.center,
-                                                      decoration:
-                                                          const BoxDecoration(
-                                                            color:
-                                                                JharkhandColors
-                                                                    .gold,
-                                                            shape:
-                                                                BoxShape.circle,
-                                                          ),
-                                                      child: Container(
-                                                        width:
-                                                            5 *
-                                                            categoryArtworkScale,
-                                                        height:
-                                                            5 *
-                                                            categoryArtworkScale,
-                                                        decoration:
-                                                            const BoxDecoration(
-                                                              color:
-                                                                  JharkhandColors
-                                                                      .background,
-                                                              shape: BoxShape
-                                                                  .circle,
-                                                            ),
-                                                      ),
+                                                      size: 17,
+                                                      color:
+                                                          catalog.module ==
+                                                              entry.key
+                                                          ? Colors.white
+                                                          : Theme.of(context)
+                                                                .colorScheme
+                                                                .primary,
                                                     ),
+                                              label: isJharkhand
+                                                  ? Column(
+                                                      mainAxisSize:
+                                                          MainAxisSize.min,
+                                                      children: [
+                                                        Stack(
+                                                          clipBehavior:
+                                                              Clip.none,
+                                                          alignment: Alignment
+                                                              .bottomCenter,
+                                                          children: [
+                                                            ArtworkImage(
+                                                              entry.key.isEmpty
+                                                                  ? 'assets/images/xd-jharkhand-all.png'
+                                                                  : 'assets/images/xd-jharkhand-${entry.key.replaceAll('_', '-')}.svg',
+                                                              height:
+                                                                  categoryArtworkSize,
+                                                              width:
+                                                                  categoryArtworkSize,
+                                                            ),
+                                                            if ((catalog.module ??
+                                                                    '') ==
+                                                                entry.key)
+                                                              Positioned(
+                                                                bottom:
+                                                                    -3 *
+                                                                    categoryArtworkScale,
+                                                                child: Container(
+                                                                  key: Key(
+                                                                    'catalog-active-module-${entry.key.isEmpty ? 'all' : entry.key}',
+                                                                  ),
+                                                                  width:
+                                                                      13 *
+                                                                      categoryArtworkScale,
+                                                                  height:
+                                                                      13 *
+                                                                      categoryArtworkScale,
+                                                                  alignment:
+                                                                      Alignment
+                                                                          .center,
+                                                                  decoration: const BoxDecoration(
+                                                                    color:
+                                                                        JharkhandColors
+                                                                            .gold,
+                                                                    shape: BoxShape
+                                                                        .circle,
+                                                                  ),
+                                                                  child: Container(
+                                                                    width:
+                                                                        5 *
+                                                                        categoryArtworkScale,
+                                                                    height:
+                                                                        5 *
+                                                                        categoryArtworkScale,
+                                                                    decoration: const BoxDecoration(
+                                                                      color: JharkhandColors
+                                                                          .background,
+                                                                      shape: BoxShape
+                                                                          .circle,
+                                                                    ),
+                                                                  ),
+                                                                ),
+                                                              ),
+                                                          ],
+                                                        ),
+                                                        const SizedBox(
+                                                          height: 4,
+                                                        ),
+                                                        Text(entry.value),
+                                                      ],
+                                                    )
+                                                  : Text(entry.value),
+                                              showCheckmark: false,
+                                              selected:
+                                                  (catalog.module ?? '') ==
+                                                  entry.key,
+                                              selectedColor: isJharkhand
+                                                  ? Colors.transparent
+                                                  : Theme.of(context)
+                                                        .colorScheme
+                                                        .primary,
+                                              backgroundColor: isJharkhand
+                                                  ? Colors.transparent
+                                                  : Colors.white,
+                                              labelStyle: text.labelLarge
+                                                  ?.copyWith(
+                                                    color: isJharkhand
+                                                        ? JharkhandColors
+                                                              .primary
+                                                        : (catalog.module ??
+                                                                  '') ==
+                                                              entry.key
+                                                        ? Colors.white
+                                                        : AppColors.forTheme(
+                                                            context,
+                                                            AppColors.ink,
+                                                          ),
                                                   ),
-                                              ],
+                                              side: BorderSide(
+                                                width: isJharkhand ? 0 : 1,
+                                                color: isJharkhand
+                                                    ? Colors.transparent
+                                                    : (catalog.module ?? '') ==
+                                                          entry.key
+                                                    ? Theme.of(context)
+                                                          .colorScheme
+                                                          .primary
+                                                    : AppColors.forTheme(
+                                                        context,
+                                                        AppColors.line,
+                                                      ),
+                                              ),
+                                              shape: RoundedRectangleBorder(
+                                                borderRadius:
+                                                    BorderRadius.circular(
+                                                      isJharkhand ? 6 : 24,
+                                                    ),
+                                              ),
+                                              onSelected: (_) =>
+                                                  catalog.setModule(
+                                                    entry.key.isEmpty ||
+                                                            catalog.module ==
+                                                                entry.key
+                                                        ? null
+                                                        : entry.key,
+                                                  ),
                                             ),
-                                            const SizedBox(height: 4),
-                                            Text(entry.value),
-                                          ],
-                                        )
-                                      : Text(entry.value),
-                                  showCheckmark: false,
-                                  selected: (catalog.module ?? '') == entry.key,
-                                  selectedColor: isJharkhand
-                                      ? Colors.transparent
-                                      : Theme.of(context).colorScheme.primary,
-                                  backgroundColor: isJharkhand
-                                      ? Colors.transparent
-                                      : Colors.white,
-                                  labelStyle: text.labelLarge?.copyWith(
-                                    color: isJharkhand
-                                        ? JharkhandColors.primary
-                                        : (catalog.module ?? '') == entry.key
-                                        ? Colors.white
-                                        : AppColors.forTheme(
-                                            context,
-                                            AppColors.ink,
-                                          ),
-                                  ),
-                                  side: BorderSide(
-                                    width: isJharkhand ? 0 : 1,
-                                    color: isJharkhand
-                                        ? Colors.transparent
-                                        : (catalog.module ?? '') == entry.key
-                                        ? Theme.of(context).colorScheme.primary
-                                        : AppColors.forTheme(
-                                            context,
-                                            AppColors.line,
-                                          ),
-                                  ),
-                                  shape: RoundedRectangleBorder(
-                                    borderRadius: BorderRadius.circular(
-                                      isJharkhand ? 6 : 24,
+                                        ],
+                                      ),
                                     ),
                                   ),
-                                  onSelected: (_) => catalog.setModule(
-                                    entry.key.isEmpty ||
-                                            catalog.module == entry.key
-                                        ? null
-                                        : entry.key,
+                                ),
+                              ),
+                            ),
+                            if (_modulesOverflow)
+                              Padding(
+                                padding: const EdgeInsets.only(top: 4),
+                                child: Text(
+                                  'Swipe to browse',
+                                  key: const Key('catalog-category-swipe-hint'),
+                                  textAlign: TextAlign.end,
+                                  style: text.labelSmall?.copyWith(
+                                    color: Theme.of(context).colorScheme.primary
+                                        .withValues(alpha: .7),
                                   ),
                                 ),
-                            ],
-                          ),
+                              ),
+                          ],
                         ),
                       ),
                       if (catalog.category case final String category)
@@ -506,7 +658,7 @@ class _TouristCatalogViewState extends State<TouristCatalogView> {
                   sliver: const SliverToBoxAdapter(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [ExploreBanners(), SizedBox(height: 22)],
+                      children: [ExploreBanners(), SizedBox(height: 6)],
                     ),
                   ),
                 ),
@@ -517,6 +669,40 @@ class _TouristCatalogViewState extends State<TouristCatalogView> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       if (showDiscovery) ...[
+                        TextButton(
+                          key: const Key('discovery-location'),
+                          onPressed: _openDiscoveryLocation,
+                          style: TextButton.styleFrom(
+                            padding: EdgeInsets.zero,
+                            minimumSize: const Size.fromHeight(44),
+                          ),
+                          child: Row(
+                            children: [
+                              const Icon(Icons.place_outlined, size: 18),
+                              const SizedBox(width: 8),
+                              Expanded(
+                                child: Text(
+                                  catalog.isFindingLocation
+                                      ? 'Finding your location…'
+                                      : catalog.nearMe
+                                      ? 'Near me · Within ${TouristCatalogProvider.nearbyRadiusKm} km'
+                                      : 'Exploring ${directory.village?.name ?? directory.districtRecord?.name ?? directory.state?.label ?? 'your selected area'}',
+                                  maxLines: 2,
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              const Text('Change'),
+                              const Icon(Icons.expand_more, size: 18),
+                            ],
+                          ),
+                        ),
+                        if (catalog.locationError case final message?)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 4),
+                            child: Text(message, style: text.bodySmall),
+                          ),
+                        const SizedBox(height: 4),
                         NearbyAttractionsSection(onChooseArea: _openFilters),
                         const SizedBox(height: 24),
                         NearbyListingsSection(
@@ -534,10 +720,25 @@ class _TouristCatalogViewState extends State<TouristCatalogView> {
                                 : text.titleMedium,
                           ),
                         ),
+                        if (catalog.nearMe)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 4),
+                            child: Text(
+                              catalog.isExploreRegionalFallback
+                                  ? 'No nearby matches · Showing ${directory.village?.name ?? directory.districtRecord?.name ?? directory.state?.label ?? 'the selected area'}'
+                                  : 'Within ${TouristCatalogProvider.nearbyRadiusKm} km · In ${directory.state?.label ?? 'the selected state'}',
+                              style: text.bodySmall,
+                            ),
+                          ),
                         const SizedBox(height: 4),
                       ] else
                         const SizedBox(height: 8),
                       if (!showDiscovery) ...[
+                        if (catalog.sort == 'nearest')
+                          Text(
+                            'Within ${TouristCatalogProvider.nearbyRadiusKm} km · In ${catalog.directory.state?.label ?? 'selected state'}',
+                            style: text.bodySmall,
+                          ),
                         Text(
                           '${catalog.total} ${catalog.total == 1 ? 'listing' : 'listings'}',
                           style: text.titleSmall,

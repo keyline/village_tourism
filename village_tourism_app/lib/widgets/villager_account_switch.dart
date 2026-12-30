@@ -17,6 +17,6 @@ class VillagerAccountSwitch extends StatelessWidget {
       context.goNamed(AppRoutes.villagerSignIn);
     },
     icon: const Icon(Icons.switch_account_outlined, size: 17),
-    label: const Text('Switch villager account'),
+    label: const Text('Switch enterprise account'),
   );
 }

@@ -18,6 +18,8 @@ class Enquiry {
     required this.createdAt,
     this.status = 'pending',
     this.reply,
+    this.currentListingName,
+    this.listingAvailable,
   });
 
   factory Enquiry.fromJson(Map<String, dynamic> json) {
@@ -38,6 +40,8 @@ class Enquiry {
       module: module,
       contentId: contentId,
       listingName: listing['name'] as String,
+      currentListingName: listing['current_name'] as String?,
+      listingAvailable: listing['available'] as bool?,
       location: listing['location'] as String,
       name: json['name'] as String,
       email: json['email'] as String,
@@ -56,6 +60,11 @@ class Enquiry {
   final String module;
   final int contentId;
   final String listingName;
+  final String? currentListingName;
+  final bool? listingAvailable;
+  String get displayListingName => currentListingName ?? listingName;
+  bool get listingRenamed =>
+      currentListingName != null && currentListingName != listingName;
   final String location;
   final String name;
   final String email;

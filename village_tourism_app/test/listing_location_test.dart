@@ -223,6 +223,45 @@ void main() {
   });
 
   for (final module in touristListingModules.keys) {
+    testWidgets('$module opens its own pin and retains the village chooser', (
+      tester,
+    ) async {
+      await pumpLocation(
+        tester,
+        TouristListing(
+          id: 1,
+          module: module,
+          name: 'Listing',
+          latitude: 19.125,
+          longitude: 82.375,
+          state: 'Odisha',
+          district: 'Koraput',
+          villages: const ['Dasmantpur', 'Kotpad'],
+        ),
+      );
+      await tester.tap(find.byTooltip('Open in Maps'));
+      await tester.pumpAndSettle();
+      expect(
+        Uri.parse((calls.single.arguments as Map)['url'] as String)
+            .queryParameters['query'],
+        '19.125,82.375',
+      );
+      expect(find.text('Choose a location'), findsNothing);
+
+      calls.clear();
+      await tester.tap(find.text(' \u00b7 +1 village'));
+      await tester.pumpAndSettle();
+      expect(find.text('Choose a location'), findsOneWidget);
+      await tester.tap(find.text('Kotpad, Koraput, Odisha'));
+      await tester.pumpAndSettle();
+      expect(
+        Uri.parse((calls.single.arguments as Map)['url'] as String)
+            .queryParameters['query'],
+        'Kotpad, Koraput, Odisha, India',
+      );
+      expect(tester.takeException(), isNull);
+    });
+
     testWidgets(
       '$module opens its location externally without requesting device location',
       (tester) async {

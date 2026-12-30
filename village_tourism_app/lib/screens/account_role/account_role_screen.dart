@@ -36,8 +36,8 @@ class AccountRoleScreen extends StatelessWidget {
         ),
         const SizedBox(height: 12),
         AccountOptionCard(
-          title: 'Continue as a villager',
-          description: 'Sign in with your mobile number or register a new villager profile.',
+          title: 'Continue as an enterprise',
+          description: 'Sign in with your mobile number or register a new enterprise profile.',
           icon: Icons.cottage_outlined,
           onTap: () => context.pushNamed(
             !context.read<VillagerOnboardingProvider>().hasVerifiedPhone

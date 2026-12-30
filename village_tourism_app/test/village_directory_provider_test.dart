@@ -23,6 +23,58 @@ void main() {
     repository.close();
   });
 
+  test(
+    'districts and villages load together and restore selection atomically',
+    () async {
+      final districts = Completer<List<TourismDistrict>>();
+      final villages = Completer<List<Village>>();
+      var villagesStarted = false;
+      repository.districtsLoader = (_) => districts.future;
+      repository.villagesLoader = (_) {
+        villagesStarted = true;
+        return villages.future;
+      };
+      final loading = directory.load(
+        stateId: 'odisha',
+        villageId: pipiliVillage.id,
+      );
+      await Future<void>.delayed(Duration.zero);
+      expect(villagesStarted, isTrue);
+      expect(directory.isLoading, isTrue);
+      villages.complete([pipiliVillage]);
+      await Future<void>.delayed(Duration.zero);
+      expect(directory.canSelectVillage, isFalse);
+      expect(directory.village, isNull);
+      districts.complete([const TourismDistrict(id: 'Puri', name: 'Puri')]);
+      await loading;
+      expect(directory.isLoading, isFalse);
+      expect(directory.district, 'Puri');
+      expect(directory.village, pipiliVillage);
+    },
+  );
+
+  test(
+    'a failed concurrent district request cannot publish partial village data',
+    () async {
+      repository.districtsLoader = (_) async => throw StateError('Offline');
+      final villages = Completer<List<Village>>();
+      repository.villagesLoader = (_) => villages.future;
+      final loading = directory.load(stateId: 'odisha');
+      await Future<void>.delayed(Duration.zero);
+      villages.complete([pipiliVillage]);
+      await loading;
+      expect(directory.isLoading, isFalse);
+      expect(directory.canSelectVillage, isFalse);
+      expect(directory.villages, isEmpty);
+      expect(directory.error, isNotNull);
+      repository.districtsLoader = null;
+      repository.villagesLoader = null;
+      await directory.retry();
+      expect(directory.error, isNull);
+      expect(directory.villages, contains(pipiliVillage));
+    },
+  );
+
   test('optional locations start empty and clearing parents clears dependent selections', () async {
     await directory.load(selectDefaultState: false);
     expect(directory.state, isNull);

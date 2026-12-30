@@ -166,7 +166,7 @@ class AttractionController extends Controller
         $request->validate(['version' => ['required', 'integer', 'min:1']]);
         $this->changeStatus($request->attributes->get('admin_identity')['user'], $attraction, $from, $to, $request->integer('version'));
 
-        return redirect()->route('admin.attractions.show', $attraction)->with('status', 'Attraction '.$to.'.');
+        return redirect()->route('admin.attractions.show', $attraction)->with('status', 'Attraction '.($to === 'deapproved' ? 'disapproved' : $to).'.');
     }
 
     /** @param list<string> $from */
@@ -184,7 +184,8 @@ class AttractionController extends Controller
                     && $villages->every(fn (Village $village): bool => $village->state_id === $location->state_id && $village->district_id === $location->district_id), 409, 'Selected villages must share an active district.');
                 abort_unless(State::query()->whereKey($location->state_id)->where('status', 'active')->lockForUpdate()->first(), 409, 'The selected state is inactive.');
                 abort_unless(District::query()->whereKey($location->district_id)->where('state_id', $location->state_id)->where('status', 'active')->lockForUpdate()->first(), 409, 'The selected district is inactive.');
-                abort_unless(AttractionType::query()->where('status', 'active')->whereIn('name', $locked->types)->count() === count($locked->types), 409, 'A selected attraction type is inactive.');
+                $types = $locked->listingTypes()->lockForUpdate()->get();
+                abort_unless($types->every(fn (AttractionType $type): bool => $type->status === 'active'), 409, 'A selected attraction type is inactive.');
             }
             DB::table('attraction_reviews')->insert([
                 'attraction_id' => $locked->id,

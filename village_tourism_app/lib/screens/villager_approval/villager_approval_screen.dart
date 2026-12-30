@@ -20,7 +20,7 @@ class VillagerApprovalScreen extends StatelessWidget {
     final text = Theme.of(context).textTheme;
     final reason = application.rejectionReason;
     return AccountPageLayout(
-      title: 'Villager application',
+      title: 'Enterprise application',
       centerContent: true,
       heading: rejected
           ? 'Your application needs changes'

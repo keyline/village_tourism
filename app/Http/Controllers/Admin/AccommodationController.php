@@ -167,7 +167,7 @@ class AccommodationController extends Controller
         $request->validate(['version' => ['required', 'integer', 'min:1']]);
         $this->changeStatus($request->attributes->get('admin_identity')['user'], $accommodation, $from, $to, $request->integer('version'));
 
-        return redirect()->route('admin.accommodations.show', $accommodation)->with('status', 'Accommodation '.($to === 'deapproved' ? 'deapproved' : $to).'.');
+        return redirect()->route('admin.accommodations.show', $accommodation)->with('status', 'Accommodation '.($to === 'deapproved' ? 'disapproved' : $to).'.');
     }
 
     /** @param list<string> $from */

@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
@@ -21,7 +23,11 @@ class _NotificationsScreenState extends State<NotificationsScreen> {
   void initState() {
     super.initState();
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) context.read<NotificationsProvider>().load(refresh: true);
+      if (mounted) {
+        final feed = context.read<NotificationsProvider>();
+        unawaited(feed.load(refresh: true));
+        unawaited(feed.requestPushPermission());
+      }
     });
   }
 

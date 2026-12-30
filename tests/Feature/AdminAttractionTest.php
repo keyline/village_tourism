@@ -51,6 +51,7 @@ class AdminAttractionTest extends TestCase
             'description' => 'The temple and surrounding forest draw visitors throughout the year.',
             'state_id' => $first->state_id,
             'district_id' => $first->district_id,
+            'latitude' => 19.1234567, 'longitude' => 82.7654321,
             'village_ids' => [$first->id, $second->id],
             'types' => ['Cultural Heritage', 'Natural Heritage'],
         ];
@@ -64,10 +65,13 @@ class AdminAttractionTest extends TestCase
             'name' => 'Village nature site',
             'state_id' => $village->state_id,
             'district_id' => $village->district_id,
+            'latitude' => 19.1234567, 'longitude' => 82.7654321,
             'village_ids' => [$village->id],
             'types' => ['Natural Heritage'],
         ];
 
+        $this->get(route('admin.attractions.create'))->assertOk()
+            ->assertSee('class="admin-multi-select-label">Enterprises</span>', false)->assertDontSee('Enterprises (optional)');
         $this->post(route('admin.attractions.store'), [])
             ->assertSessionHasErrors(['name', 'state_id', 'district_id', 'village_ids', 'types']);
         $this->post(route('admin.attractions.store'), $requiredFields)
@@ -79,6 +83,8 @@ class AdminAttractionTest extends TestCase
         $this->assertSame(0, $attraction->villagers()->count());
         $this->assertSame(0, $attraction->photos()->count());
 
+        $this->get(route('admin.attractions.edit', $attraction))->assertOk()
+            ->assertSee('class="admin-multi-select-label">Enterprises</span>', false)->assertDontSee('Enterprises (optional)');
         $this->put(route('admin.attractions.update', $attraction), [...$requiredFields, 'name' => 'Updated nature site', 'version' => 2])
             ->assertRedirect()->assertSessionHasNoErrors();
         $this->assertSame('Updated nature site', $attraction->fresh()->name);
@@ -179,7 +185,7 @@ class AdminAttractionTest extends TestCase
         $this->assertSame([$first->id, $second->id], $attraction->villages()->orderBy('villages.id')->pluck('villages.id')->all());
         $this->assertSame([$villager->id], $attraction->villagers()->pluck('villager_profiles.id')->all());
         $this->get(route('admin.attractions.edit', $attraction))->assertOk()->assertSee('value="'.$villager->id.'" checked', false);
-        $this->get(route('admin.attractions.show', $attraction))->assertOk()->assertSee('Gupteswar Cave Temple')->assertSee('Koraput');
+        $this->get(route('admin.attractions.show', $attraction))->assertOk()->assertSee('Gupteswar Cave Temple')->assertSee('Koraput')->assertSee('Disapprove')->assertDontSee('Deapprove')->assertDontSee('>Delete</button>', false);
 
         $this->post(route('admin.attractions.approve', $attraction), ['version' => 2])->assertConflict();
         $this->assertSame('approved', $attraction->fresh()->status);

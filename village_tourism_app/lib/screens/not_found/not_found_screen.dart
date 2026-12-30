@@ -23,7 +23,7 @@ class NotFoundScreen extends StatelessWidget {
           icon: Icons.wrong_location_outlined,
           heading: 'Let’s find another path',
           description: session.isVillager
-              ? 'This page is unavailable. Return to your villager account to continue.'
+              ? 'This page is unavailable. Return to your enterprise account to continue.'
               : 'This page is unavailable. Return to Explore to discover the villages.',
           actionLabel: session.isVillager
               ? session.villager.isApproved

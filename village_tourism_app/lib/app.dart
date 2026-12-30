@@ -2,6 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart';
 
 import 'data/notification_repository.dart';
+import 'data/push_device_repository.dart';
+import 'providers/push_notifications_provider.dart';
+import 'service/push_messaging.dart';
 
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -59,6 +62,10 @@ class TourismApp extends StatelessWidget {
     this.catalogRepository,
     this.enquiryRepository,
     this.notificationRepository,
+    this.notificationUpdates,
+    this.requestPushPermission,
+    this.pushMessaging,
+    this.pushDeviceRepository,
     this.connection,
     this.appUpdate,
     this.initialActivities = const [],
@@ -75,6 +82,10 @@ class TourismApp extends StatelessWidget {
   final TouristCatalogRepository? catalogRepository;
   final EnquiryRepository? enquiryRepository;
   final NotificationRepository? notificationRepository;
+  final Stream<void>? notificationUpdates;
+  final Future<void> Function()? requestPushPermission;
+  final PushMessaging? pushMessaging;
+  final PushDeviceRepository? pushDeviceRepository;
   final ConnectionProvider? connection;
   final AppUpdateProvider? appUpdate;
   final Iterable<TouristActivity> initialActivities;
@@ -243,11 +254,32 @@ class TourismApp extends StatelessWidget {
               ),
           dispose: (_, repository) => repository.close(),
         ),
+        Provider<PushDeviceRepository>(
+          create: (_) => pushDeviceRepository ?? PushDeviceRepository(),
+          dispose: (_, repository) => repository.close(),
+        ),
+        ChangeNotifierProvider(
+          lazy: false,
+          create: (context) => PushNotificationsProvider(
+            context.read<AppSessionProvider>(),
+            context.read<PushDeviceRepository>(),
+            context.read<NotificationRepository>(),
+            messaging: pushMessaging,
+            requestPermission: requestPushPermission,
+          ),
+        ),
         ChangeNotifierProvider(
           lazy: false,
           create: (context) => NotificationsProvider(
             context.read<AppSessionProvider>(),
             context.read<NotificationRepository>(),
+            pushUpdates: notificationUpdates,
+            requestPushPermission: () async {
+              await requestPushPermission?.call();
+              if (context.mounted) {
+                await context.read<PushNotificationsProvider>().refresh();
+              }
+            },
           ),
         ),
       ],
@@ -265,9 +297,29 @@ class _RoutedTourismApp extends StatefulWidget {
 
 class _RoutedTourismAppState extends State<_RoutedTourismApp> {
   late final _router = createAppRouter(context.read<AppSessionProvider>());
+  late final _push = context.read<PushNotificationsProvider>();
+
+  @override
+  void initState() {
+    super.initState();
+    _push.addListener(_openPush);
+    _openPush();
+  }
+
+  void _openPush() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      final item = _push.takeDestination();
+      if (item != null) {
+        _router.pushNamed(item.route, pathParameters: item.parameters);
+        context.read<NotificationsProvider>().load(refresh: true);
+      }
+    });
+  }
 
   @override
   void dispose() {
+    _push.removeListener(_openPush);
     _router.dispose();
     super.dispose();
   }

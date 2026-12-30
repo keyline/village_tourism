@@ -54,7 +54,7 @@ class ActivityCard extends StatelessWidget {
                     child: SizedBox(
                       width: 52,
                       height: 52,
-                      child: AppImage(asset: listing.image),
+                      child: AppImage(asset: listing.image, thumbnail: true),
                     ),
                   ),
                   const SizedBox(width: 10),

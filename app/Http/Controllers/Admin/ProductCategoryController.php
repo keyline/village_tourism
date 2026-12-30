@@ -31,7 +31,7 @@ class ProductCategoryController extends Controller
     {
         ProductCategory::create($this->validatedType($request));
 
-        return redirect()->route('admin.product-categories.index')->with('status', 'Product category added.');
+        return redirect()->route('admin.product-categories.index')->with('status', 'Product/Service Category added.');
     }
 
     public function edit(Request $request, ProductCategory $productCategory): View
@@ -46,7 +46,7 @@ class ProductCategoryController extends Controller
         abort_if($productCategory->status !== 'active', 409);
         $productCategory->update($this->validatedType($request, $productCategory));
 
-        return redirect()->route('admin.product-categories.index')->with('status', 'Product category updated.');
+        return redirect()->route('admin.product-categories.index')->with('status', 'Product/Service Category updated.');
     }
 
     public function disable(Request $request, ProductCategory $productCategory): RedirectResponse
@@ -59,7 +59,7 @@ class ProductCategoryController extends Controller
         abort_if($updated === 0, 409);
         Log::info('Product category disabled.', ['product_category_id' => $productCategory->id, 'admin_id' => $adminId]);
 
-        return redirect()->route('admin.product-categories.index')->with('status', 'Product category disabled.');
+        return redirect()->route('admin.product-categories.index')->with('status', 'Product/Service Category disabled.');
     }
 
     public function enable(Request $request, ProductCategory $productCategory): RedirectResponse
@@ -71,7 +71,7 @@ class ProductCategoryController extends Controller
         abort_if($updated === 0, 409);
         Log::info('Product category enabled.', ['product_category_id' => $productCategory->id, 'admin_id' => $request->attributes->get('admin_identity')['user']->id]);
 
-        return redirect()->route('admin.product-categories.index')->with('status', 'Product category enabled.');
+        return redirect()->route('admin.product-categories.index')->with('status', 'Product/Service Category enabled.');
     }
 
     /** @return array{name: string} */
