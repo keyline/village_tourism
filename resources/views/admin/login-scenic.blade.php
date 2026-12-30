@@ -11,7 +11,7 @@
         *{box-sizing:border-box}
         body{margin:0;min-height:100vh}
         button,input{font:inherit}
-        .shell{display:grid;grid-template-columns:minmax(0,1.06fr) minmax(440px,.94fr);min-height:100vh;max-width:1800px;margin:auto;background:#f7f6f0;box-shadow:0 15px 70px #28362a18}
+        .shell{display:grid;grid-template-columns:minmax(0,1.06fr) minmax(440px,.94fr);min-height:100vh;background:#f7f6f0}
         .story{position:relative;display:flex;flex-direction:column;justify-content:space-between;min-height:100vh;overflow:hidden;background:#193e34;color:#f8f1dd;padding:clamp(28px,3.5vw,60px)}
         .story:before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 74% 28%,#e6bb7e24,transparent 36%),linear-gradient(135deg,#082c2640,transparent 58%);pointer-events:none}
         .story>*{position:relative;z-index:1}
@@ -58,7 +58,7 @@
         @media(max-width:900px){.shell{grid-template-columns:minmax(0,1fr)}.story{min-height:340px;padding:30px}.story-copy{padding:40px 0 90px}.story h1{font-size:clamp(28px,4vw,36px);max-width:500px}.story-copy p{margin-top:14px}.art{left:auto;width:70%;height:260px;bottom:30px;opacity:.7}.story-foot{display:none}.workspace{min-height:560px;padding:30px clamp(24px,7vw,80px)}}
         @media(max-width:550px){.story{min-height:220px;padding:24px}.story-copy{padding:28px 0 12px}.story h1{font-size:28px;max-width:330px}.story-copy p{display:none}.eyebrow{margin-bottom:15px}.art{width:67%;height:160px;bottom:0;opacity:.47}.workspace{min-height:calc(100vh - 220px);padding:24px}.topline{font-size:9px}.login{margin:36px auto}.login h2{font-size:26px}.login-intro{margin-bottom:22px}.workspace-foot{flex-wrap:wrap}}
         @media(prefers-reduced-motion:reduce){.login form>button{transition:none}}
-        .art{overflow:visible;clip-path:inset(-240px 0 0 0)}
+        .art{overflow:visible;clip-path:inset(-100vh 0 0 0)}
         .sky,.water{position:absolute;z-index:0;left:0;right:0;overflow:hidden;pointer-events:none}
         .sky{top:0;bottom:0;-webkit-mask-image:linear-gradient(90deg,#0005,#000 72%);mask-image:linear-gradient(90deg,#0005,#000 72%)}
         .cloud{position:absolute;left:0;top:var(--top);width:100%;opacity:var(--fade);animation:cloud-drift var(--time) linear var(--delay) infinite;will-change:transform}
