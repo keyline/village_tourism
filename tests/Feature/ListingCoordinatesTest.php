@@ -123,6 +123,7 @@ class ListingCoordinatesTest extends TestCase
         config()->set('services.google_maps.client_key', 'test-client-key');
         config()->set('services.google_maps.geocoding_key', 'test-server-only-key');
         $editPage = $this->get(route('admin.'.$module.'.edit', $adminRecord))->assertOk()->assertSee('name="latitude"', false)->assertSee('Confirm this location')->assertSee('class="listing-map-dialog"', false)->assertSee('admin-listing-location.js')->assertSee('data-maps-key="test-client-key"', false)->assertDontSee('test-server-only-key')->assertSee('data-map-canvas', false)
+            ->assertSee('Search for a place')->assertSee('data-map-search-control', false)->assertSee('data-map-search-status', false)
             ->assertHeader('X-Frame-Options', 'DENY')->assertHeaderContains('Cache-Control', 'no-store')
             ->assertHeaderContains('Content-Security-Policy-Report-Only', 'https://maps.googleapis.com');
         if (getenv('SETU_CAPTURE_ADMIN') && $state === 'Odisha') {

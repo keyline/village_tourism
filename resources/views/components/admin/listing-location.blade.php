@@ -14,7 +14,13 @@
     </div>
     <div class="listing-location-status"><p class="muted" role="status" aria-live="polite" data-map-status>{{ $record && !$required ? 'Exact location has not been added to this existing listing.' : 'Enter coordinates or choose and confirm a point on the map.' }}</p><a data-open-location target="_blank" rel="noopener noreferrer" hidden>View selected location</a></div>
     <dialog id="{{ $dialogId }}" class="listing-map-dialog" data-map-picker aria-labelledby="{{ $dialogId }}-title" aria-describedby="{{ $dialogId }}-help">
-        <header class="listing-map-heading"><div><h2 id="{{ $dialogId }}-title">{{ $tour ? 'Choose the meeting point' : 'Choose listing location' }}</h2><p id="{{ $dialogId }}-help">Move the map to place the pin. Scroll or pinch to zoom.</p></div><button type="button" class="listing-map-icon-button" data-close-map aria-label="Close map"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></header>
+        <header class="listing-map-heading"><div><h2 id="{{ $dialogId }}-title">{{ $tour ? 'Choose the meeting point' : 'Choose listing location' }}</h2><p id="{{ $dialogId }}-help">Search for a place or move the map to place the pin. Scroll or pinch to zoom.</p></div><button type="button" class="listing-map-icon-button" data-close-map aria-label="Close map"><svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></svg></button></header>
+        <div class="listing-map-search" role="group" aria-labelledby="{{ $dialogId }}-search-label">
+            <p id="{{ $dialogId }}-search-label" data-map-search-label>Search for a place</p>
+            <div data-map-search-control></div>
+            <input type="search" placeholder="Search places, villages or landmarks" aria-label="Search for a place" data-map-search-placeholder disabled>
+            <p class="muted" data-map-search-status role="status" aria-live="polite">Loading place search...</p>
+        </div>
         <div class="listing-map-stage">
             <div class="listing-map-viewport" data-map-viewport>
                 <div class="listing-map-canvas" data-map-canvas aria-label="Interactive map: move to choose the listing location"></div>

@@ -39,7 +39,11 @@
         const caption = root.querySelector('[data-map-caption]');
         const message = root.querySelector('[data-map-message]');
         const retry = root.querySelector('[data-retry-map]');
+        const searchControl = root.querySelector('[data-map-search-control]');
+        const searchPlaceholder = root.querySelector('[data-map-search-placeholder]');
+        const searchStatus = root.querySelector('[data-map-search-status]');
         let map, center, selection, chosen = false, ready = false, generation = 0, pending;
+        let search, searchVersion = 0, searchPending = false;
         const validPoint = point => point && Number.isFinite(point.lat) && Number.isFinite(point.lng) && Math.abs(point.lat) <= 90 && Math.abs(point.lng) <= 180;
         const valid = () => lat.value !== '' && lng.value !== '' && validPoint({lat: Number(lat.value), lng: Number(lng.value)});
         const updateLink = () => {
@@ -48,6 +52,12 @@
         };
         function clearMap() {
             generation++;
+            searchVersion++;
+            searchPending = false;
+            search = undefined;
+            searchControl.replaceChildren();
+            searchPlaceholder.hidden = false;
+            searchStatus.textContent = 'Loading place search...';
             pending?.abort();
             if (map) google.maps.event.clearInstanceListeners(map);
             map = undefined;
@@ -70,6 +80,64 @@
             pin.hidden = true;
             showMessage('Map unavailable', text, true);
             caption.textContent = 'Close the map to enter coordinates manually. Your form is unchanged.';
+            searchStatus.textContent = 'Place search is unavailable. Enter coordinates in the form.';
+        }
+        async function initializeSearch(currentMap, current) {
+            let timer;
+            try {
+                const {PlaceAutocompleteElement} = await Promise.race([
+                    google.maps.importLibrary('places'),
+                    new Promise((_, reject) => { timer = setTimeout(() => reject(new Error('Place search timed out.')), 20000); })
+                ]);
+                if (!current()) return;
+                const control = new PlaceAutocompleteElement({locationBias: currentMap.getBounds() || {center: currentMap.getCenter(), radius: 50000}});
+                control.placeholder = 'Search places, villages or landmarks';
+                control.setAttribute('aria-labelledby', root.querySelector('[data-map-search-label]').id);
+                control.addEventListener('keydown', event => { if (event.key === 'Enter') event.preventDefault(); });
+                control.addEventListener('gmp-error', () => {
+                    if (!current()) return;
+                    searchVersion++;
+                    searchPending = false;
+                    searchStatus.textContent = 'Place search is unavailable. Try again or choose a point on the map.';
+                });
+                control.addEventListener('gmp-select', async ({placePrediction}) => {
+                    if (!current()) return;
+                    const version = ++searchVersion;
+                    searchPending = true;
+                    chosen = false;
+                    selection = null;
+                    confirm.disabled = true;
+                    searchStatus.textContent = 'Finding the selected place...';
+                    try {
+                        const place = placePrediction.toPlace();
+                        await place.fetchFields({fields: ['location']});
+                        if (!current() || version !== searchVersion) return;
+                        const point = place.location?.toJSON();
+                        if (!validPoint(point)) throw new Error('The place has no valid coordinates.');
+                        searchPending = false;
+                        chosen = true;
+                        const unchanged = currentMap.getCenter()?.toJSON().lat === point.lat && currentMap.getCenter()?.toJSON().lng === point.lng && currentMap.getZoom() === 17;
+                        ready = unchanged;
+                        selection = point;
+                        currentMap.setCenter(point);
+                        currentMap.setZoom(17);
+                        if (unchanged) confirm.disabled = false;
+                        searchStatus.textContent = 'Place found. Adjust the pin, then confirm.';
+                    } catch (_) {
+                        if (!current() || version !== searchVersion) return;
+                        searchPending = false;
+                        searchStatus.textContent = 'The selected place could not be located. Try another suggestion or choose a point on the map.';
+                    }
+                });
+                search = control;
+                searchControl.replaceChildren(control);
+                searchPlaceholder.hidden = true;
+                searchStatus.textContent = 'Select a place, then adjust the pin.';
+            } catch (_) {
+                if (current()) searchStatus.textContent = 'Place search is unavailable. You can still choose a point on the map.';
+            } finally {
+                clearTimeout(timer);
+            }
         }
         async function findCenter(signal) {
             const state = form.querySelector('[name="state_id"]'), district = form.querySelector('[name="district_id"]');
@@ -120,13 +188,17 @@
                 const current = () => request === generation && picker.open && map === currentMap;
                 map.addListener('center_changed', () => {
                     if (!current()) return;
+                    searchVersion++;
+                    searchPending = false;
                     confirm.disabled = true;
                     if (map.getCenter()?.toJSON().lat !== center.lat || map.getCenter()?.toJSON().lng !== center.lng) chosen = true;
                 });
-                map.addListener('dragstart', () => { if (current()) { chosen = true; confirm.disabled = true; } });
-                map.addListener('zoom_changed', () => { if (current()) confirm.disabled = true; });
+                map.addListener('dragstart', () => { if (current()) { searchVersion++; searchPending = false; chosen = true; confirm.disabled = true; } });
+                map.addListener('zoom_changed', () => { if (current()) { searchVersion++; searchPending = false; confirm.disabled = true; } });
                 map.addListener('click', event => {
                     if (!current() || !ready || !event.latLng) return;
+                    searchVersion++;
+                    searchPending = false;
                     chosen = true;
                     confirm.disabled = true;
                     map.panTo(event.latLng);
@@ -137,11 +209,13 @@
                     message.hidden = true;
                     pin.hidden = false;
                     const point = map.getCenter()?.toJSON();
-                    selection = chosen && validPoint(point) ? point : null;
+                    selection = !searchPending && chosen && validPoint(point) ? point : null;
                     confirm.disabled = !selection;
-                    caption.textContent = selection ? 'Check the pin, then confirm this location.' : (area.notice || 'Move the map or click the exact place to choose a location.');
+                    caption.textContent = searchPending ? 'Finding the selected place...' : selection ? 'Check the pin, then confirm this location.' : (area.notice || 'Move the map or click the exact place to choose a location.');
+                    if (search) search.locationBias = map.getBounds() || {center: map.getCenter(), radius: 50000};
                     picker.setAttribute('aria-busy', 'false');
                 });
+                initializeSearch(currentMap, current);
             } catch (error) {
                 if (request === generation && error.name !== 'AbortError') fail(error.message || 'The map is unavailable. Try again.');
             } finally {
@@ -152,6 +226,9 @@
             if (picker.open) fail('Google Maps could not authorize this key. Check that Maps JavaScript API, billing and key restrictions are configured.');
         });
         retry.addEventListener('click', openMap);
+        form.addEventListener('submit', event => {
+            if (picker.open) event.preventDefault();
+        });
         root.querySelector('[data-open-map]').addEventListener('click', () => {
             picker.returnValue = '';
             picker.showModal();
