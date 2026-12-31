@@ -1,6 +1,8 @@
 import 'dart:async';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
+import 'package:geolocator/geolocator.dart';
 
 import '../../../widgets/artwork_image.dart';
 
@@ -45,7 +47,8 @@ class TouristCatalogView extends StatefulWidget {
   State<TouristCatalogView> createState() => _TouristCatalogViewState();
 }
 
-class _TouristCatalogViewState extends State<TouristCatalogView> {
+class _TouristCatalogViewState extends State<TouristCatalogView>
+    with WidgetsBindingObserver {
   late final TextEditingController _search = TextEditingController(
     text: widget.initialQuery ?? context.read<TouristCatalogProvider>().query,
   );
@@ -53,11 +56,110 @@ class _TouristCatalogViewState extends State<TouristCatalogView> {
   bool _modulesOverflow = false;
   Timer? _debounce;
   TouristCatalogProvider? _searchCatalog;
+  bool _locationFlowActive = false;
+  bool _retryLocationOnResume = false;
+
+  bool get _canOfferLocationSettings =>
+      !kIsWeb && defaultTargetPlatform == TargetPlatform.iOS;
+
+  Future<void> _useCurrentLocation({
+    bool automatic = false,
+    bool offerSettings = true,
+  }) async {
+    if (_locationFlowActive) return;
+    _locationFlowActive = true;
+    _retryLocationOnResume = false;
+    final catalog = context.read<TouristCatalogProvider>();
+    try {
+      if (automatic) {
+        await catalog.useCurrentLocationOnLaunch();
+      } else {
+        await catalog.useCurrentLocation();
+      }
+      if (!mounted ||
+          !offerSettings ||
+          !_canOfferLocationSettings ||
+          !catalog.locationServicesDisabled ||
+          !TickerMode.valuesOf(context).enabled ||
+          ModalRoute.of(context)?.isCurrent != true) {
+        return;
+      }
+      final openSettings = await showDialog<bool>(
+        context: context,
+        builder: (context) => AlertDialog(
+          scrollable: true,
+          title: const Text('Turn on location'),
+          content: const Text(
+            'Enable Location Services in Settings > Privacy & Security > Location Services. Allow SETU to use your location while using the app. You can also keep browsing your selected area.',
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.pop(context, false),
+              child: const Text('Not now'),
+            ),
+            TextButton(
+              onPressed: () => Navigator.pop(context, true),
+              child: const Text('Open Settings'),
+            ),
+          ],
+        ),
+      );
+      if (mounted && openSettings == true && catalog.locationServicesDisabled) {
+        await _openLocationSettings();
+      }
+    } finally {
+      _locationFlowActive = false;
+    }
+  }
+
+  Future<void> _openLocationSettings() async {
+    _retryLocationOnResume = true;
+    try {
+      if (await Geolocator.openLocationSettings()) return;
+    } catch (_) {
+      // Keep selected-area browsing available if Settings cannot be opened.
+    }
+    _retryLocationOnResume = false;
+    if (mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Open your phone’s Settings to enable location.'),
+        ),
+      );
+    }
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    if (state != AppLifecycleState.resumed || !_retryLocationOnResume) return;
+    _retryLocationOnResume = false;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted &&
+          TickerMode.valuesOf(context).enabled &&
+          ModalRoute.of(context)?.isCurrent == true &&
+          context.read<TouristCatalogProvider>().locationServicesDisabled) {
+        unawaited(_useCurrentLocation(offerSettings: false));
+      }
+    });
+  }
 
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    final query = context.watch<TouristCatalogProvider>().query;
+    final catalog = context.watch<TouristCatalogProvider>();
+    final query = catalog.query;
+    if (!widget.searchPage &&
+        TickerMode.valuesOf(context).enabled &&
+        catalog.shouldUseCurrentLocationOnLaunch) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (!mounted ||
+            !TickerMode.valuesOf(context).enabled ||
+            ModalRoute.of(context)?.isCurrent != true) {
+          return;
+        }
+        unawaited(_useCurrentLocation(automatic: true));
+      });
+    }
     if (!(_debounce?.isActive ?? false) && _search.text.trim() != query) {
       _search.value = TextEditingValue(
         text: query,
@@ -69,6 +171,7 @@ class _TouristCatalogViewState extends State<TouristCatalogView> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (!mounted) return;
       final catalog = context.read<TouristCatalogProvider>();
@@ -117,6 +220,7 @@ class _TouristCatalogViewState extends State<TouristCatalogView> {
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
     _debounce?.cancel();
     if (_searchCatalog case final catalog?) {
       scheduleMicrotask(catalog.leaveSearch);
@@ -231,7 +335,7 @@ class _TouristCatalogViewState extends State<TouristCatalogView> {
     );
     if (!mounted) return;
     if (choice == 'current') {
-      unawaited(catalog.useCurrentLocation());
+      unawaited(_useCurrentLocation());
     } else if (choice == 'selected' || choice == 'choose') {
       unawaited(catalog.useSelectedArea());
       if (choice == 'choose') _openFilters();
@@ -697,10 +801,24 @@ class _TouristCatalogViewState extends State<TouristCatalogView> {
                             ],
                           ),
                         ),
+                        if (catalog.isFindingLocation)
+                          Padding(
+                            padding: const EdgeInsets.only(top: 4),
+                            child: Text(
+                              'Your location helps find experiences within 50 km in your selected state. You can still choose an area.',
+                              style: text.bodySmall,
+                            ),
+                          ),
                         if (catalog.locationError case final message?)
                           Padding(
                             padding: const EdgeInsets.only(top: 4),
                             child: Text(message, style: text.bodySmall),
+                          ),
+                        if (catalog.locationServicesDisabled &&
+                            _canOfferLocationSettings)
+                          TextButton(
+                            onPressed: _openLocationSettings,
+                            child: const Text('Open Settings'),
                           ),
                         const SizedBox(height: 4),
                         NearbyAttractionsSection(onChooseArea: _openFilters),

@@ -27,7 +27,10 @@ class _VillagesScreenState extends State<VillagesScreen> {
     final directory = catalog.directory;
     final words = _search.text.trim().toLowerCase();
     final villages = directory.villages
-        .where((village) => village.name.toLowerCase().contains(words))
+        .where(
+          (village) =>
+              village.hasListings && village.name.toLowerCase().contains(words),
+        )
         .toList();
     return HeritageScaffold(
       appBar: AppBar(

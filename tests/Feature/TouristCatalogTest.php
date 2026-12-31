@@ -589,6 +589,40 @@ class TouristCatalogTest extends TestCase
         ];
     }
 
+    #[DataProvider('modules')]
+    public function test_village_listing_availability_matches_public_content_and_updates_after_deactivation(string $module): void
+    {
+        $available = $this->village('With public listing');
+        $empty = $this->village('No listings');
+        $pending = $this->village('Pending listing');
+        $inactive = $this->village('Deactivated listing');
+        $deleted = $this->village('Deleted listing');
+        $published = $this->listing($module, $available);
+        $this->listing($module, $pending, 'pending');
+        $this->listing($module, $inactive, 'deactivated');
+        $this->listing($module, $deleted)->delete();
+
+        DB::enableQueryLog();
+        try {
+            $response = $this->getJson('/api/v1/registration-locations?state=Odisha')->assertOk()
+                ->assertJsonCount(5, 'data.villages');
+            $queries = DB::getQueryLog();
+        } finally {
+            DB::disableQueryLog();
+            DB::flushQueryLog();
+        }
+        $villages = collect($response->json('data.villages'))->keyBy('id');
+        $this->assertTrue($villages[$available->id]['has_listings'] ?? null);
+        foreach ([$empty, $pending, $inactive, $deleted] as $village) {
+            $this->assertFalse($villages[$village->id]['has_listings'] ?? null);
+        }
+        $this->assertCount(6, $queries);
+
+        $published->forceFill(['status' => 'deactivated'])->save();
+        $refreshed = $this->getJson('/api/v1/registration-locations?state=Odisha')->assertOk();
+        $this->assertFalse(collect($refreshed->json('data.villages'))->keyBy('id')[$available->id]['has_listings']);
+    }
+
     /** @return array<string, array{string, int}> */
     public static function experienceCountSorts(): array
     {

@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:go_router/go_router.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
@@ -19,6 +20,7 @@ import 'helpers/fake_tourist_catalog_repository.dart';
 import 'helpers/fake_tourist_repository.dart';
 import 'helpers/fake_villager_content_repository.dart';
 import 'helpers/fake_villager_repository.dart';
+import 'listing_coordinates_test.dart' show FakeGps;
 
 void main() {
   Future<void> mount(
@@ -39,6 +41,35 @@ void main() {
     );
     await tester.pumpAndSettle();
   }
+
+  testWidgets('automatic location waits until the initial state is confirmed', (
+    tester,
+  ) async {
+    final original = GeolocatorPlatform.instance;
+    final gps = FakeGps()..permission = LocationPermission.denied;
+    GeolocatorPlatform.instance = gps;
+    addTearDown(() => GeolocatorPlatform.instance = original);
+    SharedPreferences.setMockInitialValues({});
+    final preferences = await SharedPreferences.getInstance();
+    await mount(tester, preferences);
+    expect(find.text('Choose your state'), findsOneWidget);
+    expect(gps.calls, isEmpty);
+
+    await tester.tap(find.byKey(const ValueKey('initial-state-jharkhand')));
+    await tester.pumpAndSettle();
+    expect(gps.calls, isEmpty);
+    await tester.tap(find.widgetWithText(FilledButton, 'Continue'));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Choose your state'), findsNothing);
+    expect(gps.calls, ['enabled', 'check', 'request', 'position']);
+    final catalog = tester
+        .element(find.byType(ExploreBrandHeader))
+        .read<TouristCatalogProvider>();
+    expect(catalog.nearMe, isTrue);
+    expect(catalog.directory.state?.id, 'jharkhand');
+    expect(tester.takeException(), isNull);
+  });
 
   testWidgets(
     'first launch requires a choice and remembers it after logout and restart',

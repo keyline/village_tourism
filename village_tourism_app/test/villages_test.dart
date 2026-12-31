@@ -1,11 +1,16 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
+import 'package:provider/provider.dart';
+import 'package:setu/models/village.dart';
 import 'package:setu/navigator/app_routes.dart';
+import 'package:setu/providers/tourist_catalog_provider.dart';
 import 'package:setu/screens/search/search_screen.dart';
 import 'package:setu/screens/villages/villages_screen.dart';
 
 import 'helpers/catalog_test_helpers.dart';
+import 'helpers/content_test_helpers.dart' show contentState, contentVillages;
+import 'helpers/fake_location_repository.dart';
 import 'helpers/fake_tourist_catalog_repository.dart';
 
 Future<void> browseVillages(WidgetTester tester) async {
@@ -15,6 +20,71 @@ Future<void> browseVillages(WidgetTester tester) async {
 }
 
 void main() {
+  Village villageWithAvailability(bool hasListings) => Village.fromJson({
+    'id': 99,
+    'name': 'Empty village',
+    'state': 'Odisha',
+    'district': 'Koraput',
+    'state_id': 21,
+    'district_id': 42,
+    'has_listings': hasListings,
+  }, state: contentState);
+
+  testWidgets(
+    'villages without public listings are excluded from names, counts, and search',
+    (tester) async {
+      await pumpCatalog(
+        tester,
+        FakeTouristCatalogRepository(),
+        locationRepository: FakeLocationRepository(
+          states: [contentState],
+          villages: [...contentVillages, villageWithAvailability(false)],
+        ),
+      );
+      await chooseCatalogLocation(tester, 'state', 'odisha');
+      await browseVillages(tester);
+      expect(find.text('2 villages in Odisha'), findsOneWidget);
+      expect(find.text('Empty village'), findsNothing);
+      final catalog = tester
+          .element(find.byType(VillagesScreen))
+          .read<TouristCatalogProvider>();
+      expect(catalog.directory.villages, hasLength(3));
+      await tester.enterText(find.byType(TextField), 'Empty village');
+      await tester.pumpAndSettle();
+      expect(find.text('No villages found'), findsOneWidget);
+      await tester.tap(find.text('Clear search'));
+      await tester.pumpAndSettle();
+      expect(find.text('2 villages in Odisha'), findsOneWidget);
+    },
+  );
+
+  testWidgets(
+    'refresh removes a village when its last public listing is deactivated',
+    (tester) async {
+      final locations = FakeLocationRepository(
+        states: [contentState],
+        villages: [villageWithAvailability(true)],
+      );
+      await pumpCatalog(
+        tester,
+        FakeTouristCatalogRepository(),
+        locationRepository: locations,
+      );
+      await chooseCatalogLocation(tester, 'state', 'odisha');
+      await browseVillages(tester);
+      expect(find.text('1 village in Odisha'), findsOneWidget);
+      locations.villages = [villageWithAvailability(false)];
+      await tester
+          .element(find.byType(VillagesScreen))
+          .read<TouristCatalogProvider>()
+          .directory
+          .refresh();
+      await tester.pumpAndSettle();
+      expect(find.text('Empty village'), findsNothing);
+      expect(find.text('No villages found'), findsOneWidget);
+    },
+  );
+
   testWidgets(
     'all districts shows searchable villages across the selected state',
     (tester) async {

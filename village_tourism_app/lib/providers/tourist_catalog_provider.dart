@@ -2,6 +2,7 @@ import 'dart:async';
 import 'dart:convert';
 
 import 'package:flutter/foundation.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/location_repository.dart';
@@ -19,7 +20,8 @@ class TouristCatalogProvider extends ChangeNotifier {
     LocationRepository locations, {
     this._preferences,
     ListingDeviceLocation? deviceLocation,
-  }) : _deviceLocation = deviceLocation ?? ListingDeviceLocation(),
+  }) : _deviceLocation =
+           deviceLocation ?? ListingDeviceLocation(preferences: _preferences),
        directory = VillageDirectoryProvider(locations, requireDistrict: false) {
     _initialStateSelectionCompleted =
         _preferences?.getBool(initialStateSelectionKey) ?? false;
@@ -33,6 +35,7 @@ class TouristCatalogProvider extends ChangeNotifier {
   static const nearbyRadiusKm = 50;
   bool isFindingLocation = false;
   String? locationError;
+  bool locationServicesDisabled = false;
   int _locationRequest = 0;
   bool _nearbySearch = false;
   ({
@@ -104,6 +107,13 @@ class TouristCatalogProvider extends ChangeNotifier {
   bool get hasMore => _page > 0 && _page < _lastPage;
   bool _disposed = false;
   bool _started = false;
+  bool _launchLocationAttempted = false;
+  bool get shouldUseCurrentLocationOnLaunch =>
+      !_launchLocationAttempted &&
+      !isRestoringLocation &&
+      !directory.isLoading &&
+      !requiresInitialStateSelection &&
+      directory.state != null;
   int _revision = 0;
   final _nearbySections = {
     'attractions': NearbyListingsState(),
@@ -145,7 +155,12 @@ class TouristCatalogProvider extends ChangeNotifier {
     },
   };
 
-  Future<void> useCurrentLocation() async {
+  Future<void> useCurrentLocationOnLaunch() async {
+    if (_disposed || !shouldUseCurrentLocationOnLaunch) return;
+    await useCurrentLocation(automatic: true);
+  }
+
+  Future<void> useCurrentLocation({bool automatic = false}) async {
     if (_disposed || isFindingLocation) return;
     if (directory.state == null) {
       locationError = 'Choose a state before using Near me.';
@@ -153,18 +168,23 @@ class TouristCatalogProvider extends ChangeNotifier {
       return;
     }
     final request = ++_locationRequest;
+    _launchLocationAttempted = true;
     isFindingLocation = true;
     locationError = null;
+    locationServicesDisabled = false;
     _notify();
     try {
-      final point = await _deviceLocation.current();
+      final point = await _deviceLocation.current(automatic: automatic);
       if (_disposed || request != _locationRequest) return;
       if (!point.isValid) throw const FormatException('Invalid location.');
       _nearbyPoint = point;
       await Future.wait([_reloadNearby(), refresh()]);
-    } catch (_) {
+    } catch (error) {
       if (!_disposed && request == _locationRequest) {
-        locationError = 'Could not get your location. Check location access or browse the selected area.';
+        locationServicesDisabled = error is LocationServiceDisabledException;
+        locationError = locationServicesDisabled
+            ? 'Location services are off. Turn on location or browse the selected area.'
+            : 'Could not get your location. Check location access or browse the selected area.';
       }
     } finally {
       if (!_disposed && request == _locationRequest) {
@@ -175,11 +195,13 @@ class TouristCatalogProvider extends ChangeNotifier {
   }
 
   void _clearNearMe() {
+    if (!requiresInitialStateSelection) _launchLocationAttempted = true;
     _locationRequest++;
     _nearbyPoint = null;
     _nearbySearch = false;
     isFindingLocation = false;
     locationError = null;
+    locationServicesDisabled = false;
   }
 
   Future<void> useSelectedArea() async {

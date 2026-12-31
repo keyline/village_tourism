@@ -5,6 +5,7 @@ namespace App\Services;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Facades\DB;
 
@@ -17,6 +18,23 @@ class TouristCatalog
     ];
 
     public function __construct(private ContentModules $modules) {}
+
+    public function villageListingAvailability(): QueryBuilder
+    {
+        $available = DB::query()->selectRaw('1');
+        foreach (ContentModules::MODELS as $class) {
+            $model = new $class;
+            $relation = $model->villages();
+            $listing = $model->newQuery()
+                ->where($model->getTable().'.status', 'approved')
+                ->join($relation->getTable(), $relation->getQualifiedForeignPivotKeyName(), '=', $model->getQualifiedKeyName())
+                ->whereColumn($relation->getQualifiedRelatedPivotKeyName(), 'villages.id')
+                ->selectRaw('1');
+            $available->orWhereExists($listing->toBase());
+        }
+
+        return $available;
+    }
 
     public function activeVillage(Builder $query): void
     {

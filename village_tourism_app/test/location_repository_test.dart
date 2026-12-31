@@ -50,6 +50,35 @@ void main() {
     'meta': {'last_page': 2},
   };
 
+  test(
+    'village availability is parsed without removing registration choices',
+    () async {
+      final page = locationPage(1);
+      final village =
+          (page['data'] as Map<String, dynamic>)['villages'][0]
+              as Map<String, dynamic>;
+      page['data'] = {
+        ...page['data'] as Map<String, dynamic>,
+        'villages': [
+          {...village, 'id': 1, 'has_listings': true},
+          {...village, 'id': 2, 'has_listings': false},
+          {...village, 'id': 3},
+        ],
+      };
+      page['meta'] = {'last_page': 1};
+      respondWith(page);
+
+      final villages = await repository.fetchVillages(odishaState);
+
+      expect(villages.map((village) => village.id), ['1', '2', '3']);
+      expect(villages.map((village) => village.hasListings), [
+        true,
+        false,
+        true,
+      ]);
+    },
+  );
+
   test('directory restoration shares the first state page and keeps the saved village', () async {
     final requests = <Map<String, dynamic>>[];
     client.httpClientAdapter = FakeApiAdapter((request) async {

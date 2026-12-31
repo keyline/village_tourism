@@ -17,7 +17,7 @@ class _DeviceLocation extends ListingDeviceLocation {
   int calls = 0;
 
   @override
-  Future<ListingCoordinates> current() {
+  Future<ListingCoordinates> current({bool automatic = false}) {
     calls++;
     return read();
   }
@@ -251,7 +251,7 @@ void main() {
     },
   );
 
-  test('GPS is opt in; sections and View all retain state, distance and pagination', () async {
+  test('manual GPS capture retains state, distance and pagination', () async {
     final repository = FakeTouristCatalogRepository();
     final location = _DeviceLocation(
       () async => const ListingCoordinates(0, 85),

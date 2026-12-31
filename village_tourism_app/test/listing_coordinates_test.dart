@@ -1,12 +1,16 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:setu/models/listing_coordinates.dart';
 import 'package:setu/models/listing_map_location.dart';
 import 'package:setu/models/tourist_listing.dart';
 import 'package:setu/service/listing_device_location.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 class FakeGps extends GeolocatorPlatform {
   bool enabled = true;
+  bool resolveServices = false;
+  bool settingsOpened = true;
   LocationPermission permission = LocationPermission.whileInUse;
   LocationPermission requested = LocationPermission.whileInUse;
   final calls = <String>[];
@@ -35,6 +39,10 @@ class FakeGps extends GeolocatorPlatform {
   }) async {
     calls.add('position');
     expect(locationSettings?.timeLimit, const Duration(seconds: 20));
+    if (!enabled && !resolveServices) {
+      throw const LocationServiceDisabledException();
+    }
+    enabled = true;
     return Position(
       latitude: 0,
       longitude: 82.1,
@@ -47,6 +55,12 @@ class FakeGps extends GeolocatorPlatform {
       speed: 0,
       speedAccuracy: 0,
     );
+  }
+
+  @override
+  Future<bool> openLocationSettings() async {
+    calls.add('settings');
+    return settingsOpened;
   }
 }
 
@@ -145,7 +159,99 @@ void main() {
       gps = FakeGps();
       GeolocatorPlatform.instance = gps;
     });
-    tearDown(() => GeolocatorPlatform.instance = original);
+    tearDown(() {
+      GeolocatorPlatform.instance = original;
+      debugDefaultTargetPlatformOverride = null;
+    });
+
+    test(
+      'automatic permission denial is remembered but manual retry still works',
+      () async {
+        SharedPreferences.setMockInitialValues({});
+        final preferences = await SharedPreferences.getInstance();
+        gps.permission = LocationPermission.denied;
+        gps.requested = LocationPermission.denied;
+
+        await expectLater(
+          ListingDeviceLocation(preferences: preferences)
+              .current(automatic: true),
+          throwsStateError,
+        );
+        await expectLater(
+          ListingDeviceLocation(preferences: preferences)
+              .current(automatic: true),
+          throwsStateError,
+        );
+        expect(gps.calls.where((call) => call == 'request'), hasLength(1));
+
+        gps.requested = LocationPermission.whileInUse;
+        final point = await ListingDeviceLocation(preferences: preferences)
+            .current();
+        expect(point.isValid, isTrue);
+        expect(gps.calls.where((call) => call == 'request'), hasLength(2));
+      },
+    );
+
+    test(
+      'an expired one-time grant can request permission on a later launch',
+      () async {
+        SharedPreferences.setMockInitialValues({});
+        final preferences = await SharedPreferences.getInstance();
+        gps.permission = LocationPermission.denied;
+        gps.requested = LocationPermission.whileInUse;
+
+        await ListingDeviceLocation(preferences: preferences)
+            .current(automatic: true);
+        await ListingDeviceLocation(preferences: preferences)
+            .current(automatic: true);
+
+        expect(gps.calls.where((call) => call == 'request'), hasLength(2));
+        expect(gps.calls.where((call) => call == 'position'), hasLength(2));
+      },
+    );
+
+    test('iOS disabled GPS does not consume the first automatic permission request', () async {
+      debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+      SharedPreferences.setMockInitialValues({});
+      final preferences = await SharedPreferences.getInstance();
+      gps.enabled = false;
+      gps.permission = LocationPermission.denied;
+      await expectLater(
+        ListingDeviceLocation(preferences: preferences)
+            .current(automatic: true),
+        throwsA(isA<LocationServiceDisabledException>()),
+      );
+
+      gps.enabled = true;
+      final point = await ListingDeviceLocation(preferences: preferences)
+          .current(automatic: true);
+      expect(point.isValid, isTrue);
+      expect(gps.calls.where((call) => call == 'request'), hasLength(1));
+    });
+
+    test(
+      'permanent denial never opens a permission prompt automatically',
+      () async {
+        SharedPreferences.setMockInitialValues({});
+        final preferences = await SharedPreferences.getInstance();
+        gps.permission = LocationPermission.deniedForever;
+        await expectLater(
+          ListingDeviceLocation(preferences: preferences)
+              .current(automatic: true),
+          throwsStateError,
+        );
+        expect(gps.calls, ['enabled', 'check']);
+      },
+    );
+
+    test('automatic mode avoids permission prompts when preferences are unavailable', () async {
+      gps.permission = LocationPermission.denied;
+      await expectLater(
+        ListingDeviceLocation().current(automatic: true),
+        throwsStateError,
+      );
+      expect(gps.calls, ['enabled', 'check']);
+    });
 
     test(
       'does not ask permission until capture is explicitly requested',
@@ -184,10 +290,40 @@ void main() {
     });
 
     test(
-      'disabled services stop capture without requesting permission',
+      'Android cancellation stops capture after native resolution is attempted',
       () async {
+        debugDefaultTargetPlatformOverride = TargetPlatform.android;
         gps.enabled = false;
-        await expectLater(ListingDeviceLocation().current(), throwsStateError);
+        await expectLater(
+          ListingDeviceLocation().current(),
+          throwsA(isA<LocationServiceDisabledException>()),
+        );
+        expect(gps.calls, ['enabled', 'check', 'position']);
+      },
+    );
+
+    test(
+      'Android requests permission before the native services dialog',
+      () async {
+        debugDefaultTargetPlatformOverride = TargetPlatform.android;
+        gps.enabled = false;
+        gps.resolveServices = true;
+        gps.permission = LocationPermission.denied;
+        final point = await ListingDeviceLocation().current();
+        expect(point.isValid, isTrue);
+        expect(gps.calls, ['enabled', 'check', 'request', 'position']);
+      },
+    );
+
+    test(
+      'iOS disabled services stop capture without requesting permission',
+      () async {
+        debugDefaultTargetPlatformOverride = TargetPlatform.iOS;
+        gps.enabled = false;
+        await expectLater(
+          ListingDeviceLocation().current(),
+          throwsA(isA<LocationServiceDisabledException>()),
+        );
         expect(gps.calls, ['enabled']);
       },
     );

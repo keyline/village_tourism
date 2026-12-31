@@ -13,6 +13,7 @@ class Village {
     this.district = '',
     this.stateId,
     this.districtId,
+    this.hasListings = true,
   });
 
   factory Village.fromJson(
@@ -37,6 +38,7 @@ class Village {
         district: district,
         stateId: json['state_id'] as int?,
         districtId: json['district_id'] as int?,
+        hasListings: json['has_listings'] as bool? ?? true,
         image: state.image,
         description: '',
       );
@@ -46,6 +48,7 @@ class Village {
 
   final int? stateId;
   final int? districtId;
+  final bool hasListings;
   String get districtKey => districtId?.toString() ?? district;
   final String district;
   final String id;
